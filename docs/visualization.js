@@ -18,6 +18,7 @@ window.BakerzinViz = (() => {
     return matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : initial ? 360 : 180;
   }
   function apex(element, options) {
+    const first = !visited.has(element);
     const speed = duration(element);
     const type = options.chart.type;
     options.chart.animations = { enabled: speed > 0, speed, animateGradually:{enabled:false}, dynamicAnimation:{enabled:true,speed:180} };
@@ -37,6 +38,19 @@ window.BakerzinViz = (() => {
       const selectable = !!options.chart.events?.markerClick;
       options.markers = {...options.markers,size:selectable ? 3 : 0,hover:{size:5}};
       options.fill = {...options.fill,gradient:{...options.fill?.gradient,type:'vertical',opacityFrom:.12,opacityTo:0,stops:[0,100]}};
+    }
+    if (options.dataLabels?.style) {
+      const style = options.dataLabels.style;
+      if (Array.isArray(style.colors)) style.colors = style.colors.map(color=>color===comparison?'#59677E':color);
+    }
+    if (speed && first && (type==='line' || type==='area')) {
+      const events=options.chart.events || {};
+      const mounted=events.mounted;
+      options.chart.events={...events,mounted(...args) {
+        mounted?.apply(this,args);
+        element.querySelector('.apexcharts-area-series,.apexcharts-line-series')?.animate?.(
+          [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:speed,easing:'ease-out'});
+      }};
     }
     return options;
   }
@@ -74,7 +88,13 @@ window.BakerzinViz = (() => {
     return items.map(item=>({...item,text:item.text+' · '+(total&&!item.hidden?(100*values[item.index]/total).toLocaleString('id-ID',{maximumFractionDigits:1}):'0')+'%'}));
   }
   function createCanvas(element, config) {
+    const surface=element.canvas || element;
+    const first=!visited.has(surface);
     config.options = canvas(element,config.options || {});
+    Chart.defaults.font.family='Inter, system-ui, sans-serif';
+    if(config.type==='line' && first && config.options.animation) {
+      surface.animate?.([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:360,easing:'ease-out'});
+    }
     return new Chart(element,config);
   }
   return {primary,comparison,secondary,category,categoryColor,apex,createCanvas,donutCenter,donutLabels};
