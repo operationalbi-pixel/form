@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="bakerzin-build" content="2026-08-03-report-detail-refinement-v10">
+<meta name="theme-color" content="#ffffff">
+<script>
+  if (window.top === window.self) location.replace('./#internal-dashboard');
+</script>
 <title>Internal Dashboard | Bakerzin Form</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -803,6 +807,17 @@ body {display:flex;flex-direction:column}
   #lov {inset:64px 0 0}
 }
 @media(max-width:400px) {.c3,.c4 {grid-template-columns:minmax(0,1fr)}}
+
+/* The parent Form supplies the workspace header. */
+html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
+.form-header,.sb-nav > a[href="./"],.sb-foot {display:none}
+#lov {inset:0;background:rgba(255,255,255,.96)}
+@media(max-width:760px){
+  .form-header {display:flex;min-height:48px;padding:4px 12px;box-shadow:none}
+  .form-header .form-brand {display:none}
+  .form-section {padding:0;border:0}
+  #lov {inset:48px 0 0}
+}
 </style>
 </head>
 <body>
