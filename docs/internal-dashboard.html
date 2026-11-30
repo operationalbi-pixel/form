@@ -1486,8 +1486,8 @@ const PAL = BakerzinViz.category;
 const BAR_COLOR = BakerzinViz.primary;
 
 // Warna Line Chart Premium ala BOD: Merah Maroon, Biru Elegan, Slate Abu-abu
-const THEME_COLORS = [BakerzinViz.primary, BakerzinViz.comparison, BakerzinViz.secondary, '#647C9E'];
-const ME_COL={STAR:'#498C83','PLOW HORSE':'#647C9E',PUZZLE:'#C5A36A',DOG:'#D66B70'};
+const THEME_COLORS = [BakerzinViz.primary, BakerzinViz.comparison, BakerzinViz.secondary, '#9277C3'];
+const ME_COL={STAR:'#45A58D','PLOW HORSE':'#5278C4',PUZZLE:'#DDB35C',DOG:'#D66B70'};
 const ME_ICO={STAR:'⭐', 'PLOW HORSE':'🐎', PUZZLE:'🧩', DOG:'🐶'};
 
 // Fungsi Global Label Floating (Melayang bersih tanpa kotak/background)
@@ -2021,7 +2021,7 @@ function loadP1(req) {
 
     mkChart('c-p1-bar', {
       series: [{name:'Achievement', data:barAcv}, {name:'Target', data:barTgt}],
-      chart: { type: 'bar', height: 280, stacked: false }, colors: [BAR_COLOR, BakerzinViz.benchmark],
+      chart: { type: 'bar', height: 280, stacked: false }, colors: [BAR_COLOR, BakerzinViz.comparison],
       fill: { type: 'solid', opacity: 1 }, 
       grid: { padding: { top: 30 } }, 
       plotOptions: { bar: { borderRadius: 4, dataLabels: { position: 'top' } } },
@@ -2625,7 +2625,7 @@ function loadScorePage(req, pgId, ptName) {
 
       if(yCnt>0) {
         series.push({name:`AVG ${yr}`, type:'line', data:new Array(mE-mS+1).fill(ySum/yCnt)});
-        colorsArr.push('#9298A3'); strokes.push(1.5); dashes.push(5); marks.push(0); 
+        colorsArr.push('#D97706'); strokes.push(1.5); dashes.push(5); marks.push(0); 
       }
     });
 
@@ -2681,7 +2681,7 @@ function loadP10(req) {
     
     if(tot>0) {
       series.push({name:`Avg ${baseYr}`, type:'line', data:new Array(mE-mS+1).fill(tot/(mE-mS+1))});
-      strokes.push(1.5); dashes.push(5); colorsArr.push('#9298A3'); marks.push(0);
+      strokes.push(1.5); dashes.push(5); colorsArr.push('#D97706'); marks.push(0);
     }
     
     if(req.displayYears.length > 1) {
@@ -3132,12 +3132,12 @@ function applyDailyPromoFilters(){
   let promoSeriesIndex=-1,contributionSeriesIndex=-1,compareSeriesIndex=-1;
   if(showSales){
     series.push({name:'Sales',type:'area',data:totalSalesSeries});
-    colors.push('#9298A3');
+    colors.push('#94A3B8');
     widths.push(1.4);
     dashArrays.push(0);
     markerSizes.push(3);
     fillTypes.push('gradient');
-    labelColors.push('#9298A3');
+    labelColors.push('#94A3B8');
   }
   if(showPromoSales){
     promoSeriesIndex=series.length;
@@ -3152,12 +3152,12 @@ function applyDailyPromoFilters(){
   if(showContribution){
     contributionSeriesIndex=series.length;
     series.push({name:'Kontribusi',type:'line',data:contributionSeries});
-    colors.push('#498C83');
+    colors.push('#45A58D');
     widths.push(1.5);
     dashArrays.push(6);
     markerSizes.push(3);
     fillTypes.push('solid');
-    labelColors.push('#498C83');
+    labelColors.push('#45A58D');
   }
   if(compareCategory){
     compareSeriesIndex=series.length;

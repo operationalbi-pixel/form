@@ -1788,6 +1788,11 @@
        const ctx=document.getElementById('staffChart').getContext('2d'); 
        if(chartInstance)chartInstance.destroy();
        
+       // Create gradient
+       let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+       gradient.addColorStop(0, 'rgba(82,120,196,.12)');
+       gradient.addColorStop(1, 'rgba(82,120,196,0)');
+
        chartInstance=BakerzinViz.createCanvas(ctx,{
            type:'line',
            data:{
@@ -1796,8 +1801,8 @@
                    label:'Score',
                    data:vals,
                    borderColor:BakerzinViz.primary,
-                   borderWidth:2.75,
-                   backgroundColor: BakerzinViz.canvasGradient,
+                   borderWidth:2.25,
+                   backgroundColor: gradient,
                    fill:true,
                    cubicInterpolationMode:'monotone',
                    pointHitRadius:10,
