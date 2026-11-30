@@ -141,7 +141,7 @@
     }
     .btn-primary { 
         background:var(--primary); color:white; 
-        box-shadow: 0 4px 6px -1px rgba(82,120,196,.12);
+        box-shadow: 0 4px 6px -1px rgba(128, 0, 0, 0.2);
     }
     .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
     .btn-outline { border:1px solid var(--border); background:white; color: var(--text-main); }
@@ -560,7 +560,6 @@
     }
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261130-1" media="screen">
-<script src="visualization.js?v=1"></script>
 </head>
 <body>
 
@@ -1198,10 +1197,11 @@
         });
 
         // Prepare Datasets for Chart.js
-        const datasets = positions.map((pos) => ({
+        const colors = ['#800000', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#64748B'];
+        const datasets = positions.map((pos, idx) => ({
             label: pos,
             data: dateRange.map(d => processed[d][pos]),
-            backgroundColor: BakerzinViz.categoryColor(pos),
+            backgroundColor: colors[idx % colors.length],
             stack: 'Stack 0',
             barPercentage: 0.6,
             borderRadius: 4
@@ -1211,7 +1211,7 @@
         const ctx = document.getElementById('dailyStatsChart').getContext('2d');
         if(dailyStatsChartInstance) dailyStatsChartInstance.destroy();
 
-        dailyStatsChartInstance = BakerzinViz.createCanvas(ctx, {
+        dailyStatsChartInstance = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: dateRange.map(d => d.split('-')[2]), // Show only day number
@@ -1790,23 +1790,21 @@
        
        // Create gradient
        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-       gradient.addColorStop(0, 'rgba(82,120,196,.12)');
-       gradient.addColorStop(1, 'rgba(82,120,196,0)');
+       gradient.addColorStop(0, 'rgba(128, 0, 0, 0.2)');
+       gradient.addColorStop(1, 'rgba(128, 0, 0, 0)');
 
-       chartInstance=BakerzinViz.createCanvas(ctx,{
+       chartInstance=new Chart(ctx,{
            type:'line',
            data:{
                labels:Object.keys(m).map(d=>d.split('-')[2]),
                datasets:[{
                    label:'Score',
                    data:vals,
-                   borderColor:BakerzinViz.primary,
-                   borderWidth:2.25,
+                   borderColor:'#800000',
                    backgroundColor: gradient,
                    fill:true,
-                   cubicInterpolationMode:'monotone',
-                   pointHitRadius:10,
-                   pointRadius: 0,
+                   tension: 0.4,
+                   pointRadius: 4,
                    pointHoverRadius: 6
                }]
            },

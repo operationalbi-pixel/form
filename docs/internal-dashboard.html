@@ -820,7 +820,6 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
 }
 </style>
 <link rel="stylesheet" href="workspace.css?v=20261130-1" media="screen">
-<script src="visualization.js?v=1"></script>
 </head>
 <body>
 <header class="form-header">
@@ -1482,12 +1481,12 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const MF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 // Palet Original untuk Graphic Bar (Jangan dirubah)
-const PAL = BakerzinViz.category;
-const BAR_COLOR = BakerzinViz.primary;
+const PAL=['#C0392B','#2980B9','#27AE60','#F39C12','#8E44AD','#D35400','#16A085','#2C3E50','#F1C40F','#7F8C8D'];
+const BAR_COLOR = '#9f172b';
 
 // Warna Line Chart Premium ala BOD: Merah Maroon, Biru Elegan, Slate Abu-abu
-const THEME_COLORS = [BakerzinViz.primary, BakerzinViz.comparison, BakerzinViz.secondary, '#9277C3'];
-const ME_COL={STAR:'#45A58D','PLOW HORSE':'#5278C4',PUZZLE:'#DDB35C',DOG:'#D66B70'};
+const THEME_COLORS = ['#9f172b', '#53677e', '#94868a', '#b87537'];
+const ME_COL={STAR:'#D97706','PLOW HORSE':'#2563EB',PUZZLE:'#059669',DOG:'#DC2626'};
 const ME_ICO={STAR:'⭐', 'PLOW HORSE':'🐎', PUZZLE:'🧩', DOG:'🐶'};
 
 // Fungsi Global Label Floating (Melayang bersih tanpa kotak/background)
@@ -1509,11 +1508,11 @@ window.Apex = {
   // Garis tegas, mulus (smooth), dan tipis sempurna pada monitor high-res
   stroke: { curve: 'smooth', width: 1.5 }, 
   // Dot Kecil (size 4) dengan inti putih bersih, border ikuti warna garis
-  markers: { size: 0, colors: ['#FFFFFF'], strokeColors: THEME_COLORS, strokeWidth: 1.5, hover: { sizeOffset: 2 } },
+  markers: { size: 4, colors: ['#FFFFFF'], strokeColors: THEME_COLORS, strokeWidth: 1.5, hover: { sizeOffset: 2 } },
   // Linear Gradient -> Gradasi lurus Vertikal murni dari 45% memudar ke transparan total (0%)
   fill: { type: 'gradient', gradient: { type: 'vertical', shadeIntensity: 1, opacityFrom: 0.45, opacityTo: 0.0, stops: [0, 100] } },
   dataLabels: { enabled: false },
-  grid: { borderColor: '#E9EDF3', strokeDashArray: 3, padding: { top: 10, right: 10, bottom: 0, left: 10 }, xaxis: { lines: { show: false } } },
+  grid: { borderColor: '#E2E8F0', strokeDashArray: 4, padding: { top: 10, right: 10, bottom: 0, left: 10 }, xaxis: { lines: { show: false } } },
   tooltip: { theme: 'light' },
   xaxis: { labels: { style: { fontSize: '10px', colors: '#64748B', fontWeight: 600 } }, tooltip: { enabled: false }, axisBorder: { show: false }, axisTicks: { show: false } },
   yaxis: { labels: { style: { fontSize: '10px', colors: '#64748B', fontWeight: 600 } } }
@@ -1786,7 +1785,7 @@ function mkChart(id, opts) {
   // ApexCharts menambahkan canvas ke container. Bersihkan placeholder loading
   // dan canvas lama terlebih dahulu agar tinggi chart tidak menjadi bertumpuk.
   ctx.replaceChildren();
-  S.charts[id] = new ApexCharts(ctx, BakerzinViz.apex(ctx, opts)); S.charts[id].render();
+  S.charts[id] = new ApexCharts(ctx, opts); S.charts[id].render();
 }
 
 function populateSelects(outlets){
@@ -2021,7 +2020,7 @@ function loadP1(req) {
 
     mkChart('c-p1-bar', {
       series: [{name:'Achievement', data:barAcv}, {name:'Target', data:barTgt}],
-      chart: { type: 'bar', height: 280, stacked: false }, colors: [BAR_COLOR, BakerzinViz.comparison],
+      chart: { type: 'bar', height: 280, stacked: false }, colors: [BAR_COLOR, '#E2E8F0'],
       fill: { type: 'solid', opacity: 1 }, 
       grid: { padding: { top: 30 } }, 
       plotOptions: { bar: { borderRadius: 4, dataLabels: { position: 'top' } } },
@@ -2105,7 +2104,7 @@ function renderSalesTypeSmallLabels(barSeries){
   root.appendChild(overlay);
 
   const groups=Array.from(root.querySelectorAll('.apexcharts-bar-series .apexcharts-series'));
-  const labelColors=PAL;
+  const labelColors=['#922B21','#1F618D','#1E8449','#9A6700','#6C3483'];
   const occupied=[];
   const overlaps=(a,b)=>!(a.right+3<b.left||a.left>b.right+3||a.bottom+2<b.top||a.top>b.bottom+2);
 
@@ -3152,19 +3151,19 @@ function applyDailyPromoFilters(){
   if(showContribution){
     contributionSeriesIndex=series.length;
     series.push({name:'Kontribusi',type:'line',data:contributionSeries});
-    colors.push('#45A58D');
+    colors.push('#EAB308');
     widths.push(1.5);
     dashArrays.push(6);
     markerSizes.push(3);
     fillTypes.push('solid');
-    labelColors.push('#45A58D');
+    labelColors.push('#EAB308');
   }
   if(compareCategory){
     compareSeriesIndex=series.length;
     series.push({name:`Promo ${compareCategory}`,type:'line',data:compareSeries});
     colors.push(THEME_COLORS[1]);
     widths.push(2);
-    dashArrays.push(5);
+    dashArrays.push(0);
     markerSizes.push(3);
     fillTypes.push('solid');
     labelColors.push(THEME_COLORS[1]);
