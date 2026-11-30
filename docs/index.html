@@ -288,7 +288,7 @@
         var completed=BAKERZIN_STATE.tasks.filter(isDone).length;
         var overall=total?Math.round(completed/total*100):0;
         var displayName=BAKERZIN_STATE.user?BAKERZIN_STATE.user.name:'Rekan Bakerzin';
-        dashboard='<section class="dashboard-hero"><div class="hero-copy"><h2>Selamat datang, '+esc(displayName)+'.</h2></div><div class="hero-progress"><div class="progress-ring" style="--progress:'+overall+'%"><strong>'+overall+'%</strong></div><span>Progress keseluruhan periode aktif</span></div></section>'+renderDashboardNews();
+        dashboard='<section class="dashboard-hero"><div class="hero-copy"><small> </small><h2>Selamat datang, '+esc(displayName)+'.</h2><p> </p></div><div class="hero-progress"><div class="progress-ring" style="--progress:'+overall+'%"><strong>'+overall+'%</strong></div><span>Progress keseluruhan periode aktif</span></div></section>'+renderDashboardNews();
       }
       bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard:taskCard(list,freq||'ALL');
     }

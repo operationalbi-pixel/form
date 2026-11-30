@@ -1,8 +1,8 @@
 /* Shared rendering options only. Data and formatters belong to each report. */
 window.BakerzinViz = (() => {
   'use strict';
-  const primary = '#B6465F', comparison = '#DB9AA9', secondary = '#498C83', benchmark = '#9298A3';
-  const category = [primary, comparison, secondary, '#647C9E', '#C5A36A', benchmark];
+  const primary = '#5278C4', comparison = '#DCE3EE', secondary = '#45A58D';
+  const category = [primary, secondary, '#9277C3', '#DDB35C', '#94A3B8', '#D66B70'];
   const outlets = 'BICP BIPIM BIPR BIPS BILK BISS BIPWB BIKK BIT3 BIMC BIQCS BILW'.split(' ');
   const visited = new WeakSet();
   function categoryColor(name) {
@@ -11,17 +11,6 @@ window.BakerzinViz = (() => {
     let hash = 0;
     for (const char of key) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
     return category[(outlet >= 0 ? outlet : hash) % category.length];
-  }
-  const stops = [[0,1],[35,.4],[70,.1],[100,0]];
-  function canvasGradient(context) {
-    const {ctx,chartArea} = context.chart;
-    if (!chartArea) return 'transparent';
-    const gradient = ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-    const rgb = parseInt(primary.slice(1),16);
-    for (const [offset,opacity] of stops) {
-      gradient.addColorStop(offset/100,'rgba('+[rgb>>16,(rgb>>8)&255,rgb&255,opacity].join(',')+')');
-    }
-    return gradient;
   }
   function duration(element) {
     const initial = !visited.has(element);
@@ -45,23 +34,12 @@ window.BakerzinViz = (() => {
       if (!hasNegative) options[axis] = {...options[axis], min:0};
     } else if (type === 'line' || type === 'area') {
       const stroke = options.stroke || {};
-      const promo = options.series.findIndex(series=>series.name==='Promo Sales');
-      const primaryIndex = promo>=0 ? promo : options.series.findIndex(series=>series.type==='area');
-      const colors = options.series.map((series,index)=>{
-        if (/target|budget|forecast|benchmark/i.test(series.name) || (/^avg /i.test(series.name) && series.type==='line')) return benchmark;
-        if (index===primaryIndex) return primary;
-        return options.colors?.[index] || comparison;
-      });
-      options.colors=colors;
-      options.series=options.series.map((series,index)=>series.type==='area' && index!==primaryIndex ? {...series,type:'line'} : series);
-      options.stroke={...stroke,curve:'monotoneCubic',lineCap:'round',width:colors.map((_,i)=>i===primaryIndex?2.75:2.25),
-        dashArray:colors.map((color,i)=>i===primaryIndex?0:color===benchmark?3:color===comparison?6:(stroke.dashArray?.[i]||0))};
-      options.tooltip={...options.tooltip,shared:true,intersect:false};
+      options.stroke = {...stroke,curve:'monotoneCubic',width:2.25,
+        dashArray:stroke.dashArray ?? options.series.map((_,index)=>index ? 5 : 0)};
       const selectable = !!options.chart.events?.markerClick;
       const sparse=options.series.some(series=>series.data.filter(value=>value != null).length===1);
       options.markers = {...options.markers,size:selectable || sparse ? 3 : 0,hover:{size:5}};
-      options.fill={type:colors.map((_,i)=>i===primaryIndex?'gradient':'solid'),opacity:1,
-        gradient:{type:'vertical',shadeIntensity:0,inverseColors:false,colorStops:colors.map(color=>stops.map(([offset,opacity])=>({offset,color,opacity})))}};
+      options.fill = {...options.fill,gradient:{...options.fill?.gradient,type:'vertical',opacityFrom:.12,opacityTo:0,stops:[0,100]}};
     }
     if (options.dataLabels?.style) {
       const style = options.dataLabels.style;
@@ -125,5 +103,5 @@ window.BakerzinViz = (() => {
     }
     return new Chart(element,config);
   }
-  return {primary,comparison,secondary,benchmark,canvasGradient,category,categoryColor,apex,createCanvas,donutCenter,donutLabels};
+  return {primary,comparison,secondary,category,categoryColor,apex,createCanvas,donutCenter,donutLabels};
 })();
