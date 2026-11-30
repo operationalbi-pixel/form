@@ -21,7 +21,8 @@ window.BakerzinViz = (() => {
     const first = !visited.has(element);
     const speed = duration(element);
     const type = options.chart.type;
-    options.chart.animations = { enabled: speed > 0, speed, animateGradually:{enabled:false}, dynamicAnimation:{enabled:true,speed:180} };
+    if (!first && speed) element.animate?.([{opacity:.85},{opacity:1}],{duration:speed});
+    options.chart.animations = { enabled: first && speed > 0, speed, animateGradually:{enabled:false}, dynamicAnimation:{enabled:true,speed:180} };
     if (type === 'bar') {
       const bar = options.plotOptions?.bar || {};
       options.plotOptions = {...options.plotOptions, bar:{columnWidth:'62%',barHeight:'68%',...bar,borderRadius:4,borderRadiusApplication:'end',borderRadiusWhenStacked:'last'}};
@@ -36,7 +37,8 @@ window.BakerzinViz = (() => {
       options.stroke = {...stroke,curve:'monotoneCubic',width:2.25,
         dashArray:stroke.dashArray ?? options.series.map((_,index)=>index ? 5 : 0)};
       const selectable = !!options.chart.events?.markerClick;
-      options.markers = {...options.markers,size:selectable ? 3 : 0,hover:{size:5}};
+      const sparse=options.series.some(series=>series.data.filter(value=>value != null).length===1);
+      options.markers = {...options.markers,size:selectable || sparse ? 3 : 0,hover:{size:5}};
       options.fill = {...options.fill,gradient:{...options.fill?.gradient,type:'vertical',opacityFrom:.12,opacityTo:0,stops:[0,100]}};
     }
     if (options.dataLabels?.style) {
@@ -91,6 +93,10 @@ window.BakerzinViz = (() => {
     const surface=element.canvas || element;
     const first=!visited.has(surface);
     config.options = canvas(element,config.options || {});
+    if (!first && config.options.animation) {
+      config.options.animation=false;
+      surface.animate?.([{opacity:.85},{opacity:1}],{duration:180});
+    }
     Chart.defaults.font.family='Inter, system-ui, sans-serif';
     if(config.type==='line' && first && config.options.animation) {
       surface.animate?.([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:360,easing:'ease-out'});
