@@ -5,7 +5,7 @@
 <meta name="bakerzin-build" content="2026-08-03-report-detail-refinement-v10">
 <meta name="theme-color" content="#ffffff">
 <script>
-  if (window.top === window.self) location.replace('./#internal-dashboard');
+  if (window.top === window.self) location.replace('./?view=internal-dashboard');
 </script>
 <title>Internal Dashboard | Bakerzin Form</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -966,6 +966,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   </div>
 
   <div id="cnt">
+    <div id="report-connect-error" role="alert" hidden style="padding:14px;margin-bottom:16px;border:1px solid var(--border);border-radius:10px"><span></span> <button type="button" class="btn btn-s" onclick="location.reload()">Coba lagi</button></div>
 
   <!-- ═ P1: TARGET VS ACHIEVEMENT ═ -->
   <div id="p1" class="page act">
@@ -1564,7 +1565,11 @@ function appInit(){
     if(p1Ni) nav(p1Ni);
 
     if(window.lucide) lucide.createIcons();
-  }).withFailureHandler(e=>{hideLoading();toast('err',e.message);}).getOutlets();
+  }).withFailureHandler(e=>{hideLoading();
+    var notice=document.getElementById('report-connect-error');
+    notice.querySelector('span').textContent='Data outlet belum termuat. '+e.message;
+    notice.hidden=false;
+  }).getOutlets();
 
   document.addEventListener('click', (e) => {
     const wrap = document.getElementById('ms-outlet-wrap');
