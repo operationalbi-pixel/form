@@ -112,3 +112,14 @@
     *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
 }
+
+@media screen {
+  :root {--viz-primary:#5278C4;--viz-comparison:#DCE3EE;--viz-secondary:#45A58D;--viz-warning:#DDB35C;--viz-negative:#D66B70}
+  .tenure-bar-fill {background:var(--viz-primary);border-radius:0 4px 4px 0;transition:width .18s ease-out}
+  .monitor-ring,.showcase-ring {background:conic-gradient(var(--viz-secondary) calc(var(--pct)*1%),var(--viz-comparison) 0)}
+  .monitor-ring.incomplete,.showcase-ring.incomplete {background:conic-gradient(var(--viz-warning) calc(var(--pct)*1%),var(--viz-comparison) 0)}
+  .monitor-ring.problem {outline:2px solid var(--viz-warning);box-shadow:none}
+  .apexcharts-tooltip.apexcharts-theme-light {background:#fff;border:1px solid #DCE3EE;box-shadow:0 2px 8px #18181b0d;border-radius:6px}
+  .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {background:#fff;border:0;color:#52525b}
+  @media(prefers-reduced-motion:reduce){.tenure-bar-fill{transition:none}}
+}

@@ -103,6 +103,7 @@
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="workspace.css?v=20261130-1" media="screen">
+<script src="visualization.js?v=1"></script>
 </head>
 <body class="bi-socialization">
   <div id="root">
@@ -417,28 +418,29 @@
                 chartInstances.forEach(c => c.destroy());
                 
                 // --- PIE CHART ---
-                const pieChart = new Chart(pieRef.current, { 
-                    type: 'pie', 
+                const pieChart = BakerzinViz.createCanvas(pieRef.current, { 
+                    type: 'doughnut',
+                    plugins:[BakerzinViz.donutCenter], 
                     data: { 
                         labels, 
                         datasets: [{ 
                             data: values, 
-                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'], 
-                            borderWidth: 0 
+                            backgroundColor: labels.map(BakerzinViz.categoryColor),
+                            borderWidth:2, borderColor:'#fff', borderRadius:3 
                         }] 
                     }, 
                     options: { 
-                        responsive: true, 
+                        responsive: true, cutout:'72%',
                         maintainAspectRatio: false, 
                         plugins: { 
-                            legend: { position: 'right', labels: { color: '#334155', font: {size: 10} } }, 
+                            legend: { position: 'bottom', labels: { generateLabels:BakerzinViz.donutLabels, usePointStyle:true, boxWidth:8, color:'#52525B', font:{size:10} } }, 
                             title: { display: true, text: 'Komposisi Partisipasi', color: '#0f172a' } 
                         } 
                     } 
                 });
 
                 // --- VERTICAL BAR CHART (FIXED) ---
-                const barChart = new Chart(barRef.current, { 
+                const barChart = BakerzinViz.createCanvas(barRef.current, { 
                     type: 'bar', 
                     plugins: ChartDataLabels ? [ChartDataLabels] : [], 
                     data: { 
@@ -446,7 +448,7 @@
                         datasets: [{ 
                             label: 'Jumlah Peserta', 
                             data: values, 
-                            backgroundColor: '#3b82f6', 
+                            backgroundColor: BakerzinViz.primary, 
                             borderRadius: 4,
                             barPercentage: 0.7 
                         }] 
@@ -457,7 +459,7 @@
                         maintainAspectRatio: false, 
                         layout: { padding: { right: 20 } }, 
                         scales: { 
-                            y: { // Sumbu Y untuk nilai (Vertikal chart)
+                            y: { beginAtZero:true, // Sumbu Y untuk nilai (Vertikal chart)
                                 grid: { color: '#e2e8f0' }, 
                                 ticks: { color: '#334155', stepSize: 1, autoSkip: false } 
                             }, 
