@@ -70,6 +70,13 @@
     @media(max-width:650px){.admin-tabs{display:grid;grid-template-columns:1fr 1fr}.admin-tabs button{padding:0 8px}.admin-visibility-panel{padding:14px}.admin-visibility-head{flex-direction:column}.admin-visibility-head .btn{width:100%}.admin-visibility-wrap{max-height:60dvh}.admin-visibility-table th:first-child,.admin-visibility-table td:first-child{min-width:160px}}
   </style>
   <link rel="stylesheet" href="ui-modern.css?v=20260910-toolbar1">
+<style>
+    #app.report-open .main {padding:0;width:100%;max-width:none;margin:0;background:white}
+    #app.report-open .main > .topbar {display:none}
+    #app.report-open #workspace {display:block;margin:0;padding:0}
+    .report-frame {display:block;width:100%;height:calc(100vh - 74px);height:calc(100dvh - 74px - env(safe-area-inset-top));border:0;background:white}
+    @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
+  </style>
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -220,7 +227,7 @@
         /^(?:\.\/)?internal-?dashboard(?:\.html)?\/?$/i.test(target) ||
         /^https?:\/\/operationalbi-pixel\.github\.io\/internaldashboard(?:\/(?:index\.html)?)?(?:[?#].*)?$/i.test(target);
     }
-    function taskDestination(task){if(isInternalDashboardTask(task))return {url:'./internal-dashboard.html',attrs:'target="_self"'};var base=(window.BAKERZIN_CONFIG&&window.BAKERZIN_CONFIG.SITE_BASE_URL)||location.href.replace(/[^/?#]+(?:[?#].*)?$/,'');if(isSocializationTask(task))return{url:base+'sosialisasi.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isMppScheduleTask(task))return{url:base+'mpp-schedule.html?v=20260913-fast-tip1&view='+encodeURIComponent(mppScheduleView(task))+'&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isSalesAnalysisTask(task))return{url:base+'sales-analysis.html?v=20260924-sheets-sso1&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isLostFoundTask(task))return{url:base+'lost-and-found.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isBeritaAcaraTarget(task.target))return{url:base+'berita-acara.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};var formPath=task.target==='StockCard'?'stock-card.html?v=20260915-stock-position-bg1':String(task.target||'').replace(/\.html?$/i,'')+'.html';return{url:task.type==='LINK'?task.target:base+formPath+(formPath.indexOf('?')>=0?'&':'?')+'task='+encodeURIComponent(task.id),attrs:task.type==='LINK'?'target="_blank" rel="noopener"':'target="_top"'}}
+    function taskDestination(task){if(isInternalDashboardTask(task))return {url:'#internal-dashboard',attrs:'target="_self"'};var base=(window.BAKERZIN_CONFIG&&window.BAKERZIN_CONFIG.SITE_BASE_URL)||location.href.replace(/[^/?#]+(?:[?#].*)?$/,'');if(isSocializationTask(task))return{url:base+'sosialisasi.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isMppScheduleTask(task))return{url:base+'mpp-schedule.html?v=20260913-fast-tip1&view='+encodeURIComponent(mppScheduleView(task))+'&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isSalesAnalysisTask(task))return{url:base+'sales-analysis.html?v=20260924-sheets-sso1&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isLostFoundTask(task))return{url:base+'lost-and-found.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isBeritaAcaraTarget(task.target))return{url:base+'berita-acara.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};var formPath=task.target==='StockCard'?'stock-card.html?v=20260915-stock-position-bg1':String(task.target||'').replace(/\.html?$/i,'')+'.html';return{url:task.type==='LINK'?task.target:base+formPath+(formPath.indexOf('?')>=0?'&':'?')+'task='+encodeURIComponent(task.id),attrs:task.type==='LINK'?'target="_blank" rel="noopener"':'target="_top"'}}
     function isBeritaAcaraTarget(value){value=String(value||'');return value.indexOf('AKfycbxBCTJ4BbHWrcVqXNZmtQEjfV_AFnPy_G7J8tkz88hXGPrpX_l01BNOozI0COQenXDyxg')>=0||/^berita-acara(?:\.html)?$/i.test(value)}
     function isLostFoundTask(task){var title=String(task&&task.title||''),target=String(task&&task.target||'');return /lost\s*(?:&|and)?\s*found/i.test(title)||/\bsabar\b/i.test(title)||/^lost(?:-and)?-found(?:\.html)?$/i.test(target)||/\bsabar\b/i.test(target)}
     function isSalesAnalysisTask(task){var title=String(task&&task.title||''),target=String(task&&task.target||'');return /analisa\s+sales|sales\s+analysis/i.test(title)||/^sales-analysis(?:\.html)?$/i.test(target)||/analisa\s+sales|sales\s+analysis/i.test(target)}
@@ -228,10 +235,32 @@
     function isMppScheduleTask(task){var title=String(task&&task.title||'').trim(),value=title+' '+String(task&&task.target||'');return /^(?:mpp|schedule|(?:uang\s*)?tip)$/i.test(title)||/mpp(?:\s+outlet)?|uang\s*tip|schedule\s*-?\s*uang/i.test(value)||/^mpp-schedule(?:\.html)?$/i.test(String(task&&task.target||''))}
     function mppScheduleView(task){var title=String(task&&task.title||'').trim();if(/^schedule$/i.test(title))return'schedule';if(/^(?:uang\s*)?tip$/i.test(title))return'tip';return'mpp'}
     function megaTaskRow(task){var done=isDone(task),destination=taskDestination(task);return '<a class="mega-task '+(done?'done':'')+'" href="'+escAttr(destination.url)+'" '+destination.attrs+' role="menuitem"><span class="mega-task-status"><span class="material-symbols-rounded" aria-hidden="true">'+esc(taskIcon(task))+'</span></span><span class="mega-task-title">'+esc(task.title)+'</span></a>'}
-    function syncTopNavigation(){document.querySelectorAll('.top-nav-button[data-page]').forEach(function(button){button.classList.toggle('active',button.dataset.page===BAKERZIN_STATE.page)})}
+    function syncTopNavigation(){var activePage=BAKERZIN_STATE.page;if(activePage==='internal-dashboard'){var task=(BAKERZIN_STATE.tasks||[]).find(isInternalDashboardTask);if(task)activePage=task.pageId?'PAGE:'+task.pageId:task.frequency}document.querySelectorAll('.top-nav-button[data-page]').forEach(function(button){button.classList.toggle('active',button.dataset.page===activePage)})}
     function closeTopMenus(closeNavigation){document.querySelectorAll('.nav-menu.open').forEach(function(menu){menu.classList.remove('open');var button=menu.querySelector('.top-nav-button');if(button)button.setAttribute('aria-expanded','false')});if(closeNavigation){var nav=bakerzinById('topNavigation'),toggle=bakerzinById('topMenuToggle');if(nav)nav.classList.remove('open');if(toggle)toggle.setAttribute('aria-expanded','false')}}
-    function navigate(page){BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
+    window.addEventListener('hashchange',function(){
+      if (!BAKERZIN_STATE.user) return;
+      if (location.hash === '#internal-dashboard') renderPage();
+      else if (BAKERZIN_STATE.page === 'internal-dashboard') navigate('dashboard');
+    });
+    function navigate(page){if(location.hash === '#internal-dashboard') history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
     function renderPage(){
+      var reportOpen = location.hash === '#internal-dashboard';
+      bakerzinById('app').classList.toggle('report-open',reportOpen);
+      if (!reportOpen && BAKERZIN_STATE.page==='internal-dashboard') BAKERZIN_STATE.page='dashboard';
+      if (reportOpen) {
+        BAKERZIN_STATE.page='internal-dashboard';
+        closeTopMenus(true);
+        syncTopNavigation();
+        var workspace=bakerzinById('workspace');
+        if (!workspace.querySelector('.report-frame')) {
+          var frame=document.createElement('iframe');
+          frame.className='report-frame';
+          frame.title='Internal Dashboard Bakerzin';
+          frame.src='./internal-dashboard.html?v=form-white-2';
+          workspace.replaceChildren(frame);
+        }
+        return;
+      }
       if(String(BAKERZIN_STATE.page).indexOf('PAGE:')===0){renderCustomPage(String(BAKERZIN_STATE.page).slice(5));return}
       if(BAKERZIN_STATE.page==='admin'){renderAdmin();return}
       var freq=BAKERZIN_STATE.page==='dashboard'?null:BAKERZIN_STATE.page;
