@@ -13,6 +13,12 @@ async function text(path) {
   return contents.get(path);
 }
 
+for (const name of await readdir('docs')) {
+  if (name.endsWith('.html') && !(await text('docs/' + name)).includes('workspace.css')) {
+    failures.push(name + ' belum terhubung ke tema Form');
+  }
+}
+
 for (const [source, copy] of pairs) {
   if (await text(source) !== await text(copy)) failures.push(`${copy} tidak sinkron dengan ${source}`);
 }
@@ -1106,7 +1112,7 @@ for (const [ok, message] of transferAuditRequirements) {
   if (!gasSetupScript.includes('c97fa376d2becdc8863fcd3ca2dd9a83a9f3468ee7ccf7a6d076ec66a645c77a')) failures.push('Unduhan Node.js portable belum dilindungi verifikasi SHA-256');
 }
 if (!apiClient.includes('function installBakerzinTypography()') || !apiClient.includes('--bakerzin-ui-font')) failures.push('Tipografi global Bakerzin Workspace belum dipasang melalui API client bersama');
-if (!(await text('docs/absensibreak.html')).includes('--sans: "Plus Jakarta Sans"')) failures.push('Absensi Break belum memakai tipografi Plus Jakarta Sans yang seragam');
+if (!(await text('docs/absensibreak.html')).includes('--sans: "Inter"')) failures.push('Absensi Break belum memakai tipografi Inter yang seragam');
 if (/['"]Transfer (?:In|Out)(?: Antar Outlet)?['"]\s*,\s*['"]['"]/.test(backend)) {
   failures.push('Masih ada transaksi Transfer In/Out otomatis yang dibuat dengan keterangan kosong');
 }
