@@ -8,7 +8,7 @@
   if (window.top === window.self) location.replace('./?view=internal-dashboard');
 </script>
 <title>Internal Dashboard | Bakerzin Form</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script defer src="https://unpkg.com/lucide@latest"></script>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -80,7 +80,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink-1);overflow:hidden;font-size:13px;letter-spacing:-0.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html,body{height:100%;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink-1);overflow:hidden;font-size:13px;letter-spacing:-0.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 /* Scrollbars — ultra-thin elegant */
 ::-webkit-scrollbar{width:8px;height:8px}
@@ -819,6 +819,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   #lov {inset:48px 0 0}
 }
 </style>
+<link rel="stylesheet" href="workspace.css?v=20261130-1" media="screen">
 </head>
 <body>
 <header class="form-header">
@@ -1494,7 +1495,7 @@ function mkDL(fmt, colorArr = THEME_COLORS) {
     enabled: true,
     formatter: function(v) { return (v === null || typeof v === 'undefined' || v === 0) ? '' : fmt(v); },
     offsetY: -10,
-    style: { fontSize: '10.5px', fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", colors: colorArr },
+    style: { fontSize: '10.5px', fontWeight: 800, fontFamily: "'Inter', sans-serif", colors: colorArr },
     background: { enabled: false }, // Hilangkan kotak
     dropShadow: { enabled: false } // Hilangkan blur shadow teks agar super bersih
   };
@@ -1502,7 +1503,7 @@ function mkDL(fmt, colorArr = THEME_COLORS) {
 
 // Konfigurasi Global ApexCharts
 window.Apex = {
-  chart: { fontFamily: "'Plus Jakarta Sans', sans-serif", toolbar: { show: false }, zoom: { enabled: false }, background: 'transparent' },
+  chart: { fontFamily: "'Inter', sans-serif", toolbar: { show: false }, zoom: { enabled: false }, background: 'transparent' },
   colors: THEME_COLORS,
   // Garis tegas, mulus (smooth), dan tipis sempurna pada monitor high-res
   stroke: { curve: 'smooth', width: 1.5 }, 
@@ -2012,7 +2013,7 @@ function loadP1(req) {
             return p ? Math.round(p) + '%' : '';
         },
         offsetY: -10,
-        style: { fontSize: '10.5px', fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", colors: [THEME_COLORS[0]] },
+        style: { fontSize: '10.5px', fontWeight: 800, fontFamily: "'Inter', sans-serif", colors: [THEME_COLORS[0]] },
         background: { enabled: false }, dropShadow: { enabled: false }
       }
     });
@@ -2033,7 +2034,7 @@ function loadP1(req) {
            return '';
         }, 
         offsetY: -28, 
-        style: { fontSize: '10px', fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", colors: [BAR_COLOR] },
+        style: { fontSize: '10px', fontWeight: 800, fontFamily: "'Inter', sans-serif", colors: [BAR_COLOR] },
         background: { enabled: false }, dropShadow: { enabled: false }
       },
       xaxis: { categories: barCodes, labels: { style:{fontSize:'10px'} } },
@@ -3244,7 +3245,7 @@ function applyDailyPromoFilters(){
         const contributionRow=showContribution?`<div style="margin-top:6px;color:#EAB308">Kontribusi : <b>${contribution.toFixed(1)}%</b></div>`:'';
         const compare=compareSeries[dataPointIndex]||0;
         const compareRow=compareCategory?`<div style="margin-top:6px;color:${THEME_COLORS[1]}">Promo ${escH(compareCategory)} : <b>${fmtS(compare)||'0'}</b></div>`:'';
-        return `<div style="padding:12px 14px;min-width:220px;font-family:'Plus Jakarta Sans',sans-serif">
+        return `<div style="padding:12px 14px;min-width:220px;font-family:'Inter',sans-serif">
           <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px">${escH((d.dateLabels||{})[allDates[dataPointIndex]]||allDates[dataPointIndex]||'')}</div>
           ${salesRow}
           ${promoRow}
