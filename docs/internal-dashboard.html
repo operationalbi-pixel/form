@@ -820,6 +820,50 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
 }
 </style>
 <link rel="stylesheet" href="workspace.css?v=20261201-1" media="screen">
+<style>
+@media screen {
+  #app {position:relative}
+  #sb, #app.show-reports #sb {display:none}
+  #app.show-reports #sb {
+    display:flex;position:absolute;top:60px;left:12px;z-index:90;
+    width:min(520px,calc(100% - 24px));min-width:0;max-height:calc(100% - 72px);
+    border:1px solid #e4e4e7;border-radius:12px;background:#fff;
+    box-shadow:0 12px 32px rgba(24,24,27,.16);overflow:hidden;
+  }
+  #app.show-reports #main {display:flex}
+  #sb .sb-head {display:flex;align-items:center;justify-content:space-between;padding:16px;min-height:0}
+  #sb .sb-tog {display:none}
+  #sb .report-close {width:36px;height:36px;border:0;border-radius:8px;background:#f7f7f8;color:#18181b;cursor:pointer;font-size:20px}
+  #sb .report-search-wrap {padding:12px 16px 0}
+  #sb .report-search {width:100%;min-height:40px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:8px;background:#fff;color:#18181b;font:inherit}
+  #sb .report-search:focus-visible,#sb .ni:focus-visible,#sb .report-close:focus-visible {outline:2px solid #9f172b;outline-offset:2px}
+  #sb .sb-nav {padding:12px 16px 16px;overflow-y:auto;scrollbar-width:thin}
+  #sb .sbg {margin:0 0 16px}
+  #sb .sbg[hidden],#sb .ni[hidden],#sb .report-empty[hidden] {display:none}
+  #sb .sbg-h {padding:4px 0 8px;cursor:default}
+  #sb .sbg-lbl {display:block;opacity:1;font-size:11px;color:#52525b}
+  #sb .sbg-arr {display:none}
+  #sb .sbg-b,#sb.col .sbg-b {display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;max-height:none!important;overflow:visible}
+  #sb .ni,#sb.col .ni {display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;min-height:88px;margin:0;padding:10px 8px;text-align:center;color:#18181b;border-radius:8px}
+  #sb .ni::before {display:none}
+  #sb .ni .ico {width:36px;height:36px;border-radius:8px;background:#fbf0f2;color:#9f172b}
+  #sb .ni .ico svg {width:20px;height:20px}
+  #sb .ni .lbl {display:block;opacity:1;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:12px}
+  #sb .ni.act {background:#fbf0f2;color:#811326}
+  #sb .report-empty {padding:16px 0;color:#52525b}
+  #tb .report-launcher {display:inline-flex;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 12px;border:1px solid #e4e4e7;border-radius:8px;background:#fff;color:#18181b;font:600 13px Inter, sans-serif;cursor:pointer}
+  #tb .report-launcher:hover,#sb .report-close:hover {background:#f7f7f8}
+  #tb .report-launcher:focus-visible {outline:2px solid #9f172b;outline-offset:2px}
+  @media(max-width:760px) {
+    .form-header {display:none}
+    #lov {inset:0}
+    #tb {gap:8px;align-items:flex-start;flex-wrap:wrap}
+    #tb .report-launcher {margin-right:auto}
+    #app.show-reports #sb {top:52px;max-height:calc(100% - 64px)}
+    #sb .sbg-b {grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  }
+}
+</style>
 </head>
 <body>
 <header class="form-header">
@@ -827,22 +871,23 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     <span class="form-mark">B</span><span><strong>BAKERZIN</strong><small>Tasks &amp; Forms</small></span>
   </a>
   <span class="form-section">Internal Dashboard</span>
-  <button class="report-menu" type="button" aria-controls="sb" aria-expanded="false" aria-label="Menu laporan" onclick="setReportMenu(this.getAttribute('aria-expanded') !== 'true')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <div id="lov"><div class="lb"><div class="spin" style="margin:0 auto 20px"></div><div style="font-size:18px;font-weight:800;color:var(--text)">Get Data..</div><div style="font-size:13px;font-weight:600;color:var(--muted);margin-top:6px" id="lov-msg">Please Wait..</div></div></div>
 
 <div id="app">
 <!-- ════ SIDEBAR ════ -->
-<aside id="sb">
+<aside id="sb" aria-label="Menu laporan" aria-hidden="true" inert>
   <div class="sb-head">
     <div class="sb-brand">Menu laporan</div>
+    <button class="report-close" type="button" aria-label="Tutup menu laporan" onclick="setReportMenu(false, true)">×</button>
   </div>
-  <button class="sb-tog" aria-label="Ubah lebar menu laporan" onclick="toggleSB()"><svg viewBox="0 0 8 10"><path d="M5 1L3 5 5 9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+  <div class="report-search-wrap"><input id="report-search" class="report-search" type="search" placeholder="Cari laporan..." aria-label="Cari laporan" oninput="filterReports(this.value)"></div>
 
   <nav class="sb-nav">
     <a class="ni" href="./" aria-label="Kembali ke Form" title="Kembali ke Form" style="text-decoration:none"><span class="ico"><i data-lucide="arrow-left"></i></span><span class="lbl">Kembali ke Form</span></a>
     <div class="sbg" id="sbg-sales">
-      <div class="sbg-h" onclick="toggleGrp('sbg-sales')">
+      <div class="sbg-h">
         <span class="sbg-hico"><i data-lucide="bar-chart-3"></i></span><span class="sbg-lbl">Sales</span><span class="sbg-arr">▾</span>
       </div>
       <div class="sbg-b">
@@ -854,7 +899,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     </div>
     
     <div class="sbg" id="sbg-guest">
-      <div class="sbg-h" onclick="toggleGrp('sbg-guest')">
+      <div class="sbg-h">
         <span class="sbg-hico"><i data-lucide="users"></i></span><span class="sbg-lbl">Guest Insight</span><span class="sbg-arr">▾</span>
       </div>
       <div class="sbg-b">
@@ -867,7 +912,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     </div>
     
     <div class="sbg" id="sbg-ops">
-      <div class="sbg-h" onclick="toggleGrp('sbg-ops')">
+      <div class="sbg-h">
         <span class="sbg-hico"><i data-lucide="settings-2"></i></span><span class="sbg-lbl">Operations</span><span class="sbg-arr">▾</span>
       </div>
       <div class="sbg-b">
@@ -882,7 +927,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     </div>
 
     <div class="sbg" id="sbg-promotion">
-      <div class="sbg-h" onclick="toggleGrp('sbg-promotion')">
+      <div class="sbg-h">
         <span class="sbg-hico"><i data-lucide="badge-percent"></i></span><span class="sbg-lbl">Promotion</span><span class="sbg-arr">▾</span>
       </div>
       <div class="sbg-b">
@@ -892,7 +937,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     </div>
     
     <div class="sbg" id="sbg-set">
-      <div class="sbg-h" onclick="toggleGrp('sbg-set')">
+      <div class="sbg-h">
         <span class="sbg-hico"><i data-lucide="sliders-horizontal"></i></span><span class="sbg-lbl">Settings</span><span class="sbg-arr">▾</span>
       </div>
       <div class="sbg-b">
@@ -900,6 +945,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
         <div class="ni" data-page="p15" onclick="nav(this)"><span class="ico"><i data-lucide="database"></i></span><span class="lbl">Input Data</span></div>
       </div>
     </div>
+    <p class="report-empty" id="report-empty" hidden>Tidak ada laporan yang cocok.</p>
   </nav>
 
   <div class="sb-foot">
@@ -912,6 +958,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
 <div id="main">
   <!-- ════ GLOBAL TOP BAR ════ -->
   <div id="tb">
+    <button class="report-launcher" type="button" aria-controls="sb" aria-expanded="false" onclick="setReportMenu(this.getAttribute('aria-expanded') !== 'true')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Menu laporan</span></button>
     <div style="flex:1"></div>
     
     <div class="tb-filters" id="global-filters">
@@ -1622,16 +1669,51 @@ function updateMS() {
 // ══════════════════════════════════════════════
 // SIDEBAR & ROUTING
 // ══════════════════════════════════════════════
-function toggleSB(){document.getElementById('sb').classList.toggle('col');}
-function toggleGrp(id){document.getElementById(id).classList.toggle('open');}
-
-function setReportMenu(open) {
-  document.getElementById('app').classList.toggle('show-reports', open);
-  document.querySelector('.report-menu').setAttribute('aria-expanded', String(open));
-  if (open) document.getElementById('sb').classList.remove('col');
+function setReportMenu(open, restoreFocus = false) {
+  const app = document.getElementById('app');
+  const panel = document.getElementById('sb');
+  const button = document.querySelector('.report-launcher');
+  app.classList.toggle('show-reports', open);
+  panel.inert = !open;
+  panel.setAttribute('aria-hidden', String(!open));
+  button.setAttribute('aria-expanded', String(open));
+  if (open) {
+    panel.classList.remove('col');
+    document.getElementById('report-search').focus();
+  } else if (restoreFocus) button.focus();
 }
+function filterReports(value) {
+  const query = value.trim().toLocaleLowerCase('id');
+  let visible = 0;
+  document.querySelectorAll('#sb .sbg').forEach(group => {
+    const groupMatches = group.querySelector('.sbg-lbl').textContent.toLocaleLowerCase('id').includes(query);
+    let count = 0;
+    group.querySelectorAll('.ni[data-page]').forEach(item => {
+      const match = groupMatches || item.textContent.toLocaleLowerCase('id').includes(query);
+      item.hidden = !match;
+      if (match) count++;
+    });
+    group.hidden = count === 0;
+    visible += count;
+  });
+  document.getElementById('report-empty').hidden = visible !== 0;
+}
+document.querySelectorAll('#sb .ni[data-page]').forEach(item => {
+  item.setAttribute('role', 'button');
+  item.tabIndex = 0;
+  item.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); item.click(); }
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.getElementById('app').classList.contains('show-reports')) setReportMenu(false, true);
+});
+document.addEventListener('click', event => {
+  const app = document.getElementById('app');
+  if (app.classList.contains('show-reports') && !event.target.closest('#sb, .report-launcher')) setReportMenu(false);
+});
 function nav(el){
-  setReportMenu(false);
+  setReportMenu(false, document.getElementById('app').classList.contains('show-reports'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));
   el.classList.add('act');
   S.page = el.dataset.page;
