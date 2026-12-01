@@ -17,6 +17,34 @@
     return new Date(Date.UTC(parts[0],parts[1]-1,parts[2])).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   }
   function make(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; }
+  const palette = [
+    {line:'#9f172b',tint:'#f7e9ec'}, {line:'#a96e14',tint:'#fbf3e1'},
+    {line:'#527b29',tint:'#edf4e8'}, {line:'#256b8c',tint:'#e7f2f7'},
+    {line:'#14758b',tint:'#e5f3f5'}
+  ];
+  function createTrack(rows, offset) {
+    const track = make('div','timeline-track');
+    track.style.setProperty('--count', rows.length);
+    track.style.setProperty('--track-min', (rows.length * 220) + 'px');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.classList.add('timeline-path');
+    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 110');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-hidden','true');
+    const levels = [78,24,86,36];
+    rows.forEach((row, index) => {
+      const color = palette[(offset + index) % palette.length].line;
+      const start = index * 248, end = start + 248, y = levels[index];
+      const path = document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d','M ' + start + ' ' + y + ' H ' + end + (index + 1 < rows.length ? ' V ' + levels[index + 1] : ''));
+      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','3'); path.setAttribute('stroke-linejoin','round');
+      const arrow = document.createElementNS(svg.namespaceURI,'path');
+      arrow.setAttribute('d','M ' + (end - 28) + ' ' + (y - 5) + ' L ' + (end - 18) + ' ' + y + ' L ' + (end - 28) + ' ' + (y + 5) + ' Z');
+      arrow.setAttribute('fill',color); svg.append(path,arrow);
+    });
+    track.appendChild(svg);
+    return track;
+  }
   function getRows() { return $('archive-toggle').checked ? state.archives : state.projects; }
   function renderSelect() {
     const rows = getRows(); const keys = new Map();
@@ -45,9 +73,14 @@
     $('new-button').disabled = archived || !state.user;
     $('timeline').replaceChildren();
     if (!rows.length) { $('timeline').appendChild(make('p','empty','Belum ada kegiatan dalam proyek ini.')); return; }
-    rows.forEach(row => {
+    let track;
+    rows.forEach((row,index) => {
+      if (index % 4 === 0) { track = createTrack(rows.slice(index,index + 4),index); $('timeline').appendChild(track); }
       const step = make('article','step'); const line = make('div','step-line'); line.setAttribute('aria-hidden','true');
+      const colors = palette[index % palette.length];
+      step.style.setProperty('--color',colors.line); step.style.setProperty('--tint',colors.tint); step.style.setProperty('--column',String(index % 4 + 1));
       const card = make('div','step-card');
+      card.classList.add(index % 2 === 0 ? 'step-above' : 'step-below');
       card.appendChild(make('p','step-date',dateLabel(row.start) + (row.end && row.end !== row.start ? ' – ' + dateLabel(row.end) : '')));
       card.appendChild(make('h3','step-title',row.todo));
       if (row.pic) card.appendChild(make('p','step-meta','PIC: ' + row.pic));
@@ -59,7 +92,7 @@
         const edit = make('button','','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit);
         const doneButton = make('button','done-button',row.status === 'Done' ? 'Selesai' : 'Mark As Done'); doneButton.type = 'button'; doneButton.disabled = row.status === 'Done'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton);
       }
-      card.appendChild(actions); step.append(line,card); $('timeline').appendChild(step);
+      card.appendChild(actions); step.append(line,card); track.appendChild(step);
     });
   }
   async function load() {
