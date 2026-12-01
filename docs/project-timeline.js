@@ -21,6 +21,8 @@
     {line:'#203584'}, {line:'#2559a4'}, {line:'#00769a'},
     {line:'#087e7a'}, {line:'#47802c'}
   ];
+  const timelineLevels = [68,12,25,70,60,10,40];
+  function segmentLevel(index) { return timelineLevels[index % timelineLevels.length]; }
   function createTrack(rows, offset) {
     const track = make('div','timeline-track');
     track.style.setProperty('--count', rows.length);
@@ -28,27 +30,35 @@
     track.style.setProperty('--track-width', (rows.length * 248) + 'px');
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.classList.add('timeline-path');
-    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 150');
+    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 80');
     svg.setAttribute('preserveAspectRatio','none');
     svg.setAttribute('aria-hidden','true');
-    const levels = [122,30,53,118,106,24,65];
     rows.forEach((row, index) => {
       const color = palette[(offset + index) % palette.length].line;
       const start = index * 248, end = start + 248;
-      const y1 = levels[(offset + index) % levels.length], y2 = levels[(offset + index + 1) % levels.length];
+      const y1 = segmentLevel(offset + index), y2 = segmentLevel(offset + index + 1);
       const path = document.createElementNS(svg.namespaceURI,'path');
       path.setAttribute('d','M ' + start + ' ' + y1 + ' C ' + (start + 124) + ' ' + y1 + ', ' + (start + 124) + ' ' + y2 + ', ' + end + ' ' + y2);
-      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','13'); path.setAttribute('stroke-dasharray','52 4');
+      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','13');
       svg.appendChild(path);
+      // Cut a pair of right-facing chevrons into the band, rotated with the curve.
+      const t = .72, x = start + 248 * (1.5*t - 1.5*t*t + t*t*t);
+      const y = y1 + (y2 - y1) * (3*t*t - 2*t*t*t);
+      const dx = 248 * (1.5 - 3*t + 3*t*t), dy = (y2 - y1) * (6*t - 6*t*t);
+      const direction = document.createElementNS(svg.namespaceURI,'path');
+      direction.setAttribute('d','M -8 -7 L -1 0 L -8 7 M 0 -7 L 7 0 L 0 7');
+      direction.setAttribute('transform','translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') rotate(' + (Math.atan2(dy,dx)*180/Math.PI).toFixed(2) + ')');
+      direction.setAttribute('fill','none'); direction.setAttribute('stroke','#fff'); direction.setAttribute('stroke-width','3.5'); direction.setAttribute('stroke-linecap','round'); direction.setAttribute('stroke-linejoin','round');
+      svg.appendChild(direction);
     });
     rows.forEach((row, index) => {
       const color = palette[(offset + index) % palette.length].line;
       const x = index * 248 + 124;
-      const y = (levels[(offset + index) % levels.length] + levels[(offset + index + 1) % levels.length]) / 2;
+      const y = (segmentLevel(offset + index) + segmentLevel(offset + index + 1)) / 2;
       const outer = document.createElementNS(svg.namespaceURI,'circle');
-      outer.setAttribute('cx',x); outer.setAttribute('cy',y); outer.setAttribute('r','20'); outer.setAttribute('fill','#fff');
+      outer.setAttribute('cx',x); outer.setAttribute('cy',y); outer.setAttribute('r','17'); outer.setAttribute('fill','#fff');
       const node = document.createElementNS(svg.namespaceURI,'circle');
-      node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r','14');
+      node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r','12');
       node.setAttribute('fill',row.status === 'Done' ? '#15803d' : '#fff');
       node.setAttribute('stroke',row.status === 'Done' ? '#15803d' : color); node.setAttribute('stroke-width','3');
       svg.append(outer,node);
@@ -98,6 +108,9 @@
       const step = make('article','step'); const line = make('div','step-line'); line.setAttribute('aria-hidden','true');
       const colors = palette[index % palette.length];
       step.style.setProperty('--color',colors.line); step.style.setProperty('--column',String(index + 1));
+      const y1 = segmentLevel(index), y2 = segmentLevel(index + 1);
+      const shift = index % 2 === 0 ? Math.max(0, Math.min(y1,y2) - 20) : -Math.max(0, 80 - Math.max(y1,y2) - 20);
+      step.style.setProperty('--label-shift',shift + 'px');
       const card = make('div','step-card');
       card.classList.add(index % 2 === 0 ? 'step-above' : 'step-below');
       card.appendChild(make('p','step-date',dateLabel(row.start) + (row.end && row.end !== row.start ? ' – ' + dateLabel(row.end) : '')));
