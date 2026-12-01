@@ -18,9 +18,8 @@
   }
   function make(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; }
   const palette = [
-    {line:'#9f172b',tint:'#f7e9ec'}, {line:'#a96e14',tint:'#fbf3e1'},
-    {line:'#527b29',tint:'#edf4e8'}, {line:'#256b8c',tint:'#e7f2f7'},
-    {line:'#14758b',tint:'#e5f3f5'}
+    {line:'#203584'}, {line:'#2559a4'}, {line:'#00769a'},
+    {line:'#087e7a'}, {line:'#47802c'}
   ];
   function createTrack(rows, offset) {
     const track = make('div','timeline-track');
@@ -29,19 +28,36 @@
     track.style.setProperty('--track-width', (rows.length * 248) + 'px');
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.classList.add('timeline-path');
-    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 110');
+    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 150');
     svg.setAttribute('preserveAspectRatio','none');
     svg.setAttribute('aria-hidden','true');
-    const levels = [78,24,86,36,65];
+    const levels = [122,30,53,118,106,24,65];
     rows.forEach((row, index) => {
       const color = palette[(offset + index) % palette.length].line;
-      const start = index * 248, end = start + 248, y = levels[(offset + index) % levels.length];
+      const start = index * 248, end = start + 248;
+      const y1 = levels[(offset + index) % levels.length], y2 = levels[(offset + index + 1) % levels.length];
       const path = document.createElementNS(svg.namespaceURI,'path');
-      path.setAttribute('d','M ' + start + ' ' + y + ' H ' + end + (index + 1 < rows.length ? ' V ' + levels[(offset + index + 1) % levels.length] : ''));
-      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','3'); path.setAttribute('stroke-linejoin','round');
-      const arrow = document.createElementNS(svg.namespaceURI,'path');
-      arrow.setAttribute('d','M ' + (end - 28) + ' ' + (y - 5) + ' L ' + (end - 18) + ' ' + y + ' L ' + (end - 28) + ' ' + (y + 5) + ' Z');
-      arrow.setAttribute('fill',color); svg.append(path,arrow);
+      path.setAttribute('d','M ' + start + ' ' + y1 + ' C ' + (start + 124) + ' ' + y1 + ', ' + (start + 124) + ' ' + y2 + ', ' + end + ' ' + y2);
+      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','13'); path.setAttribute('stroke-dasharray','52 4');
+      svg.appendChild(path);
+    });
+    rows.forEach((row, index) => {
+      const color = palette[(offset + index) % palette.length].line;
+      const x = index * 248 + 124;
+      const y = (levels[(offset + index) % levels.length] + levels[(offset + index + 1) % levels.length]) / 2;
+      const outer = document.createElementNS(svg.namespaceURI,'circle');
+      outer.setAttribute('cx',x); outer.setAttribute('cy',y); outer.setAttribute('r','20'); outer.setAttribute('fill','#fff');
+      const node = document.createElementNS(svg.namespaceURI,'circle');
+      node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r','14');
+      node.setAttribute('fill',row.status === 'Done' ? '#15803d' : '#fff');
+      node.setAttribute('stroke',row.status === 'Done' ? '#15803d' : color); node.setAttribute('stroke-width','3');
+      svg.append(outer,node);
+      if (row.status === 'Done') {
+        const check = document.createElementNS(svg.namespaceURI,'path');
+        check.setAttribute('d','M ' + (x - 6) + ' ' + y + ' l 4 4 l 8 -9');
+        check.setAttribute('fill','none'); check.setAttribute('stroke','#fff'); check.setAttribute('stroke-width','3'); check.setAttribute('stroke-linecap','round'); check.setAttribute('stroke-linejoin','round');
+        svg.appendChild(check);
+      }
     });
     track.appendChild(svg);
     return track;
@@ -81,7 +97,7 @@
     rows.forEach((row,index) => {
       const step = make('article','step'); const line = make('div','step-line'); line.setAttribute('aria-hidden','true');
       const colors = palette[index % palette.length];
-      step.style.setProperty('--color',colors.line); step.style.setProperty('--tint',colors.tint); step.style.setProperty('--column',String(index + 1));
+      step.style.setProperty('--color',colors.line); step.style.setProperty('--column',String(index + 1));
       const card = make('div','step-card');
       card.classList.add(index % 2 === 0 ? 'step-above' : 'step-below');
       card.appendChild(make('p','step-date',dateLabel(row.start) + (row.end && row.end !== row.start ? ' – ' + dateLabel(row.end) : '')));
@@ -89,16 +105,12 @@
       if (row.pic) card.appendChild(make('p','step-meta','PIC: ' + row.pic));
       if (row.note) card.appendChild(make('p','step-meta',row.note));
       if (row.status !== 'Done') card.appendChild(make('p','step-meta','Status: ' + (row.status === 'On Progress' ? 'In Progress' : row.status)));
-      const printStatus = make('p','print-status',row.status === 'Done' ? '✓' : (row.status === 'Cancel' ? 'Dibatalkan' : '☐ Mark As Done'));
-      if (row.status === 'Done') printStatus.classList.add('completed-check');
-      card.appendChild(printStatus);
+      if (row.status === 'Done') card.appendChild(make('span','sr-only','Selesai'));
+      else card.appendChild(make('p','print-status',row.status === 'Cancel' ? 'Dibatalkan' : '☐ Mark As Done'));
       const actions = make('div','step-actions');
       if (!archived) {
         const edit = make('button','','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit);
-        if (row.status === 'Done') { const check = make('span','completed-check','✓'); check.setAttribute('role','img'); check.setAttribute('aria-label','Selesai'); actions.appendChild(check); }
-        else if (row.status !== 'Cancel') { const doneButton = make('button','done-button','Mark As Done'); doneButton.type = 'button'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton); }
-      } else if (row.status === 'Done') {
-        const check = make('span','completed-check','✓'); check.setAttribute('role','img'); check.setAttribute('aria-label','Selesai'); actions.appendChild(check);
+        if (row.status !== 'Done' && row.status !== 'Cancel') { const doneButton = make('button','done-button','Mark As Done'); doneButton.type = 'button'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton); }
       }
       card.appendChild(actions); step.append(line,card); track.appendChild(step);
     });
