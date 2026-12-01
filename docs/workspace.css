@@ -3,11 +3,15 @@
 @media screen {
   :root {
     color-scheme:light;
-    --canvas:#fff; --fg:#18181b; --secondary-text:#71717a; --interaction:#f5f5f5;
+    --canvas:#fff; --surface:#fff; --surface-subtle:#f7f7f8;
+    --fg:#18181b; --secondary-text:#71717a; --interaction:var(--surface-subtle);
     --action:#9f172b; --action-hover:#811326; --hairline:#e4e4e7;
-    --system-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
-    --u1:4px; --u2:8px; --u3:12px; --u4:16px; --u6:24px; --u8:32px;
-    --control-radius:8px; --ease-out:cubic-bezier(.2,.7,.2,1);
+    --success:#15803d; --warning:#a16207; --danger:#b91c1c; --info:#53677e;
+    --focus-ring:#9f172b; --focus-halo:rgba(159,23,43,.18);
+    --system-font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-4:4px; --space-8:8px; --space-12:12px; --space-16:16px; --space-24:24px; --space-32:32px; --space-48:48px;
+    --u1:var(--space-4); --u2:var(--space-8); --u3:var(--space-12); --u4:var(--space-16); --u6:var(--space-24); --u8:var(--space-32);
+    --card-radius:12px; --control-radius:8px; --control-height:40px; --ease-out:cubic-bezier(.2,.7,.2,1);
     --bg:var(--canvas); --paper:var(--canvas); --paper-2:var(--interaction);
     --bg-body:var(--canvas); --bg-sidebar:var(--canvas); --cream:var(--canvas);
     --ink:var(--fg); --ink-1:var(--fg); --night:var(--fg); --text-main:var(--fg);
@@ -16,42 +20,42 @@
     --brand:var(--action); --accent:var(--action); --primary:var(--action);
     --bakerzin-ui-font:var(--system-font); --sans:var(--system-font); --serif:var(--system-font);
   }
-  html,html body {background:var(--canvas)!important;color:var(--fg);font-family:var(--system-font)!important}
-  button,input,select,textarea,.font-sans,.font-display {font-family:var(--system-font)!important}
-  h1,h2,h3,h4,.page-title,.doc-title,.news-title,.month-title {font-family:var(--system-font)!important;font-weight:600!important;letter-spacing:-.032em;line-height:1.22}
-  h1,.page-title,.doc-title {font-size:clamp(22px,2.3vw,30px)!important}
+  html,html body {background:var(--canvas);color:var(--fg);font-family:var(--system-font)}
+  button,input,select,textarea,.font-sans,.font-display {font-family:var(--system-font)}
+  h1,h2,h3,h4,.page-title,.doc-title,.news-title,.month-title {font-family:var(--system-font);font-weight:600;letter-spacing:-.032em;line-height:1.22}
+  h1,.page-title,.doc-title {font-size:clamp(22px,2.3vw,30px)}
   h2 {font-size:clamp(18px,1.7vw,24px)}
   button,a,input,textarea,select {touch-action:manipulation}
   :is(button,.btn,a[role=button]) {transition:background-color .15s,color .15s,transform .12s;box-shadow:none}
   :is(button,.btn):active:not(:disabled) {transform:scale(.985)}
-  :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible {outline:2px solid var(--action)!important;outline-offset:2px}
+  :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible {outline:2px solid var(--focus-ring)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--focus-halo)}
   :is(input:not([type]),input:is([type=text],[type=email],[type=password],[type=date],[type=time],[type=number],[type=search],[type=tel],[type=url]),select,textarea):not([readonly]) {
-    background-color:white;color:var(--fg);border:1px solid var(--hairline);border-radius:var(--control-radius);max-width:100%;
+    min-height:var(--control-height);padding-inline:var(--space-12);background-color:var(--surface);color:var(--fg);border:1px solid var(--hairline);border-radius:var(--control-radius);max-width:100%;
     box-shadow:none;transition:border-color .16s,outline-color .16s;
   }
   input:is([type=checkbox],[type=radio]),progress {accent-color:var(--action)}
   input::file-selector-button {background:var(--interaction);border:0;border-radius:8px;color:var(--fg);padding:8px 12px;font:inherit}
   input:disabled,select:disabled,button:disabled {cursor:not-allowed}
-  :is(.field,.form-grid,.modal-body) :is(select,input:not([type=checkbox],[type=radio],[type=hidden],[type=file])) {min-height:40px}
+  :is(.field,.form-grid,.modal-body) :is(select,input:not([type=checkbox],[type=radio],[type=hidden],[type=file])) {min-height:var(--control-height)}
   textarea {padding:var(--u3);line-height:1.45}
   label,.field-label {font-weight:500}
   .hint,.muted,.subtitle,.eyebrow,.page-kicker {color:var(--secondary-text)}
-  :is(.card,.card-std,.workspace-card,.admin-card,.table-card,.progress-card,.upload-progress-card,.dashboard-news,.lf-card,.task-card,.history-card,.stock-summary,.kpi,.kc,.panel,.dashboard-hero,.hero,.login-panel,.news-panel,.sidebar,.side,.head,.viewer-head,.session-loading-card,.dashboard-auth-card,.stock-history-head,.stock-history-summary,.fillin-sidebar,.config-header,.module-toolbar,.bi-topbar,.messages,.form-card,.meta-card,.pane-left,.pane-right,.transaction-panel,.monitor-summary,.storage-bar,.bi-page-shell,.app-header,.form-header,.page-titlebar,.topbar,.app,.content,.shell) {
-    background:var(--canvas)!important;color:var(--fg)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+  :is(.card,.card-std,.workspace-card,.admin-card,.table-card,.progress-card,.upload-progress-card,.dashboard-news,.lf-card,.task-card,.history-card,.stock-summary,.kpi,.kc,.panel,.session-loading-card,.dashboard-auth-card,.stock-history-head,.stock-history-summary,.form-card,.meta-card,.transaction-panel,.monitor-summary) {
+    background:var(--surface);color:var(--fg);border:1px solid var(--hairline);border-radius:var(--card-radius);box-shadow:none;
   }
-  :is(.card,.card-std,.workspace-card,.admin-card,.table-card,.panel,.kc,.kpi,.dashboard-hero,.dashboard-news,.stock-summary,.transaction-panel) {border:0!important;border-radius:0!important}
-  :is(.card,.workspace-card,.panel) > :is(.card,.workspace-card,.panel) {padding-inline:0}
-  :is(.top-brand-mark,.brand-mark,.form-mark,.top-user-avatar,.user-avatar,.save-button,.btn-primary,.primary,.send-btn) {background:var(--action)!important;color:white!important;box-shadow:none!important}
-  .btn-primary:hover,.primary:hover {background:var(--action-hover)!important}
+  :is(.sidebar,.side,.head,.viewer-head,.fillin-sidebar,.config-header,.module-toolbar,.bi-topbar,.messages,.storage-bar,.bi-page-shell,.app-header,.form-header,.page-titlebar,.topbar,.app,.content,.shell) {background:var(--canvas);color:var(--fg);box-shadow:none}
+  :is(.top-brand-mark,.brand-mark,.form-mark,.top-user-avatar,.user-avatar,.save-button,.btn-primary,.primary,.send-btn) {background:var(--action);color:white;box-shadow:none}
+  :is(.save-button,.btn-primary,.primary,.send-btn,.submit,.sync-button) {min-height:var(--control-height);border-radius:var(--control-radius)}
+  .btn-primary:hover,.primary:hover {background:var(--action-hover)}
   :is(.top-nav-button,.storage-tab,.nav-btn,.tab,.menu-item) {border-radius:8px;box-shadow:none!important}
   :is(.top-nav-button,.storage-tab,.nav-btn,.tab,.menu-item):is(.active,[aria-selected=true]),.ni.act {background:var(--interaction)!important;color:var(--action)!important;font-weight:600}
   :is(.top-nav-button,.storage-tab,.tab,.menu-item,.ni,.sbg-h):hover {background:var(--interaction)}
   :is(.mega-menu,.dropdown-menu,.ms-drop,[role=listbox],dialog,.modal-box,.modal-content) {background:white;color:var(--fg);border:1px solid var(--hairline);border-radius:10px;box-shadow:0 8px 24px #18181b12}
-  th,td {border-inline:0!important;font-variant-numeric:tabular-nums}
+  th,td,input[type=number],.numeric,.tabular-nums {font-variant-numeric:tabular-nums}
   thead th {background-color:white;color:var(--secondary-text);font-weight:600}
   tbody td {border-bottom-color:#ededee}
   .table-wrap,.tw,.table-responsive {max-width:100%;overscroll-behavior-x:contain}
-  .app-header,.app-header-inner {background:white!important}
+  .app-header,.app-header-inner {background:var(--canvas)}
   .app-header .top-user {border:0}
   .dashboard-page .main {max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,3.1vw,48px)}
   .dashboard-page .topbar {border:0;padding-block:16px;margin-bottom:8px}
@@ -68,12 +72,12 @@
   .dashboard-page .task {border:0;border-radius:0;background:white;box-shadow:none;padding-block:12px}
   .dashboard-page .news-link,.dashboard-page .news-date {color:var(--action)}
   .dashboard-page .news-dot:not(.active) {background:#d4d4d8}
-  #sb,#tb,#cnt {background:white;border-color:transparent}
+  #sb,#tb,#cnt {background:var(--canvas)}
   .kc {padding:16px 8px!important}
   .kc .kval {font:600 clamp(22px,2.3vw,32px)/1.15 var(--system-font);letter-spacing:-.04em}
   .kc .kico {display:none}
   .kc .klbl {color:var(--secondary-text);font-weight:500}
-  .chart-card,.cc,.table-box,.tc,.ph {box-shadow:none!important;border:0!important;background:white}
+  .chart-card,.cc,.table-box,.tc,.ph {background:var(--surface);border:1px solid var(--hairline);border-radius:var(--card-radius);box-shadow:none}
   #cnt .cg2 {column-gap:var(--u8);row-gap:var(--u6)}
   .sidebar :is(.sidebar-header,.menu-item,.user-profile),.stock-summary :is(span,strong),.hero-copy :is(h1,h2,p,small),
   .viewer-head,.stock-history-head,.stock-history-summary,.bi-topbar .text-white {color:var(--fg)!important}
@@ -81,7 +85,7 @@
   #navHeader :is(.text-white,.text-slate-300,.text-slate-400),.bi-topbar .text-slate-400 {color:var(--fg)!important}
   .bg-gray-50,.bg-slate-50,.bg-gray-100,.bg-slate-100,.bg-light {background-color:white!important}
   :is(section,article,main,form,div).bg-white:is(.shadow,.shadow-md,.shadow-lg,.shadow-xl) {box-shadow:none!important}
-  .kpis,.login-art,.monthhead,.db-shell,.ba-shell {background:white!important;color:var(--fg)!important;border:0!important}
+  .kpis,.login-art,.monthhead,.db-shell,.ba-shell {background:var(--canvas);color:var(--fg)}
   .kpis :is(.lbl,.val),.login-art :is(h1,h2,p),.hero :is(h1,h2,p,.counter),.stock-history-summary :is(span,strong) {color:var(--fg)!important}
   .dashboard-page .news-wrap,.dashboard-page .brand-copy strong,.news-panel .eyebrow {color:var(--fg)!important}
   .card-head,.section-title,.page-titlebar {border:0!important}
@@ -90,7 +94,7 @@
   .app-header .top-nav-button.active {font-weight:600}
   .bi-socialization .bg-slate-800,.bi-socialization .bg-slate-900 {background:white!important;color:var(--fg)!important}
   .bi-socialization :is(.bg-slate-800,.bg-slate-900) .text-white {color:var(--fg)!important}
-  .btn,.btn-top,.flt,.ms-btn,.form-control {border-radius:8px}
+  .btn,.btn-top,.flt,.ms-btn,.form-control {border-radius:var(--control-radius)}
   :is(.page.act,.page-section.active,.tab-pane.active) {animation:workspace-in .2s var(--ease-out)}
   :is(.nav-menu.open .mega-menu,.dropdown-menu.show,.ms-drop.show) {animation:workspace-in .18s var(--ease-out)}
   :is(dialog[open],.modal.show .modal-content) {animation:dialog-in .18s var(--ease-out)}

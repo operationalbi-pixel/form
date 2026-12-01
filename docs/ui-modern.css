@@ -1,10 +1,29 @@
 /* Bakerzin shared polish layer — intentionally additive to preserve existing UI behavior. */
 :root {
   color-scheme: light;
-  --bakerzin-ui-font: "Inter", "Segoe UI", Arial, sans-serif;
-  --ui-focus: rgba(159, 23, 43, .18);
-  --ui-surface: rgba(255, 255, 255, .96);
-  --ui-border: rgba(74, 52, 59, .12);
+  --bakerzin-ui-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-brand: #9f172b;
+  --ui-brand-hover: #811326;
+  --ui-surface: #fff;
+  --ui-surface-subtle: #f7f7f8;
+  --ui-text: #18181b;
+  --ui-text-muted: #71717a;
+  --ui-border: #e4e4e7;
+  --ui-success: #15803d;
+  --ui-warning: #a16207;
+  --ui-danger: #b91c1c;
+  --ui-space-4: 4px;
+  --ui-space-8: 8px;
+  --ui-space-12: 12px;
+  --ui-space-16: 16px;
+  --ui-space-24: 24px;
+  --ui-space-32: 32px;
+  --ui-space-48: 48px;
+  --ui-control-height: 40px;
+  --ui-control-radius: 8px;
+  --ui-card-radius: 12px;
+  --ui-focus: #9f172b;
+  --ui-focus-halo: rgba(159, 23, 43, .18);
   --ui-shadow-sm: 0 8px 24px rgba(54, 35, 40, .06);
   --ui-shadow-lg: 0 24px 64px rgba(54, 35, 40, .14);
 }
@@ -44,7 +63,7 @@ a,
 input,
 select,
 textarea {
-  outline: none;
+  outline-color: transparent;
 }
 
 button:focus-visible,
@@ -53,8 +72,9 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid var(--ui-focus);
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ui-focus-halo);
 }
 
 button:disabled,
@@ -71,7 +91,7 @@ textarea:disabled {
 .row-menu-button,
 .logout-icon-button,
 .top-menu-toggle {
-  min-height: 40px;
+  min-height: var(--ui-control-height);
 }
 
 .card,
@@ -79,7 +99,8 @@ textarea:disabled {
 .summary,
 .admin-card,
 .modal {
-  border-color: var(--ui-border);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-card-radius);
   box-shadow: var(--ui-shadow-sm);
 }
 
@@ -126,12 +147,12 @@ table thead th {
 input,
 select,
 textarea {
-  accent-color: #9f172b;
+  accent-color: var(--ui-brand);
 }
 
 ::selection {
   color: #fff;
-  background: #9f172b;
+  background: var(--ui-brand);
 }
 
 @media (hover:hover) {
