@@ -38,6 +38,7 @@ const server = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: () => '' }) },
   SpreadsheetApp: { openById: () => spreadsheet, flush: () => events.push('flush') },
   LockService: { getScriptLock: () => ({ waitLock: () => { events.push('lock'); onAcquire(); }, releaseLock: () => events.push('release') }) },
+  acquireStockScopeLock_: () => { events.push('lock'); onAcquire(); return { releaseLock: () => events.push('release') }; },
   clearDashboardCache_: () => events.push('invalidate'),
   dateKeyFromCell_: value => String(value).slice(0, 10),
   parseDateKey_: value => new Date(value + 'T00:00:00'),
