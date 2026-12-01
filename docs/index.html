@@ -71,6 +71,8 @@
   </style>
   <link rel="stylesheet" href="ui-modern.css?v=20261201-1">
 <style>
+    html {overflow-x:clip;overflow-y:auto}
+    body {overflow-x:clip;overflow-y:visible}
     #app.report-open .main {padding:0;width:100%;max-width:none;margin:0;background:white}
     #app.report-open .main > .topbar {display:none}
     #app.report-open #workspace {display:block;margin:0;padding:0}
@@ -228,7 +230,7 @@
         /^(?:\.\/)?internal-?dashboard(?:\.html)?\/?$/i.test(target) ||
         /^https?:\/\/operationalbi-pixel\.github\.io\/internaldashboard(?:\/(?:index\.html)?)?(?:[?#].*)?$/i.test(target);
     }
-    function taskDestination(task){if(isInternalDashboardTask(task))return {url:'./?view=internal-dashboard',attrs:'target="_self" onclick="return openInternalDashboard(event)"'};var base=(window.BAKERZIN_CONFIG&&window.BAKERZIN_CONFIG.SITE_BASE_URL)||location.href.replace(/[^/?#]+(?:[?#].*)?$/,'');if(isSocializationTask(task))return{url:base+'sosialisasi.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isMppScheduleTask(task))return{url:base+'mpp-schedule.html?v=20260913-fast-tip1&view='+encodeURIComponent(mppScheduleView(task))+'&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isSalesAnalysisTask(task))return{url:base+'sales-analysis.html?v=20260924-sheets-sso1&task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isLostFoundTask(task))return{url:base+'lost-and-found.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};if(isBeritaAcaraTarget(task.target))return{url:base+'berita-acara.html?task='+encodeURIComponent(task.id),attrs:'target="_top"'};var formPath=task.target==='StockCard'?'stock-card.html?v=20260915-stock-position-bg1':String(task.target||'').replace(/\.html?$/i,'')+'.html';return{url:task.type==='LINK'?task.target:base+formPath+(formPath.indexOf('?')>=0?'&':'?')+'task='+encodeURIComponent(task.id),attrs:task.type==='LINK'?'target="_blank" rel="noopener"':'target="_top"'}}
+    function taskDestination(task){if(isInternalDashboardTask(task))return {url:'./?view=internal-dashboard',attrs:'target="_self" onclick="return openInternalDashboard(event)"'};var base=(window.BAKERZIN_CONFIG&&window.BAKERZIN_CONFIG.SITE_BASE_URL)||location.href.replace(/[^/?#]+(?:[?#].*)?$/,'');var formAttrs='target="_top" onclick="return openWorkspaceForm(event)"';if(isSocializationTask(task))return{url:base+'sosialisasi.html?task='+encodeURIComponent(task.id),attrs:formAttrs};if(isMppScheduleTask(task))return{url:base+'mpp-schedule.html?v=20260913-fast-tip1&view='+encodeURIComponent(mppScheduleView(task))+'&task='+encodeURIComponent(task.id),attrs:formAttrs};if(isSalesAnalysisTask(task))return{url:base+'sales-analysis.html?v=20260924-sheets-sso1&task='+encodeURIComponent(task.id),attrs:formAttrs};if(isLostFoundTask(task))return{url:base+'lost-and-found.html?task='+encodeURIComponent(task.id),attrs:formAttrs};if(isBeritaAcaraTarget(task.target))return{url:base+'berita-acara.html?task='+encodeURIComponent(task.id),attrs:formAttrs};var formPath=task.target==='StockCard'?'stock-card.html?v=20260915-stock-position-bg1':String(task.target||'').replace(/\.html?$/i,'')+'.html';return{url:task.type==='LINK'?task.target:base+formPath+(formPath.indexOf('?')>=0?'&':'?')+'task='+encodeURIComponent(task.id),attrs:task.type==='LINK'?'target="_blank" rel="noopener"':formAttrs}}
     function isBeritaAcaraTarget(value){value=String(value||'');return value.indexOf('AKfycbxBCTJ4BbHWrcVqXNZmtQEjfV_AFnPy_G7J8tkz88hXGPrpX_l01BNOozI0COQenXDyxg')>=0||/^berita-acara(?:\.html)?$/i.test(value)}
     function isLostFoundTask(task){var title=String(task&&task.title||''),target=String(task&&task.target||'');return /lost\s*(?:&|and)?\s*found/i.test(title)||/\bsabar\b/i.test(title)||/^lost(?:-and)?-found(?:\.html)?$/i.test(target)||/\bsabar\b/i.test(target)}
     function isSalesAnalysisTask(task){var title=String(task&&task.title||''),target=String(task&&task.target||'');return /analisa\s+sales|sales\s+analysis/i.test(title)||/^sales-analysis(?:\.html)?$/i.test(target)||/analisa\s+sales|sales\s+analysis/i.test(target)}
@@ -251,26 +253,70 @@
       renderPage();
       return false;
     }
+    function workspaceFormUrl(value) {
+      try {
+        var url = new URL(value, location.href);
+        var folder = new URL('.', location.href).pathname;
+        var supported = ['absensibreak.html','berita-acara.html','lost-and-found.html','mpp-schedule.html','sales-analysis.html','staff-performance.html','sosialisasi.html'];
+        if (url.origin !== location.origin || url.pathname.slice(0, folder.length) !== folder || supported.indexOf(url.pathname.slice(folder.length).toLowerCase()) < 0) return null;
+        return url.pathname + url.search + url.hash;
+      } catch (error) { return null; }
+    }
+    function openWorkspaceForm(event) {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return true;
+      var url = workspaceFormUrl(event.currentTarget.href);
+      if (!url) return true;
+      history.pushState(null, '', '#form=' + encodeURIComponent(url));
+      renderPage();
+      return false;
+    }
+    function currentWorkspaceForm() {
+      if (location.hash.indexOf('#form=') !== 0) return null;
+      try { return workspaceFormUrl(decodeURIComponent(location.hash.slice(6))); } catch (error) { return null; }
+    }
     window.addEventListener('hashchange',function(){
       if (!BAKERZIN_STATE.user) return;
-      if (location.hash === '#internal-dashboard') renderPage();
-      else if (BAKERZIN_STATE.page === 'internal-dashboard') navigate('dashboard');
+      if (location.hash === '#internal-dashboard' || currentWorkspaceForm()) renderPage();
+      else if (BAKERZIN_STATE.page === 'internal-dashboard' || document.querySelector('.report-frame')) navigate('dashboard');
     });
-    function navigate(page){if(location.hash === '#internal-dashboard') history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
+    function navigate(page){if(location.hash === '#internal-dashboard' || location.hash.indexOf('#form=') === 0) history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
     function renderPage(){
       var reportOpen = location.hash === '#internal-dashboard';
-      bakerzinById('app').classList.toggle('report-open',reportOpen);
+      var formUrl = currentWorkspaceForm();
+      bakerzinById('app').classList.toggle('report-open',reportOpen || !!formUrl);
+      if (formUrl) {
+        closeTopMenus(true);
+        var formWorkspace = bakerzinById('workspace');
+        var formFrame = formWorkspace.querySelector('.report-frame');
+        if (!formFrame || formFrame.dataset.formUrl !== formUrl) {
+          formFrame = document.createElement('iframe');
+          formFrame.className = 'report-frame';
+          formFrame.title = 'Form Bakerzin';
+          formFrame.allow = 'camera; microphone';
+          formFrame.dataset.formUrl = formUrl;
+          formFrame.addEventListener('load', function () {
+            try {
+              var child = formFrame.contentWindow.location;
+              if (child.origin === location.origin && /\/index\.html$/i.test(child.pathname)) window.location.assign(child.href);
+            } catch (error) { /* A cross-origin destination stays in the frame. */ }
+          });
+          formFrame.src = formUrl;
+          formWorkspace.replaceChildren(formFrame);
+        }
+        return;
+      }
       if (!reportOpen && BAKERZIN_STATE.page==='internal-dashboard') BAKERZIN_STATE.page='dashboard';
       if (reportOpen) {
         BAKERZIN_STATE.page='internal-dashboard';
         closeTopMenus(true);
         syncTopNavigation();
         var workspace=bakerzinById('workspace');
-        if (!workspace.querySelector('.report-frame')) {
+        if (!workspace.querySelector('.report-frame[data-report-frame]')) {
           var frame=document.createElement('iframe');
           frame.className='report-frame';
           frame.title='Internal Dashboard Bakerzin';
-          frame.src='./internal-dashboard.html?v=report-launcher-1';
+          frame.dataset.reportFrame='true';
+          frame.src='./internal-dashboard.html?v=report-launcher-2';
           workspace.replaceChildren(frame);
         }
         return;
