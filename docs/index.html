@@ -270,7 +270,7 @@
           var frame=document.createElement('iframe');
           frame.className='report-frame';
           frame.title='Internal Dashboard Bakerzin';
-          frame.src='./internal-dashboard.html?v=form-white-2';
+          frame.src='./internal-dashboard.html?v=report-launcher-1';
           workspace.replaceChildren(frame);
         }
         return;
@@ -284,11 +284,8 @@
       var list=freq?BAKERZIN_STATE.tasks.filter(function(t){return t.frequency===freq&&!t.pageId}):BAKERZIN_STATE.tasks;
       var dashboard='';
       if(BAKERZIN_STATE.page==='dashboard'){
-        var total=BAKERZIN_STATE.tasks.length;
-        var completed=BAKERZIN_STATE.tasks.filter(isDone).length;
-        var overall=total?Math.round(completed/total*100):0;
         var displayName=BAKERZIN_STATE.user?BAKERZIN_STATE.user.name:'Rekan Bakerzin';
-        dashboard='<section class="dashboard-hero"><div class="hero-copy"><small> </small><h2>Selamat datang, '+esc(displayName)+'.</h2><p> </p></div><div class="hero-progress"><div class="progress-ring" style="--progress:'+overall+'%"><strong>'+overall+'%</strong></div><span>Progress keseluruhan periode aktif</span></div></section>'+renderDashboardNews();
+        dashboard='<section class="dashboard-hero"><div class="hero-copy"><small> </small><h2>Selamat datang, '+esc(displayName)+'.</h2><p> </p></div></section>'+renderDashboardNews();
       }
       bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard:taskCard(list,freq||'ALL');
     }
