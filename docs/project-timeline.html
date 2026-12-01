@@ -6,18 +6,19 @@
   <title>Project Timeline · Bakerzin</title>
   <script src="workspace-entry.js?v=1"></script>
   <script src="config.js"></script>
-  <script src="api-client.js?v=20261001-sopi12"></script>
+  <script>try { window.BAKERZIN_SUPPRESS_FLOATING_WIDGETS = window.parent !== window && window.parent.location.origin === location.origin && window.parent.location.hash.indexOf('#form=') === 0; } catch (error) { /* The standalone widget remains available when the parent cannot be inspected. */ }</script>
+  <script src="api-client.js?v=timeline-widgets-1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
-  <link rel="stylesheet" href="project-timeline.css?v=2">
+  <link rel="stylesheet" href="project-timeline.css?v=3">
 </head>
 <body>
   <main class="timeline-app">
     <div class="toolbar no-print">
       <div><p class="eyebrow">BAKERZIN · PROJECT MANAGEMENT</p><h1>Project Timeline</h1><p class="subheading">Lihat kegiatan dan perkembangan proyek dalam satu alur.</p></div>
-      <div class="toolbar-actions"><button type="button" class="button secondary" id="print-button">Cetak / PDF</button><button type="button" class="button primary" id="new-button" disabled>+ Tambah kegiatan</button></div>
+      <div class="toolbar-actions"><button type="button" class="button secondary" id="print-button">Cetak / PDF</button><button type="button" class="button secondary" id="new-project-button" disabled>+ Tambah proyek</button><button type="button" class="button primary" id="new-button" disabled>+ Tambah kegiatan</button></div>
     </div>
     <div id="message" role="status" class="notice no-print" hidden></div>
     <div class="filters no-print"><label for="project-select">Pilih proyek</label><select id="project-select" disabled><option>Memuat proyek…</option></select><label class="archive-filter"><input type="checkbox" id="archive-toggle"> Lihat arsip</label></div>
@@ -28,13 +29,13 @@
   </main>
   <dialog id="activity-dialog" class="activity-dialog">
     <form id="activity-form"><div class="dialog-head"><h2 id="dialog-title">Tambah kegiatan</h2><button type="button" class="close-button" id="close-dialog" aria-label="Tutup">×</button></div>
-      <input type="hidden" name="id"><label>Nama proyek<input name="name" required maxlength="200"></label><label id="outlet-field">Outlet<input name="outlet" maxlength="100"></label>
+      <p id="dialog-help" class="subheading" hidden>Proyek baru disimpan bersama kegiatan pertamanya.</p><input type="hidden" name="id"><label>Nama proyek<input name="name" required maxlength="200"></label><label id="outlet-field">Outlet<input name="outlet" maxlength="100"></label>
       <div class="field-row"><label>Tanggal mulai<input type="date" name="start" required></label><label>Tanggal selesai<input type="date" name="end" required></label></div>
       <label>Kegiatan<textarea name="todo" required maxlength="1000" rows="3"></textarea></label><label>PIC<input name="pic" maxlength="200"></label><label>Catatan<textarea name="note" maxlength="2000" rows="2"></textarea></label>
       <label>Status<select name="status"><option value="Pending">Pending</option><option value="On Progress">In Progress</option><option value="Done">Done</option><option value="Cancel">Cancel</option></select></label>
       <p id="form-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
     </form>
   </dialog>
-  <script src="project-timeline.js?v=2"></script>
+  <script src="project-timeline.js?v=3"></script>
 </body>
 </html>

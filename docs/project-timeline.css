@@ -39,3 +39,27 @@
   .timeline-track .step-card::before{width:108px;height:108px}
   .timeline-track .step-date{font-size:13px}.timeline-track .step-title{font-size:11px}.timeline-track .step-meta{font-size:9px}
 }
+
+/* Keep one continuous path on screen, including narrow viewports. */
+.print-tracks{display:none}
+.completed-check{display:inline-flex;align-items:center;justify-content:center;color:#15803d;font-size:24px;font-weight:700;line-height:1}
+.print-status.completed-check{display:none}
+@media screen {
+  .timeline-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:32px 0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .timeline-track.screen-track{display:grid;width:var(--track-width);min-width:var(--track-width);grid-template-columns:repeat(var(--count),248px);grid-template-rows:minmax(190px,auto) 110px minmax(190px,auto);margin:0}
+  .timeline-track.screen-track .timeline-path{display:block;grid-column:1 / -1;grid-row:2;width:100%;height:110px}
+  .timeline-track.screen-track .step{display:contents}
+  .timeline-track.screen-track .step-line,.timeline-track.screen-track .step:nth-child(even) .step-line{display:none}
+  .timeline-track.screen-track .step-card,.timeline-track.screen-track .step:nth-child(even) .step-card{grid-column:var(--column);min-height:0;margin:0;padding:24px 20px;text-align:center}
+  .timeline-track.screen-track .step:nth-child(n) .step-above{grid-row:1;align-self:end}
+  .timeline-track.screen-track .step:nth-child(n) .step-below{grid-row:3;align-self:start}
+  .timeline-track.screen-track .step-card::before{left:50%;width:168px;height:168px}
+  .timeline-track.screen-track .step-actions{justify-content:center}
+}
+@media print {
+  .timeline-track.screen-track{display:none}
+  .print-tracks{display:block}
+  .print-tracks .timeline-track{display:grid;width:100%;min-width:0;grid-template-columns:repeat(var(--count),minmax(0,1fr));grid-template-rows:minmax(115px,auto) 70px minmax(115px,auto);break-inside:avoid}
+  .print-tracks .timeline-path{display:block}
+  .print-status.completed-check{display:block;color:#15803d;font-size:20px}
+}
