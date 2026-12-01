@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Project Timeline · Bakerzin</title>
+  <script src="workspace-entry.js?v=1"></script>
+  <script src="config.js"></script>
+  <script src="api-client.js?v=20261001-sopi12"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
+  <link rel="stylesheet" href="project-timeline.css?v=1">
+</head>
+<body>
+  <main class="timeline-app">
+    <div class="toolbar no-print">
+      <div><p class="eyebrow">BAKERZIN · PROJECT MANAGEMENT</p><h1>Project Timeline</h1><p class="subheading">Lihat kegiatan dan perkembangan proyek dalam satu alur.</p></div>
+      <div class="toolbar-actions"><button type="button" class="button secondary" id="print-button">Cetak / PDF</button><button type="button" class="button primary" id="new-button" disabled>+ Tambah kegiatan</button></div>
+    </div>
+    <div id="message" role="status" class="notice no-print" hidden></div>
+    <div class="filters no-print"><label for="project-select">Pilih proyek</label><select id="project-select" disabled><option>Memuat proyek…</option></select><label class="archive-filter"><input type="checkbox" id="archive-toggle"> Lihat arsip</label></div>
+    <section class="timeline-sheet" aria-labelledby="project-title">
+      <div class="sheet-head"><div><p class="eyebrow">PROJECT TIMELINE</p><h2 id="project-title">Pilih proyek</h2><p id="project-outlet" class="subheading"></p></div><div class="progress-block"><div id="progress-ring" class="progress-ring" role="img" aria-label="Progress 0 persen"><span id="progress-value">0%</span></div><p id="progress-label">0 dari 0 selesai</p></div></div>
+      <div class="timeline-scroll"><div id="timeline" class="timeline-steps"><p class="empty">Memuat kegiatan…</p></div></div>
+    </section>
+  </main>
+  <dialog id="activity-dialog" class="activity-dialog">
+    <form id="activity-form"><div class="dialog-head"><h2 id="dialog-title">Tambah kegiatan</h2><button type="button" class="close-button" id="close-dialog" aria-label="Tutup">×</button></div>
+      <input type="hidden" name="id"><label>Nama proyek<input name="name" required maxlength="200"></label><label id="outlet-field">Outlet<input name="outlet" maxlength="100"></label>
+      <div class="field-row"><label>Tanggal mulai<input type="date" name="start" required></label><label>Tanggal selesai<input type="date" name="end" required></label></div>
+      <label>Kegiatan<textarea name="todo" required maxlength="1000" rows="3"></textarea></label><label>PIC<input name="pic" maxlength="200"></label><label>Catatan<textarea name="note" maxlength="2000" rows="2"></textarea></label>
+      <label>Status<select name="status"><option value="Pending">Pending</option><option value="On Progress">In Progress</option><option value="Done">Done</option><option value="Cancel">Cancel</option></select></label>
+      <p id="form-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
+    </form>
+  </dialog>
+  <script src="project-timeline.js?v=1"></script>
+</body>
+</html>

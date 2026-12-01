@@ -114,6 +114,8 @@ function apiActions_() {
     notifyBeritaAcaraEvent: notifyBeritaAcaraEvent,
     logout: logout,
     getAppData: getAppData,
+    projectTimelineBootstrap: projectTimelineBootstrap,
+    projectTimelineSave: projectTimelineSave,
     mobileNotifications: getMobileNotifications,
     registerPushToken: registerMobilePushToken,
     chatSetup: setupChatDatabase,
@@ -584,6 +586,89 @@ function getAppData(token, requestedOutlet) {
       news: readNews_(false),
       appUrl: ScriptApp.getService().getUrl()
     };
+  });
+}
+
+// Project Timeline uses its existing spreadsheet and its own outlet/ALL access list.
+function projectTimelineContext_(token) {
+  const session = requireSession_(token);
+  const employee = findEmployee_(session.nik);
+  assertEmployeeActive_(employee);
+  const id = PropertiesService.getScriptProperties().getProperty('PROJECT_TIMELINE_SPREADSHEET_ID') || '1iq3Z8wd4JEdR-0AMTI20AD1p4DFnkToog0iyVQSkfVs';
+  const spreadsheet = SpreadsheetApp.openById(id);
+  const users = spreadsheet.getSheetByName('Data Base');
+  if (!users) throw new Error('Daftar akses Project Timeline tidak tersedia.');
+  const rows = users.getDataRange().getValues().slice(1);
+  const matches = rows.filter(function (row) { return normalizeNik_(row[0]) === normalizeNik_(session.nik); });
+  if (matches.length !== 1) throw new Error('Akses Project Timeline tidak ditemukan atau NIK terdaftar lebih dari satu kali.');
+  const outlet = String(matches[0][2] || '').trim();
+  const all = String(matches[0][4] || '').trim().toUpperCase() === 'ALL';
+  if (!outlet && !all) throw new Error('Outlet akses Project Timeline belum diatur.');
+  return { spreadsheet: spreadsheet, outlet: outlet, all: all, name: employee.name };
+}
+
+function projectTimelineCanAccess_(context, outlet) {
+  return context.all || String(outlet || '').trim().toUpperCase() === context.outlet.toUpperCase();
+}
+
+function projectTimelineDate_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]' && !isNaN(value.getTime())) return Utilities.formatDate(value, 'Asia/Jakarta', 'yyyy-MM-dd');
+  const match = String(value || '').match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
+function projectTimelineRows_(context, name) {
+  const sheet = context.spreadsheet.getSheetByName(name);
+  if (!sheet && name === 'Archives') return [];
+  if (!sheet) throw new Error('Sheet ' + name + ' Project Timeline tidak tersedia.');
+  return sheet.getDataRange().getValues().slice(1).filter(function (row) {
+    return String(row[0] || '').trim() && projectTimelineCanAccess_(context, row[2]);
+  }).map(function (row) {
+    return { id:String(row[0]), name:String(row[1] || ''), outlet:String(row[2] || ''), start:projectTimelineDate_(row[3]), end:projectTimelineDate_(row[4]), todo:String(row[5] || ''), pic:String(row[6] || ''), status:String(row[7] || 'Pending'), note:String(row[8] || ''), archiveStatus:String(row[10] || ''), archiveNote:String(row[11] || '') };
+  });
+}
+
+function projectTimelineBootstrap(token) {
+  return safe_(function () {
+    const context = projectTimelineContext_(token);
+    return { user:{ name:context.name, outlet:context.outlet, all:context.all }, projects:projectTimelineRows_(context, 'Projects'), archives:projectTimelineRows_(context, 'Archives') };
+  });
+}
+
+function projectTimelineSave(token, form) {
+  return safe_(function () {
+    const context = projectTimelineContext_(token);
+    form = form || {};
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      const sheet = context.spreadsheet.getSheetByName('Projects');
+      if (!sheet) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
+      const rows = sheet.getDataRange().getValues();
+      const id = String(form.id || '').trim();
+      const found = [];
+      if (id) rows.forEach(function (row, index) { if (index && String(row[0]) === id) found.push(index); });
+      if (id && found.length !== 1) throw new Error('Kegiatan tidak ditemukan atau ID tidak unik.');
+      const old = id ? rows[found[0]] : null;
+      if (old && !projectTimelineCanAccess_(context, old[2])) throw new Error('Anda tidak berhak mengubah kegiatan ini.');
+      if (form.markDone === true) {
+        if (!old) throw new Error('Kegiatan tidak ditemukan.');
+        sheet.getRange(found[0] + 1, 8).setValue('Done');
+        SpreadsheetApp.flush();
+        return { id:id };
+      }
+      const text = function (value, max) { const result = String(value || '').trim().slice(0,max); if (/^[=+\-@]/.test(result)) throw new Error('Teks tidak boleh dimulai dengan karakter rumus spreadsheet.'); return result; };
+      const name = text(form.name, 200), todo = text(form.todo, 1000), pic = text(form.pic, 200), note = text(form.note, 2000);
+      const outlet = old ? String(old[2]) : (context.all ? text(form.outlet, 100) : context.outlet);
+      const start = String(form.start || ''), end = String(form.end || start), status = String(form.status || 'Pending');
+      const validDate = function (value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(value + 'T00:00:00Z'); return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
+      if (!name || !todo || !outlet || !validDate(start) || !validDate(end) || end < start) throw new Error('Nama proyek, outlet, kegiatan, dan tanggal yang valid wajib diisi.');
+      if (!projectTimelineCanAccess_(context, outlet) || ['Pending','On Progress','Done','Cancel'].indexOf(status) < 0) throw new Error('Outlet atau status tidak diizinkan.');
+      const row = [id || 'PRJ-' + Utilities.getUuid(), name, outlet, new Date(start + 'T12:00:00+07:00'), new Date(end + 'T12:00:00+07:00'), todo, pic, status, note, new Date(), '', ''];
+      if (old) sheet.getRange(found[0] + 1, 1, 1, 12).setValues([row]); else sheet.appendRow(row);
+      SpreadsheetApp.flush();
+      return { id:row[0] };
+    } finally { lock.releaseLock(); }
   });
 }
 

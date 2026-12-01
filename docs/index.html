@@ -215,6 +215,7 @@
         var rows=items.length?items.map(megaTaskRow).join(''):'<div class="mega-empty">Belum ada pekerjaan untuk periode ini.</div>';
         html+='<div class="nav-menu" data-frequency="'+frequency+'"><button class="top-nav-button" data-page="'+frequency+'" type="button" aria-haspopup="true" aria-expanded="false"><span>'+labelFreq(frequency)+'</span><span class="top-nav-count">'+items.length+'</span><span class="top-chevron" aria-hidden="true">⌄</span></button><div class="mega-menu" role="menu" aria-label="Menu '+labelFreq(frequency)+'"><div class="mega-menu-head"><strong>'+labelFreq(frequency)+'</strong><button class="mega-view-all" type="button" data-view-page="'+frequency+'">Lihat semua</button></div><div class="mega-task-grid">'+rows+'</div></div></div>';
       });
+      html+='<button class="top-nav-button" data-page="project-timeline" type="button">Project Timeline</button>';
       var pages=BAKERZIN_STATE.pages||[];
       pages.forEach(function(page){var items=BAKERZIN_STATE.tasks.filter(function(task){return task.pageId===page.id}),rows=items.length?items.map(megaTaskRow).join(''):'<div class="mega-empty">Belum ada Menu, Link, atau Form pada halaman ini.</div>';html+='<div class="nav-menu" data-custom-page="'+escAttr(page.id)+'"><button class="top-nav-button" data-page="PAGE:'+escAttr(page.id)+'" type="button" aria-haspopup="true" aria-expanded="false"><span>'+esc(page.title)+'</span><span class="top-nav-count">'+items.length+'</span><span class="top-chevron" aria-hidden="true">⌄</span></button><div class="mega-menu" role="menu" aria-label="'+escAttr(page.title)+'"><div class="mega-menu-head"><strong>'+esc(page.title)+'</strong><button class="mega-view-all" type="button" data-view-page="PAGE:'+escAttr(page.id)+'">Lihat semua</button></div><div class="mega-task-grid">'+rows+'</div></div></div>'});
       if(BAKERZIN_STATE.user&&BAKERZIN_STATE.user.isAdmin)html+='<button class="top-nav-button" data-page="admin" type="button">Admin</button>';
@@ -257,7 +258,7 @@
       try {
         var url = new URL(value, location.href);
         var folder = new URL('.', location.href).pathname;
-        var supported = ['absensibreak.html','berita-acara.html','lost-and-found.html','mpp-schedule.html','sales-analysis.html','staff-performance.html','sosialisasi.html'];
+        var supported = ['absensibreak.html','berita-acara.html','lost-and-found.html','mpp-schedule.html','project-timeline.html','sales-analysis.html','staff-performance.html','sosialisasi.html'];
         if (url.origin !== location.origin || url.pathname.slice(0, folder.length) !== folder || supported.indexOf(url.pathname.slice(folder.length).toLowerCase()) < 0) return null;
         return url.pathname + url.search + url.hash;
       } catch (error) { return null; }
@@ -279,12 +280,13 @@
       if (location.hash === '#internal-dashboard' || currentWorkspaceForm()) renderPage();
       else if (BAKERZIN_STATE.page === 'internal-dashboard' || document.querySelector('.report-frame')) navigate('dashboard');
     });
-    function navigate(page){if(location.hash === '#internal-dashboard' || location.hash.indexOf('#form=') === 0) history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
+    function navigate(page){if(page==='project-timeline'){BAKERZIN_STATE.page=page;history.pushState(null,'','#form='+encodeURIComponent(new URL('project-timeline.html',location.href).pathname));syncTopNavigation();closeTopMenus(true);renderPage();return}if(location.hash === '#internal-dashboard' || location.hash.indexOf('#form=') === 0) history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
     function renderPage(){
       var reportOpen = location.hash === '#internal-dashboard';
       var formUrl = currentWorkspaceForm();
       bakerzinById('app').classList.toggle('report-open',reportOpen || !!formUrl);
       if (formUrl) {
+        if (/\/project-timeline\.html(?:[?#]|$)/i.test(formUrl)) { BAKERZIN_STATE.page='project-timeline'; syncTopNavigation(); }
         closeTopMenus(true);
         var formWorkspace = bakerzinById('workspace');
         var formFrame = formWorkspace.querySelector('.report-frame');
@@ -305,6 +307,7 @@
         }
         return;
       }
+      if (BAKERZIN_STATE.page==='project-timeline') BAKERZIN_STATE.page='dashboard';
       if (!reportOpen && BAKERZIN_STATE.page==='internal-dashboard') BAKERZIN_STATE.page='dashboard';
       if (reportOpen) {
         BAKERZIN_STATE.page='internal-dashboard';
