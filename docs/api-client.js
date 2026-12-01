@@ -293,6 +293,7 @@
   }
 
   function installFloatingWidgets() {
+    if (global.BAKERZIN_SUPPRESS_FLOATING_WIDGETS === true) return;
     installChatWidget();
     installSopiWidget();
   }

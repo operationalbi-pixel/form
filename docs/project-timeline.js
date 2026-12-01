@@ -18,29 +18,46 @@
   }
   function make(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; }
   const palette = [
-    {line:'#9f172b',tint:'#f7e9ec'}, {line:'#a96e14',tint:'#fbf3e1'},
-    {line:'#527b29',tint:'#edf4e8'}, {line:'#256b8c',tint:'#e7f2f7'},
-    {line:'#14758b',tint:'#e5f3f5'}
+    {line:'#203584'}, {line:'#2559a4'}, {line:'#00769a'},
+    {line:'#087e7a'}, {line:'#47802c'}
   ];
   function createTrack(rows, offset) {
     const track = make('div','timeline-track');
     track.style.setProperty('--count', rows.length);
     track.style.setProperty('--track-min', (rows.length * 220) + 'px');
+    track.style.setProperty('--track-width', (rows.length * 248) + 'px');
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.classList.add('timeline-path');
-    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 110');
+    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 150');
     svg.setAttribute('preserveAspectRatio','none');
     svg.setAttribute('aria-hidden','true');
-    const levels = [78,24,86,36];
+    const levels = [122,30,53,118,106,24,65];
     rows.forEach((row, index) => {
       const color = palette[(offset + index) % palette.length].line;
-      const start = index * 248, end = start + 248, y = levels[index];
+      const start = index * 248, end = start + 248;
+      const y1 = levels[(offset + index) % levels.length], y2 = levels[(offset + index + 1) % levels.length];
       const path = document.createElementNS(svg.namespaceURI,'path');
-      path.setAttribute('d','M ' + start + ' ' + y + ' H ' + end + (index + 1 < rows.length ? ' V ' + levels[index + 1] : ''));
-      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','3'); path.setAttribute('stroke-linejoin','round');
-      const arrow = document.createElementNS(svg.namespaceURI,'path');
-      arrow.setAttribute('d','M ' + (end - 28) + ' ' + (y - 5) + ' L ' + (end - 18) + ' ' + y + ' L ' + (end - 28) + ' ' + (y + 5) + ' Z');
-      arrow.setAttribute('fill',color); svg.append(path,arrow);
+      path.setAttribute('d','M ' + start + ' ' + y1 + ' C ' + (start + 124) + ' ' + y1 + ', ' + (start + 124) + ' ' + y2 + ', ' + end + ' ' + y2);
+      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','13'); path.setAttribute('stroke-dasharray','52 4');
+      svg.appendChild(path);
+    });
+    rows.forEach((row, index) => {
+      const color = palette[(offset + index) % palette.length].line;
+      const x = index * 248 + 124;
+      const y = (levels[(offset + index) % levels.length] + levels[(offset + index + 1) % levels.length]) / 2;
+      const outer = document.createElementNS(svg.namespaceURI,'circle');
+      outer.setAttribute('cx',x); outer.setAttribute('cy',y); outer.setAttribute('r','20'); outer.setAttribute('fill','#fff');
+      const node = document.createElementNS(svg.namespaceURI,'circle');
+      node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r','14');
+      node.setAttribute('fill',row.status === 'Done' ? '#15803d' : '#fff');
+      node.setAttribute('stroke',row.status === 'Done' ? '#15803d' : color); node.setAttribute('stroke-width','3');
+      svg.append(outer,node);
+      if (row.status === 'Done') {
+        const check = document.createElementNS(svg.namespaceURI,'path');
+        check.setAttribute('d','M ' + (x - 6) + ' ' + y + ' l 4 4 l 8 -9');
+        check.setAttribute('fill','none'); check.setAttribute('stroke','#fff'); check.setAttribute('stroke-width','3'); check.setAttribute('stroke-linecap','round'); check.setAttribute('stroke-linejoin','round');
+        svg.appendChild(check);
+      }
     });
     track.appendChild(svg);
     return track;
@@ -71,41 +88,55 @@
     $('progress-ring').style.setProperty('--progress', percentage + '%');
     $('progress-ring').setAttribute('aria-label', 'Progress ' + percentage + ' persen, ' + done + ' dari ' + rows.length + ' kegiatan selesai');
     $('new-button').disabled = archived || !state.user;
+    $('new-project-button').disabled = !state.user;
     $('timeline').replaceChildren();
     if (!rows.length) { $('timeline').appendChild(make('p','empty','Belum ada kegiatan dalam proyek ini.')); return; }
-    let track;
+    const track = createTrack(rows,0);
+    track.classList.add('screen-track');
+    $('timeline').appendChild(track);
     rows.forEach((row,index) => {
-      if (index % 4 === 0) { track = createTrack(rows.slice(index,index + 4),index); $('timeline').appendChild(track); }
       const step = make('article','step'); const line = make('div','step-line'); line.setAttribute('aria-hidden','true');
       const colors = palette[index % palette.length];
-      step.style.setProperty('--color',colors.line); step.style.setProperty('--tint',colors.tint); step.style.setProperty('--column',String(index % 4 + 1));
+      step.style.setProperty('--color',colors.line); step.style.setProperty('--column',String(index + 1));
       const card = make('div','step-card');
       card.classList.add(index % 2 === 0 ? 'step-above' : 'step-below');
       card.appendChild(make('p','step-date',dateLabel(row.start) + (row.end && row.end !== row.start ? ' – ' + dateLabel(row.end) : '')));
       card.appendChild(make('h3','step-title',row.todo));
       if (row.pic) card.appendChild(make('p','step-meta','PIC: ' + row.pic));
       if (row.note) card.appendChild(make('p','step-meta',row.note));
-      card.appendChild(make('p','step-meta','Status: ' + (row.status === 'On Progress' ? 'In Progress' : row.status)));
-      card.appendChild(make('p','print-status',(row.status === 'Done' ? '☑' : '☐') + ' Mark As Done'));
+      if (row.status !== 'Done') card.appendChild(make('p','step-meta','Status: ' + (row.status === 'On Progress' ? 'In Progress' : row.status)));
+      if (row.status === 'Done') card.appendChild(make('span','sr-only','Selesai'));
+      else card.appendChild(make('p','print-status',row.status === 'Cancel' ? 'Dibatalkan' : '☐ Mark As Done'));
       const actions = make('div','step-actions');
       if (!archived) {
         const edit = make('button','','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit);
-        const doneButton = make('button','done-button',row.status === 'Done' ? 'Selesai' : 'Mark As Done'); doneButton.type = 'button'; doneButton.disabled = row.status === 'Done'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton);
+        if (row.status !== 'Done' && row.status !== 'Cancel') { const doneButton = make('button','done-button','Mark As Done'); doneButton.type = 'button'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton); }
       }
       card.appendChild(actions); step.append(line,card); track.appendChild(step);
     });
+    const printTracks = make('div','print-tracks'); printTracks.setAttribute('aria-hidden','true');
+    const steps = track.querySelectorAll('.step');
+    for (let offset = 0; offset < rows.length; offset += 4) {
+      const printTrack = createTrack(rows.slice(offset,offset + 4),offset);
+      for (let index = offset; index < Math.min(offset + 4,rows.length); index++) {
+        const clone = steps[index].cloneNode(true); clone.style.setProperty('--column',String(index - offset + 1)); printTrack.appendChild(clone);
+      }
+      printTracks.appendChild(printTrack);
+    }
+    $('timeline').appendChild(printTracks);
   }
   async function load() {
     const data = await call('projectTimelineBootstrap');
     state.user = data.user; state.projects = data.projects || []; state.archives = data.archives || []; render();
   }
-  function openDialog(row) {
+  function openDialog(row, newProject) {
     form.reset(); $('form-error').hidden = true;
     const first = selectedRows()[0];
-    const values = row || { name:first && first.name || '', outlet:first && first.outlet || state.user.outlet || '', status:'Pending' };
+    const values = row || { name:newProject ? '' : (first && first.name || ''), outlet:newProject ? (state.user.outlet || '') : (first && first.outlet || state.user.outlet || ''), status:'Pending' };
     ['id','name','outlet','start','end','todo','pic','note','status'].forEach(name => { form.elements[name].value = values[name] || (name === 'status' ? 'Pending' : ''); });
     $('outlet-field').hidden = !state.user.all;
-    $('dialog-title').textContent = row ? 'Edit kegiatan' : 'Tambah kegiatan';
+    $('dialog-title').textContent = row ? 'Edit kegiatan' : (newProject ? 'Tambah proyek' : 'Tambah kegiatan');
+    $('dialog-help').hidden = !newProject;
     $('activity-dialog').showModal();
   }
   async function markDone(row, button) {
@@ -116,6 +147,7 @@
   $('project-select').addEventListener('change',event => { state.selected = event.target.value; render(); });
   $('archive-toggle').addEventListener('change',() => { state.selected = ''; render(); });
   $('new-button').addEventListener('click',() => openDialog(null));
+  $('new-project-button').addEventListener('click',() => openDialog(null,true));
   $('print-button').addEventListener('click',() => window.print());
   $('close-dialog').addEventListener('click',() => $('activity-dialog').close());
   $('cancel-dialog').addEventListener('click',() => $('activity-dialog').close());
@@ -126,7 +158,7 @@
     if (!data.end) data.end = data.start;
     state.busy = true; const button = form.querySelector('[type=submit]'); button.disabled = true; $('form-error').hidden = true;
     try {
-      await call('projectTimelineSave',[data]); state.selected = JSON.stringify([data.name,data.outlet]); $('activity-dialog').close();
+      await call('projectTimelineSave',[data]); state.selected = JSON.stringify([data.name,data.outlet]); $('archive-toggle').checked = false; $('activity-dialog').close();
       try { await load(); message('Kegiatan berhasil disimpan.'); }
       catch (error) { message('Kegiatan tersimpan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
     } catch (error) { $('form-error').textContent = error.message; $('form-error').hidden = false; }
