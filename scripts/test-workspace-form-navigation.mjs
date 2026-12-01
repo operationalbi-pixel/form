@@ -19,6 +19,7 @@ assert.equal(context.openWorkspaceForm({ ...event, ctrlKey:true }), true);
 assert.equal(context.workspaceFormUrl('https://other.test/form/sales-analysis.html'), null);
 assert.equal(context.workspaceFormUrl('https://example.test/other/sales-analysis.html'), null);
 assert.equal(context.workspaceFormUrl('https://example.test/form/stock-card.html'), null);
+assert.equal(context.workspaceFormUrl('https://example.test/form/project-timeline.html'), '/form/project-timeline.html');
 location.hash = '#form=%';
 assert.equal(context.currentWorkspaceForm(), null);
 const entry = await readFile('docs/workspace-entry.js', 'utf8');
