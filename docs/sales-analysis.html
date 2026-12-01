@@ -480,8 +480,14 @@
 </style>
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
 <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
+<style media="screen">
+  body.sales-analysis-page .kpis .kpi {border:0;border-radius:0;box-shadow:none}
+  body.sales-analysis-page .kpis .kpi + .kpi {border-left:1px solid #e4e4e7}
+  body.sales-analysis-page .kpis .kpi.accent :is(.lbl,.val) {color:#fff!important}
+  @media(max-width:768px){body.sales-analysis-page .kpis .kpi:nth-child(3){border-left:0;border-top:1px solid #e4e4e7}}
+</style>
 </head>
-<body>
+<body class="sales-analysis-page">
 <div id="analysisBoot"><div class="analysis-boot-card"><div class="analysis-boot-spin"></div><h2>Membuka Analisa Sales</h2><p>Memakai sesi BI-Space dan memuat database Google Sheets outlet Anda...</p></div></div>
 
 <!-- ===== APP ===== -->

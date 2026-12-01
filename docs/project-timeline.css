@@ -72,11 +72,14 @@
 .timeline-track .step-actions .done-button{border:0;background:transparent;color:var(--color);text-decoration:underline;text-underline-offset:3px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media screen {
-  .timeline-track.screen-track{grid-template-rows:minmax(190px,auto) 150px minmax(190px,auto)}
-  .timeline-track.screen-track .timeline-path{height:150px}
+  .timeline-track.screen-track{grid-template-rows:minmax(0,auto) 80px minmax(0,auto)}
+  .timeline-track.screen-track .timeline-path{height:80px}
+  .timeline-track.screen-track .step-card,.timeline-track.screen-track .step:nth-child(even) .step-card{padding:8px 16px;text-align:left;transform:translateY(var(--label-shift,0px))}
+  .timeline-track.screen-track .step-actions{justify-content:flex-start;padding-top:6px}
 }
 @media print {
   .print-tracks .timeline-track{width:min(100%,var(--track-width))}
-  .print-tracks .timeline-track{grid-template-rows:minmax(115px,auto) 150px minmax(115px,auto)}
-  .print-tracks .timeline-path{height:150px}
+  .print-tracks .timeline-track{grid-template-rows:minmax(0,auto) 80px minmax(0,auto)}
+  .print-tracks .timeline-path{height:80px}
+  .print-tracks .step-card,.print-tracks .step:nth-child(even) .step-card{padding:8px 12px;text-align:left;transform:translateY(var(--label-shift,0px))}
 }
