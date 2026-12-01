@@ -909,7 +909,9 @@ function setDailyReportUnavailable(button,message){
   button.textContent='Coba Salin Lagi';
 }
 
+let dailyTargetUploading = false;
 document.getElementById('btnUploadDailyTargets').addEventListener('click', ()=>{
+  if(dailyTargetUploading) return;
   const input = document.getElementById('dailyTargetFile');
   input.value='';
   input.click();
@@ -917,14 +919,21 @@ document.getElementById('btnUploadDailyTargets').addEventListener('click', ()=>{
 
 document.getElementById('dailyTargetFile').addEventListener('change', async event=>{
   const file = event.target.files && event.target.files[0];
-  if(!file) return;
+  if(!file || dailyTargetUploading) return;
   if(!/\.xlsx$/i.test(file.name)){ toast('Pilih file Excel .xlsx', true); return; }
   const period = ID_MONTHS_LONG[state.month-1]+' '+state.year;
   if(!window.confirm('Upload '+file.name+' sebagai target harian '+period+'?')) return;
+  dailyTargetUploading=true;
+  document.getElementById('btnUploadDailyTargets').disabled=true;
   showLoader(true);
   try{
     const base64 = await fileAsBase64(file);
-    const result = await call('uploadDailyTargets', session.token, base64, file.name, state.year, state.month);
+    let result;
+    for(let attempt=0;attempt<3;attempt++){
+      result = await call('uploadDailyTargets', session.token, base64, file.name, state.year, state.month);
+      if(!result || result.code!=='SALES_LOCK_BUSY' || attempt===2) break;
+      await new Promise(resolve=>setTimeout(resolve, 1500*(attempt+1)));
+    }
     if(!result || !result.ok) throw new Error(result&&result.error||'Upload target harian gagal.');
     delete state.targetsCache[state.year+'-'+pad2(state.month)];
     toast(result.savedRows+' target harian tersimpan');
@@ -933,7 +942,7 @@ document.getElementById('dailyTargetFile').addEventListener('change', async even
     }
     await loadMonth(state.year,state.month,true);
   }catch(error){ toast(error.message||'Upload target harian gagal', true); }
-  finally{ showLoader(false); }
+  finally{ dailyTargetUploading=false; document.getElementById('btnUploadDailyTargets').disabled=false; showLoader(false); }
 });
 
 document.getElementById('btnCopyDailyReport').addEventListener('click', async event=>{

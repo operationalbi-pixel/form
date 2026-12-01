@@ -18603,8 +18603,18 @@ function salesSheetRewriteUnlocked_(name, records) {
 }
 
 function salesSheetWithLock_(callback) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  // Serialize all Sales Analysis writers with one shared lease, without holding
+  // the project-wide script lock while Sheets reads and writes are running.
+  var lock;
+  try { lock = acquireStockScopeLock_('sales-analysis-database', 30000); }
+  catch (error) {
+    if (/Sistem sedang menyimpan transaksi lain untuk outlet ini/.test(String(error.message || error))) {
+      var busy = new Error('Penyimpanan Sales Analysis sedang sibuk. Silakan coba lagi; data belum disimpan.');
+      busy.code = 'SALES_LOCK_BUSY';
+      throw busy;
+    }
+    throw error;
+  }
   try {
     // A read performed before waiting may predate another writer's commit.
     salesSheetResetReadCache_();
@@ -19282,7 +19292,7 @@ function uploadDailyTargets(token, base64, fileName, year, month, outletRows) {
     };
   } catch (e) {
     Logger.log('Upload target harian gagal: ' + e.message);
-    return { ok:false, error:'Gagal upload target harian: ' + e.message };
+    return { ok:false, error:'Gagal upload target harian: ' + e.message, code:e.code || '' };
   }
 }
 
