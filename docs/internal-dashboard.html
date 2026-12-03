@@ -5,7 +5,9 @@
 <meta name="bakerzin-build" content="2026-08-03-report-detail-refinement-v10">
 <meta name="theme-color" content="#ffffff">
 <script>
-  if (window.top === window.self) location.replace('./?view=internal-dashboard');
+  window.BAKERZIN_DASHBOARD_DIRECT = window.top === window.self && new URLSearchParams(location.search).get('direct') === '1';
+  if (window.BAKERZIN_DASHBOARD_DIRECT) document.documentElement.classList.add('report-direct');
+  else if (window.top === window.self) location.replace('./?view=internal-dashboard');
 </script>
 <title>Internal Dashboard | Bakerzin Form</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -822,6 +824,8 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
 <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
 <style>
 @media screen {
+  html.report-direct #sbg-set,
+  html.report-direct button[onclick="showModal('m-complain')"] {display:none}
   #app {position:relative}
   #sb, #app.show-reports #sb {display:none}
   #app.show-reports #sb {
@@ -1438,6 +1442,11 @@ const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzHLY7KuxlP5g8D
   }
 
   function callApi(method,args,onSuccess,onFailure){
+    if(window.BAKERZIN_DASHBOARD_DIRECT && !readMethods.has(method)){
+      const error = new Error('Perubahan data tersedia melalui Form setelah login.');
+      setTimeout(()=>onFailure ? onFailure(error) : console.error(error),0);
+      return;
+    }
     if(!isConfigured()){
       const error = new Error('Tempel link deployment Apps Script /exec pada GAS_WEB_APP_URL di index.html.');
       setTimeout(()=>onFailure ? onFailure(error) : console.error(error),0);
