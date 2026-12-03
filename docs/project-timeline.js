@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { user:null, projects:[], archives:[], selected:'', busy:false };
+  const state = { user:null, projects:[], archives:[], selected:'', busy:false, month:new Date(new Date().getFullYear(),new Date().getMonth(),1), highlighted:'' };
   const form = $('activity-form');
   function token() { try { return localStorage.getItem('bakerzin_session') || ''; } catch (error) { return ''; } }
   async function call(action, args) {
@@ -17,60 +17,60 @@
     return new Date(Date.UTC(parts[0],parts[1]-1,parts[2])).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   }
   function make(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; }
-  const palette = [
-    {line:'#203584'}, {line:'#2559a4'}, {line:'#00769a'},
-    {line:'#087e7a'}, {line:'#47802c'}
-  ];
-  const timelineLevels = [68,12,25,70,60,10,40];
-  function segmentLevel(index) { return timelineLevels[index % timelineLevels.length]; }
-  function createTrack(rows, offset) {
-    const track = make('div','timeline-track');
-    track.style.setProperty('--count', rows.length);
-    track.style.setProperty('--track-min', (rows.length * 220) + 'px');
-    track.style.setProperty('--track-width', (rows.length * 248) + 'px');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.classList.add('timeline-path');
-    svg.setAttribute('viewBox','0 0 ' + (rows.length * 248) + ' 80');
-    svg.setAttribute('preserveAspectRatio','none');
-    svg.setAttribute('aria-hidden','true');
-    rows.forEach((row, index) => {
-      const color = palette[(offset + index) % palette.length].line;
-      const start = index * 248, end = start + 248;
-      const y1 = segmentLevel(offset + index), y2 = segmentLevel(offset + index + 1);
-      const path = document.createElementNS(svg.namespaceURI,'path');
-      path.setAttribute('d','M ' + start + ' ' + y1 + ' C ' + (start + 124) + ' ' + y1 + ', ' + (start + 124) + ' ' + y2 + ', ' + end + ' ' + y2);
-      path.setAttribute('fill','none'); path.setAttribute('stroke',color); path.setAttribute('stroke-width','13');
-      svg.appendChild(path);
-      // Cut a pair of right-facing chevrons into the band, rotated with the curve.
-      const t = .72, x = start + 248 * (1.5*t - 1.5*t*t + t*t*t);
-      const y = y1 + (y2 - y1) * (3*t*t - 2*t*t*t);
-      const dx = 248 * (1.5 - 3*t + 3*t*t), dy = (y2 - y1) * (6*t - 6*t*t);
-      const direction = document.createElementNS(svg.namespaceURI,'path');
-      direction.setAttribute('d','M -8 -7 L -1 0 L -8 7 M 0 -7 L 7 0 L 0 7');
-      direction.setAttribute('transform','translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') rotate(' + (Math.atan2(dy,dx)*180/Math.PI).toFixed(2) + ')');
-      direction.setAttribute('fill','none'); direction.setAttribute('stroke','#fff'); direction.setAttribute('stroke-width','3.5'); direction.setAttribute('stroke-linecap','round'); direction.setAttribute('stroke-linejoin','round');
-      svg.appendChild(direction);
+  function dateKey(date) {
+    return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
+  }
+  function calendarDays(month) {
+    const first = new Date(month.getFullYear(),month.getMonth(),1);
+    const offset = (first.getDay()+6)%7;
+    const count = Math.ceil((offset + new Date(month.getFullYear(),month.getMonth()+1,0).getDate())/7)*7;
+    return Array.from({length:count},(_,i) => new Date(month.getFullYear(),month.getMonth(),1-offset+i));
+  }
+  function setMonth(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return;
+    const [year,month] = value.split('-').map(Number);
+    state.month = new Date(year,month-1,1);
+  }
+  function renderCalendar(rows) {
+    $('calendar-month').textContent = state.month.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const grid = $('calendar-grid'); grid.replaceChildren();
+    const today = dateKey(new Date());
+    calendarDays(state.month).forEach(date => {
+      const day = dateKey(date), cell = make('div','calendar-cell');
+      if (date.getMonth() !== state.month.getMonth()) cell.classList.add('outside');
+      if (day === state.highlighted) cell.classList.add('highlighted');
+      const label = make('span','calendar-day',String(date.getDate()));
+      if (day === today) label.classList.add('today');
+      cell.appendChild(label);
+      rows.forEach((row,index) => {
+        if (!row.start || day < row.start || day > (row.end || row.start)) return;
+        const bar = make('button','calendar-task', (row.status === 'Done' ? '✓ ' : '') + row.todo);
+        bar.type = 'button'; bar.title = row.todo; bar.style.setProperty('--bar-color',row.status === 'Done' ? '#15803d' : ['#4f46e5','#2563eb','#0e7490','#7e22ce','#b45309'][index%5]);
+        bar.addEventListener('click',() => { state.highlighted = row.start; setMonth(row.start); render(); const target = document.getElementById('activity-row-'+index); if (target) target.scrollIntoView({block:'nearest'}); });
+        cell.appendChild(bar);
+      });
+      grid.appendChild(cell);
     });
-    rows.forEach((row, index) => {
-      const color = palette[(offset + index) % palette.length].line;
-      const x = index * 248 + 124;
-      const y = (segmentLevel(offset + index) + segmentLevel(offset + index + 1)) / 2;
-      const outer = document.createElementNS(svg.namespaceURI,'circle');
-      outer.setAttribute('cx',x); outer.setAttribute('cy',y); outer.setAttribute('r','17'); outer.setAttribute('fill','#fff');
-      const node = document.createElementNS(svg.namespaceURI,'circle');
-      node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r','12');
-      node.setAttribute('fill',row.status === 'Done' ? '#15803d' : '#fff');
-      node.setAttribute('stroke',row.status === 'Done' ? '#15803d' : color); node.setAttribute('stroke-width','3');
-      svg.append(outer,node);
-      if (row.status === 'Done') {
-        const check = document.createElementNS(svg.namespaceURI,'path');
-        check.setAttribute('d','M ' + (x - 6) + ' ' + y + ' l 4 4 l 8 -9');
-        check.setAttribute('fill','none'); check.setAttribute('stroke','#fff'); check.setAttribute('stroke-width','3'); check.setAttribute('stroke-linecap','round'); check.setAttribute('stroke-linejoin','round');
-        svg.appendChild(check);
-      }
+  }
+  function renderActivities(rows, archived) {
+    const list = $('activity-list'); list.replaceChildren();
+    $('empty-activities').hidden = !!rows.length;
+    rows.forEach((row,index) => {
+      const tr = make('tr','activity-row'); tr.id = 'activity-row-'+index;
+      if (row.start === state.highlighted) tr.classList.add('highlighted');
+      tr.addEventListener('click',event => { if (event.target.closest('button, input, select')) return; state.highlighted = row.start; setMonth(row.start); render(); });
+      const number = make('td','',''); number.appendChild(make('span','activity-number',String(index+1)));
+      const date = make('td','activity-date',dateLabel(row.start));
+      if (row.end && row.end !== row.start) date.appendChild(make('div','activity-end','→ ' + dateLabel(row.end)));
+      const details = make('td','activity-details'); details.appendChild(make('strong','',row.todo));
+      if (row.pic) details.appendChild(make('span','activity-pic',row.pic));
+      if (row.note) details.appendChild(make('p','activity-note',row.note));
+      const status = make('td',''); const badge = make('span','status-badge',row.status === 'On Progress' ? 'In Progress' : (row.status || 'Pending'));
+      badge.classList.add(row.status === 'Done' ? 'status-done' : row.status === 'Cancel' ? 'status-cancel' : row.status === 'On Progress' ? 'status-progress' : 'status-pending'); status.appendChild(badge);
+      const actions = make('td','activity-actions');
+      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit); }
+      tr.append(number,date,details,status,actions); list.appendChild(tr);
     });
-    track.appendChild(svg);
-    return track;
   }
   function getRows() { return $('archive-toggle').checked ? state.archives : state.projects; }
   function renderSelect() {
@@ -99,44 +99,17 @@
     $('progress-ring').setAttribute('aria-label', 'Progress ' + percentage + ' persen, ' + done + ' dari ' + rows.length + ' kegiatan selesai');
     $('new-button').disabled = archived || !state.user;
     $('new-project-button').disabled = !state.user;
-    $('timeline').replaceChildren();
-    if (!rows.length) { $('timeline').appendChild(make('p','empty','Belum ada kegiatan dalam proyek ini.')); return; }
-    const track = createTrack(rows,0);
-    track.classList.add('screen-track');
-    $('timeline').appendChild(track);
-    rows.forEach((row,index) => {
-      const step = make('article','step'); const line = make('div','step-line'); line.setAttribute('aria-hidden','true');
-      const colors = palette[index % palette.length];
-      step.style.setProperty('--color',colors.line); step.style.setProperty('--column',String(index + 1));
-      const y1 = segmentLevel(index), y2 = segmentLevel(index + 1);
-      const shift = index % 2 === 0 ? Math.max(0, Math.min(y1,y2) - 20) : -Math.max(0, 80 - Math.max(y1,y2) - 20);
-      step.style.setProperty('--label-shift',shift + 'px');
-      const card = make('div','step-card');
-      card.classList.add(index % 2 === 0 ? 'step-above' : 'step-below');
-      card.appendChild(make('p','step-date',dateLabel(row.start) + (row.end && row.end !== row.start ? ' – ' + dateLabel(row.end) : '')));
-      card.appendChild(make('h3','step-title',row.todo));
-      if (row.pic) card.appendChild(make('p','step-meta','PIC: ' + row.pic));
-      if (row.note) card.appendChild(make('p','step-meta',row.note));
-      if (row.status !== 'Done') card.appendChild(make('p','step-meta','Status: ' + (row.status === 'On Progress' ? 'In Progress' : row.status)));
-      if (row.status === 'Done') card.appendChild(make('span','sr-only','Selesai'));
-      else card.appendChild(make('p','print-status',row.status === 'Cancel' ? 'Dibatalkan' : '☐ Mark As Done'));
-      const actions = make('div','step-actions');
-      if (!archived) {
-        const edit = make('button','','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit);
-        if (row.status !== 'Done' && row.status !== 'Cancel') { const doneButton = make('button','done-button','Mark As Done'); doneButton.type = 'button'; doneButton.addEventListener('click',() => markDone(row,doneButton)); actions.appendChild(doneButton); }
-      }
-      card.appendChild(actions); step.append(line,card); track.appendChild(step);
+    $('activity-summary').textContent = done + ' / ' + rows.length + ' selesai (' + percentage + '%)';
+    $('activity-progress-fill').style.width = percentage + '%';
+    const tabs = $('project-tabs'); tabs.replaceChildren();
+    Array.from($('project-select').options).forEach(option => {
+      if (!option.value) return;
+      const tab = make('button','project-tab',option.textContent); tab.type = 'button';
+      tab.setAttribute('aria-pressed',String(option.value === state.selected));
+      tab.addEventListener('click',() => { state.selected = option.value; state.highlighted = ''; const first = selectedRows()[0]; if (first) setMonth(first.start); render(); });
+      tabs.appendChild(tab);
     });
-    const printTracks = make('div','print-tracks'); printTracks.setAttribute('aria-hidden','true');
-    const steps = track.querySelectorAll('.step');
-    for (let offset = 0; offset < rows.length; offset += 4) {
-      const printTrack = createTrack(rows.slice(offset,offset + 4),offset);
-      for (let index = offset; index < Math.min(offset + 4,rows.length); index++) {
-        const clone = steps[index].cloneNode(true); clone.style.setProperty('--column',String(index - offset + 1)); printTrack.appendChild(clone);
-      }
-      printTracks.appendChild(printTrack);
-    }
-    $('timeline').appendChild(printTracks);
+    renderCalendar(rows); renderActivities(rows,archived);
   }
   async function load() {
     const data = await call('projectTimelineBootstrap');
@@ -157,8 +130,11 @@
     try { await call('projectTimelineSave',[{id:row.id,markDone:true}]); await load(); message('Kegiatan ditandai selesai.'); }
     catch (error) { button.disabled = false; message(error.message,true); }
   }
-  $('project-select').addEventListener('change',event => { state.selected = event.target.value; render(); });
+  $('project-select').addEventListener('change',event => { state.selected = event.target.value; state.highlighted = ''; const first = selectedRows()[0]; if (first) setMonth(first.start); render(); });
   $('archive-toggle').addEventListener('change',() => { state.selected = ''; render(); });
+  $('calendar-prev').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()-1,1); render(); });
+  $('calendar-next').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()+1,1); render(); });
+  $('calendar-today').addEventListener('click',() => { const today = new Date(); state.month = new Date(today.getFullYear(),today.getMonth(),1); state.highlighted = dateKey(today); render(); });
   $('new-button').addEventListener('click',() => openDialog(null));
   $('new-project-button').addEventListener('click',() => openDialog(null,true));
   $('print-button').addEventListener('click',() => window.print());
@@ -177,6 +153,6 @@
     } catch (error) { $('form-error').textContent = error.message; $('form-error').hidden = false; }
     finally { state.busy = false; button.disabled = false; }
   });
-  if (!token()) { message('Sesi tidak tersedia. Silakan masuk melalui Form.',true); $('timeline').replaceChildren(make('p','empty','Silakan masuk untuk melihat proyek.')); }
-  else load().catch(error => { message(error.message,true); $('timeline').replaceChildren(make('p','empty','Proyek belum dapat dimuat.')); });
+  if (!token()) { message('Sesi tidak tersedia. Silakan masuk melalui Form.',true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Silakan masuk untuk melihat proyek.'; }
+  else load().catch(error => { message(error.message,true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Proyek belum dapat dimuat.'; });
 })();
