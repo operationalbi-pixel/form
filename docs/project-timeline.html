@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
-  <link rel="stylesheet" href="project-timeline.css?v=6">
+  <link rel="stylesheet" href="project-timeline.css?v=7">
 </head>
 <body>
   <main class="timeline-app">
@@ -22,15 +22,14 @@
     </div>
     <div id="message" role="status" class="notice no-print" hidden></div>
     <div class="filters no-print"><label for="project-select">Pilih proyek</label><select id="project-select" disabled><option>Memuat proyek…</option></select><label class="archive-filter"><input type="checkbox" id="archive-toggle"> Lihat arsip</label></div>
-    <section class="timeline-sheet" aria-labelledby="project-title">
-      <div class="sheet-head"><div><p class="eyebrow">PROJECT TIMELINE</p><h2 id="project-title">Pilih proyek</h2><p id="project-outlet" class="subheading"></p></div><div class="progress-block"><div id="progress-ring" class="progress-ring" role="img" aria-label="Progress 0 persen"><span id="progress-value">0%</span></div><p id="progress-label">0 dari 0 selesai</p></div></div>
-      <div class="project-tabs no-print" id="project-tabs" aria-label="Daftar proyek"></div>
+    <section class="timeline-sheet" aria-label="Kalender dan kegiatan proyek">
+      <h2 id="print-project-title" class="print-project-title"></h2>
       <div class="timeline-layout" id="timeline">
         <section class="calendar-panel" aria-label="Kalender proyek">
           <div class="calendar-head"><h3 id="calendar-month"></h3><div class="calendar-controls no-print"><button type="button" id="calendar-today">Today</button><button type="button" id="calendar-prev" aria-label="Bulan sebelumnya">‹</button><button type="button" id="calendar-next" aria-label="Bulan berikutnya">›</button></div></div>
           <div class="calendar-body"><div class="calendar-weekdays" aria-hidden="true"><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span>MIN</span></div><div id="calendar-grid" class="calendar-grid"></div></div>
         </section>
-        <section class="activity-panel" aria-label="Rincian kegiatan"><div class="activity-head"><h3>Detail Activity</h3><div class="activity-progress"><span id="activity-summary"></span><span class="progress-bar" aria-hidden="true"><span id="activity-progress-fill"></span></span></div></div><div class="activity-table-scroll"><table class="activity-table"><thead><tr><th>No</th><th>Date</th><th>Task Description</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="activity-list"></tbody></table><p id="empty-activities" class="empty" hidden>Belum ada kegiatan dalam proyek ini.</p></div></section>
+        <section class="activity-panel" aria-label="Rincian kegiatan"><div class="activity-head"><h3>Detail Activity</h3><div class="activity-progress"><span id="activity-summary"></span><span class="progress-bar" aria-hidden="true"><span id="activity-progress-fill"></span></span></div></div><div class="activity-table-scroll" tabindex="0" role="region" aria-label="Daftar kegiatan, gulir untuk melihat kegiatan lainnya"><table class="activity-table"><thead><tr><th>No</th><th>Date</th><th>Task Description</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="activity-list"></tbody></table><p id="empty-activities" class="empty" hidden>Belum ada kegiatan dalam proyek ini.</p></div></section>
       </div>
     </section>
   </main>
@@ -43,6 +42,6 @@
       <p id="form-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
     </form>
   </dialog>
-  <script src="project-timeline.js?v=6"></script>
+  <script src="project-timeline.js?v=7"></script>
 </body>
 </html>

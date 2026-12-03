@@ -7,3 +7,29 @@
 .activity-dialog{border:1px solid #e4e4e7;border-radius:12px;padding:24px;width:min(560px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:#18181b}.activity-dialog::backdrop{background:rgba(24,24,27,.48)}.activity-dialog h2{font-size:20px;margin:0}.activity-dialog form{display:grid;gap:16px}.activity-dialog label{display:grid;gap:8px;font-size:13px;font-weight:600}.activity-dialog input,.activity-dialog select,.activity-dialog textarea{width:100%;min-height:40px;border:1px solid #e4e4e7;border-radius:8px;padding:8px 12px;background:#fff}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.close-button{border:0;background:#f7f7f8;border-radius:8px;width:36px;height:36px;font-size:22px}.form-error{font-size:13px;margin:0}.dialog-actions{justify-content:flex-end}.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){.timeline-layout{grid-template-columns:1fr}.calendar-panel{border-right:0;border-bottom:1px solid #e2e8f0}}@media(max-width:700px){.timeline-app{padding:16px}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{flex-wrap:wrap}.sheet-head{padding:16px}.calendar-head{padding:12px 16px}.calendar-cell{min-height:75px}.calendar-task{font-size:9px}.field-row{grid-template-columns:1fr}}
 @media print{@page{size:A4 landscape;margin:10mm}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.no-print,.activity-dialog,.activity-actions,.activity-table th:last-child{display:none!important}.timeline-app{padding:0;max-width:none}.timeline-sheet{border:0;border-radius:0;box-shadow:none;overflow:visible}.sheet-head{padding:0 0 10px}.timeline-layout{display:grid;grid-template-columns:3fr 2fr}.calendar-panel{border-right:1px solid #e2e8f0}.calendar-head,.activity-head{min-height:40px}.calendar-body{padding:8px}.calendar-cell{min-height:65px;break-inside:avoid}.calendar-task{white-space:normal}.activity-table td,.activity-table th{padding:6px 4px}.activity-table-scroll{overflow:visible}.progress-ring{width:48px;height:48px}.progress-ring span{width:36px;height:36px}}
+
+.print-project-title{display:none}
+@media screen{
+  .activity-panel{display:flex;flex-direction:column;min-height:0}
+  .activity-table-scroll{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+  .activity-table thead th{position:sticky;top:0;z-index:1}
+}
+@media screen and (min-width:901px) and (min-height:650px){
+  .timeline-app{height:100dvh;display:flex;flex-direction:column;padding:16px 24px}
+  .toolbar,.filters{flex:none;margin-bottom:12px}
+  .notice{flex:none;margin-bottom:8px}
+  .timeline-sheet{flex:1;min-height:0}
+  .timeline-layout{height:100%;min-height:0}
+  .calendar-panel{display:flex;flex-direction:column;min-height:0}
+  .calendar-head,.activity-head{flex:none}
+  .calendar-body{display:flex;flex-direction:column;flex:1;min-height:0;padding:12px}
+  .calendar-grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .calendar-cell{min-height:0;overflow-y:auto}
+  .calendar-day,.calendar-task{flex:none}
+  .activity-table-scroll{flex:1;min-height:0;max-height:none}
+}
+@media print{
+  .print-project-title{display:block;margin:0 0 10px;font-size:18px}
+  .activity-panel{display:block}
+  .activity-table-scroll{max-height:none;overflow:visible}
+}
