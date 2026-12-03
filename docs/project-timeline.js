@@ -89,26 +89,13 @@
   function render() {
     renderSelect();
     const rows = selectedRows(); const first = rows[0]; const archived = $('archive-toggle').checked;
-    $('project-title').textContent = first ? first.name : 'Belum ada proyek';
-    $('project-outlet').textContent = first ? first.outlet + (archived ? ' · Arsip' : '') : 'Tambahkan kegiatan untuk memulai.';
+    $('print-project-title').textContent = first ? first.name + (first.outlet ? ' · ' + first.outlet : '') + (archived ? ' · Arsip' : '') : 'Belum ada proyek';
     const done = rows.filter(row => row.status === 'Done').length;
     const percentage = rows.length ? Math.round(done / rows.length * 100) : 0;
-    $('progress-value').textContent = percentage + '%';
-    $('progress-label').textContent = done + ' dari ' + rows.length + ' selesai';
-    $('progress-ring').style.setProperty('--progress', percentage + '%');
-    $('progress-ring').setAttribute('aria-label', 'Progress ' + percentage + ' persen, ' + done + ' dari ' + rows.length + ' kegiatan selesai');
     $('new-button').disabled = archived || !state.user;
     $('new-project-button').disabled = !state.user;
     $('activity-summary').textContent = done + ' / ' + rows.length + ' selesai (' + percentage + '%)';
     $('activity-progress-fill').style.width = percentage + '%';
-    const tabs = $('project-tabs'); tabs.replaceChildren();
-    Array.from($('project-select').options).forEach(option => {
-      if (!option.value) return;
-      const tab = make('button','project-tab',option.textContent); tab.type = 'button';
-      tab.setAttribute('aria-pressed',String(option.value === state.selected));
-      tab.addEventListener('click',() => { state.selected = option.value; state.highlighted = ''; const first = selectedRows()[0]; if (first) setMonth(first.start); render(); });
-      tabs.appendChild(tab);
-    });
     renderCalendar(rows); renderActivities(rows,archived);
   }
   async function load() {
