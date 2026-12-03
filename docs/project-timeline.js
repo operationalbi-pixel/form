@@ -77,10 +77,10 @@
     const rows = getRows(); const keys = new Map();
     rows.forEach(row => { const k = key(row); if (!keys.has(k)) keys.set(k, row); });
     const select = $('project-select'); select.replaceChildren();
-    if (!keys.size) { const option = make('option', '', 'Belum ada proyek'); option.value = ''; select.appendChild(option); select.disabled = true; state.selected = ''; return; }
+    if (!keys.size) { const option = make('option', '', 'Belum ada Project'); option.value = ''; select.appendChild(option); select.disabled = true; state.selected = ''; return; }
     select.disabled = false;
     Array.from(keys.entries()).sort((a,b) => a[1].name.localeCompare(b[1].name, 'id')).forEach(([value,row]) => {
-      const option = make('option', '', row.name + (row.outlet ? ' · ' + row.outlet : '')); option.value = value; select.appendChild(option);
+      const option = make('option', '', row.name); option.value = value; option.title = row.outlet || ''; select.appendChild(option);
     });
     if (!keys.has(state.selected)) state.selected = keys.keys().next().value;
     select.value = state.selected;
@@ -89,14 +89,18 @@
   function render() {
     renderSelect();
     const rows = selectedRows(); const first = rows[0]; const archived = $('archive-toggle').checked;
-    $('print-project-title').textContent = first ? first.name + (first.outlet ? ' · ' + first.outlet : '') + (archived ? ' · Arsip' : '') : 'Belum ada proyek';
+    $('print-project-title').textContent = first ? first.name + (archived ? ' · Arsip' : '') : 'Belum ada Project';
     const done = rows.filter(row => row.status === 'Done').length;
     const percentage = rows.length ? Math.round(done / rows.length * 100) : 0;
     $('new-button').disabled = archived || !state.user;
     $('new-project-button').disabled = !state.user;
     $('archive-button').disabled = archived || !state.user || !rows.length || state.busy;
+    $('copy-project-button').disabled = !state.user || !rows.length || state.busy;
+    $('edit-project-button').disabled = archived || !state.user || !rows.length || state.busy;
     $('activity-summary').textContent = done + ' / ' + rows.length + ' selesai (' + percentage + '%)';
     $('activity-progress-fill').style.width = percentage + '%';
+    $('archive-info').textContent = archived && first ? [first.archiveStatus,first.archiveNote].filter(Boolean).join(' · ') : '';
+    $('archive-info').hidden = !$('archive-info').textContent;
     renderCalendar(rows); renderActivities(rows,archived);
   }
   async function load() {
@@ -109,7 +113,7 @@
     const values = row || { name:newProject ? '' : (first && first.name || ''), outlet:newProject ? (state.user.outlet || '') : (first && first.outlet || state.user.outlet || ''), status:'Pending' };
     ['id','name','outlet','start','end','todo','pic','note','status'].forEach(name => { form.elements[name].value = values[name] || (name === 'status' ? 'Pending' : ''); });
     $('outlet-field').hidden = !state.user.all;
-    $('dialog-title').textContent = row ? 'Edit kegiatan' : (newProject ? 'Tambah proyek' : 'Tambah kegiatan');
+    $('dialog-title').textContent = row ? 'Edit kegiatan' : (newProject ? 'Tambah Project' : 'Tambah kegiatan');
     $('dialog-help').hidden = !newProject;
     $('activity-dialog').showModal();
   }
@@ -123,17 +127,53 @@
   $('archive-button').addEventListener('click',async () => {
     const row = selectedRows()[0];
     if (!row || state.busy || $('archive-toggle').checked) return;
-    if (!window.confirm('Arsipkan proyek "' + row.name + '" untuk outlet ' + row.outlet + ' beserta seluruh kegiatannya?')) return;
+    if (!window.confirm('Arsipkan Project "' + row.name + '" untuk outlet ' + row.outlet + ' beserta seluruh kegiatannya?')) return;
     state.busy = true; $('archive-button').disabled = true;
     try {
       await call('projectTimelineArchive',[row.name,row.outlet]);
       state.selected = key(row);
       $('archive-toggle').checked = true;
-      try { await load(); message('Proyek berhasil diarsipkan.'); }
-      catch (error) { message('Proyek diarsipkan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
+      try { await load(); message('Project berhasil diarsipkan.'); }
+      catch (error) { message('Project diarsipkan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
     } catch (error) { message(error.message,true); }
-    finally { state.busy = false; $('archive-button').disabled = $('archive-toggle').checked || !state.user || !selectedRows().length; }
+    finally { state.busy = false; if (state.user) render(); }
   });
+  let projectAction = null;
+  const projectForm = $('project-form');
+  function openProjectDialog(operation) {
+    const row = selectedRows()[0], archived = $('archive-toggle').checked;
+    if (!row || state.busy || (operation === 'rename' && archived)) return;
+    projectAction = {operation:operation, name:row.name, outlet:row.outlet, archived:archived};
+    projectForm.reset(); $('project-form-error').hidden = true;
+    $('project-dialog-title').textContent = operation === 'copy' ? 'Copy Project' : 'Edit Project';
+    $('project-dialog-help').textContent = operation === 'copy' ? 'Salin semua kegiatan ke Project aktif baru. Status kegiatan menjadi Pending.' : 'Ubah nama Project untuk semua kegiatannya.';
+    if (getRows().some(item => item.name === row.name && item.outlet !== row.outlet)) $('project-dialog-help').textContent += ' Project ini milik outlet ' + row.outlet + '.';
+    projectForm.elements.name.value = operation === 'copy' ? row.name + ' - Copy' : row.name;
+    $('project-dialog').showModal(); projectForm.elements.name.focus();
+  }
+  $('copy-project-button').addEventListener('click',() => openProjectDialog('copy'));
+  $('edit-project-button').addEventListener('click',() => openProjectDialog('rename'));
+  $('close-project-dialog').addEventListener('click',() => $('project-dialog').close());
+  $('cancel-project-dialog').addEventListener('click',() => $('project-dialog').close());
+  projectForm.addEventListener('submit',async event => {
+    event.preventDefault(); if (!projectAction || state.busy) return;
+    const action = projectAction, newName = projectForm.elements.name.value.trim();
+    if (!newName) { $('project-form-error').textContent = 'Nama Project wajib diisi.'; $('project-form-error').hidden = false; return; }
+    state.busy = true; const button = projectForm.querySelector('[type=submit]'); button.disabled = true; $('project-form-error').hidden = true;
+    try {
+      const args = [action.name,action.outlet,newName];
+      if (action.operation === 'copy') args.push(action.archived);
+      await call(action.operation === 'copy' ? 'projectTimelineCopy' : 'projectTimelineRename',args);
+      state.selected = JSON.stringify([newName,action.outlet]); $('archive-toggle').checked = false; $('project-dialog').close();
+      try { await load(); message(action.operation === 'copy' ? 'Project berhasil disalin.' : 'Nama Project berhasil diubah.'); }
+      catch (error) { message('Perubahan tersimpan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
+    } catch (error) { $('project-form-error').textContent = error.message; $('project-form-error').hidden = false; }
+    finally { state.busy = false; button.disabled = false; if (state.user) render(); }
+  });
+  const projectMenu = $('project-menu');
+  projectMenu.querySelectorAll('button').forEach(button => button.addEventListener('click',() => { projectMenu.open = false; }));
+  document.addEventListener('click',event => { if (!projectMenu.contains(event.target)) projectMenu.open = false; });
+  document.addEventListener('keydown',event => { if (event.key === 'Escape' && projectMenu.open) { projectMenu.open = false; projectMenu.querySelector('summary').focus(); } });
   $('calendar-prev').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()-1,1); render(); });
   $('calendar-next').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()+1,1); render(); });
   $('calendar-today').addEventListener('click',() => { const today = new Date(); state.month = new Date(today.getFullYear(),today.getMonth(),1); state.highlighted = dateKey(today); render(); });
@@ -153,8 +193,8 @@
       try { await load(); message('Kegiatan berhasil disimpan.'); }
       catch (error) { message('Kegiatan tersimpan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
     } catch (error) { $('form-error').textContent = error.message; $('form-error').hidden = false; }
-    finally { state.busy = false; button.disabled = false; }
+    finally { state.busy = false; button.disabled = false; if (state.user) render(); }
   });
-  if (!token()) { message('Sesi tidak tersedia. Silakan masuk melalui Form.',true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Silakan masuk untuk melihat proyek.'; }
-  else load().catch(error => { message(error.message,true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Proyek belum dapat dimuat.'; });
+  if (!token()) { message('Sesi tidak tersedia. Silakan masuk melalui Form.',true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Silakan masuk untuk melihat Project.'; }
+  else load().catch(error => { message(error.message,true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Project belum dapat dimuat.'; });
 })();

@@ -8,11 +8,14 @@ const end = backend.indexOf('function markTaskComplete(',start);
 assert.ok(start >= 0 && end > start);
 const users = [['NIK','Name','Outlet','','Role'],['123','User','A','','STORE'],['456','Other','B','','STORE'],['999','HQ','BIHQ','','ALL']];
 const rows = [['ID','Project Name','Outlet','Date Start','Date End','To Do','PIC','Status','Note','Timestamp','Archive Status','Archive Note'],['one','Launch','A','2026-12-01','2026-12-02','Activity A','Ayu','Pending','memo','','',''],['two','Launch','B','2026-12-01','2026-12-02','Activity B','Budi','Pending','','','','']];
-let flushes=0, failDeleteAfter = -1, deletes = 0;
+let flushes=0, failDeleteAfter = -1, deletes = 0, uuid = 0;
 let archivedRows = null;
 const sheet = data => ({
   getDataRange:() => ({getValues:() => data.map(row => row.slice())}),
-  getRange:(r,c) => ({ setValue(value) { data[r-1][c-1]=value; }, setValues(value) { data[r-1]=value[0]; } }),
+  getRange:(r,c) => ({ setValue(value) { data[r-1][c-1]=value; }, setValues(value) { value.forEach((row,index) => { data[r-1+index] = row.slice(); }); } }),
+  getRangeList:ranges => ({setValue(value) { ranges.forEach(range => { data[Number(range.slice(1))-1][1] = value; }); }}),
+  getLastRow:() => data.length,
+  getMaxRows:() => 1000,
   appendRow(row) { data.push(row); },
   deleteRow(index) { if (failDeleteAfter >= 0 && deletes++ >= failDeleteAfter) throw new Error('Interrupted'); data.splice(index - 1,1); },
 });
@@ -26,7 +29,7 @@ const ctx = vm.createContext({
   normalizeNik_: value => String(value || '').trim().toUpperCase(),
   PropertiesService:{getScriptProperties:()=>({getProperty:()=>''})},
   SpreadsheetApp:{openById:()=>spreadsheet,flush:()=>flushes++},
-  Utilities:{getUuid:()=>'test-uuid',formatDate:date=>new Date(date.getTime()+7*60*60*1000).toISOString().slice(0,10)},
+  Utilities:{getUuid:()=>String(++uuid),formatDate:date=>new Date(date.getTime()+7*60*60*1000).toISOString().slice(0,10)},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
   safe_:fn=>{try{return {ok:true,data:fn()}}catch(error){return {ok:false,error:error.message}}},
 });
@@ -67,4 +70,17 @@ rows.push(['collision','Blocked','A','2026-12-01','2026-12-01','Keep','Ayu','Pen
 archivedRows.push(['collision','Other','A','2026-12-01','2026-12-01','Different','Ayu','Pending','','','Archived','']);
 assert.equal(ctx.projectTimelineArchive('123','Blocked','A').ok,false);
 assert.equal(rows.some(row => row[0] === 'collision'),true);
-console.log('Project Timeline enforces session and outlet access and safely retries interrupted archive moves.');
+assert.equal(ctx.projectTimelineCopy('123','Launch','B','Illegal',true).ok,false);
+assert.equal(ctx.projectTimelineCopy('','Launch','A','Illegal',true).ok,false);
+assert.equal(ctx.projectTimelineCopy('123','Launch','A','Launch Copy',true).ok,true);
+const copies = rows.filter(row => row[1] === 'Launch Copy' && row[2] === 'A');
+assert.equal(copies.length,2);
+assert.ok(copies.every(row => row[7] === 'Pending' && row[0] !== 'one' && row[0] !== 'three'));
+assert.equal(copies[0][8],'memo');
+assert.equal(ctx.projectTimelineCopy('123','Launch','A','launch copy',true).ok,false);
+assert.equal(ctx.projectTimelineRename('123','Launch Copy','B','Renamed').ok,false);
+assert.equal(ctx.projectTimelineRename('123','Launch Copy','A','Renamed').ok,true);
+assert.equal(rows.filter(row => row[1] === 'Renamed' && row[2] === 'A').length,2);
+assert.equal(rows.some(row => row[0] === 'two' && row[1] === 'Launch'),true);
+assert.equal(archivedRows.filter(row => row[1] === 'Launch' && row[2] === 'A').length,2);
+console.log('Project Timeline preserves outlet access across archive, copy and rename operations.');
