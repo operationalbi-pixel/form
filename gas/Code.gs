@@ -117,6 +117,8 @@ function apiActions_() {
     projectTimelineBootstrap: projectTimelineBootstrap,
     projectTimelineSave: projectTimelineSave,
     projectTimelineArchive: projectTimelineArchive,
+    projectTimelineCopy: projectTimelineCopy,
+    projectTimelineRename: projectTimelineRename,
     mobileNotifications: getMobileNotifications,
     registerPushToken: registerMobilePushToken,
     chatSetup: setupChatDatabase,
@@ -663,7 +665,7 @@ function projectTimelineSave(token, form) {
       const outlet = old ? String(old[2]) : (context.all ? text(form.outlet, 100) : context.outlet);
       const start = String(form.start || ''), end = String(form.end || start), status = String(form.status || 'Pending');
       const validDate = function (value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(value + 'T00:00:00Z'); return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
-      if (!name || !todo || !outlet || !validDate(start) || !validDate(end) || end < start) throw new Error('Nama proyek, outlet, kegiatan, dan tanggal yang valid wajib diisi.');
+      if (!name || !todo || !outlet || !validDate(start) || !validDate(end) || end < start) throw new Error('Nama Project, outlet, kegiatan, dan tanggal yang valid wajib diisi.');
       if (!projectTimelineCanAccess_(context, outlet) || ['Pending','On Progress','Done','Cancel'].indexOf(status) < 0) throw new Error('Outlet atau status tidak diizinkan.');
       const row = [id || 'PRJ-' + Utilities.getUuid(), name, outlet, new Date(start + 'T12:00:00+07:00'), new Date(end + 'T12:00:00+07:00'), todo, pic, status, note, new Date(), '', ''];
       if (old) sheet.getRange(found[0] + 1, 1, 1, 12).setValues([row]); else sheet.appendRow(row);
@@ -678,7 +680,7 @@ function projectTimelineArchive(token, name, outlet) {
     const context = projectTimelineContext_(token);
     name = String(name || '');
     outlet = String(outlet || '');
-    if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Proyek atau akses outlet tidak valid.');
+    if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Project atau akses outlet tidak valid.');
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
@@ -689,7 +691,7 @@ function projectTimelineArchive(token, name, outlet) {
       all.forEach(function (row, index) {
         if (index && String(row[1] || '') === name && String(row[2] || '') === outlet) selected.push({row:row,index:index + 1});
       });
-      if (!selected.length) throw new Error('Proyek tidak ditemukan atau sudah diarsipkan.');
+      if (!selected.length) throw new Error('Project tidak ditemukan atau sudah diarsipkan.');
       if (selected.some(function (item) { return item.row.slice(12).some(function (value) { return value !== '' && value != null; }); })) throw new Error('Kegiatan memiliki data tambahan di luar format arsip. Arsip dibatalkan agar data tidak hilang.');
       const ids = selected.map(function (item) { return String(item.row[0] || '').trim(); });
       if (ids.some(function (id) { return !id || all.slice(1).filter(function (row) { return String(row[0] || '').trim() === id; }).length !== 1; })) throw new Error('ID kegiatan kosong atau tidak unik. Arsip dibatalkan.');
@@ -726,6 +728,56 @@ function projectTimelineArchive(token, name, outlet) {
       return { name:name, outlet:outlet, count:desired.length };
     } finally { lock.releaseLock(); }
   });
+}
+
+function projectTimelineManage_(token, name, outlet, newName, fromArchive, operation) {
+  const context = projectTimelineContext_(token);
+  name = String(name || '');
+  outlet = String(outlet || '');
+  newName = String(newName || '').trim();
+  if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Project atau akses outlet tidak valid.');
+  if (!newName || newName.length > 200 || /^[=+\-@]/.test(newName)) throw new Error('Nama Project baru tidak valid.');
+  if (typeof fromArchive !== 'boolean' || (operation === 'rename' && fromArchive)) throw new Error('Sumber Project tidak valid.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const active = context.spreadsheet.getSheetByName('Projects');
+    const source = fromArchive ? context.spreadsheet.getSheetByName('Archives') : active;
+    if (!active || !source) throw new Error('Data Project tidak tersedia.');
+    const rows = source.getDataRange().getValues();
+    const selected = [];
+    rows.forEach(function (row, index) {
+      if (index && String(row[1] || '') === name && String(row[2] || '') === outlet) selected.push({row:row,index:index + 1});
+    });
+    if (!selected.length) throw new Error('Project tidak ditemukan.');
+    const activeRows = active.getDataRange().getValues();
+    if (activeRows.slice(1).some(function (row) { return String(row[2] || '') === outlet && String(row[1] || '').trim().toLowerCase() === newName.toLowerCase(); })) throw new Error('Nama Project sudah digunakan pada outlet ini.');
+    if (operation === 'rename') {
+      active.getRangeList(selected.map(function (item) { return 'B' + item.index; })).setValue(newName);
+    } else {
+      if (selected.some(function (item) { return item.row.slice(12).some(function (v) { return v !== '' && v != null; }); })) throw new Error('Project memiliki data tambahan di luar format. Salinan dibatalkan.');
+      const copies = selected.map(function (item) {
+        const row = item.row.slice(0,12);
+        while (row.length < 12) row.push('');
+        row[0] = 'PRJ-' + Utilities.getUuid(); row[1] = newName; row[7] = 'Pending'; row[9] = new Date(); row[10] = ''; row[11] = '';
+        return row.map(function (v) { return typeof v === 'string' && v.charAt(0) === '=' ? "'" + v : v; });
+      });
+      const first = active.getLastRow() + 1;
+      const extra = first + copies.length - 1 - active.getMaxRows();
+      if (extra > 0) active.insertRowsAfter(active.getMaxRows(),extra);
+      active.getRange(first,1,copies.length,12).setValues(copies);
+    }
+    SpreadsheetApp.flush();
+    return {name:newName,outlet:outlet,count:selected.length};
+  } finally { lock.releaseLock(); }
+}
+
+function projectTimelineCopy(token, name, outlet, newName, fromArchive) {
+  return safe_(function () { return projectTimelineManage_(token,name,outlet,newName,fromArchive,'copy'); });
+}
+
+function projectTimelineRename(token, name, outlet, newName) {
+  return safe_(function () { return projectTimelineManage_(token,name,outlet,newName,false,'rename'); });
 }
 
 function markTaskComplete(token, taskId, requestedOutlet) {

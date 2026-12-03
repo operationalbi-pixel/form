@@ -17,7 +17,7 @@ for (const [path, name] of [['docs/index.html','taskDestination'],['docs/stock-c
     isInternalDashboardTask:()=>false,isSocializationTask:()=>false,isMppScheduleTask:()=>false,isSalesAnalysisTask:()=>false,isLostFoundTask:()=>false,isBeritaAcaraTarget:()=>false});
   vm.runInContext(line,context);
   const destination = context[name](monthly);
-  assert.equal(destination.url,'https://example.test/form/project-timeline.html?v=8&task=task%201',path);
+  assert.equal(destination.url,'https://example.test/form/project-timeline.html?v=9&task=task%201',path);
   assert.match(destination.attrs,/target="_top"/,path);
   assert.doesNotMatch(destination.attrs,/_blank/,path);
   const other = context[name]({...monthly,title:'Laporan lain'});
