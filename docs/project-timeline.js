@@ -94,6 +94,7 @@
     const percentage = rows.length ? Math.round(done / rows.length * 100) : 0;
     $('new-button').disabled = archived || !state.user;
     $('new-project-button').disabled = !state.user;
+    $('archive-button').disabled = archived || !state.user || !rows.length || state.busy;
     $('activity-summary').textContent = done + ' / ' + rows.length + ' selesai (' + percentage + '%)';
     $('activity-progress-fill').style.width = percentage + '%';
     renderCalendar(rows); renderActivities(rows,archived);
@@ -119,6 +120,20 @@
   }
   $('project-select').addEventListener('change',event => { state.selected = event.target.value; state.highlighted = ''; const first = selectedRows()[0]; if (first) setMonth(first.start); render(); });
   $('archive-toggle').addEventListener('change',() => { state.selected = ''; render(); });
+  $('archive-button').addEventListener('click',async () => {
+    const row = selectedRows()[0];
+    if (!row || state.busy || $('archive-toggle').checked) return;
+    if (!window.confirm('Arsipkan proyek "' + row.name + '" untuk outlet ' + row.outlet + ' beserta seluruh kegiatannya?')) return;
+    state.busy = true; $('archive-button').disabled = true;
+    try {
+      await call('projectTimelineArchive',[row.name,row.outlet]);
+      state.selected = key(row);
+      $('archive-toggle').checked = true;
+      try { await load(); message('Proyek berhasil diarsipkan.'); }
+      catch (error) { message('Proyek diarsipkan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
+    } catch (error) { message(error.message,true); }
+    finally { state.busy = false; $('archive-button').disabled = $('archive-toggle').checked || !state.user || !selectedRows().length; }
+  });
   $('calendar-prev').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()-1,1); render(); });
   $('calendar-next').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()+1,1); render(); });
   $('calendar-today').addEventListener('click',() => { const today = new Date(); state.month = new Date(today.getFullYear(),today.getMonth(),1); state.highlighted = dateKey(today); render(); });

@@ -8,13 +8,18 @@ const end = backend.indexOf('function markTaskComplete(',start);
 assert.ok(start >= 0 && end > start);
 const users = [['NIK','Name','Outlet','','Role'],['123','User','A','','STORE'],['456','Other','B','','STORE'],['999','HQ','BIHQ','','ALL']];
 const rows = [['ID','Project Name','Outlet','Date Start','Date End','To Do','PIC','Status','Note','Timestamp','Archive Status','Archive Note'],['one','Launch','A','2026-12-01','2026-12-02','Activity A','Ayu','Pending','memo','','',''],['two','Launch','B','2026-12-01','2026-12-02','Activity B','Budi','Pending','','','','']];
-let flushes=0;
+let flushes=0, failDeleteAfter = -1, deletes = 0;
+let archivedRows = null;
 const sheet = data => ({
   getDataRange:() => ({getValues:() => data.map(row => row.slice())}),
   getRange:(r,c) => ({ setValue(value) { data[r-1][c-1]=value; }, setValues(value) { data[r-1]=value[0]; } }),
   appendRow(row) { data.push(row); },
+  deleteRow(index) { if (failDeleteAfter >= 0 && deletes++ >= failDeleteAfter) throw new Error('Interrupted'); data.splice(index - 1,1); },
 });
-const spreadsheet = { getSheetByName(name) { return name === 'Data Base' ? sheet(users) : name === 'Projects' ? sheet(rows) : null; } };
+const spreadsheet = {
+  getSheetByName(name) { return name === 'Data Base' ? sheet(users) : name === 'Projects' ? sheet(rows) : name === 'Archives' && archivedRows ? sheet(archivedRows) : null; },
+  insertSheet(name) { assert.equal(name,'Archives'); archivedRows = []; return sheet(archivedRows); },
+};
 const ctx = vm.createContext({
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return {nik:token}; },
   findEmployee_: nik => ({nik,name:'User'}), assertEmployeeActive_:()=>{},
@@ -44,4 +49,22 @@ assert.equal(ctx.projectTimelineSave('123',{name:'New',todo:'Task',outlet:'B',st
 assert.equal(rows[3][2],'A');
 assert.equal(flushes,2);
 assert.equal(ctx.projectTimelineBootstrap('999').data.projects.length,3);
-console.log('Project Timeline enforces session and outlet access and updates only the requested status.');
+assert.equal(ctx.projectTimelineArchive('123','Launch','B').ok,false);
+assert.equal(ctx.projectTimelineArchive('','Launch','A').ok,false);
+rows.push(['three','Launch','A','2026-12-03','2026-12-04','Activity C','Ayu','Pending','memo2','','','']);
+failDeleteAfter = 1;
+assert.equal(ctx.projectTimelineArchive('123','Launch','A').ok,false);
+assert.equal(archivedRows.length,3);
+assert.equal(rows.some(row => row[0] === 'two'),true);
+failDeleteAfter = -1;
+assert.equal(ctx.projectTimelineArchive('123','Launch','A').ok,true);
+assert.equal(rows.some(row => row[0] === 'one' || row[0] === 'three'),false);
+assert.equal(rows.some(row => row[0] === 'two'),true);
+assert.equal(archivedRows.length,3);
+assert.equal(ctx.projectTimelineBootstrap('123').data.archives.length,2);
+assert.equal(ctx.projectTimelineArchive('123','Launch','A').ok,false);
+rows.push(['collision','Blocked','A','2026-12-01','2026-12-01','Keep','Ayu','Pending','','','','']);
+archivedRows.push(['collision','Other','A','2026-12-01','2026-12-01','Different','Ayu','Pending','','','Archived','']);
+assert.equal(ctx.projectTimelineArchive('123','Blocked','A').ok,false);
+assert.equal(rows.some(row => row[0] === 'collision'),true);
+console.log('Project Timeline enforces session and outlet access and safely retries interrupted archive moves.');

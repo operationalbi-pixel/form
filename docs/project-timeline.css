@@ -33,3 +33,29 @@
   .activity-panel{display:block}
   .activity-table-scroll{max-height:none;overflow:visible}
 }
+@media screen{
+  .toolbar{gap:12px;flex-wrap:wrap}
+  .toolbar h1{white-space:nowrap;font-size:20px}
+  .toolbar .filters{margin:0;gap:8px;flex-wrap:nowrap}
+  .toolbar .filters select{min-width:0;width:220px}
+  .toolbar-actions{gap:8px;flex-wrap:wrap}
+  .toolbar-actions .button{white-space:nowrap;padding:0 12px}
+}
+@media screen and (min-width:901px) and (min-height:450px){
+  .timeline-app{height:100dvh;display:flex;flex-direction:column;padding:12px 20px}
+  .toolbar{flex:none;margin-bottom:12px}
+  .notice{flex:none;margin-bottom:8px}
+  .timeline-sheet{flex:1;min-height:0}
+  .timeline-layout{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .calendar-panel,.activity-panel{height:100%;min-height:0}
+  .calendar-panel,.calendar-body{display:flex;flex-direction:column}
+  .calendar-body{flex:1;min-height:0;padding:12px}
+  .calendar-grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .calendar-cell{min-height:0;overflow-y:auto}
+  .calendar-day,.calendar-task{flex:none}
+  .activity-table-scroll{flex:1;min-height:0;max-height:none}
+}
+@media screen and (max-width:700px){
+  .toolbar .filters{flex-wrap:wrap;max-width:100%}
+  .toolbar .filters select{width:min(220px,100%)}
+}
