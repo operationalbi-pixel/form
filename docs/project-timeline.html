@@ -12,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=20261201-2" media="screen">
-  <link rel="stylesheet" href="project-timeline.css?v=7">
+  <link rel="stylesheet" href="project-timeline.css?v=8">
 </head>
 <body>
   <main class="timeline-app">
     <div class="toolbar no-print">
-      <div><p class="eyebrow">BAKERZIN · PROJECT MANAGEMENT</p><h1>Project Timeline</h1><p class="subheading">Lihat kegiatan dan perkembangan proyek dalam satu alur.</p></div>
-      <div class="toolbar-actions"><button type="button" class="button secondary" id="print-button">Cetak / PDF</button><button type="button" class="button secondary" id="new-project-button" disabled>+ Tambah proyek</button><button type="button" class="button primary" id="new-button" disabled>+ Tambah kegiatan</button></div>
+      <h1>Project Timeline</h1>
+      <div class="filters"><label for="project-select">Pilih proyek</label><select id="project-select" disabled><option>Memuat proyek…</option></select><label class="archive-filter"><input type="checkbox" id="archive-toggle"> Lihat arsip</label></div>
+      <div class="toolbar-actions"><button type="button" class="button secondary" id="archive-button" disabled>Arsipkan proyek</button><button type="button" class="button secondary" id="print-button">Cetak / PDF</button><button type="button" class="button secondary" id="new-project-button" disabled>+ Tambah proyek</button><button type="button" class="button primary" id="new-button" disabled>+ Tambah kegiatan</button></div>
     </div>
     <div id="message" role="status" class="notice no-print" hidden></div>
-    <div class="filters no-print"><label for="project-select">Pilih proyek</label><select id="project-select" disabled><option>Memuat proyek…</option></select><label class="archive-filter"><input type="checkbox" id="archive-toggle"> Lihat arsip</label></div>
     <section class="timeline-sheet" aria-label="Kalender dan kegiatan proyek">
       <h2 id="print-project-title" class="print-project-title"></h2>
       <div class="timeline-layout" id="timeline">
@@ -42,6 +42,6 @@
       <p id="form-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
     </form>
   </dialog>
-  <script src="project-timeline.js?v=7"></script>
+  <script src="project-timeline.js?v=8"></script>
 </body>
 </html>

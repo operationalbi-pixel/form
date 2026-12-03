@@ -116,6 +116,7 @@ function apiActions_() {
     getAppData: getAppData,
     projectTimelineBootstrap: projectTimelineBootstrap,
     projectTimelineSave: projectTimelineSave,
+    projectTimelineArchive: projectTimelineArchive,
     mobileNotifications: getMobileNotifications,
     registerPushToken: registerMobilePushToken,
     chatSetup: setupChatDatabase,
@@ -668,6 +669,61 @@ function projectTimelineSave(token, form) {
       if (old) sheet.getRange(found[0] + 1, 1, 1, 12).setValues([row]); else sheet.appendRow(row);
       SpreadsheetApp.flush();
       return { id:row[0] };
+    } finally { lock.releaseLock(); }
+  });
+}
+
+function projectTimelineArchive(token, name, outlet) {
+  return safe_(function () {
+    const context = projectTimelineContext_(token);
+    name = String(name || '');
+    outlet = String(outlet || '');
+    if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Proyek atau akses outlet tidak valid.');
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      const source = context.spreadsheet.getSheetByName('Projects');
+      if (!source) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
+      const all = source.getDataRange().getValues();
+      const selected = [];
+      all.forEach(function (row, index) {
+        if (index && String(row[1] || '') === name && String(row[2] || '') === outlet) selected.push({row:row,index:index + 1});
+      });
+      if (!selected.length) throw new Error('Proyek tidak ditemukan atau sudah diarsipkan.');
+      if (selected.some(function (item) { return item.row.slice(12).some(function (value) { return value !== '' && value != null; }); })) throw new Error('Kegiatan memiliki data tambahan di luar format arsip. Arsip dibatalkan agar data tidak hilang.');
+      const ids = selected.map(function (item) { return String(item.row[0] || '').trim(); });
+      if (ids.some(function (id) { return !id || all.slice(1).filter(function (row) { return String(row[0] || '').trim() === id; }).length !== 1; })) throw new Error('ID kegiatan kosong atau tidak unik. Arsip dibatalkan.');
+      let archive = context.spreadsheet.getSheetByName('Archives');
+      if (!archive) {
+        archive = context.spreadsheet.insertSheet('Archives');
+        archive.appendRow(['ID','Project Name','Outlet','Date Start','Date End','To Do','PIC','Status','Note','Timestamp','Archive Status','Archive Note']);
+      }
+      const copied = archive.getDataRange().getValues().slice(1);
+      const valueKey = function (value) {
+        return Object.prototype.toString.call(value) === '[object Date]' ? 'date:' + value.getTime() : 'value:' + String(value == null ? '' : value);
+      };
+      const desired = selected.map(function (item) {
+        const row = item.row.slice(0,12);
+        while (row.length < 12) row.push('');
+        row[10] = 'Archived';
+        return row;
+      });
+      desired.forEach(function (row) {
+        const matches = copied.filter(function (saved) { return String(saved[0] || '').trim() === String(row[0]).trim(); });
+        if (matches.length > 1 || (matches.length === 1 && row.some(function (value, i) { return valueKey(value) !== valueKey(matches[0][i]); }))) throw new Error('ID kegiatan sudah ada di arsip dengan data berbeda. Arsip dibatalkan.');
+      });
+      desired.forEach(function (row) {
+        if (!copied.some(function (saved) { return String(saved[0] || '').trim() === String(row[0]).trim(); })) archive.appendRow(row.map(function (value) { return typeof value === 'string' && value.charAt(0) === '=' ? "'" + value : value; }));
+      });
+      SpreadsheetApp.flush();
+      const savedRows = archive.getDataRange().getValues().slice(1);
+      desired.forEach(function (row) {
+        const matches = savedRows.filter(function (saved) { return String(saved[0] || '').trim() === String(row[0]).trim(); });
+        if (matches.length !== 1 || row.some(function (value, i) { return valueKey(value) !== valueKey(matches[0][i]); })) throw new Error('Salinan arsip belum dapat diverifikasi. Data aktif tidak dihapus.');
+      });
+      selected.reverse().forEach(function (item) { source.deleteRow(item.index); });
+      SpreadsheetApp.flush();
+      return { name:name, outlet:outlet, count:desired.length };
     } finally { lock.releaseLock(); }
   });
 }
