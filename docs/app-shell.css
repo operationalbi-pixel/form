@@ -252,12 +252,12 @@
     transition: height .38s cubic-bezier(.2, .8, .2, 1), box-shadow .38s;
   }
   #app.mega-open .mega-panel { box-shadow: 0 30px 40px -20px rgba(28, 25, 23, .14); }
-  /* Panel: nama menu besar di kiri; periode di baris atas dan task di bawahnya.
-     Skala rasio emas (phi = 1,618): nama menu = periode x phi^2,
-     periode = task x akar phi. */
+  /* Panel: nama menu besar di kiri; di kanannya satu kolom per periode
+     (judul periode lalu semua task-nya). Skala rasio emas (phi = 1,618):
+     judul periode = task x phi, nama menu = judul periode x phi^2. */
   #app .mega-panel-inner {
     --mega-task: 13px;
-    --mega-sub: calc(var(--mega-task) * 1.272);
+    --mega-sub: calc(var(--mega-task) * 1.618);
     --mega-title: calc(var(--mega-sub) * 2.618);
     width: min(100%, 1440px);
     margin: 0 auto;
@@ -286,41 +286,33 @@
   }
   #app .mega-title:hover,
   #app .mega-title:focus-visible { color: var(--action); }
-  #app .mega-periods { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 0 0 18px; }
+  #app .mega-periods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    max-width: 1040px;
+    gap: 0 clamp(24px, 3vw, 48px);
+  }
+  #app .mega-period-col { min-width: 0; }
   #app .mega-period {
-    position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
     min-height: 0 !important;
-    padding: 4px 0 10px;
+    margin: 0 0 12px;
+    padding: 0;
     border: 0;
     background: none;
-    color: var(--stone-500, #78716c);
+    color: var(--fg);
     font-size: var(--mega-sub);
-    font-weight: 600;
-    letter-spacing: -.01em;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    line-height: 1.2;
     cursor: pointer;
   }
   #app .mega-period small { color: var(--secondary-text); font-size: 11px; font-weight: 500; letter-spacing: 0; }
-  #app .mega-period::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--action);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .22s var(--ease-out, ease);
-  }
   #app .mega-period:hover,
-  #app .mega-period:focus-visible { color: var(--fg); }
-  #app .mega-period.current { color: var(--action); }
-  #app .mega-period.current::after { transform: scaleX(1); }
-  #app .mega-task-list { max-width: 560px; columns: 2; column-gap: 40px; }
+  #app .mega-period:focus-visible { color: var(--action); }
+  #app .mega-page-tasks .mega-task-list { max-width: 720px; columns: 3 200px; column-gap: 40px; }
   #app .mega-task-list > * { break-inside: avoid; }
   #app .mega-task {
     display: flex;
@@ -345,19 +337,9 @@
   #app .mega-task.done { color: var(--secondary-text); }
   #app .mega-task.done .mega-task-status { border: 0; background: none; box-shadow: none; color: #15803d; }
   #app .mega-task-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; font-weight: inherit; }
-  #app .mega-empty { margin: 0; color: var(--secondary-text); font-size: 13px; }
-  #app .mega-more {
-    min-height: 0 !important;
-    margin-top: 10px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--action);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  #app .mega-more:hover { text-decoration: underline; }
+  #app .mega-empty { margin: 0; padding: 5px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--secondary-text); font-size: var(--mega-task, 13px); text-align: left; }
+  #app .mega-periods .mega-task { align-items: flex-start; }
+  #app .mega-periods .mega-task-title { overflow: visible; white-space: normal; line-height: 1.35; }
   #app .main { transition: filter .35s var(--ease-out, ease), opacity .35s var(--ease-out, ease); }
   #app.mega-open .main { filter: blur(12px); opacity: .6; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) {
