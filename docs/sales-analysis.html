@@ -658,6 +658,37 @@
   body.sales-analysis-page .hq-row .st.due {background:var(--paper);color:var(--mute)}
   body.sales-analysis-page .hq-row .st.na {background:#faeeda;color:#633806}
 
+  /* Input sales, statement dan analisa: teks biasa (bukan kapital/mono), sama dengan panel lain. */
+  body.sales-analysis-page :is(#dayInputPanel,.dp-stmt) > .h {font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  body.sales-analysis-page #dayInputPanel > .h {padding:12px 14px 4px}
+  body.sales-analysis-page :is(#dayInputPanel,.dp-stmt) > .h .meta {font-family:inherit;font-size:12px;font-weight:400;letter-spacing:0;color:var(--mute)}
+  body.sales-analysis-page .dayinput-body {padding:4px 14px 8px;gap:8px}
+  body.sales-analysis-page .dayinput-body .rp {font-family:inherit;font-size:13px;font-weight:500}
+  body.sales-analysis-page .dayinput-body input.num {font-family:inherit;font-size:20px;font-weight:600;letter-spacing:0;height:40px;padding:0 12px;border:0!important;box-shadow:none!important;border-radius:var(--radius-inner);background:var(--paper)}
+  body.sales-analysis-page .dayinput-body input.num:focus {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)!important}
+  body.sales-analysis-page .dayinput-body .save {font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;height:36px;min-height:0;padding:0 16px}
+  body.sales-analysis-page #salesAmountStatus {padding:0 14px 10px!important;font-size:12px;line-height:1.4}
+  body.sales-analysis-page .card .h .scope button {font-family:inherit;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;padding:4px 10px}
+  body.sales-analysis-page .stmt-text {font-size:13px;line-height:1.6}
+  body.sales-analysis-page .stmt-text .pill {font-family:inherit;font-size:12px;font-weight:600;background:var(--paper);color:var(--ink);border-radius:var(--radius-tag);padding:1px 6px}
+  body.sales-analysis-page .stmt-text .pill.down {background:#fcebeb;color:var(--accent)}
+  body.sales-analysis-page .stmt-text .pill.up {background:#eaf3de;color:#27500a}
+  body.sales-analysis-page .stmt-text em {font-family:inherit;font-size:12px;color:var(--mute)}
+  body.sales-analysis-page .ana-head {font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  body.sales-analysis-page .ana-head :is(.count,.tpl-btn,.outlet-pick select) {font-family:inherit;letter-spacing:0;text-transform:none}
+  body.sales-analysis-page .ana-head .count {font-weight:400;color:var(--soft)}
+  body.sales-analysis-page .ana-head .tpl-btn {font-size:12px;font-weight:500;border:0;background:var(--paper);padding:3px 10px}
+  body.sales-analysis-page textarea.analisa::placeholder {font-family:inherit;font-style:normal;font-size:12px}
+  body.sales-analysis-page .actions .left-act {font-family:inherit;font-size:12px}
+  body.sales-analysis-page .actions button {font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;height:36px;min-height:0;padding:0 18px}
+  body.sales-analysis-page .actions button.primary {background:var(--accent);border-color:var(--accent)}
+  body.sales-analysis-page .actions button.primary:disabled {background:var(--paper-2);border-color:var(--paper-2);color:var(--mute)}
+  /* Tombol chat BI-Space mengambang di pojok kanan bawah: beri ruang agar Submit tidak tertutup. */
+  html.workspace-embedded body.sales-analysis-page .dp-stmt .actions {padding-right:64px}
+  /* Akun outlet tidak punya tab: "Detail hari ›" duduk sebaris dengan judul tanggal. */
+  body.sales-analysis-page .day-panel {position:relative}
+  body.sales-analysis-page .day-panel:not(.is-hq) .dp-tabs {position:absolute;top:10px;right:14px;margin:0}
+
   @media(max-width:768px){
     body.sales-analysis-page .main {padding:0 10px 10px}
     body.sales-analysis-page .day-panel {min-height:420px}
@@ -818,7 +849,7 @@
 
       <div class="dp-pane dp-stmt">
         <div class="h">
-          <span>Statement · Analisa</span>
+          <span class="stmt-title">Statement</span>
           <span class="scope" id="scopeTabs">
             <button class="on" data-scope="day">Harian</button>
             <button data-scope="week">Mingguan</button>
