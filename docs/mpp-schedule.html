@@ -19,9 +19,9 @@
     /* --- MASTER THEME CONFIGURATION --- */
     :root {
       /* Brand Colors */
-      --primary: #9f172b; /* Merah Professional */
-      --primary-light: #fbf1f2;
-      --primary-hover: #9f172b;
+      --primary: #c8102e; /* Merah Professional */
+      --primary-light: #fdecee;
+      --primary-hover: #c8102e;
       --secondary: #44403c;
 
       /* Backgrounds */
@@ -110,9 +110,9 @@
     }
     .loan-edit-button, .loan-delete-button {
       display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
-      border: 0; border-radius: 5px; background: rgba(255,255,255,.72); color: #9f172b;
+      border: 0; border-radius: 5px; background: rgba(255,255,255,.72); color: #c8102e;
     }
-    .loan-delete-button { color: #9f172b; }
+    .loan-delete-button { color: #c8102e; }
 
     /* --- SIDEBAR COMPONENTS --- */
     .brand-logo {
@@ -145,7 +145,7 @@
     .nav-btn:hover i { transform: scale(1.1); }
     .nav-btn.active {
       background: var(--primary); color: white;
-      box-shadow: 0 4px 12px rgba(159,23,43,0.25);
+      box-shadow: 0 4px 12px rgba(200,16,46,0.25);
     }
 
     /* --- TABS --- */
@@ -241,7 +241,7 @@
     /* Holiday Style */
     .is-holiday {
       background-color: #fafaf9 !important;
-      color: #9f172b !important;
+      color: #c8102e !important;
     }
     .cell-input {
       width: 40px;
@@ -272,12 +272,12 @@
 
     /* --- BUTTONS & INPUTS --- */
     .btn-danger {
-      background: var(--primary); border: none; box-shadow: 0 2px 4px rgba(159,23,43,0.2);
+      background: var(--primary); border: none; box-shadow: 0 2px 4px rgba(200,16,46,0.2);
       transition: all 0.2s;
     }
     .btn-danger:hover, .btn-danger:active {
       background: var(--primary-hover); transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(159,23,43,0.3);
+      box-shadow: 0 4px 8px rgba(200,16,46,0.3);
     }
 
     .form-control, .form-select {
@@ -286,7 +286,7 @@
       transition: all 0.2s;
     }
     .form-control:focus, .form-select:focus {
-      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(159,23,43,0.1);
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
     }
 
     /* --- ORG CHART (TREE) --- */
@@ -362,7 +362,7 @@
       color: var(--text-main); font-family: 'Inter', sans-serif;
     }
     .budget-clean-input:disabled { background: transparent; opacity: 1; cursor: default; }
-    .budget-clean-input:enabled { background: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(159,23,43,0.1); }
+    .budget-clean-input:enabled { background: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,16,46,0.1); }
 
     .btn-edit-budget {
       width: 32px; height: 32px; border-radius: 8px;
@@ -378,7 +378,7 @@
       width: 100%; position: relative; overflow: hidden;
     }
     .tenure-bar-fill {
-      background: linear-gradient(90deg, var(--primary), #9f172b);
+      background: linear-gradient(90deg, var(--primary), #c8102e);
       height: 100%; border-radius: 6px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -727,14 +727,14 @@
   .cell-input:focus {
     outline: none;
     border: 1px solid var(--primary);
-    box-shadow: 0 0 0 3px rgba(159,23,43,0.1);
+    box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
     background: #fff;
   }
 
   .cell-input.is-absence {
-    background-color: #fbf1f2 !important;
-    color: #9f172b !important;
-    border-color: #f2d9dd !important;
+    background-color: #fdecee !important;
+    color: #c8102e !important;
+    border-color: #f5c6ce !important;
     border-style: solid;
   }
 
@@ -761,7 +761,7 @@
 
   /* Colors */
   .is-weekend, .is-holiday-national { background-color: #fafaf9 !important; }
-  .is-weekend .date-num, .is-weekend .day-name, .is-holiday-national .date-num, .is-holiday-national .day-name { color: #9f172b !important; }
+  .is-weekend .date-num, .is-weekend .day-name, .is-holiday-national .date-num, .is-holiday-national .day-name { color: #c8102e !important; }
   .is-friday .date-num, .is-friday .day-name { color: #15803d !important; }
 
   /* Container */
@@ -775,7 +775,7 @@
   .table-schedule th.sticky-col { z-index: 30 !important; background: #fff; }
   .sticky-col { position: sticky; left: 0; background: white; z-index: 10; text-align: left !important; border-right: 2px solid #e7e5e4 !important; min-width: 250px; box-shadow: 2px 0 5px rgba(0,0,0,0.02); }
 
-  .holiday-banner { background: #fafaf9; border: 1px solid #f2d9dd; color: #9f172b; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .holiday-banner { background: #fafaf9; border: 1px solid #f5c6ce; color: #c8102e; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 
   .export-option-btn { width: 100%; padding: 20px; border: 2px solid #f5f5f4; border-radius: 16px; background: white; color: var(--text-main); font-weight: 700; text-align: center; transition: all 0.2s; cursor: pointer; }
   .export-option-btn:hover, .export-option-btn.active { border-color: var(--primary); background: #fafaf9; color: var(--primary); }
@@ -3822,7 +3822,7 @@
       toast: (msg, type='success') => {
         const area = document.getElementById('toast-wrapper');
         const div = document.createElement('div');
-        const color = type === 'success' ? '#15803d' : '#9f172b';
+        const color = type === 'success' ? '#15803d' : '#c8102e';
         const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
         div.className = 'toast-box';
         div.style.borderLeftColor = color;

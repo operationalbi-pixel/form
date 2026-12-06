@@ -1,0 +1,258 @@
+/* Kerangka BI-Space: header tanpa garis, segmented capsule untuk periode task,
+   dan dock melayang di bawah untuk pindah modul. Dimuat setelah workspace.css
+   hanya oleh index.html. Warna mengikuti palet 60-30-10 di workspace.css. */
+@media screen {
+  #app {
+    --dock-height: 56px;
+    --dock-gap: 14px;
+    --dock-space: calc(var(--dock-height) + var(--dock-gap) * 2 + var(--safe-bottom, 0px));
+    background: var(--canvas);
+  }
+
+  /* ---------- Header ---------- */
+  #app .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    min-height: calc(64px + var(--safe-top, 0px));
+    border: 0;
+    background: var(--canvas);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  #app .app-header-inner {
+    width: min(100%, 1440px);
+    height: 64px !important;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 3.1vw, 48px) !important;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    background: transparent;
+  }
+  #app .top-brand { grid-column: 1; grid-row: 1; justify-self: start; }
+  #app .top-navigation { grid-column: 2; grid-row: 1; }
+  #app .top-brand .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--action); box-shadow: none; }
+  #app .top-brand-copy strong { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  #app .top-brand-copy small { color: var(--secondary-text); font-size: 10px; letter-spacing: 0; }
+  #app .top-user { grid-column: 3; grid-row: 1; justify-self: end; padding-left: 0; border: 0; }
+  #app .top-user .user-avatar { border-radius: 50%; background: var(--fg); }
+  #app .top-user .user-copy strong { font-size: 12px; font-weight: 600; }
+  #app .top-user .user-copy span { font-size: 11px; color: var(--secondary-text); }
+  #app .logout-icon-button { border: 0; border-radius: 50%; background: var(--surface); color: var(--secondary-text); box-shadow: none; }
+  #app .logout-icon-button:hover,
+  #app .logout-icon-button:focus-visible { background: var(--action); color: #fff; }
+
+  /* ---------- Segmented capsule ---------- */
+  #app .top-navigation {
+    position: static;
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #app .top-navigation[hidden] { display: none; }
+  .seg-capsule {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--stone-200, #e7e5e4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg-capsule::-webkit-scrollbar { display: none; }
+  .seg-indicator {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(28, 25, 23, .08);
+    transition: left .25s var(--ease-out, ease), width .25s var(--ease-out, ease);
+    pointer-events: none;
+  }
+  #app .seg-item {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px !important;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent !important;
+    color: var(--stone-600, #57534e);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: none;
+  }
+  #app .seg-item:hover { color: var(--fg); }
+  #app .seg-item.active { color: var(--action); }
+  .seg-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, .06);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .seg-item.active .seg-count { background: var(--maroon-tint, #fdecee); }
+
+  /* ---------- Main ---------- */
+  #app .main { padding-bottom: calc(var(--dock-space) + 24px); }
+  #app .topbar { border: 0; background: transparent; }
+  #app .date-chip { border: 0; background: var(--surface); box-shadow: none; }
+  #app.report-open .top-navigation { display: none; }
+  #app.report-open .main { background: var(--canvas); }
+  #app .report-frame {
+    height: calc(100vh - 64px - var(--dock-space));
+    height: calc(100dvh - 64px - env(safe-area-inset-top) - var(--dock-space));
+  }
+
+  /* ---------- Dock ---------- */
+  .app-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--dock-gap) + var(--safe-bottom, 0px));
+    z-index: 2147481000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100vw - 24px);
+    height: var(--dock-height);
+    padding: 6px 8px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .86);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 8px 28px rgba(28, 25, 23, .12);
+    transform: translateX(-50%);
+  }
+  #app .dock-item {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    min-height: 44px !important;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--stone-500, #78716c);
+    cursor: pointer;
+    transition: transform .15s var(--ease-out, ease), background-color .15s, color .15s;
+  }
+  #app .dock-item .material-symbols-rounded { font-size: 23px; }
+  #app .dock-item:hover { color: var(--fg); transform: translateY(-3px); }
+  #app .dock-item.active { color: var(--action); background: var(--maroon-tint, #fdecee); }
+  #app .dock-item:active:not(:disabled) { transform: scale(.94); }
+  .dock-label {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--fg);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity .15s, transform .15s;
+  }
+  #app .dock-item:hover .dock-label,
+  #app .dock-item:focus-visible .dock-label { opacity: 1; transform: translate(-50%, 0); }
+  #app .dock-more { display: none; }
+  .dock-divider { width: 1px; height: 26px; margin: 0 4px; background: rgba(28, 25, 23, .1); }
+
+  .dock-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--dock-space) + 4px);
+    /* Di atas tombol chat/SOPi (2147482150), di bawah panel SOPi dan chat yang terbuka. */
+    z-index: 2147482160;
+    width: min(320px, calc(100vw - 24px));
+    max-height: min(420px, calc(100dvh - 160px));
+    padding: 8px;
+    overflow: auto;
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 16px 40px rgba(28, 25, 23, .16);
+    transform: translateX(-50%);
+  }
+  .dock-sheet[hidden] { display: none; }
+  #app .dock-sheet-item {
+    width: 100%;
+    min-height: 44px !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  #app .dock-sheet-item:hover { background: var(--canvas); }
+  #app .dock-sheet-item.active { color: var(--action); background: var(--maroon-tint, #fdecee); }
+  .dock-sheet-item .material-symbols-rounded { font-size: 22px; color: inherit; }
+
+  /* Chat dan SOPi naik di atas dock di HP agar tidak menutupi tombol dock. */
+  @media (max-width: 760px) {
+    body.has-app-dock #biAssistantDock,
+    body.has-app-dock > #biChatFloat { bottom: calc(var(--dock-space, 84px) + 4px) !important; }
+    body.has-app-dock #biSopiDock:not(.bi-sopi-placed) { bottom: calc(var(--dock-space, 84px) - 6px) !important; }
+  }
+
+  /* ---------- HP ---------- */
+  @media (max-width: 760px) {
+    #app { --dock-height: 54px; --dock-gap: 10px; }
+    #app .app-header { min-height: auto; }
+    #app .app-header-inner {
+      height: auto !important;
+      min-height: 60px;
+      padding: 8px max(14px, var(--safe-left, 0px)) !important;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 8px;
+    }
+    #app .top-brand-copy small { display: none; }
+    #app .top-navigation { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+    #app .top-user { grid-column: 2; grid-row: 1; }
+    #app .top-user { grid-template-columns: 36px 36px; gap: 8px; }
+    #app .top-user .user-avatar { display: grid; width: 36px; height: 36px; }
+    #app .top-user .user-copy { display: none; }
+    #app .seg-item { padding: 0 11px; font-size: 12px; }
+    #app .report-frame {
+      height: calc(100dvh - 60px - env(safe-area-inset-top) - var(--dock-space));
+    }
+    #app .dock-item { width: 42px; height: 42px; min-height: 42px !important; }
+    #app .dock-label { display: none; }
+    #app .app-dock.has-overflow .dock-overflow { display: none; }
+    .app-dock.has-overflow .dock-divider { display: none; }
+    #app .app-dock.has-overflow .dock-more { display: grid; }
+  }
+}

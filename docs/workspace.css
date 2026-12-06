@@ -2,21 +2,21 @@
    Print documents retain their own page geometry and typography. */
 @media screen {
   /* Palet inti 60-30-10 (lihat README bagian "Palet warna"):
-       60% dasar    : putih #fff untuk kartu, #fafaf9 untuk latar halaman
-       30% arang    : skala stone, tergelap #1c1917 untuk teks, header, panel gelap
-       10% aksen    : maroon Bakerzin #9f172b hanya untuk aksi utama, status aktif, fokus
-     Hijau dan amber hanya untuk status (sukses/peringatan), tidak untuk dekorasi. */
+       60% dasar    : abu hangat muda #f5f5f4 untuk latar halaman (--canvas)
+       30% permukaan: putih #fff untuk kartu, panel, dan dock, tanpa garis tepi
+       10% aksen    : merah Boga #c8102e hanya untuk aksi utama, status aktif, fokus
+     Teks memakai skala stone (tergelap #1c1917). Hijau dan amber hanya untuk status. */
   :root {
     color-scheme:light;
-    --base:#fff; --charcoal:#1c1917; --maroon:#9f172b;
+    --base:#fff; --charcoal:#1c1917; --maroon:#c8102e;
     --stone-50:#fafaf9; --stone-100:#f5f5f4; --stone-200:#e7e5e4; --stone-300:#d6d3d1; --stone-400:#a8a29e;
     --stone-500:#78716c; --stone-600:#57534e; --stone-700:#44403c; --stone-800:#292524; --stone-900:#1c1917;
-    --maroon-dark:#811326; --maroon-border:#f2d9dd; --maroon-tint:#fbf1f2;
-    --canvas:#fff; --surface:#fff; --surface-subtle:#fafaf9;
+    --maroon-dark:#a50d25; --maroon-border:#f5c6ce; --maroon-tint:#fdecee;
+    --canvas:#f5f5f4; --surface:#fff; --surface-subtle:#fafaf9;
     --fg:#1c1917; --secondary-text:#78716c; --interaction:var(--surface-subtle);
-    --action:#9f172b; --action-hover:#811326; --hairline:#e7e5e4;
-    --success:#15803d; --warning:#b45309; --danger:#9f172b; --info:#44403c;
-    --focus-ring:#9f172b; --focus-halo:rgba(159,23,43,.18);
+    --action:#c8102e; --action-hover:#a50d25; --hairline:#e7e5e4;
+    --success:#15803d; --warning:#b45309; --danger:#c8102e; --info:#44403c;
+    --focus-ring:#c8102e; --focus-halo:rgba(200,16,46,.18);
     --system-font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
     --space-4:4px; --space-8:8px; --space-12:12px; --space-16:16px; --space-24:24px; --space-32:32px; --space-48:48px;
     --u1:var(--space-4); --u2:var(--space-8); --u3:var(--space-12); --u4:var(--space-16); --u6:var(--space-24); --u8:var(--space-32);
@@ -50,7 +50,7 @@
   label,.field-label {font-weight:500}
   .hint,.muted,.subtitle,.eyebrow,.page-kicker {color:var(--secondary-text)}
   :is(.card,.card-std,.workspace-card,.admin-card,.table-card,.progress-card,.upload-progress-card,.dashboard-news,.lf-card,.task-card,.history-card,.stock-summary,.kpi,.kc,.panel,.session-loading-card,.dashboard-auth-card,.stock-history-head,.stock-history-summary,.form-card,.meta-card,.transaction-panel,.monitor-summary) {
-    background:var(--surface);color:var(--fg);border:1px solid var(--hairline);border-radius:var(--card-radius);box-shadow:none;
+    background:var(--surface);color:var(--fg);border:0;border-radius:var(--card-radius);box-shadow:none;
   }
   :is(.sidebar,.side,.head,.viewer-head,.fillin-sidebar,.config-header,.module-toolbar,.bi-topbar,.messages,.storage-bar,.bi-page-shell,.app-header,.form-header,.page-titlebar,.topbar,.app,.content,.shell) {background:var(--canvas);color:var(--fg);box-shadow:none}
   :is(.top-brand-mark,.brand-mark,.form-mark,.top-user-avatar,.user-avatar,.save-button,.btn-primary,.primary,.send-btn) {background:var(--action);color:white;box-shadow:none}
@@ -59,7 +59,7 @@
   :is(.top-nav-button,.storage-tab,.nav-btn,.tab,.menu-item) {border-radius:8px;box-shadow:none!important}
   :is(.top-nav-button,.storage-tab,.nav-btn,.tab,.menu-item):is(.active,[aria-selected=true]),.ni.act {background:var(--interaction)!important;color:var(--action)!important;font-weight:600}
   :is(.top-nav-button,.storage-tab,.tab,.menu-item,.ni,.sbg-h):hover {background:var(--interaction)}
-  :is(.mega-menu,.dropdown-menu,.ms-drop,[role=listbox],dialog,.modal-box,.modal-content) {background:white;color:var(--fg);border:1px solid var(--hairline);border-radius:10px;box-shadow:0 8px 24px #18181b12}
+  :is(.mega-menu,.dropdown-menu,.ms-drop,[role=listbox],dialog,.modal-box,.modal-content) {background:white;color:var(--fg);border:0;border-radius:12px;box-shadow:0 10px 30px rgba(28,25,23,.12)}
   th,td,input[type=number],.numeric,.tabular-nums {font-variant-numeric:tabular-nums}
   thead th {background-color:white;color:var(--secondary-text);font-weight:600}
   tbody td {border-bottom-color:#f5f5f4}
@@ -68,7 +68,7 @@
   .app-header .top-user {border:0}
   .dashboard-page .main {max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,3.1vw,48px)}
   .dashboard-page .topbar {border:0;padding-block:16px;margin-bottom:8px}
-  .dashboard-page .dashboard-hero {padding:var(--space-16) var(--space-24);margin:0 0 var(--space-16);min-height:0;gap:var(--space-16);background:var(--surface);color:var(--fg);border:1px solid var(--hairline);border-radius:var(--card-radius);box-shadow:none}
+  .dashboard-page .dashboard-hero {padding:var(--space-16) var(--space-24);margin:0 0 var(--space-16);min-height:0;gap:var(--space-16);background:var(--surface);color:var(--fg);border:0;border-radius:var(--card-radius);box-shadow:none}
   .dashboard-hero::before,.dashboard-hero::after,.news-panel::before,.news-panel::after,.news-visual::after,.kc::before,.kc::after {content:none!important}
   .dashboard-page .hero-copy h2 {font-size:clamp(17px,1.5vw,22px);color:var(--fg)}
   .dashboard-page .hero-copy :is(small,p) {color:var(--secondary-text)}
@@ -100,7 +100,7 @@
   .kc .kval {font:600 clamp(22px,2.3vw,32px)/1.15 var(--system-font);letter-spacing:-.04em}
   .kc .kico {display:none}
   .kc .klbl {color:var(--secondary-text);font-weight:500}
-  .chart-card,.cc,.table-box,.tc,.ph {background:var(--surface);border:1px solid var(--hairline);border-radius:var(--card-radius);box-shadow:none}
+  .chart-card,.cc,.table-box,.tc,.ph {background:var(--surface);border:0;border-radius:var(--card-radius);box-shadow:none}
   #cnt .cg2 {column-gap:var(--u8);row-gap:var(--u6)}
   .sidebar :is(.sidebar-header,.menu-item,.user-profile),.stock-summary :is(span,strong),.hero-copy :is(h1,h2,p,small),
   .viewer-head,.stock-history-head,.stock-history-summary,.bi-topbar .text-white {color:var(--fg)!important}

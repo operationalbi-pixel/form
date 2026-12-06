@@ -146,15 +146,21 @@ Tanggal tutup diatur pada `salesAnalysisOutletClosures_` di `docs/Code.gs`. Mast
 
 ## Palet warna
 
-Semua halaman di `docs/` memakai satu palet 60-30-10. Token-nya ada di `docs/workspace.css` (`--base`, `--charcoal`, `--maroon`, `--stone-*`, `--maroon-*`).
+Semua halaman di `docs/` memakai satu palet 60-30-10. Token-nya ada di `docs/workspace.css` (`--canvas`, `--surface`, `--action`, `--stone-*`, `--maroon-*`).
 
 | Porsi | Peran | Warna | Dipakai untuk |
 |---|---|---|---|
-| 60% | Dasar | `#fff`, `#fafaf9` | Latar halaman, kartu, form |
-| 30% | Arang | skala stone, tergelap `#1c1917` | Teks, header, panel gelap, tombol sekunder |
-| 10% | Aksen | maroon `#9f172b` (hover `#811326`) | Aksi utama, menu aktif, fokus |
+| 60% | Dasar | abu hangat muda `#f5f5f4` | Latar halaman |
+| 30% | Permukaan | putih `#fff` | Kartu, panel, header, dock (tanpa garis tepi) |
+| 10% | Aksen | merah Boga `#c8102e` (hover `#a50d25`, tint `#fdecee`) | Aksi utama, menu aktif, fokus |
 
+- Teks memakai skala stone, tergelap `#1c1917`.
+- Kartu dan panel tidak memakai garis tepi; pemisahnya adalah putih di atas abu. Input form tetap bergaris agar mudah dikenali.
 - Hijau `#15803d` dan amber `#b45309` hanya untuk status (sukses/peringatan), tidak untuk tombol atau dekorasi.
-- Seri grafik memakai urutan `#9f172b, #1c1917, #a8a29e, #57534e, #f2d9dd, #d6d3d1, #811326`.
+- Seri grafik memakai urutan `#c8102e, #1c1917, #a8a29e, #57534e, #f5c6ce, #d6d3d1, #a50d25`.
 - Halaman yang memakai Tailwind CDN wajib memuat `tailwind-palette.js` tepat setelah skrip Tailwind.
 - Jangan menambah warna hex baru di luar palet ini; pakai token CSS.
+
+### Navigasi
+
+`docs/index.html` memakai dock melayang di bawah untuk pindah modul (Dashboard, Task, halaman khusus, Admin) dan segmented capsule di header untuk periode task (Daily, Weekly, Monthly, Yearly). Gayanya ada di `docs/app-shell.css`. Di HP dock menampilkan 4 modul; sisanya ada di tombol "lainnya".

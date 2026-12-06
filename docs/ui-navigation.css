@@ -34,7 +34,7 @@
 }
 
 .dashboard-back-standard:focus-visible {
-  outline: 3px solid rgba(159,23,43,.18) !important;
+  outline: 3px solid rgba(200,16,46,.18) !important;
   outline-offset: 2px !important;
 }
 
