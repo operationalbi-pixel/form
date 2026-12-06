@@ -821,12 +821,13 @@ function adminAddNews(token, payload) {
     if (!title || !content) throw new Error('Judul dan isi berita wajib diisi.');
     const newsId = Utilities.getUuid();
     const linkUrl = safeUrl_(payload.linkUrl);
+    const buttonLabel = cleanText_(payload.buttonLabel, 30);
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
     try {
       const sheet = ensureNewsSheet_();
       const imageUrl = resolveNewsImage_(payload, '', newsId);
-      sheet.appendRow([newsId, title, content, imageUrl, linkUrl, new Date(), true, employee.nik]);
+      sheet.appendRow([newsId, title, content, imageUrl, linkUrl, new Date(), true, employee.nik, buttonLabel]);
       sendRealtimeMobilePush_({}, {
         id: 'NEWS:' + newsId,
         type: 'NEWS',
@@ -1136,6 +1137,7 @@ function adminUpdateNews(token, payload) {
     if (!id) throw new Error('Berita yang akan diedit tidak ditemukan.');
     if (!title || !content) throw new Error('Judul dan isi berita wajib diisi.');
     const linkUrl = safeUrl_(payload.linkUrl);
+    const buttonLabel = cleanText_(payload.buttonLabel, 30);
 
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
@@ -1147,6 +1149,7 @@ function adminUpdateNews(token, payload) {
       if (!truthy_(current[6])) throw new Error('Berita tidak ditemukan atau sudah dihapus.');
       const imageUrl = resolveNewsImage_(payload, String(current[3] || ''), id);
       sheet.getRange(row, 2, 1, 4).setValues([[title, content, imageUrl, linkUrl]]);
+      sheet.getRange(row, 9).setValue(buttonLabel);
       return { news: readNews_(false), newsId: id };
     } finally { lock.releaseLock(); }
   });
@@ -15210,8 +15213,14 @@ function clearLoginFailures_(nik) { CacheService.getScriptCache().remove('loginf
 // ---------- News and task helpers ----------
 
 function ensureNewsSheet_() {
-  return ensureSheet_(CONFIG.NEWS_SHEET,
-    ['ID', 'TITLE', 'CONTENT', 'IMAGE_URL', 'LINK_URL', 'PUBLISHED_AT', 'ACTIVE', 'CREATED_BY']);
+  const sheet = ensureSheet_(CONFIG.NEWS_SHEET,
+    ['ID', 'TITLE', 'CONTENT', 'IMAGE_URL', 'LINK_URL', 'PUBLISHED_AT', 'ACTIVE', 'CREATED_BY', 'BUTTON_LABEL']);
+  // Sheet lama dibuat dengan 8 kolom: tambahkan kolom teks tombol berita sekali saja.
+  if (sheet.getLastColumn() < 9) {
+    if (sheet.getMaxColumns() < 9) sheet.insertColumnsAfter(sheet.getMaxColumns(), 9 - sheet.getMaxColumns());
+    sheet.getRange(1, 9).setValue('BUTTON_LABEL').setFontWeight('bold').setBackground('#9f172b').setFontColor('#ffffff');
+  }
+  return sheet;
 }
 
 function findNewsRow_(sheet, newsId) {
@@ -15316,10 +15325,10 @@ function resolveNewsImage_(payload, existingUrl, newsId) {
 function readNews_(publicOnly) {
   const sheet = ensureNewsSheet_();
   if (sheet.getLastRow() < 2) return [];
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 8).getValues()
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues()
     .filter(function (r) { return truthy_(r[6]); })
     .map(function (r) {
-      const item = { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), publishedAt: dateIso_(r[5]) };
+      const item = { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), buttonLabel: String(r[8] || ''), publishedAt: dateIso_(r[5]) };
       if (!publicOnly) item.createdBy = String(r[7] || '');
       return item;
     }).sort(function (a, b) { return b.publishedAt.localeCompare(a.publishedAt); }).slice(0, publicOnly ? 20 : 100);
