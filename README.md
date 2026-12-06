@@ -163,4 +163,7 @@ Semua halaman di `docs/` memakai satu palet 60-30-10. Token-nya ada di `docs/wor
 
 ### Navigasi
 
-`docs/index.html` memakai dock melayang di bawah untuk pindah modul (Dashboard, Task, halaman khusus, Admin) dan segmented capsule di header untuk periode task (Daily, Weekly, Monthly, Yearly). Gayanya ada di `docs/app-shell.css`. Di HP dock menampilkan 4 modul; sisanya ada di tombol "lainnya".
+`docs/index.html` punya dua pola navigasi modul (Dashboard, Task, halaman khusus, Admin). Gayanya ada di `docs/app-shell.css`.
+
+- **Web (layar >760px dengan kursor):** modul ada di segmented capsule di tengah header. Saat kursor diarahkan ke modul yang punya task, header mengembang menjadi panel menu dan layar utama blur. Untuk Task, panel berisi periode, daftar task periode yang ditunjuk, dan task yang belum selesai. Capsule periode task pindah ke judul halaman.
+- **HP dan tablet sentuh:** dock melayang di bawah, dengan capsule periode task di header. Dock menampilkan 4 modul; sisanya ada di tombol "lainnya".
