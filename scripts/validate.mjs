@@ -1267,8 +1267,8 @@ if (!salesAnalysisHtml.includes("catch(error){ /* WebView dapat menolak Clipboar
 if (!salesAnalysisHtml.includes('Report <b>${reportDone}/${allOutlets.length}</b>') || !salesAnalysisHtml.includes('Analisa <b>${analysisDone}/${allOutlets.length}</b>') || !salesAnalysisHtml.includes('className=\'daily-target\'')) {
   failures.push('Kalender belum menampilkan Report, Analisa, dan target harian ringkas');
 }
-if (salesAnalysisHtml.includes('Done Report <b>') || salesAnalysisHtml.includes('Done Analisa <b>') || !salesAnalysisHtml.includes('class="target-label">Target</span><strong>')) {
-  failures.push('Label DONE belum dihapus atau susunan label Target di atas angka belum diterapkan');
+if (salesAnalysisHtml.includes('Done Report <b>') || salesAnalysisHtml.includes('Done Analisa <b>') || !salesAnalysisHtml.includes('class="target-label target-icon"')) {
+  failures.push('Label DONE belum dihapus atau target harian belum memakai ikon target');
 }
 if (!salesAnalysisHtml.includes('id="dayAmount" inputmode="numeric"') || !salesAnalysisHtml.includes("dayAmount').addEventListener('input'") || !salesAnalysisHtml.includes('const fmtIDRInput = value =>')) {
   failures.push('Input Sales Harian belum memformat pemisah ribuan secara realtime');
