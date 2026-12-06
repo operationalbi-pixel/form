@@ -21,6 +21,8 @@ context.injectGrid(true);
 assert.equal(inserted,1,'quick menu remains available on the dashboard');
 const html = await readFile('docs/sales-analysis.html','utf8');
 assert.match(html,/<body class="sales-analysis-page">/);
-assert.match(html,/body\.sales-analysis-page \.kpis \.kpi\.accent :is\(\.lbl,\.val\) \{color:#fff!important\}/);
-assert.match(html,/body\.sales-analysis-page \.kpis \.kpi \{border:0;border-radius:0/);
-console.log('Quick menu stays on the dashboard and Sales accent text remains white.');
+// Analisa Sales: satu kartu bulanan (target, achievement, persentase, progress + penanda laju).
+assert.match(html,/<div class="kpis kpi-month"/);
+for (const id of ['kpiTarget','targetVal','mtdVal','mtdPct','mtdBar','mtdPace','daysLeft']) assert.ok(html.includes(`id="${id}"`), `Sales KPI ${id} missing`);
+assert.ok(!html.includes('Î£ Wk'), 'Sales week header must not be mojibake');
+console.log('Quick menu stays on the dashboard and Sales shows one monthly KPI card.');

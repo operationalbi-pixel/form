@@ -483,10 +483,86 @@
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 <style media="screen">
-  body.sales-analysis-page .kpis .kpi {border:0;border-radius:0;box-shadow:none}
-  body.sales-analysis-page .kpis .kpi + .kpi {border-left:1px solid #e7e5e4}
-  body.sales-analysis-page .kpis .kpi.accent :is(.lbl,.val) {color:#fff!important}
-  @media(max-width:768px){body.sales-analysis-page .kpis .kpi:nth-child(3){border-left:0;border-top:1px solid #e7e5e4}}
+  /* ===== Tampilan modern (tahap 1) =====
+     Latar #F5F5F4, kartu putih tanpa garis, merah Boga hanya untuk aksen.
+     Sudut: kartu 20px, elemen di dalam kartu 12px, tag 8px, kapsul 999px (squircle bila didukung). */
+  body.sales-analysis-page {--radius-tile:20px;--radius-inner:12px;--radius-tag:8px;--radius-pill:999px;--tile:#fff;--cell:#fafaf9}
+  body.sales-analysis-page :is(.calwrap,.kpi-month,.totals,.card,.spin,.cell,.wkcell,.hq-row .code,.hq-row .st,textarea.analisa,.cta-row) {corner-shape:squircle}
+  body.sales-analysis-page .target-icon {width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+  body.sales-analysis-page .target-icon .fill {fill:currentColor;stroke:none}
+
+  /* Sub header */
+  body.sales-analysis-page .topbar {background:transparent;border:0;padding:0 16px}
+  body.sales-analysis-page :is(.btn-top,.meta select) {border-radius:var(--radius-pill);border-color:transparent;background:var(--tile);padding-inline:12px}
+  body.sales-analysis-page .btn-top.primary {background:var(--accent)}
+
+  /* Kerangka dua kolom dengan jarak, bukan garis */
+  body.sales-analysis-page .main {gap:10px;padding:0 12px 12px}
+  body.sales-analysis-page .pane-left {border-right:0;padding:0;gap:10px}
+  body.sales-analysis-page .pane-right {padding:0;gap:10px}
+
+  /* Satu kartu bulanan */
+  body.sales-analysis-page .kpi-month {display:grid;grid-template-columns:auto auto minmax(120px,1fr) auto;align-items:center;gap:18px;background:var(--tile)!important;border:0;border-radius:var(--radius-tile);padding:10px 18px;color:var(--ink)}
+  body.sales-analysis-page .kpi-target {position:relative;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+  body.sales-analysis-page .kpi-target .lbl {margin-right:4px}
+  body.sales-analysis-page .kpi-target .val {font-weight:600;color:var(--ink)!important}
+  body.sales-analysis-page .kpi-target.editable {cursor:pointer}
+  body.sales-analysis-page .kpi-target .val-custom {margin-left:6px;font-size:10px;font-weight:600;padding:1px 7px;border-radius:var(--radius-pill);background:var(--paper);color:var(--mute)}
+  body.sales-analysis-page .kpi-target .pop {position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:grid;gap:6px;background:var(--tile);border-radius:var(--radius-inner);padding:10px;box-shadow:0 12px 32px rgba(28,25,23,.16);color:var(--ink)}
+  body.sales-analysis-page .kpi-achieve {display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+  body.sales-analysis-page .kpi-achieve .val {font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)!important}
+  body.sales-analysis-page .kpi-pct {font-size:16px;font-weight:600;color:var(--ok)}
+  body.sales-analysis-page .kpi-pct.behind {color:var(--accent)}
+  body.sales-analysis-page .kpi-progress {position:relative;height:6px;border-radius:3px;background:var(--paper)}
+  body.sales-analysis-page .kpi-progress .fillbar {position:absolute;inset:0;border-radius:3px;background:var(--accent);transform-origin:left center;transform:scaleX(0);transition:transform .6s ease}
+  body.sales-analysis-page .kpi-progress .pace {position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+  body.sales-analysis-page .kpi-left {font-size:12px;color:var(--mute);white-space:nowrap}
+
+  /* Kalender */
+  body.sales-analysis-page .calwrap {background:var(--tile);border:0;border-radius:var(--radius-tile);padding:8px}
+  body.sales-analysis-page .calhead {background:transparent;color:var(--mute);gap:5px}
+  body.sales-analysis-page .calhead .ch,body.sales-analysis-page .calhead .ch:last-child {background:transparent;color:var(--mute);border:0;padding:2px 0 6px;font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:500}
+  body.sales-analysis-page .calgrid {gap:5px}
+  body.sales-analysis-page .cell {border:0;border-radius:var(--radius-inner);background:var(--cell);padding:6px 8px}
+  body.sales-analysis-page .cell.sun {background:var(--cell)}
+  body.sales-analysis-page .cell:hover {background:var(--paper-2)}
+  body.sales-analysis-page .cell.out {background:transparent}
+  body.sales-analysis-page .cell.today {background:var(--accent-soft);box-shadow:none}
+  body.sales-analysis-page .cell.selected,body.sales-analysis-page .cell.selected.today {background:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
+  body.sales-analysis-page .cell .sales {font-family:inherit;font-size:13px;font-feature-settings:"tnum"}
+  body.sales-analysis-page .cell .delta {font-family:inherit;font-size:11px;font-weight:600}
+  body.sales-analysis-page .cell .g-tag {border-radius:var(--radius-tag)}
+  body.sales-analysis-page .daily-target {flex-direction:row;align-items:center;gap:3px}
+  body.sales-analysis-page .daily-target .target-label {width:11px;height:11px;color:var(--soft)}
+  body.sales-analysis-page .daily-target strong {color:var(--mute);font-weight:700}
+  body.sales-analysis-page button.daily-target {border-bottom:0}
+  body.sales-analysis-page .wkcell {border:0;border-radius:var(--radius-inner);background:var(--paper)}
+  body.sales-analysis-page .wkcell.current {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  body.sales-analysis-page .wkcell .wlbl {text-transform:none;letter-spacing:.02em;font-size:10px}
+
+  /* Panel kanan */
+  body.sales-analysis-page .spin {border:0;border-radius:var(--radius-inner);background:var(--tile)}
+  body.sales-analysis-page .spin .h {background:transparent;color:var(--mute);padding:5px 8px 0;letter-spacing:.06em}
+  body.sales-analysis-page .spin .h .auto,body.sales-analysis-page .spin .h .auto.manual {color:var(--soft)}
+  body.sales-analysis-page .totals {background:var(--tile);border:0;border-radius:var(--radius-tile);padding:6px}
+  body.sales-analysis-page .tot {border:0!important;border-radius:var(--radius-inner);padding:6px 10px}
+  body.sales-analysis-page .card {border:0;border-radius:var(--radius-tile);background:var(--tile)}
+  body.sales-analysis-page .card .h {background:transparent;color:var(--ink);padding:10px 14px 6px;font-size:10px;letter-spacing:.08em}
+  body.sales-analysis-page .card .h .scope {background:var(--paper);border:0;border-radius:var(--radius-pill);padding:2px}
+  body.sales-analysis-page .card .h .scope button {border:0!important;border-radius:var(--radius-pill);color:var(--mute);padding:3px 10px}
+  body.sales-analysis-page .card .h .scope button.on {background:#fff;color:var(--accent)}
+  body.sales-analysis-page .hq-row {border-bottom:0;border-radius:var(--radius-inner)}
+  body.sales-analysis-page .hq-row :is(.code,.st) {border-radius:var(--radius-tag)}
+  body.sales-analysis-page textarea.analisa {border:0;border-radius:var(--radius-inner);background:var(--paper)}
+  body.sales-analysis-page textarea.analisa:focus {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  body.sales-analysis-page .cta-row {border:0;border-radius:var(--radius-inner)}
+  body.sales-analysis-page :is(.actions button,.ana-head .tpl-btn,.dayinput-body .save) {border-radius:var(--radius-pill)}
+
+  @media(max-width:768px){
+    body.sales-analysis-page .main {padding:0 10px 10px}
+    body.sales-analysis-page .kpi-month {grid-template-columns:1fr auto;gap:8px 12px}
+    body.sales-analysis-page .kpi-progress {grid-column:1/-1}
+  }
 </style>
 </head>
 <body class="sales-analysis-page">
@@ -540,18 +616,19 @@
         </div>
       </div>
 
-      <div class="kpis">
-        <div class="kpi" id="kpiTarget"><div class="lbl">Target Bulan</div><div class="val" id="targetVal">—</div></div>
-        <div class="kpi"><div class="lbl">Realisasi MTD</div><div class="val" id="mtdVal">—</div><div class="progress"><span id="mtdBar"></span></div></div>
-        <div class="kpi accent"><div class="lbl">Pencapaian</div><div class="val" id="mtdPct">—</div></div>
-        <div class="kpi"><div class="lbl">Sisa Hari</div><div class="val" id="daysLeft">—</div></div>
+      <!-- Satu kartu bulanan: target, achievement, persentase, progress dan penanda laju hari ini. -->
+      <div class="kpis kpi-month" aria-label="Pencapaian bulan ini">
+        <div class="kpi-target" id="kpiTarget" title="Target bulan"><span class="lbl">Bulan ini</span><svg class="target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><span class="val" id="targetVal">—</span></div>
+        <div class="kpi-achieve"><span class="val" id="mtdVal">—</span><span class="kpi-pct" id="mtdPct">—</span></div>
+        <div class="kpi-progress" title="Garis hitam = posisi hari ini dalam bulan"><span class="fillbar" id="mtdBar"></span><i class="pace" id="mtdPace"></i></div>
+        <div class="kpi-left" id="daysLeft">—</div>
       </div>
 
       <div class="calwrap">
         <div class="calhead">
           <div class="ch">Sen</div><div class="ch">Sel</div><div class="ch">Rab</div>
           <div class="ch">Kam</div><div class="ch">Jum</div><div class="ch">Sab</div>
-          <div class="ch">Min</div><div class="ch">Î£ Wk</div>
+          <div class="ch">Min</div><div class="ch">Σ minggu</div>
         </div>
         <div class="calgrid" id="calGrid"></div>
       </div>
@@ -1101,11 +1178,17 @@ function render(){
   document.getElementById('totWeek').textContent = fmtIDR(wk?wk.total:0);
   document.getElementById('totMonth').textContent= fmtIDR(m.total);
   document.getElementById('totYear').textContent = fmtIDR(ytdTotal);
-  document.getElementById('targetVal').textContent = 'Rp '+fmtIDR(m.target);
-  document.getElementById('mtdVal').textContent    = 'Rp '+fmtIDR(m.total);
-  document.getElementById('mtdPct').textContent    = m.pct.toFixed(1).replace('.',',')+' %';
-  document.getElementById('daysLeft').textContent  = (dim-day)+' hari';
+  document.getElementById('targetVal').textContent = 'Rp'+fmtShort(m.target);
+  document.getElementById('targetVal').title       = 'Target bulan: Rp '+fmtIDR(m.target);
+  document.getElementById('mtdVal').textContent    = 'Rp'+fmtShort(m.total);
+  document.getElementById('mtdVal').title          = 'Achievement: Rp '+fmtIDR(m.total);
+  document.getElementById('mtdPct').textContent    = m.pct.toFixed(1).replace('.',',')+'%';
+  document.getElementById('daysLeft').textContent  = 'Sisa '+(dim-day)+' hari';
   document.getElementById('mtdBar').style.transform = `scaleX(${Math.min(1, m.target?m.total/m.target:0)})`;
+  // Penanda laju: posisi hari terpilih dalam bulan. Di depan penanda = di atas laju target.
+  const pace = Math.min(1, day/dim), onPace = m.target ? m.total/m.target >= pace : true;
+  document.getElementById('mtdPace').style.left = (pace*100)+'%';
+  document.getElementById('mtdPct').classList.toggle('behind', !onPace);
   document.getElementById('mtdSub').textContent    = 'MTD · Rp '+fmtShort(m.total);
   document.getElementById('wtdSub').textContent    = wk?'WTD · Rp '+fmtShort(wk.total):'WTD · —';
   document.getElementById('ytdSub').textContent    = 'YTD · Rp '+fmtShort(ytdTotal);
@@ -1466,7 +1549,7 @@ function makeCalendarTarget(dayInfo, dayNum){
   const tag=document.createElement('button');
   tag.className='daily-target';
   tag.type='button';
-  tag.innerHTML=`<span class="target-label">Target</span><strong>${fmtTargetJt(dayInfo&&dayInfo.dailyTarget)}</strong>`;
+  tag.innerHTML=`<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><strong>${fmtTargetJt(dayInfo&&dayInfo.dailyTarget)}</strong>`;
   tag.title=session.role==='admin'?'Klik untuk lihat dan edit target harian per outlet':'Klik untuk lihat target harian outlet';
   tag.addEventListener('click',event=>{ event.stopPropagation(); openDailyTargetModal(dayNum); });
   return tag;
