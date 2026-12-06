@@ -353,7 +353,7 @@ if (!socializationHtml.includes("localStorage.getItem('bakerzin_session')")) fai
 if (socializationHtml.includes("view === 'LOGIN'") || socializationHtml.includes('function LoginScreen') || socializationHtml.includes("runServer('loginUser'")) failures.push('Halaman login lama masih aktif di Portal Sosialisasi');
 if (!socializationHtml.includes("location.href = 'index.html'")) failures.push('Portal Sosialisasi belum memiliki tombol kembali ke Dashboard');
 if (!socializationHtml.includes('socializationBootstrap') || !socializationHtml.includes('socializationSubmitQuiz')) failures.push('Portal Sosialisasi belum memakai endpoint internal');
-if (!socializationHtml.includes('--bi-red: #9f172b')) failures.push('Tema BI-Space belum diterapkan ke Portal Sosialisasi');
+if (!socializationHtml.includes('--bi-red: #c8102e')) failures.push('Tema BI-Space belum diterapkan ke Portal Sosialisasi');
 if (!socializationHtml.includes('@media (max-width: 640px)')) failures.push('Portal Sosialisasi belum memiliki layout mobile');
 if (!await text('docs/index.html').then(value => value.includes("sosialisasi.html?task="))) failures.push('Menu Sosialisasi belum diarahkan ke halaman internal');
 

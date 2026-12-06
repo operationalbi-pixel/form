@@ -15,8 +15,8 @@
   :root{
     --ink:#1c1917; --paper:#f5f5f4; --paper-2:#e7e5e4;
     --rule:#d6d3d1; --mute:#78716c; --soft:#a8a29e;
-    --accent:#9f172b; --accent-soft:#fbf1f2;
-    --ok:#15803d; --warn:#b45309; --bad:#9f172b;
+    --accent:#c8102e; --accent-soft:#fdecee;
+    --ok:#15803d; --warn:#b45309; --bad:#c8102e;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Inter",sans-serif;-webkit-font-smoothing:antialiased;font-size:14px}
@@ -86,7 +86,7 @@
   .btn-top{height:30px;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:0 10px;font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;white-space:nowrap}
   .btn-top:hover{background:var(--ink);color:#fff}
   .btn-top.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn-top.primary:hover{background:#9f172b}
+  .btn-top.primary:hover{background:#c8102e}
   .btn-top:disabled{opacity:.45;cursor:not-allowed}
 
   /* MAIN GRID */
@@ -149,7 +149,7 @@
   .day-modal .mh h3{min-width:0}
   .day-modal .mh-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
   .day-modal .copy-daily-report{height:28px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:0 10px;font-family:"JetBrains Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;white-space:nowrap}
-  .day-modal .copy-daily-report:hover{background:#9f172b;border-color:#9f172b}
+  .day-modal .copy-daily-report:hover{background:#c8102e;border-color:#c8102e}
   .day-modal .copy-daily-report:disabled{opacity:.55;cursor:wait}
   .day-modal .copy-daily-report.unavailable,.day-modal .copy-daily-report.unavailable:hover{background:#78716c;border-color:#78716c;color:#f5f5f4;cursor:not-allowed}
   .dm-summary{padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -160,7 +160,7 @@
   .dm-summary .sum-val .rp{color:var(--mute);font-size:13px;font-weight:500;margin-right:2px}
   .dm-summary .sum-delta{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;padding:3px 8px;display:inline-block}
   .dm-summary .sum-delta.up{background:#f0fdf4;color:var(--ok)}
-  .dm-summary .sum-delta.dn{background:#fbf1f2;color:var(--bad)}
+  .dm-summary .sum-delta.dn{background:#fdecee;color:var(--bad)}
   .dm-summary .sum-delta.flat{background:var(--paper);color:var(--mute)}
   .dm-summary .sum-context{font-size:11px;color:var(--mute);max-width:280px;text-align:right;line-height:1.4}
   .dm-summary .sum-context b{color:var(--ink)}
@@ -184,7 +184,7 @@
   .ob-sales .rp{color:var(--mute);font-size:9px;margin-right:1px;font-weight:500}
   .ob-delta{font-size:10px;font-weight:700;padding:1px 5px;white-space:nowrap}
   .ob-delta.up{color:var(--ok);background:#f0fdf4}
-  .ob-delta.dn{color:var(--bad);background:#fbf1f2}
+  .ob-delta.dn{color:var(--bad);background:#fdecee}
   .ob-delta.flat{color:var(--mute);background:var(--paper)}
   .ob-diff{font-family:"JetBrains Mono",monospace;font-size:9px;line-height:1.2;color:var(--mute);margin-top:-2px}
   .ob-diff.up{color:var(--ok)} .ob-diff.dn{color:var(--bad)} .ob-diff.flat{color:var(--mute)}
@@ -211,7 +211,7 @@
   .gp-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 7px;border:1px solid var(--rule);background:#fff;font-size:10px;line-height:1.2;color:var(--ink)}
   .gp-chip b{font-family:"JetBrains Mono",monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:#fff;padding:2px 4px;white-space:nowrap}
   .gp-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
-  .gp-chip.ph{background:#fafaf9;border-color:#f2d9dd}.gp-chip.ph b{background:var(--bad)}
+  .gp-chip.ph{background:#fafaf9;border-color:#f5c6ce}.gp-chip.ph b{background:var(--bad)}
   .gp-chip.promo b{background:var(--accent)}.gp-chip.event b{background:var(--ok)}.gp-chip.other b{background:var(--mute)}
   .gp-del{border:none!important;background:transparent!important;color:var(--bad)!important;padding:0 0 0 2px!important;font-size:13px!important;line-height:1!important;letter-spacing:0!important}
   .gp-add{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--ink);background:var(--ink);color:#fff;white-space:nowrap}
@@ -274,7 +274,7 @@
   .cell.global-holiday .date .n{color:var(--bad)!important}
   .cell .global-tags{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:2px}
   .cell .g-tag{font-family:"JetBrains Mono",monospace;font-size:7px;line-height:1;padding:2px 3px;border:1px solid var(--rule);background:#fff;color:var(--mute);font-weight:800;letter-spacing:.02em}
-  .cell .g-tag.holiday{background:#fbf1f2;border-color:#f2d9dd;color:var(--bad)}
+  .cell .g-tag.holiday{background:#fdecee;border-color:#f5c6ce;color:var(--bad)}
   .cell .g-tag.promo{background:#fffbeb;border-color:#fde68a;color:var(--accent)}
   .cell .g-tag.event{background:#f5f5f4;border-color:#e7e5e4;color:#44403c}
   .cell.out .g-tag{opacity:.45}
@@ -1666,7 +1666,7 @@ function salesRequestId(request){
 function updateSalesSaveStatus(id,status,message){
   if(message.includes('penyimpanan lama'))document.getElementById('salesLegacyCheck').hidden=false;
   const compact=status==='error'?(/SAVE_CONFLICT/.test(message)?'Data berubah · periksa lalu tekan Simpan':'Belum tersimpan · tekan Simpan untuk mencoba lagi'):message;
-  const paint=el=>{if(!el)return;el.textContent=compact;el.title=message;el.dataset.state=status;el.style.color=status==='error'?'#9f172b':status==='saved'?'#15803d':'';};
+  const paint=el=>{if(!el)return;el.textContent=compact;el.title=message;el.dataset.state=status;el.style.color=status==='error'?'#c8102e':status==='saved'?'#15803d':'';};
   const current=createSalesEditorRequest('analysis',false),sales=createSalesEditorRequest('sales',false);
   if(!id || (current&&salesRequestId(current)===id))paint(document.getElementById('savedAt'));
   if(!id || (sales&&salesRequestId(sales)===id)){paint(document.getElementById('salesAmountStatus'));document.getElementById('saveDay').textContent=['saving','retrying'].includes(status)?'Menyimpan…':'Simpan';}

@@ -37,5 +37,5 @@ assert.match(css,/@media print/);
 assert.match(css,/\.activity-table-scroll\{flex:1;min-height:0;max-height:none\}/);
 assert.match(css,/\.calendar-grid\{flex:1;min-height:0;grid-auto-rows:minmax\(0,1fr\)\}/);
 assert.match(css,/\.activity-table-scroll\{max-height:none;overflow:visible\}/);
-assert.match(css,/background-color:#9f172b;color:#fff/);
+assert.match(css,/background-color:#c8102e;color:#fff/);
 console.log('Calendar handles month boundaries and leap years; timeline remains connected.');

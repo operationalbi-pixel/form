@@ -14,8 +14,8 @@
   
   <style>
     :root { 
-        --primary: #811326; 
-        --primary-light: #9f172b;
+        --primary: #a50d25; 
+        --primary-light: #c8102e;
         --secondary: #b45309;
         --bg-body: #fafaf9; 
         --bg-card: #ffffff; 
@@ -23,7 +23,7 @@
         --text-muted: #44403c;
         --border: #e7e5e4; 
         --success: #15803d; 
-        --danger: #9f172b; 
+        --danger: #c8102e; 
         --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
         --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         --radius: 12px;
@@ -112,7 +112,7 @@
         gap:12px; border-radius:8px; color: var(--text-muted); font-weight: 500;
         transition: all 0.2s; align-items: center;
     }
-    .menu-item:hover { background: #fbf1f2; color: var(--primary); }
+    .menu-item:hover { background: #fdecee; color: var(--primary); }
     .menu-item.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
     
     .user-profile {
@@ -280,7 +280,7 @@
     .pos-tab-item.active {
         background:#fafaf9;
         color: var(--primary);
-        border-color:#f2d9dd;
+        border-color:#f5c6ce;
         font-weight: 700;
         box-shadow:0 5px 14px rgba(129,19,38,.08);
     }
@@ -337,7 +337,7 @@
         text-overflow:ellipsis;
         transition: all 0.2s;
     }
-    .chrome-tab:hover { border-color:#f2d9dd; transform:translateY(-1px); }
+    .chrome-tab:hover { border-color:#f5c6ce; transform:translateY(-1px); }
     .chrome-tab.active {
         background:var(--primary);
         color:#fff;
@@ -409,7 +409,7 @@
     .score-input-wrap .form-control { width:100% !important; min-width:0; }
     .score-input-wrap > span { flex:0 0 18px; }
     .score-note-wrap .form-control { width:100%; min-width:0; }
-    .score-edit-btn { border:0; background:#fbf1f2; color:var(--primary); width:30px; height:30px; flex:0 0 30px; border-radius:9px; cursor:pointer; }
+    .score-edit-btn { border:0; background:#fdecee; color:var(--primary); width:30px; height:30px; flex:0 0 30px; border-radius:9px; cursor:pointer; }
     .date-navigator {
         display: flex;
         align-items: center;
@@ -468,7 +468,7 @@
     .indicator-weight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
     .indicator-weight-item { padding:10px; border:1px solid var(--border); border-radius:10px; background:#fafaf9; }
     .indicator-weight-item label { display:block; font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:6px; }
-    .indicator-edit-btn { border:0; background:#fbf1f2; color:var(--primary); border-radius:8px; padding:7px 10px; font-weight:700; cursor:pointer; }
+    .indicator-edit-btn { border:0; background:#fdecee; color:var(--primary); border-radius:8px; padding:7px 10px; font-weight:700; cursor:pointer; }
 
     /* --- UTILS --- */
     .hidden { display:none !important; }
@@ -838,7 +838,7 @@
       </div>
       
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
-          <div style="background:linear-gradient(135deg, #811326 0%, #1c1917 100%); padding:20px; border-radius:12px; color:white; text-align:center;">
+          <div style="background:linear-gradient(135deg, #a50d25 0%, #1c1917 100%); padding:20px; border-radius:12px; color:white; text-align:center;">
               <div style="font-size:12px; opacity:0.8;">RATA-RATA SCORE</div>
               <h1 id="repAvg" style="font-size:48px; margin:0;">0</h1>
           </div>
@@ -1199,7 +1199,7 @@
 
         // Prepare Datasets for Chart.js
         // Seri grafik dari palet inti: maroon, arang, lalu gradasi stone agar tiap posisi tetap bisa dibedakan.
-        const colors = ['#9f172b', '#1c1917', '#a8a29e', '#57534e', '#f2d9dd', '#d6d3d1', '#811326'];
+        const colors = ['#c8102e', '#1c1917', '#a8a29e', '#57534e', '#f5c6ce', '#d6d3d1', '#a50d25'];
         const datasets = positions.map((pos, idx) => ({
             label: pos,
             data: dateRange.map(d => processed[d][pos]),
@@ -1455,7 +1455,7 @@
           const dis=String(i.Status||'').trim().toLowerCase()==='disabled';
           let cells=''; STATE.positions.forEach(p=>{ const v=indicatorWeightForPosition(i,p); if(!dis)tots[p]+=v; cells+=`<td class="matrix-cell" style="color:${v>0?'var(--text-main)':'#d6d3d1'}; text-align:center;">${v}%</td>`; });
           const edit=isBihqUser()?`<td><button class="indicator-edit-btn" onclick="openIndicatorEditor('${escapeHtml(i.ID_Indikator)}')">Edit</button></td>`:'';
-          const row=`<tr><td><span class="badge" style="background:${dis?'#fbf1f2':'#f0fdf4'}">${dis?'Disabled':'Active'}</span></td><td>${escapeHtml(i.Outlet||'Global')}</td><td>${escapeHtml(i.Kategori)}</td><td>${escapeHtml(i.Nama_Indikator)}</td><td>${escapeHtml(i.Target||'-')}</td>${cells}${edit}</tr>`;
+          const row=`<tr><td><span class="badge" style="background:${dis?'#fdecee':'#f0fdf4'}">${dis?'Disabled':'Active'}</span></td><td>${escapeHtml(i.Outlet||'Global')}</td><td>${escapeHtml(i.Kategori)}</td><td>${escapeHtml(i.Nama_Indikator)}</td><td>${escapeHtml(i.Target||'-')}</td>${cells}${edit}</tr>`;
           if(dis) tbD.innerHTML+=row; else tbA.innerHTML+=row;
        });
        if(!tbA.innerHTML) tbA.innerHTML=`<tr><td colspan="${5+STATE.positions.length+(isBihqUser()?1:0)}" style="text-align:center;color:var(--text-muted);">Belum ada indikator aktif.</td></tr>`;
@@ -1610,7 +1610,7 @@
                   if(n >= pA) { g='A'; c='#44403c'; }      // Biru
                   else if(n >= pB) { g='B'; c='#15803d'; } // Hijau
                   else if(n >= pC) { g='C'; c='#b45309'; } // Kuning
-                  else { g='D'; c='#9f172b'; }             // Merah
+                  else { g='D'; c='#c8102e'; }             // Merah
               }
 
               // WRAPPER FLEX UNTUK INPUT + GRADE
@@ -1663,7 +1663,7 @@
            if(n>=a) { s=w; g='A'; col='#44403c'; }           // Biru
            else if(n>=b) { s=w*0.5; g='B'; col='#15803d'; }  // Hijau
            else if(n>=c) { s=w*0.25; g='C'; col='#b45309'; } // Kuning
-           else { s=0; g='D'; col='#9f172b'; }               // Merah
+           else { s=0; g='D'; col='#c8102e'; }               // Merah
 
            // UPDATE GRADE DISPLAY
            const gradeEl = document.getElementById('grade_'+id);
@@ -1783,7 +1783,7 @@
        const vals=Object.values(m); const cleanVals=vals.filter(v=>v>0); const avg=cleanVals.length?(cleanVals.reduce((a,b)=>a+b,0)/cleanVals.length).toFixed(1):0;
        document.getElementById('repAvg').innerText=avg; 
        
-       let predikat = 'POOR'; let color='#9f172b';
+       let predikat = 'POOR'; let color='#c8102e';
        if(avg>=90){ predikat='EXCELLENT'; color='#15803d'; } else if(avg>=75){ predikat='GOOD'; color='#b45309'; }
        const pEl=document.getElementById('repPredikat'); pEl.innerText=predikat; pEl.style.color=color;
 
@@ -1802,7 +1802,7 @@
                datasets:[{
                    label:'Score',
                    data:vals,
-                   borderColor:'#811326',
+                   borderColor:'#a50d25',
                    backgroundColor: gradient,
                    fill:true,
                    tension: 0.4,
@@ -1970,9 +1970,9 @@
            <div style="padding:40px; font-family:'Helvetica Neue', sans-serif; color:#292524; max-width:800px; margin:0 auto; background:white;">
              
              <!-- HEADER -->
-             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #811326; padding-bottom:20px; margin-bottom:30px;">
+             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #a50d25; padding-bottom:20px; margin-bottom:30px;">
                 <div>
-                    <h1 style="margin:0; color:#811326; font-size:24px; text-transform:uppercase; letter-spacing:1px;">Performance Report</h1>
+                    <h1 style="margin:0; color:#a50d25; font-size:24px; text-transform:uppercase; letter-spacing:1px;">Performance Report</h1>
                     <div style="font-size:12px; color:#78716c; margin-top:5px;">DAILY STAFF MONITORING SYSTEM</div>
                 </div>
                 <div style="text-align:right;">
@@ -1991,7 +1991,7 @@
                         <tr><td style="color:#44403c;">Outlet</td><td style="font-weight:bold;">: ${st.Outlet}</td></tr>
                     </table>
                 </div>
-                <div style="width:140px; background:linear-gradient(135deg, #811326 0%, #1c1917 100%); color:white; padding:20px; border-radius:12px; text-align:center; display:flex; flex-direction:column; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">
+                <div style="width:140px; background:linear-gradient(135deg, #a50d25 0%, #1c1917 100%); color:white; padding:20px; border-radius:12px; text-align:center; display:flex; flex-direction:column; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">
                     <div style="font-size:10px; opacity:0.8; margin-bottom:5px; letter-spacing:1px;">SCORE AVG</div>
                     <div style="font-size:36px; font-weight:800; line-height:1;">${avgScore}</div>
                     <div style="font-size:11px; margin-top:8px; background:rgba(255,255,255,0.2); padding:4px 8px; border-radius:20px;">${predikat}</div>
@@ -2000,7 +2000,7 @@
 
              <!-- CHART -->
              <div style="margin-bottom:40px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📈 Grafik Performance</h3>
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#a50d25; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📈 Grafik Performance</h3>
                 <div style="border:1px solid #e7e5e4; padding:10px; border-radius:12px;">
                     <img src="${img}" style="width:100%; max-height:220px; object-fit:contain;">
                 </div>
@@ -2009,14 +2009,14 @@
              <!-- SUMMARY TABLES -->
              ${rowsSummaryYesNo ? `
              <div style="margin-bottom:30px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📊 Ringkasan Indikator </h3>
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#a50d25; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📊 Ringkasan Indikator </h3>
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                     <thead style="background:#f5f5f4; color:#57534e;">
                         <tr>
                             <th style="padding:10px; text-align:left; border-radius:6px 0 0 6px;">Kategori</th>
                             <th style="padding:10px; text-align:left;">Indikator</th>
                             <th style="padding:10px; text-align:center; color:#15803d;">YA</th>
-                            <th style="padding:10px; text-align:center; color:#9f172b;">TIDAK</th>
+                            <th style="padding:10px; text-align:center; color:#c8102e;">TIDAK</th>
                             <th style="padding:10px; text-align:center; border-radius:0 6px 6px 0;">Total</th>
                         </tr>
                     </thead>
@@ -2026,16 +2026,16 @@
 
              ${rowsSummaryScore ? `
              <div style="margin-bottom:30px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;"> </h3>
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#a50d25; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;"> </h3>
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
                     <thead style="background:#f5f5f4; color:#57534e;">
                         <tr>
                             <th style="padding:10px; text-align:left; border-radius:6px 0 0 6px;">Kategori</th>
                             <th style="padding:10px; text-align:left;">Indikator</th>
                             <th style="padding:10px; text-align:center; color:#15803d;">A</th>
-                            <th style="padding:10px; text-align:center; color:#9f172b;">B</th>
+                            <th style="padding:10px; text-align:center; color:#c8102e;">B</th>
                             <th style="padding:10px; text-align:center; color:#b45309;">C</th>
-                            <th style="padding:10px; text-align:center; color:#9f172b;">D</th>
+                            <th style="padding:10px; text-align:center; color:#c8102e;">D</th>
                             <th style="padding:10px; text-align:center; border-radius:0 6px 6px 0;">Total</th>
                         </tr>
                     </thead>
