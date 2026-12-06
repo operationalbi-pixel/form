@@ -14,16 +14,16 @@
   
   <style>
     :root { 
-        --primary: #800000; 
-        --primary-light: #9e2a2a;
-        --secondary: #eab308;
-        --bg-body: #f8fafc; 
+        --primary: #811326; 
+        --primary-light: #9f172b;
+        --secondary: #b45309;
+        --bg-body: #fafaf9; 
         --bg-card: #ffffff; 
-        --text-main: #0f172a; 
-        --text-muted: #64748b;
-        --border: #e2e8f0; 
-        --success: #10b981; 
-        --danger: #ef4444; 
+        --text-main: #1c1917; 
+        --text-muted: #44403c;
+        --border: #e7e5e4; 
+        --success: #15803d; 
+        --danger: #9f172b; 
         --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
         --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
         --radius: 12px;
@@ -44,7 +44,7 @@
     /* --- LOADING SPINNER & ICONS --- */
     .spinner {
         width: 20px; height: 20px;
-        border: 2px solid #e2e8f0;
+        border: 2px solid #e7e5e4;
         border-top: 2px solid var(--secondary);
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
@@ -63,7 +63,7 @@
     /* --- LOGIN PAGE --- */
     #login-page { 
         position:fixed; top:0; left:0; width:100%; height:100%; 
-        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        background: linear-gradient(135deg, #fafaf9 0%, #e7e5e4 100%);
         display:flex; flex-direction: column; justify-content:center; align-items:center; z-index:9999; 
     }
     .login-box { 
@@ -77,7 +77,7 @@
         border-radius:8px; margin-bottom:24px; text-align:center; 
         font-size: 14px; transition: all 0.2s;
     }
-    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1); }
+    .login-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(129,19,38,0.1); }
     .btn-login { 
         width:100%; background:var(--primary); color:white; padding:14px; 
         border:none; border-radius:50px; cursor:pointer; font-weight:600; 
@@ -112,7 +112,7 @@
         gap:12px; border-radius:8px; color: var(--text-muted); font-weight: 500;
         transition: all 0.2s; align-items: center;
     }
-    .menu-item:hover { background: #fff1f2; color: var(--primary); }
+    .menu-item:hover { background: #fbf1f2; color: var(--primary); }
     .menu-item.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
     
     .user-profile {
@@ -142,11 +142,11 @@
     }
     .btn-primary { 
         background:var(--primary); color:white; 
-        box-shadow: 0 4px 6px -1px rgba(128, 0, 0, 0.2);
+        box-shadow: 0 4px 6px -1px rgba(129,19,38,0.2);
     }
     .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
     .btn-outline { border:1px solid var(--border); background:white; color: var(--text-main); }
-    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #fafaf9; border-color: #d6d3d1; }
     .btn-icon { background:none; border:none; cursor:pointer; font-size:14px; padding:4px; display:flex; align-items:center;}
     
     .form-control { 
@@ -154,7 +154,7 @@
         border-radius:8px; font-size:13px; color: var(--text-main);
         background-color: #fff;
     }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.05); }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(129,19,38,0.05); }
 
     /* --- IMPROVED STATUS BADGE SELECT --- */
     .status-pill {
@@ -165,30 +165,30 @@
         transition: all 0.2s; text-transform: uppercase;
         letter-spacing: 0.5px; outline: none;
     }
-    .status-pill.active { background-color: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .status-pill.active { background-color: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
     .status-pill.active:hover { background-color: #bbf7d0; }
-    .status-pill.inactive { background-color: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
-    .status-pill.inactive:hover { background-color: #e2e8f0; }
+    .status-pill.inactive { background-color: #f5f5f4; color: #44403c; border-color: #e7e5e4; }
+    .status-pill.inactive:hover { background-color: #e7e5e4; }
     
     /* --- TABLE MODERN --- */
     table { width:100%; border-collapse:separate; border-spacing: 0; margin-top:10px; }
     th { 
-        background:#f8fafc; padding:16px; text-align:left; 
+        background:#fafaf9; padding:16px; text-align:left; 
         border-bottom:1px solid var(--border); font-weight:600; 
         color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
     }
     td { padding:16px; border-bottom:1px solid var(--border); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background-color: #fcfcfc; }
+    tr:hover td { background-color: #fafaf9; }
     
     .rank-cell { font-size: 16px; font-weight: 700; color: var(--text-muted); text-align: center; width: 60px;}
-    tr.podium-1 td { background-color: #fffbeb; border-bottom-color: #fef3c7; }
-    tr.podium-2 td { background-color: #f8fafc; } 
+    tr.podium-1 td { background-color: #fffbeb; border-bottom-color: #fffbeb; }
+    tr.podium-2 td { background-color: #fafaf9; } 
     tr.podium-3 td { background-color: #fff; }
 
     .staff-info { display: flex; align-items: center; gap: 12px; }
     .staff-avatar {
-        width: 40px; height: 40px; border-radius: 10px; background: #e2e8f0;
+        width: 40px; height: 40px; border-radius: 10px; background: #e7e5e4;
         display: flex; align-items: center; justify-content: center;
         font-weight: 700; color: #fff; font-size: 14px;
         box-shadow: var(--shadow-sm);
@@ -224,14 +224,14 @@
         box-shadow: var(--shadow-sm);
     }
     .dash-tab-btn:hover {
-        background: #f8fafc;
-        border-color: #cbd5e1;
+        background: #fafaf9;
+        border-color: #d6d3d1;
     }
     .dash-tab-btn.active {
         background: var(--primary);
         color: white;
         border-color: var(--primary);
-        box-shadow: 0 4px 6px -1px rgba(128, 0, 0, 0.25);
+        box-shadow: 0 4px 6px -1px rgba(129,19,38,0.25);
     }
 
     /* --- INPUT PENILAIAN --- */
@@ -244,11 +244,11 @@
         border-radius:20px;
         border: 1px solid var(--border);
         overflow: hidden;
-        box-shadow:0 14px 40px rgba(15,23,42,.08);
+        box-shadow:0 14px 40px rgba(28,25,23,.08);
     }
     .fillin-sidebar {
         width: 218px;
-        background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+        background:linear-gradient(180deg,#fff 0%,#fafaf9 100%);
         border-right: 1px solid var(--border);
         display: flex;
         flex-direction: column;
@@ -273,16 +273,16 @@
     }
     
     .pos-tab-item:hover {
-        background: #f1f5f9;
+        background: #f5f5f4;
         color: var(--text-main);
     }
     
     .pos-tab-item.active {
-        background:#fff5f5;
+        background:#fafaf9;
         color: var(--primary);
-        border-color:#fecaca;
+        border-color:#f2d9dd;
         font-weight: 700;
-        box-shadow:0 5px 14px rgba(128,0,0,.08);
+        box-shadow:0 5px 14px rgba(129,19,38,.08);
     }
     .fillin-content {
         flex: 1;
@@ -297,7 +297,7 @@
         align-items:center;
         gap:16px;
         padding:16px 18px;
-        background:rgba(248,250,252,.96);
+        background:rgba(250,250,249,.96);
         border-bottom:1px solid var(--border);
         flex-shrink:0;
     }
@@ -312,10 +312,10 @@
         max-height:92px;
         padding:2px;
         scrollbar-width: thin;
-        scrollbar-color: #cbd5e1 transparent;
+        scrollbar-color: #d6d3d1 transparent;
     }
     .chrome-tabs-wrapper::-webkit-scrollbar { height:5px; }
-    .chrome-tabs-wrapper::-webkit-scrollbar-thumb { background-color:#cbd5e1; border-radius:4px; }
+    .chrome-tabs-wrapper::-webkit-scrollbar-thumb { background-color:#d6d3d1; border-radius:4px; }
     .chrome-tab {
         padding:10px 13px;
         flex:1 1 132px;
@@ -326,7 +326,7 @@
         justify-content:flex-start;
         gap:8px;
         background:#fff;
-        border:1px solid #dbe3ec;
+        border:1px solid #e7e5e4;
         border-radius:12px;
         color: var(--text-muted);
         font-weight: 600;
@@ -337,19 +337,19 @@
         text-overflow:ellipsis;
         transition: all 0.2s;
     }
-    .chrome-tab:hover { border-color:#fca5a5; transform:translateY(-1px); }
+    .chrome-tab:hover { border-color:#f2d9dd; transform:translateY(-1px); }
     .chrome-tab.active {
         background:var(--primary);
         color:#fff;
         border-color:var(--primary);
-        box-shadow:0 8px 18px rgba(128,0,0,.18);
+        box-shadow:0 8px 18px rgba(129,19,38,.18);
     }
     .tab-score-badge {
         font-size: 10px;
         padding: 2px 6px;
         border-radius: 12px;
-        background:#e2e8f0;
-        color:#475569;
+        background:#e7e5e4;
+        color:#57534e;
         font-weight: 700;
         min-width: 24px;
         text-align: center;
@@ -386,7 +386,7 @@
         position: sticky;
         top: 0;
         z-index:10;
-        background:#f8fafc;
+        background:#fafaf9;
         color: var(--text-muted);
         border-bottom: 1px solid var(--border);
         padding:12px 8px;
@@ -403,13 +403,13 @@
         font-size:12px;
         overflow-wrap:anywhere;
     }
-    #fillTable tbody tr:hover td { background:#fffbfb; }
+    #fillTable tbody tr:hover td { background:#fafaf9; }
     #fillTable .form-control { min-width:0; padding:8px; font-size:12px; }
     .score-input-wrap,.score-note-wrap { display:flex; align-items:center; gap:5px; min-width:0; width:100%; }
     .score-input-wrap .form-control { width:100% !important; min-width:0; }
     .score-input-wrap > span { flex:0 0 18px; }
     .score-note-wrap .form-control { width:100%; min-width:0; }
-    .score-edit-btn { border:0; background:#fff1f2; color:var(--primary); width:30px; height:30px; flex:0 0 30px; border-radius:9px; cursor:pointer; }
+    .score-edit-btn { border:0; background:#fbf1f2; color:var(--primary); width:30px; height:30px; flex:0 0 30px; border-radius:9px; cursor:pointer; }
     .date-navigator {
         display: flex;
         align-items: center;
@@ -449,11 +449,11 @@
       #fillTable { display:block; }
       #fillTable thead { display:none; }
       #fillTable tbody { display:block; }
-      #fillTable tbody tr { display:block; margin-bottom:10px; padding:7px 12px; border:1px solid var(--border); border-radius:13px; box-shadow:0 6px 18px rgba(15,23,42,.05); background:#fff; }
+      #fillTable tbody tr { display:block; margin-bottom:10px; padding:7px 12px; border:1px solid var(--border); border-radius:13px; box-shadow:0 6px 18px rgba(28,25,23,.05); background:#fff; }
       #fillTable tbody tr.fill-empty { text-align:center; }
       #fillTable tbody tr.fill-empty td { display:block; }
       #fillTable tbody tr.fill-empty td::before { display:none; }
-      #fillTable td { display:grid; grid-template-columns:94px minmax(0,1fr); gap:10px; align-items:start; width:100%; padding:8px 0; border-bottom:1px dashed #e2e8f0; font-size:12px; overflow-wrap:anywhere; }
+      #fillTable td { display:grid; grid-template-columns:94px minmax(0,1fr); gap:10px; align-items:start; width:100%; padding:8px 0; border-bottom:1px dashed #e7e5e4; font-size:12px; overflow-wrap:anywhere; }
       #fillTable td:last-child { border-bottom:0; }
       #fillTable td::before { content:attr(data-label); color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.35px; text-transform:uppercase; }
       #fillTable tbody tr:hover td { background:transparent; }
@@ -466,13 +466,13 @@
     .indicator-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .indicator-form-grid .wide { grid-column:1/-1; }
     .indicator-weight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-    .indicator-weight-item { padding:10px; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+    .indicator-weight-item { padding:10px; border:1px solid var(--border); border-radius:10px; background:#fafaf9; }
     .indicator-weight-item label { display:block; font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:6px; }
-    .indicator-edit-btn { border:0; background:#fff1f2; color:var(--primary); border-radius:8px; padding:7px 10px; font-weight:700; cursor:pointer; }
+    .indicator-edit-btn { border:0; background:#fbf1f2; color:var(--primary); border-radius:8px; padding:7px 10px; font-weight:700; cursor:pointer; }
 
     /* --- UTILS --- */
     .hidden { display:none !important; }
-    .skeleton { background: #e2e8f0; border-radius: 4px; animation: pulse 1.5s infinite; }
+    .skeleton { background: #e7e5e4; border-radius: 4px; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
     
     /* --- TOAST NOTIFICATION --- */
@@ -498,7 +498,7 @@
     /* --- MODALS --- */
     .modal-overlay { 
         position:fixed; top:0; left:0; width:100%; height:100%; 
-        background:rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px);
+        background:rgba(28,25,23,0.4); backdrop-filter: blur(4px);
         z-index:2000; display:flex; justify-content:center; align-items:center; 
         opacity:0; pointer-events:none; transition:0.3s; 
     }
@@ -538,11 +538,11 @@
       #fillTable { min-width:0; display:block; }
       #fillTable thead { display:none; }
       #fillTable tbody { display:block; }
-      #fillTable tbody tr { display:block; margin-bottom:12px; padding:8px 14px; border:1px solid var(--border); border-radius:14px; box-shadow:0 7px 20px rgba(15,23,42,.06); background:#fff; }
+      #fillTable tbody tr { display:block; margin-bottom:12px; padding:8px 14px; border:1px solid var(--border); border-radius:14px; box-shadow:0 7px 20px rgba(28,25,23,.06); background:#fff; }
       #fillTable tbody tr.fill-empty { text-align:center; }
       #fillTable tbody tr.fill-empty td { display:block; }
       #fillTable tbody tr.fill-empty td::before { display:none; }
-      #fillTable td { display:grid; grid-template-columns:105px minmax(0,1fr); gap:12px; align-items:start; width:100%; padding:10px 0; border-bottom:1px dashed #e2e8f0; overflow-wrap:anywhere; }
+      #fillTable td { display:grid; grid-template-columns:105px minmax(0,1fr); gap:12px; align-items:start; width:100%; padding:10px 0; border-bottom:1px dashed #e7e5e4; overflow-wrap:anywhere; }
       #fillTable td:last-child { border-bottom:0; }
       #fillTable td::before { content:attr(data-label); color:var(--text-muted); font-size:10px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; }
       #fillTable tbody tr:hover td { background:transparent; }
@@ -685,7 +685,7 @@
              <button id="btnAddIndicator" class="btn btn-primary hidden" onclick="openIndicatorEditor()">+ Tambah indikator</button>
            </div>
         </div>
-        <div id="indicatorReadOnlyNote" class="card" style="padding:12px 16px; background:#f8fafc; color:var(--text-muted);">Konfigurasi hanya dapat diubah oleh BIHQ.</div>
+        <div id="indicatorReadOnlyNote" class="card" style="padding:12px 16px; background:#fafaf9; color:var(--text-muted);">Konfigurasi hanya dapat diubah oleh BIHQ.</div>
         
         <div class="card">
           <h4 style="margin-bottom:16px;">Matriks</h4>
@@ -696,7 +696,7 @@
           </div>
         </div>
         
-        <div class="card" style="background:#f8fafc; border:1px dashed var(--border);">
+        <div class="card" style="background:#fafaf9; border:1px dashed var(--border);">
             <h4 style="margin-bottom:16px; color:var(--text-muted);">Arsip</h4>
             <table id="indTableArchive"><thead></thead><tbody></tbody></table>
         </div>
@@ -830,7 +830,7 @@
           <button class="btn btn-outline" style="border:none;" onclick="closeModal('reportModal')">✕ Tutup</button>
       </div>
       
-      <div style="background:#f8fafc; padding:16px; border-radius:12px; display:flex; gap:12px; margin-bottom:24px; border:1px solid var(--border);">
+      <div style="background:#fafaf9; padding:16px; border-radius:12px; display:flex; gap:12px; margin-bottom:24px; border:1px solid var(--border);">
           <input type="date" id="repStart" class="form-control">
           <span style="align-self:center;">s/d</span>
           <input type="date" id="repEnd" class="form-control">
@@ -838,7 +838,7 @@
       </div>
       
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
-          <div style="background:linear-gradient(135deg, #800000 0%, #5a0000 100%); padding:20px; border-radius:12px; color:white; text-align:center;">
+          <div style="background:linear-gradient(135deg, #811326 0%, #1c1917 100%); padding:20px; border-radius:12px; color:white; text-align:center;">
               <div style="font-size:12px; opacity:0.8;">RATA-RATA SCORE</div>
               <h1 id="repAvg" style="font-size:48px; margin:0;">0</h1>
           </div>
@@ -890,13 +890,13 @@
 
     // --- CHART CONFIG ---
     Chart.defaults.font.family = "'Inter', sans-serif";
-    Chart.defaults.color = '#64748b';
+    Chart.defaults.color = '#44403c';
 
     // --- HELPER UI ---
     function createAvatar(name) {
        // Reverted to initials only
        const initials = name.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase();
-       const colors = ['#F59E0B', '#10B981', '#3B82F6', '#6366F1', '#EC4899', '#8B5CF6'];
+       const colors = ['#1c1917', '#44403c', '#57534e', '#78716c'];
        const color = colors[name.length % colors.length];
        return `<div class="staff-avatar" style="background:${color}">${initials}</div>`;
     }
@@ -1198,7 +1198,8 @@
         });
 
         // Prepare Datasets for Chart.js
-        const colors = ['#800000', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#64748B'];
+        // Seri grafik dari palet inti: maroon, arang, lalu gradasi stone agar tiap posisi tetap bisa dibedakan.
+        const colors = ['#9f172b', '#1c1917', '#a8a29e', '#57534e', '#f2d9dd', '#d6d3d1', '#811326'];
         const datasets = positions.map((pos, idx) => ({
             label: pos,
             data: dateRange.map(d => processed[d][pos]),
@@ -1233,7 +1234,7 @@
                     y: { 
                         stacked: true, 
                         beginAtZero: true, 
-                        grid: { color: '#f1f5f9' },
+                        grid: { color: '#f5f5f4' },
                         ticks: { stepSize: 1 }
                     }
                 }
@@ -1319,7 +1320,7 @@
 
          const scoreBadge = x.avg > 0 
             ? `<span class="score-badge" style="background:${c}; color:white;">${x.avg}</span>` 
-            : `<span class="score-badge" style="background:#f1f5f9; color:#94a3b8;">0</span>`;
+            : `<span class="score-badge" style="background:#f5f5f4; color:#a8a29e;">0</span>`;
 
          tb.innerHTML+=`<tr class="${rowClass}">
            <td style="text-align:center;"><div class="rank-cell" style="${rankStyle}">${rankBadge}</div></td>
@@ -1329,7 +1330,7 @@
                 <div style="font-weight:600; color:var(--text-main);">${x.Nama}<div style="font-size:11px; color:var(--text-muted); font-weight:400;">${x.NIK}</div></div>
               </div>
            </td>
-           <td><span style="font-size:12px; padding:4px 8px; background:#f1f5f9; border-radius:6px; font-weight:600;">${x.Posisi}</span></td>
+           <td><span style="font-size:12px; padding:4px 8px; background:#f5f5f4; border-radius:6px; font-weight:600;">${x.Posisi}</span></td>
            <td>${scoreBadge}</td>
            <td style="text-align:right;"><button class="btn btn-outline" style="padding:6px 12px; font-size:12px;" onclick="openStaffReport('${x.NIK}')">Detail</button></td>
          </tr>`;
@@ -1452,9 +1453,9 @@
        STATE.indicators.forEach(i=>{
           const iOut=(i.Outlet||'').trim(); const tOut=(fOut||'').trim(); if(iOut!=='' && iOut!==tOut) return;
           const dis=String(i.Status||'').trim().toLowerCase()==='disabled';
-          let cells=''; STATE.positions.forEach(p=>{ const v=indicatorWeightForPosition(i,p); if(!dis)tots[p]+=v; cells+=`<td class="matrix-cell" style="color:${v>0?'var(--text-main)':'#cbd5e1'}; text-align:center;">${v}%</td>`; });
+          let cells=''; STATE.positions.forEach(p=>{ const v=indicatorWeightForPosition(i,p); if(!dis)tots[p]+=v; cells+=`<td class="matrix-cell" style="color:${v>0?'var(--text-main)':'#d6d3d1'}; text-align:center;">${v}%</td>`; });
           const edit=isBihqUser()?`<td><button class="indicator-edit-btn" onclick="openIndicatorEditor('${escapeHtml(i.ID_Indikator)}')">Edit</button></td>`:'';
-          const row=`<tr><td><span class="badge" style="background:${dis?'#fee2e2':'#d1fae5'}">${dis?'Disabled':'Active'}</span></td><td>${escapeHtml(i.Outlet||'Global')}</td><td>${escapeHtml(i.Kategori)}</td><td>${escapeHtml(i.Nama_Indikator)}</td><td>${escapeHtml(i.Target||'-')}</td>${cells}${edit}</tr>`;
+          const row=`<tr><td><span class="badge" style="background:${dis?'#fbf1f2':'#f0fdf4'}">${dis?'Disabled':'Active'}</span></td><td>${escapeHtml(i.Outlet||'Global')}</td><td>${escapeHtml(i.Kategori)}</td><td>${escapeHtml(i.Nama_Indikator)}</td><td>${escapeHtml(i.Target||'-')}</td>${cells}${edit}</tr>`;
           if(dis) tbD.innerHTML+=row; else tbA.innerHTML+=row;
        });
        if(!tbA.innerHTML) tbA.innerHTML=`<tr><td colspan="${5+STATE.positions.length+(isBihqUser()?1:0)}" style="text-align:center;color:var(--text-muted);">Belum ada indikator aktif.</td></tr>`;
@@ -1606,10 +1607,10 @@
               let g='', c='';
               if(val !== '') {
                   const n = parseFloat(val)||0;
-                  if(n >= pA) { g='A'; c='#3b82f6'; }      // Biru
-                  else if(n >= pB) { g='B'; c='#10b981'; } // Hijau
-                  else if(n >= pC) { g='C'; c='#eab308'; } // Kuning
-                  else { g='D'; c='#ef4444'; }             // Merah
+                  if(n >= pA) { g='A'; c='#44403c'; }      // Biru
+                  else if(n >= pB) { g='B'; c='#15803d'; } // Hijau
+                  else if(n >= pC) { g='C'; c='#b45309'; } // Kuning
+                  else { g='D'; c='#9f172b'; }             // Merah
               }
 
               // WRAPPER FLEX UNTUK INPUT + GRADE
@@ -1659,10 +1660,10 @@
            const n=parseFloat(v)||0; 
            let g='', col='';
            
-           if(n>=a) { s=w; g='A'; col='#3b82f6'; }           // Biru
-           else if(n>=b) { s=w*0.5; g='B'; col='#10b981'; }  // Hijau
-           else if(n>=c) { s=w*0.25; g='C'; col='#eab308'; } // Kuning
-           else { s=0; g='D'; col='#ef4444'; }               // Merah
+           if(n>=a) { s=w; g='A'; col='#44403c'; }           // Biru
+           else if(n>=b) { s=w*0.5; g='B'; col='#15803d'; }  // Hijau
+           else if(n>=c) { s=w*0.25; g='C'; col='#b45309'; } // Kuning
+           else { s=0; g='D'; col='#9f172b'; }               // Merah
 
            // UPDATE GRADE DISPLAY
            const gradeEl = document.getElementById('grade_'+id);
@@ -1782,8 +1783,8 @@
        const vals=Object.values(m); const cleanVals=vals.filter(v=>v>0); const avg=cleanVals.length?(cleanVals.reduce((a,b)=>a+b,0)/cleanVals.length).toFixed(1):0;
        document.getElementById('repAvg').innerText=avg; 
        
-       let predikat = 'POOR'; let color='#ef4444';
-       if(avg>=90){ predikat='EXCELLENT'; color='#10b981'; } else if(avg>=75){ predikat='GOOD'; color='#eab308'; }
+       let predikat = 'POOR'; let color='#9f172b';
+       if(avg>=90){ predikat='EXCELLENT'; color='#15803d'; } else if(avg>=75){ predikat='GOOD'; color='#b45309'; }
        const pEl=document.getElementById('repPredikat'); pEl.innerText=predikat; pEl.style.color=color;
 
        const ctx=document.getElementById('staffChart').getContext('2d'); 
@@ -1791,8 +1792,8 @@
        
        // Create gradient
        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-       gradient.addColorStop(0, 'rgba(128, 0, 0, 0.2)');
-       gradient.addColorStop(1, 'rgba(128, 0, 0, 0)');
+       gradient.addColorStop(0, 'rgba(129,19,38,0.2)');
+       gradient.addColorStop(1, 'rgba(129,19,38,0)');
 
        chartInstance=new Chart(ctx,{
            type:'line',
@@ -1801,7 +1802,7 @@
                datasets:[{
                    label:'Score',
                    data:vals,
-                   borderColor:'#800000',
+                   borderColor:'#811326',
                    backgroundColor: gradient,
                    fill:true,
                    tension: 0.4,
@@ -1813,7 +1814,7 @@
                responsive:true,
                maintainAspectRatio:false,
                scales:{
-                   y:{beginAtZero:true,max:100, grid:{display:true, color:'#f1f5f9'}},
+                   y:{beginAtZero:true,max:100, grid:{display:true, color:'#f5f5f4'}},
                    x:{grid:{display:false}}
                },
                plugins:{legend:{display:false}}
@@ -1942,22 +1943,22 @@
                const s = summary[key];
                if (s.type === 'YESNO') {
                    rowsSummaryYesNo += `
-                   <tr style="border-bottom:1px solid #eee;">
+                   <tr style="border-bottom:1px solid #f5f5f4;">
                        <td style="padding:8px;">${s.category}</td>
                        <td style="padding:8px;">${s.name}</td>
                        <td style="padding:8px; text-align:center; background:#f0fdf4;">${s.a}</td> 
-                       <td style="padding:8px; text-align:center; background:#fff7ed;">${s.b}</td> 
+                       <td style="padding:8px; text-align:center; background:#fffbeb;">${s.b}</td> 
                        <td style="padding:8px; text-align:center; font-weight:bold;">${s.total}</td>
                    </tr>`;
                } else {
                    rowsSummaryScore += `
-                   <tr style="border-bottom:1px solid #eee;">
+                   <tr style="border-bottom:1px solid #f5f5f4;">
                        <td style="padding:8px;">${s.category}</td>
                        <td style="padding:8px;">${s.name}</td>
                        <td style="padding:8px; text-align:center; background:#f0fdf4;">${s.a}</td> 
-                       <td style="padding:8px; text-align:center; background:#fff7ed;">${s.b}</td> 
-                       <td style="padding:8px; text-align:center; background:#fefce8;">${s.c}</td> 
-                       <td style="padding:8px; text-align:center; background:#fef2f2;">${s.d}</td> 
+                       <td style="padding:8px; text-align:center; background:#fffbeb;">${s.b}</td> 
+                       <td style="padding:8px; text-align:center; background:#fffbeb;">${s.c}</td> 
+                       <td style="padding:8px; text-align:center; background:#fafaf9;">${s.d}</td> 
                        <td style="padding:8px; text-align:center; font-weight:bold;">${s.total}</td>
                    </tr>`;
                }
@@ -1966,31 +1967,31 @@
            const img=document.getElementById('staffChart').toDataURL('image/png');
 
            const h=`
-           <div style="padding:40px; font-family:'Helvetica Neue', sans-serif; color:#333; max-width:800px; margin:0 auto; background:white;">
+           <div style="padding:40px; font-family:'Helvetica Neue', sans-serif; color:#292524; max-width:800px; margin:0 auto; background:white;">
              
              <!-- HEADER -->
-             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #800000; padding-bottom:20px; margin-bottom:30px;">
+             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #811326; padding-bottom:20px; margin-bottom:30px;">
                 <div>
-                    <h1 style="margin:0; color:#800000; font-size:24px; text-transform:uppercase; letter-spacing:1px;">Performance Report</h1>
-                    <div style="font-size:12px; color:#666; margin-top:5px;">DAILY STAFF MONITORING SYSTEM</div>
+                    <h1 style="margin:0; color:#811326; font-size:24px; text-transform:uppercase; letter-spacing:1px;">Performance Report</h1>
+                    <div style="font-size:12px; color:#78716c; margin-top:5px;">DAILY STAFF MONITORING SYSTEM</div>
                 </div>
                 <div style="text-align:right;">
                     <div style="font-weight:bold; font-size:14px; margin-bottom:4px;">${startDate} — ${endDate}</div>
-                    <div style="font-size:10px; color:#888;">Generated: ${new Date().toLocaleDateString()}</div>
+                    <div style="font-size:10px; color:#78716c;">Generated: ${new Date().toLocaleDateString()}</div>
                 </div>
              </div>
 
              <!-- INFO CARD -->
              <div style="display:flex; gap:20px; margin-bottom:30px;">
-                <div style="flex:1; background:#f8fafc; padding:20px; border-radius:12px; border:1px solid #e2e8f0;">
+                <div style="flex:1; background:#fafaf9; padding:20px; border-radius:12px; border:1px solid #e7e5e4;">
                     <table style="width:100%; font-size:13px;">
-                        <tr><td style="color:#64748b; padding-bottom:8px; width:100px;">Nama Staff</td><td style="font-weight:bold;">: ${st.Nama}</td></tr>
-                        <tr><td style="color:#64748b; padding-bottom:8px;">NIK</td><td style="font-weight:bold;">: ${st.NIK}</td></tr>
-                        <tr><td style="color:#64748b; padding-bottom:8px;">Posisi</td><td style="font-weight:bold;">: ${st.Posisi}</td></tr>
-                        <tr><td style="color:#64748b;">Outlet</td><td style="font-weight:bold;">: ${st.Outlet}</td></tr>
+                        <tr><td style="color:#44403c; padding-bottom:8px; width:100px;">Nama Staff</td><td style="font-weight:bold;">: ${st.Nama}</td></tr>
+                        <tr><td style="color:#44403c; padding-bottom:8px;">NIK</td><td style="font-weight:bold;">: ${st.NIK}</td></tr>
+                        <tr><td style="color:#44403c; padding-bottom:8px;">Posisi</td><td style="font-weight:bold;">: ${st.Posisi}</td></tr>
+                        <tr><td style="color:#44403c;">Outlet</td><td style="font-weight:bold;">: ${st.Outlet}</td></tr>
                     </table>
                 </div>
-                <div style="width:140px; background:linear-gradient(135deg, #800000 0%, #600000 100%); color:white; padding:20px; border-radius:12px; text-align:center; display:flex; flex-direction:column; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">
+                <div style="width:140px; background:linear-gradient(135deg, #811326 0%, #1c1917 100%); color:white; padding:20px; border-radius:12px; text-align:center; display:flex; flex-direction:column; justify-content:center; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">
                     <div style="font-size:10px; opacity:0.8; margin-bottom:5px; letter-spacing:1px;">SCORE AVG</div>
                     <div style="font-size:36px; font-weight:800; line-height:1;">${avgScore}</div>
                     <div style="font-size:11px; margin-top:8px; background:rgba(255,255,255,0.2); padding:4px 8px; border-radius:20px;">${predikat}</div>
@@ -1999,8 +2000,8 @@
 
              <!-- CHART -->
              <div style="margin-bottom:40px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#800000; border-bottom:1px solid #e2e8f0; padding-bottom:8px; text-transform:uppercase;">📈 Grafik Performance</h3>
-                <div style="border:1px solid #e2e8f0; padding:10px; border-radius:12px;">
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📈 Grafik Performance</h3>
+                <div style="border:1px solid #e7e5e4; padding:10px; border-radius:12px;">
                     <img src="${img}" style="width:100%; max-height:220px; object-fit:contain;">
                 </div>
              </div>
@@ -2008,14 +2009,14 @@
              <!-- SUMMARY TABLES -->
              ${rowsSummaryYesNo ? `
              <div style="margin-bottom:30px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#800000; border-bottom:1px solid #e2e8f0; padding-bottom:8px; text-transform:uppercase;">📊 Ringkasan Indikator </h3>
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;">📊 Ringkasan Indikator </h3>
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                    <thead style="background:#f1f5f9; color:#475569;">
+                    <thead style="background:#f5f5f4; color:#57534e;">
                         <tr>
                             <th style="padding:10px; text-align:left; border-radius:6px 0 0 6px;">Kategori</th>
                             <th style="padding:10px; text-align:left;">Indikator</th>
                             <th style="padding:10px; text-align:center; color:#15803d;">YA</th>
-                            <th style="padding:10px; text-align:center; color:#b91c1c;">TIDAK</th>
+                            <th style="padding:10px; text-align:center; color:#9f172b;">TIDAK</th>
                             <th style="padding:10px; text-align:center; border-radius:0 6px 6px 0;">Total</th>
                         </tr>
                     </thead>
@@ -2025,16 +2026,16 @@
 
              ${rowsSummaryScore ? `
              <div style="margin-bottom:30px;">
-                <h3 style="margin:0 0 15px 0; font-size:14px; color:#800000; border-bottom:1px solid #e2e8f0; padding-bottom:8px; text-transform:uppercase;"> </h3>
+                <h3 style="margin:0 0 15px 0; font-size:14px; color:#811326; border-bottom:1px solid #e7e5e4; padding-bottom:8px; text-transform:uppercase;"> </h3>
                 <table style="width:100%; border-collapse:collapse; font-size:12px;">
-                    <thead style="background:#f1f5f9; color:#475569;">
+                    <thead style="background:#f5f5f4; color:#57534e;">
                         <tr>
                             <th style="padding:10px; text-align:left; border-radius:6px 0 0 6px;">Kategori</th>
                             <th style="padding:10px; text-align:left;">Indikator</th>
                             <th style="padding:10px; text-align:center; color:#15803d;">A</th>
-                            <th style="padding:10px; text-align:center; color:#b91c1c;">B</th>
-                            <th style="padding:10px; text-align:center; color:#a16207;">C</th>
-                            <th style="padding:10px; text-align:center; color:#b91c1c;">D</th>
+                            <th style="padding:10px; text-align:center; color:#9f172b;">B</th>
+                            <th style="padding:10px; text-align:center; color:#b45309;">C</th>
+                            <th style="padding:10px; text-align:center; color:#9f172b;">D</th>
                             <th style="padding:10px; text-align:center; border-radius:0 6px 6px 0;">Total</th>
                         </tr>
                     </thead>

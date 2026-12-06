@@ -10,13 +10,13 @@
   function render(){
     if(account!==token())return;
     let panel=document.getElementById('salesSaveStatus');
-    if(!panel){panel=node('details');panel.id='salesSaveStatus';panel.style.cssText='position:fixed;right:18px;bottom:24px;z-index:1500;background:white;border:1px solid #ddd;border-radius:12px;padding:12px;max-width:360px;max-height:60vh;overflow:auto;box-shadow:0 4px 20px #0002';document.body.append(panel);}
+    if(!panel){panel=node('details');panel.id='salesSaveStatus';panel.style.cssText='position:fixed;right:18px;bottom:24px;z-index:1500;background:white;border:1px solid #e7e5e4;border-radius:12px;padding:12px;max-width:360px;max-height:60vh;overflow:auto;box-shadow:0 4px 20px #0002';document.body.append(panel);}
     panel.replaceChildren();panel.append(node('summary','Status Simpan'));
     const remote=new Set(jobs.map(j=>j.requestId));
     const list=entries.filter(e=>!remote.has(e.requestId)).map(e=>({requestId:e.requestId,type:types[e.fn],outlet:e.payload.outlet_code,status:'LOCAL',error:e.error||''})).concat(jobs);
     if(!list.length)panel.append(node('p','Belum ada penyimpanan.'));
     list.slice(0,100).forEach(job=>{
-      const row=node('div');row.style.cssText='padding:10px 0;border-top:1px solid #eee';
+      const row=node('div');row.style.cssText='padding:10px 0;border-top:1px solid #f5f5f4';
       const status=job.status==='COMPLETE'?'Tersimpan':job.status==='ACTION_REQUIRED'?'Perlu diperiksa':'Diproses';
       row.append(node('strong',status+' · '+(job.outlet||'')+' · '+({DAILY:'Harian',WEEKLY:'Mingguan',MONTHLY:'Bulanan'}[job.type]||'Sales')));
       if(job.status==='LOCAL')row.append(node('p','Permintaan tersimpan di perangkat ini dan dikirim otomatis.'));

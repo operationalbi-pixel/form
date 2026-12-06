@@ -7,7 +7,7 @@
   <title>Portal Sosialisasi · BI-Space</title>
   <script src="config.js"></script>
   <script src="api-client.js?v=20261001-sopi12"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script><script src="tailwind-palette.js?v=1"></script>
   
   <!-- REACT & BABEL -->
   <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
@@ -22,9 +22,9 @@
   
   <style>
     ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #1e293b; }
-    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    ::-webkit-scrollbar-track { background: #292524; }
+    ::-webkit-scrollbar-thumb { background: #57534e; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #44403c; }
     
     .aspect-video-container {
       position: relative;
@@ -47,12 +47,12 @@
     .toast-anim { animation: slideIn 0.3s ease-out forwards; }
 
     :root {
-      --bi-red: #be1e3a;
-      --bi-red-dark: #7f1528;
-      --bi-ink: #2f1d22;
-      --bi-muted: #7c6c71;
-      --bi-line: #eadde0;
-      --bi-soft: #f8f3f5;
+      --bi-red: #9f172b;
+      --bi-red-dark: #811326;
+      --bi-ink: #292524;
+      --bi-muted: #78716c;
+      --bi-line: #e7e5e4;
+      --bi-soft: #f5f5f4;
     }
     html, body, #root { min-height: 100%; }
     body.bi-socialization {
@@ -69,18 +69,18 @@
       background: rgba(255,255,255,.96) !important;
       backdrop-filter: blur(16px);
       color: var(--bi-ink) !important;
-      box-shadow: 0 10px 35px rgba(74, 21, 37, .08) !important;
+      box-shadow: 0 10px 35px rgba(28,25,23,.08) !important;
     }
     .bi-brand { color: var(--bi-red) !important; }
     .bi-back {
       display: inline-flex; align-items: center; gap: 7px; min-height: 42px;
-      padding: 0 14px; border: 1px solid #ebcbd3; border-radius: 14px;
+      padding: 0 14px; border: 1px solid #d6d3d1; border-radius: 14px;
       background: #fff; color: var(--bi-red-dark); font-weight: 800;
     }
     .bg-slate-900, .bg-slate-800, .bg-slate-850, .bg-slate-900\/50, .bg-slate-800\/50 {
       background-color: #fff !important;
     }
-    .bg-slate-700 { background-color: #f2e8eb !important; }
+    .bg-slate-700 { background-color: #f5f5f4 !important; }
     .border-slate-800, .border-slate-700, .border-slate-600 { border-color: var(--bi-line) !important; }
     .text-white, .text-slate-100, .text-slate-300 { color: var(--bi-ink) !important; }
     .text-slate-400, .text-slate-500 { color: var(--bi-muted) !important; }
@@ -107,10 +107,10 @@
 </head>
 <body class="bi-socialization">
   <div id="root">
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-family:Arial,sans-serif;text-align:center;padding:24px;">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#d6d3d1;font-family:Arial,sans-serif;text-align:center;padding:24px;">
       <div>
         <div style="font-size:18px;font-weight:700;margin-bottom:8px;">Memuat Portal Sosialisasi...</div>
-        <div style="font-size:12px;color:#64748b;">Jika terlalu lama, cek koneksi CDN atau buka Console browser.</div>
+        <div style="font-size:12px;color:#44403c;">Jika terlalu lama, cek koneksi CDN atau buka Console browser.</div>
       </div>
     </div>
   </div>
@@ -119,13 +119,13 @@
     window.addEventListener('error', function(e) {
       var root = document.getElementById('root');
       if (root && root.dataset.rendered !== '1') {
-        root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fecaca;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#0f172a;"><div style="max-width:720px;background:#1e293b;border:1px solid #7f1d1d;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi gagal dimuat</div><div style="font-size:13px;line-height:1.6;color:#fecaca;">Error: ' + (e.message || 'Library tidak berhasil dimuat') + '</div><div style="font-size:12px;color:#94a3b8;margin-top:12px;">Biasanya karena CDN React/Babel/jsPDF gagal dimuat atau ada error JavaScript.</div></div></div>';
+        root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#f2d9dd;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#1c1917;"><div style="max-width:720px;background:#292524;border:1px solid #9f172b;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi gagal dimuat</div><div style="font-size:13px;line-height:1.6;color:#f2d9dd;">Error: ' + (e.message || 'Library tidak berhasil dimuat') + '</div><div style="font-size:12px;color:#a8a29e;margin-top:12px;">Biasanya karena CDN React/Babel/jsPDF gagal dimuat atau ada error JavaScript.</div></div></div>';
       }
     });
     setTimeout(function() {
       var root = document.getElementById('root');
       if (root && root.dataset.rendered !== '1') {
-        root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#0f172a;"><div style="max-width:720px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi belum berhasil tampil</div><div style="font-size:13px;line-height:1.6;color:#cbd5e1;">React/Babel kemungkinan belum termuat. Coba refresh, cek jaringan internet, atau buka Console browser untuk melihat error detail.</div></div></div>';
+        root.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#d6d3d1;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#1c1917;"><div style="max-width:720px;background:#292524;border:1px solid #44403c;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi belum berhasil tampil</div><div style="font-size:13px;line-height:1.6;color:#d6d3d1;">React/Babel kemungkinan belum termuat. Coba refresh, cek jaringan internet, atau buka Console browser untuk melihat error detail.</div></div></div>';
       }
     }, 8000);
   </script>
@@ -334,7 +334,7 @@
             </nav>
           )}
           <main className="bi-page-shell p-4 md:p-8 mx-auto">
-            {isLoading && <div className="fixed inset-0 bg-white/90 flex items-center justify-center z-[60]"><div className="text-center"><div className="animate-spin rounded-full h-12 w-12 border-4 border-[#f0d5dc] border-t-[#be1e3a] mx-auto"></div><p className="mt-4 font-bold">Memuat Portal Sosialisasi...</p><p className="text-sm text-slate-500 mt-1">Menggunakan akun BI-Space aktif</p></div></div>}
+            {isLoading && <div className="fixed inset-0 bg-white/90 flex items-center justify-center z-[60]"><div className="text-center"><div className="animate-spin rounded-full h-12 w-12 border-4 border-[#e7e5e4] border-t-[#9f172b] mx-auto"></div><p className="mt-4 font-bold">Memuat Portal Sosialisasi...</p><p className="text-sm text-slate-500 mt-1">Menggunakan akun BI-Space aktif</p></div></div>}
             {view === 'ERROR' && <div className="max-w-lg mx-auto mt-16 bg-white border border-red-200 rounded-2xl p-7 text-center shadow-xl"><Icon name="Alert" size={36} className="mx-auto text-red-500"/><h2 className="text-xl font-bold mt-3">Portal belum dapat dibuka</h2><p className="text-sm text-slate-500 mt-2">{bootError}</p><div className="flex gap-3 mt-6"><button onClick={backToDashboard} className="flex-1 border border-slate-300 rounded-xl py-3 font-bold">← Dashboard</button><button onClick={openPortal} className="flex-1 bg-red-600 text-white rounded-xl py-3 font-bold">Coba Lagi</button></div></div>}
             {view === 'ADMIN' && <AdminDashboard materials={materials} refreshList={fetchMaterials} setLoading={setIsLoading} showToast={showToast} user={currentUser} api={api} />}
             {view === 'USER_DASHBOARD' && <UserDashboard materials={materials} user={currentUser} api={api} setLoading={setIsLoading} onOpenMaterial={(m) => { setActiveMaterial(m); setView('MATERIAL_VIEWER'); }} />}
@@ -424,7 +424,7 @@
                         labels, 
                         datasets: [{ 
                             data: values, 
-                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'], 
+                            backgroundColor: ['#9f172b', '#1c1917', '#a8a29e', '#57534e', '#f2d9dd', '#d6d3d1'], 
                             borderWidth: 0 
                         }] 
                     }, 
@@ -432,8 +432,8 @@
                         responsive: true, 
                         maintainAspectRatio: false, 
                         plugins: { 
-                            legend: { position: 'right', labels: { color: '#334155', font: {size: 10} } }, 
-                            title: { display: true, text: 'Komposisi Partisipasi', color: '#0f172a' } 
+                            legend: { position: 'right', labels: { color: '#44403c', font: {size: 10} } }, 
+                            title: { display: true, text: 'Komposisi Partisipasi', color: '#1c1917' } 
                         } 
                     } 
                 });
@@ -447,7 +447,7 @@
                         datasets: [{ 
                             label: 'Jumlah Peserta', 
                             data: values, 
-                            backgroundColor: '#3b82f6', 
+                            backgroundColor: '#44403c', 
                             borderRadius: 4,
                             barPercentage: 0.7 
                         }] 
@@ -459,17 +459,17 @@
                         layout: { padding: { right: 20 } }, 
                         scales: { 
                             y: { // Sumbu Y untuk nilai (Vertikal chart)
-                                grid: { color: '#e2e8f0' }, 
-                                ticks: { color: '#334155', stepSize: 1, autoSkip: false } 
+                                grid: { color: '#e7e5e4' }, 
+                                ticks: { color: '#44403c', stepSize: 1, autoSkip: false } 
                             }, 
                             x: { // Sumbu X untuk label (Vertikal chart)
                                 grid: { display: false }, 
-                                ticks: { color: '#334155', display: true } 
+                                ticks: { color: '#44403c', display: true } 
                             } 
                         }, 
                         plugins: { 
                             legend: { display: false }, 
-                            title: { display: true, text: 'Partisipasi by Outlet', color: '#0f172a' }, 
+                            title: { display: true, text: 'Partisipasi by Outlet', color: '#1c1917' }, 
                             datalabels: { 
                                 color: 'white', 
                                 font: { weight: 'bold', size: 11 }, 
@@ -656,7 +656,7 @@
       const rootEl = document.getElementById('root');
       if (rootEl) {
         rootEl.dataset.rendered = '0';
-        rootEl.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fecaca;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#0f172a;"><div style="max-width:720px;background:#1e293b;border:1px solid #7f1d1d;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi gagal dirender</div><div style="font-size:13px;line-height:1.6;color:#fecaca;">${err.message || err}</div></div></div>`;
+        rootEl.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;color:#f2d9dd;font-family:Arial,sans-serif;text-align:center;padding:24px;background:#1c1917;"><div style="max-width:720px;background:#292524;border:1px solid #9f172b;border-radius:16px;padding:24px;"><div style="font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;">Aplikasi gagal dirender</div><div style="font-size:13px;line-height:1.6;color:#f2d9dd;">${err.message || err}</div></div></div>`;
       }
     }
   </script>

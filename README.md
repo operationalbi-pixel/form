@@ -143,3 +143,18 @@ Script Property `GENERAL_PASSWORD_HASH` dapat mengganti default dengan hasil `ha
 BILW tidak ditampilkan mulai periode November 2026 (tutup efektif 1 November 2026). Periode Oktober 2026 dan sebelumnya tetap menampilkan BILW. Aturan periode diterapkan pada filter outlet, analisa harian/mingguan/bulanan, jumlah kelengkapan, ranking, target, total bulanan, dan Daily Report. Kolom BILW pada template target bulan setelah tutup diabaikan; tidak dianggap sebagai target yang belum lengkap.
 
 Tanggal tutup diatur pada `salesAnalysisOutletClosures_` di `docs/Code.gs`. Master outlet dan histori transaksi tidak dihapus. Total YTD mempertahankan penjualan BILW sebelum tutup, sedangkan transaksi bertanggal setelah tutup tidak masuk perbandingan. Deploy GAS dan Pages dari perubahan yang sama agar metadata tanggal tutup tersedia di tampilan.
+
+## Palet warna
+
+Semua halaman di `docs/` memakai satu palet 60-30-10. Token-nya ada di `docs/workspace.css` (`--base`, `--charcoal`, `--maroon`, `--stone-*`, `--maroon-*`).
+
+| Porsi | Peran | Warna | Dipakai untuk |
+|---|---|---|---|
+| 60% | Dasar | `#fff`, `#fafaf9` | Latar halaman, kartu, form |
+| 30% | Arang | skala stone, tergelap `#1c1917` | Teks, header, panel gelap, tombol sekunder |
+| 10% | Aksen | maroon `#9f172b` (hover `#811326`) | Aksi utama, menu aktif, fokus |
+
+- Hijau `#15803d` dan amber `#b45309` hanya untuk status (sukses/peringatan), tidak untuk tombol atau dekorasi.
+- Seri grafik memakai urutan `#9f172b, #1c1917, #a8a29e, #57534e, #f2d9dd, #d6d3d1, #811326`.
+- Halaman yang memakai Tailwind CDN wajib memuat `tailwind-palette.js` tepat setelah skrip Tailwind.
+- Jangan menambah warna hex baru di luar palet ini; pakai token CSS.
