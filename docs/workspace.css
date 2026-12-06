@@ -212,3 +212,60 @@
   .bi-socialization :is(.bg-slate-800,.bg-slate-900).border {border-color:transparent!important}
   .bi-socialization :is(.bg-slate-800,.bg-slate-900) :is(.bg-slate-800,.bg-slate-900,[class*="bg-slate-900/"]) {background:var(--canvas)!important}
 }
+
+/* ---------- Pra-halaman (skeleton) ----------
+   Pengganti spinner saat halaman pertama kali memuat data: bentuk halaman
+   (judul, kartu ringkasan, grafik, baris tabel) tampil abu-abu lalu diganti
+   isi asli. Kartu loader lama ditandai .bi-skel-host; saat JS mengganti isinya
+   dengan pesan error, :has() tidak lagi cocok dan gaya kartu aslinya kembali. */
+@media screen {
+  .bi-skel-host:has(> .bi-skel) {
+    width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+    align-self:start;justify-self:stretch;text-align:left;
+  }
+  .bi-skel {
+    --skel-base:#e7e5e4;--skel-glint:#f3f2f1;
+    display:grid;gap:14px;width:100%;max-width:1180px;margin:0 auto;padding:4px 0 24px;
+    align-self:start;justify-self:stretch;text-align:left;
+  }
+  .bi-skel span:not(.bi-skel-sr) {
+    display:block;border-radius:14px;
+    background:linear-gradient(100deg,var(--skel-base) 30%,var(--skel-glint) 50%,var(--skel-base) 70%);
+    background-size:300% 100%;animation:bi-skel-glint 1.6s ease-in-out infinite;
+  }
+  .bi-skel-head {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 0 4px}
+  .bi-skel-head span:first-child {width:min(300px,60%);height:30px;border-radius:10px}
+  .bi-skel-head span:last-child {width:128px;height:34px;border-radius:999px!important}
+  .bi-skel-tiles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .bi-skel-tiles span {height:92px}
+  .bi-skel-split {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+  .bi-skel-split span {height:220px}
+  .bi-skel-rows {display:grid;gap:12px;padding:18px;border-radius:16px;background:var(--surface,#fff)}
+  .bi-skel-rows span {height:14px;border-radius:7px!important}
+  .bi-skel-rows span:nth-child(1) {width:38%;height:18px}
+  .bi-skel-rows span:nth-child(2) {width:92%}
+  .bi-skel-rows span:nth-child(3) {width:84%}
+  .bi-skel-rows span:nth-child(4) {width:88%}
+  .bi-skel-rows span:nth-child(5) {width:64%}
+  .bi-skel-sr {position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  @keyframes bi-skel-glint {from{background-position:100% 0}to{background-position:0 0}}
+  @media (prefers-reduced-motion:reduce) {.bi-skel span:not(.bi-skel-sr){animation:none}}
+  @media (max-width:760px) {
+    .bi-skel-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bi-skel-tiles span {height:76px}
+    .bi-skel-split {grid-template-columns:1fr}
+    .bi-skel-split span {height:160px}
+    .bi-skel-split span + span {display:none!important}
+  }
+
+  /* Wadah loader: latar abu halaman, isi mulai dari atas, tanpa blur. */
+  :is(#lov,#analysisBoot,#lfBoot,#session-loading,#login-page,.state):has(.bi-skel) {
+    background:var(--canvas,#f5f5f4)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+    padding:20px clamp(16px,3vw,40px)!important;overflow:auto;
+  }
+  #login-page:has(.bi-skel) {justify-content:flex-start!important;align-items:stretch!important}
+  #login-page:has(.bi-skel) .login-footer {display:none}
+  #lov:has(.bi-skel) {align-items:flex-start!important}
+  #workspace > .bi-skel {padding-top:0}
+}
