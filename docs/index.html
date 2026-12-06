@@ -81,7 +81,7 @@
     @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-2" media="screen">
-<link rel="stylesheet" href="app-shell.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="app-shell.css?v=20261206-4" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -256,7 +256,7 @@
     window.addEventListener('resize',placePeriodIndicator);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placePeriodIndicator);
     document.addEventListener('click',function(event){if(!event.target.closest('#appDockSheet,[data-dock-more]'))closeTopMenus(false)});
-    var TOP_NAV_QUERY=window.matchMedia?window.matchMedia('(min-width: 761px) and (hover: hover)'):null,megaCloseTimer=null,megaPeriod='';
+    var TOP_NAV_QUERY=window.matchMedia?window.matchMedia('(min-width: 761px) and (hover: hover)'):null,megaCloseTimer=null;
     function topNavMode(){return !!(TOP_NAV_QUERY&&TOP_NAV_QUERY.matches)}
     function moduleTasks(page){var tasks=BAKERZIN_STATE.tasks||[];if(page==='TASKS')return tasks.filter(function(task){return !task.pageId});if(page.indexOf('PAGE:')===0){var id=page.slice(5);return tasks.filter(function(task){return String(task.pageId)===id})}return []}
     function moduleHasPanel(page){return moduleTasks(page).length>0}
@@ -284,31 +284,19 @@
       if(!moduleHasPanel(page)){closeMegaPanel(false);return}
       fillMegaPanel(page);openMegaPanel(button);
     }
-    function megaPeriodTasks(period){return moduleTasks('TASKS').filter(function(task){return task.frequency===period})}
-    function megaTaskList(tasks,period){
-      return '<div class="mega-task-list">'+(tasks.length?tasks.slice(0,10).map(megaTaskRow).join(''):'<p class="mega-empty">Belum ada task.</p>')+'</div>'+(period?'<button class="mega-more" type="button" data-mega-go="'+escAttr(period)+'">Lihat semua task '+esc(labelFreq(period).toLowerCase())+'</button>':'');
-    }
-    function showMegaPeriod(inner,button){
-      megaPeriod=button.dataset.megaPeriod;
-      inner.querySelectorAll('[data-mega-period]').forEach(function(other){other.classList.toggle('current',other===button)});
-      var list=bakerzinById('megaPeriodTasks');if(list){list.innerHTML=megaTaskList(megaPeriodTasks(megaPeriod),megaPeriod);bindMegaGo(list)}
-      sizeMegaPanel();
+    function megaTaskList(tasks){
+      return '<div class="mega-task-list">'+(tasks.length?tasks.map(megaTaskRow).join(''):'<p class="mega-empty">Belum ada task.</p>')+'</div>';
     }
     function fillMegaPanel(page){
       var inner=bakerzinById('megaPanelInner');if(!inner)return;
       var tasks=moduleTasks(page),item=appDockItems().find(function(entry){return entry.page===page})||{label:'Halaman'},body;
       if(page==='TASKS'){
-        if(BAKERZIN_PERIODS.indexOf(megaPeriod)<0)megaPeriod=BAKERZIN_STATE.lastFrequency||'DAILY';
-        body='<div class="mega-periods" role="group" aria-label="Periode task">'+BAKERZIN_PERIODS.map(function(period){var count=tasks.filter(function(task){return task.frequency===period}).length;return '<button class="mega-period'+(period===megaPeriod?' current':'')+'" type="button" data-mega-period="'+period+'" data-mega-go="'+period+'">'+esc(labelFreq(period))+'<small>'+count+'</small></button>'}).join('')+'</div><div id="megaPeriodTasks">'+megaTaskList(megaPeriodTasks(megaPeriod),megaPeriod)+'</div>';
+        body='<div class="mega-periods">'+BAKERZIN_PERIODS.map(function(period){var list=tasks.filter(function(task){return task.frequency===period});return '<section class="mega-period-col"><button class="mega-period" type="button" data-mega-go="'+period+'">'+esc(labelFreq(period))+'<small>'+list.length+'</small></button>'+megaTaskList(list)+'</section>'}).join('')+'</div>';
       }else{
-        body=megaTaskList(tasks,'')+'<button class="mega-more" type="button" data-mega-go="'+escAttr(page)+'">Buka '+esc(item.label)+'</button>';
+        body='<div class="mega-page-tasks">'+megaTaskList(tasks)+'</div>';
       }
       inner.innerHTML='<div class="mega-col mega-title-col"><button class="mega-title" type="button" data-mega-go="'+escAttr(page)+'">'+esc(item.label)+'</button></div><div class="mega-col mega-body">'+body+'</div>';
       inner.dataset.module=page;
-      inner.querySelectorAll('[data-mega-period]').forEach(function(button){
-        button.addEventListener('mouseenter',function(){showMegaPeriod(inner,button)});
-        button.addEventListener('focus',function(){showMegaPeriod(inner,button)});
-      });
       bindMegaGo(inner);
     }
     function bindMegaGo(root){root.querySelectorAll('[data-mega-go]').forEach(function(button){button.addEventListener('click',function(){var page=button.dataset.megaGo;closeMegaPanel(true);if(BAKERZIN_PERIODS.indexOf(page)>=0)navigate(page);else openDockPage(page)})})}
