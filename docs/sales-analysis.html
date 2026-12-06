@@ -1420,43 +1420,6 @@ function getAnalisaTextForCurrent(){
   }
 }
 
-// Ringkasan tanggal terpilih: sales, % target harian, perubahan vs hari sama minggu lalu.
-function renderDayPanel(selDay, dt, isHQ){
-  const panel = document.getElementById('dayPanel');
-  const tab = isHQ ? state.dpTab : 'stmt';
-  panel.classList.toggle('is-hq', isHQ);
-  panel.classList.toggle('tab-outlet', tab==='outlet');
-  panel.classList.toggle('tab-stmt', tab==='stmt');
-  document.querySelectorAll('#dpTabs [data-tab]').forEach(b=>{
-    const on = b.dataset.tab===tab;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', on?'true':'false');
-  });
-  document.getElementById('dpTitle').textContent = `${ID_DOW_LONG[dt.getDay()]}, ${pad2(dt.getDate())} ${ID_MONTHS_SHORT[dt.getMonth()]}`;
-  const allOutlets = salesOutlets();
-  document.getElementById('dpOutletCount').textContent = allOutlets.length;
-  const chips = document.getElementById('dpChips');
-  if (isHQ && selDay){
-    const reportDone = selDay.contributors.filter(c=>c.reported!==undefined?c.reported:c.status!=='na').length;
-    const analysisDone = selDay.contributors.filter(c=>c.status==='done').length;
-    const full = n => n>=allOutlets.length ? 'ok' : 'wait';
-    chips.innerHTML = `<span class="dp-chip ${full(reportDone)}">Report <b>${reportDone}/${allOutlets.length}</b></span><span class="dp-chip ${full(analysisDone)}">Analisa <b>${analysisDone}/${allOutlets.length}</b></span>`;
-  } else chips.innerHTML = '';
-  const line = document.getElementById('dpLine');
-  if (!selDay){ line.textContent = '—'; return; }
-  const sales = Number(selDay.sales)||0, target = Number(selDay.dailyTarget)||0, prev = Number(selDay.prevSales)||0;
-  const prevDt = selDay.prevDate ? parseDateKey(selDay.prevDate) : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()-7);
-  const parts = [];
-  parts.push(sales>0 ? `<b>Rp${fmtShort(sales)}</b>` : '<span class="soft">Belum ada sales</span>');
-  if (target>0) parts.push(`${sales>0?Math.round(sales/target*100)+'% ':''}<span class="dp-target" title="Target harian">${TARGET_ICON}Rp${fmtShort(target)}</span>`);
-  if (sales>0 && prev>0){
-    const pct = (sales-prev)/prev*100;
-    const cls = pct>1.5?'up':(pct<-1.5?'dn':'flat');
-    parts.push(`<span class="${cls}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1).replace('.',',')}%</span> vs ${ID_DOW_SHORT[prevDt.getDay()]} lalu`);
-  }
-  line.innerHTML = parts.join(' · ');
-}
-
 function renderStatement(){
   const stmt = document.getElementById('stmtText');
   const {year, month, day, scope, dash} = state;
@@ -1515,6 +1478,43 @@ function renderStatement(){
       Target bulan ini <span class="pill">Rp ${fmtShort(m.target)}</span> · achievement <span class="pill ${pct>=100?'up':'down'}">${pct.toFixed(1).replace('.',',')}%</span>.
       <em>— executive summary, akar masalah, rencana bulan depan.</em>`;
   }
+}
+
+// Ringkasan tanggal terpilih: sales, % target harian, perubahan vs hari sama minggu lalu.
+function renderDayPanel(selDay, dt, isHQ){
+  const panel = document.getElementById('dayPanel');
+  const tab = isHQ ? state.dpTab : 'stmt';
+  panel.classList.toggle('is-hq', isHQ);
+  panel.classList.toggle('tab-outlet', tab==='outlet');
+  panel.classList.toggle('tab-stmt', tab==='stmt');
+  document.querySelectorAll('#dpTabs [data-tab]').forEach(b=>{
+    const on = b.dataset.tab===tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on?'true':'false');
+  });
+  document.getElementById('dpTitle').textContent = `${ID_DOW_LONG[dt.getDay()]}, ${pad2(dt.getDate())} ${ID_MONTHS_SHORT[dt.getMonth()]}`;
+  const allOutlets = salesOutlets();
+  document.getElementById('dpOutletCount').textContent = allOutlets.length;
+  const chips = document.getElementById('dpChips');
+  if (isHQ && selDay){
+    const reportDone = selDay.contributors.filter(c=>c.reported!==undefined?c.reported:c.status!=='na').length;
+    const analysisDone = selDay.contributors.filter(c=>c.status==='done').length;
+    const full = n => n>=allOutlets.length ? 'ok' : 'wait';
+    chips.innerHTML = `<span class="dp-chip ${full(reportDone)}">Report <b>${reportDone}/${allOutlets.length}</b></span><span class="dp-chip ${full(analysisDone)}">Analisa <b>${analysisDone}/${allOutlets.length}</b></span>`;
+  } else chips.innerHTML = '';
+  const line = document.getElementById('dpLine');
+  if (!selDay){ line.textContent = '—'; return; }
+  const sales = Number(selDay.sales)||0, target = Number(selDay.dailyTarget)||0, prev = Number(selDay.prevSales)||0;
+  const prevDt = selDay.prevDate ? parseDateKey(selDay.prevDate) : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()-7);
+  const parts = [];
+  parts.push(sales>0 ? `<b>Rp${fmtShort(sales)}</b>` : '<span class="soft">Belum ada sales</span>');
+  if (target>0) parts.push(`${sales>0?Math.round(sales/target*100)+'% ':''}<span class="dp-target" title="Target harian">${TARGET_ICON}Rp${fmtShort(target)}</span>`);
+  if (sales>0 && prev>0){
+    const pct = (sales-prev)/prev*100;
+    const cls = pct>1.5?'up':(pct<-1.5?'dn':'flat');
+    parts.push(`<span class="${cls}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1).replace('.',',')}%</span> vs ${ID_DOW_SHORT[prevDt.getDay()]} lalu`);
+  }
+  line.innerHTML = parts.join(' · ');
 }
 
 function renderHQDetail(){
