@@ -821,7 +821,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   #lov {inset:48px 0 0}
 }
 </style>
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 <style>
 @media screen {
   html.report-direct #sbg-set,
@@ -859,11 +859,25 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   #tb .report-launcher,#tb .ms-btn,#tb .flt,#tb .tb-filters > button {box-sizing:border-box;height:40px;min-height:40px;border-radius:8px}
   #tb .report-launcher:hover,#sb .report-close:hover {background:#fafaf9}
   #tb .report-launcher:focus-visible {outline:2px solid #c8102e;outline-offset:2px}
+  /* Sub header: the active report's title and actions sit in #tb, so the page starts with content. */
+  #tb {gap:12px}
+  #tb .tb-page {flex:1 1 auto;min-width:0;display:flex;align-items:center}
+  #tb .tb-page .sh {flex:1 1 auto;min-width:0;margin:0!important;padding:0;border:0;align-items:center;flex-wrap:nowrap;gap:12px}
+  #tb .tb-page .sh > div:first-child {min-width:0}
+  #tb .tb-page .sh-t {font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tb .tb-page .sh-s {font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tb .tb-page .sh-s:empty {display:none}
+  #tb .tb-page .sh-acts {flex-wrap:nowrap}
+  #tb .tb-page .btn,#tb .tb-page .flt {height:40px;min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}
+  #tb .tb-filters {margin-left:0;flex:none}
   @media(max-width:760px) {
     .form-header {display:none}
     #lov {inset:0}
     #tb {gap:8px;align-items:flex-start;flex-wrap:wrap}
-    #tb .report-launcher {margin-right:auto}
+    #tb .report-launcher {margin-right:0}
+    #tb .tb-page {flex:1 1 calc(100% - 160px)}
+    #tb .tb-page .sh {flex-wrap:wrap;gap:8px}
+    #tb .tb-page .sh-acts {flex-wrap:wrap}
     #app.show-reports #sb {top:52px;max-height:calc(100% - 64px)}
     #sb .sbg-b {grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
   }
@@ -963,7 +977,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   <!-- ════ GLOBAL TOP BAR ════ -->
   <div id="tb">
     <button class="report-launcher" type="button" aria-controls="sb" aria-expanded="false" onclick="setReportMenu(this.getAttribute('aria-expanded') !== 'true')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Menu laporan</span></button>
-    <div style="flex:1"></div>
+    <div id="tb-page" class="tb-page"></div>
     
     <div class="tb-filters" id="global-filters">
       <!-- Multi-select Outlet -->
@@ -1731,9 +1745,30 @@ function nav(el){
   const targetPage = document.getElementById(S.page);
   if(targetPage) targetPage.classList.add('act');
   
-  // Fitur dynamic update Topbar Title telah dihapus karena redudansi
+  syncPageHeader();
   loadPage(S.page);
 }
+
+// Two-level header: the active report's title row (.sh) moves into the
+// top bar so the page itself starts with content. The node is moved, not
+// copied, so its ids and handlers keep working; it goes back on switch.
+function syncPageHeader(){
+  const slot=document.getElementById('tb-page');
+  if(!slot) return;
+  const current=slot.querySelector('.sh');
+  if(current&&current._home){
+    current._home.parentNode.insertBefore(current,current._home);
+  }
+  const page=document.querySelector('.page.act');
+  const sh=page&&page.querySelector('.sh');
+  if(!sh) return;
+  if(!sh._home){
+    sh._home=document.createComment('sh');
+    sh.parentNode.insertBefore(sh._home,sh);
+  }
+  slot.appendChild(sh);
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",syncPageHeader); else syncPageHeader();
 
 function setDailyGlobalFilterState(isDaily){
   const monthEl=document.getElementById('g-month');

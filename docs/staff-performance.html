@@ -114,6 +114,8 @@
     }
     .menu-item:hover { background: #fdecee; color: var(--primary); }
     .menu-item.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
+    .sidebar-tools { padding: 8px 0; }
+    html.workspace-embedded .sidebar-tools { margin-left: auto; padding: 0; }
     
     .user-profile {
         margin-top:auto; padding-top: 20px; border-top: 1px solid var(--border);
@@ -560,7 +562,7 @@
       .indicator-weight-grid { grid-template-columns:1fr; }
     }
   </style>
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 </head>
 <body>
 
@@ -590,6 +592,12 @@
       <div class="menu-item active" onclick="nav('dashboard',this)"><span>📊</span> Dashboard</div>
       <div class="menu-item" onclick="nav('fillin',this)"><span>📝</span> Input Penilaian</div>
       <div class="menu-item" onclick="nav('indicator',this)"><span>⚙️</span> Konfigurasi</div>
+      <!-- Filter outlet Dashboard ada di baris menu (sub header), hanya tampil di Dashboard. -->
+      <div class="sidebar-tools" id="sidebarDashTools">
+        <div id="dashOutletFilterDiv" class="hidden" style="width: 200px;">
+          <select id="dashOutletFilter" class="form-control" onchange="loadDashboard()" aria-label="Filter outlet Dashboard"></select>
+        </div>
+      </div>
       
       <div class="user-profile">
         <div class="avatar-circle" id="userAvatar">U</div>
@@ -618,9 +626,6 @@
            <div>
              <h2>Leaderboard</h2>
              <p style="color:var(--text-muted); margin-top:4px;">Peringkat staff berdasarkan performa</p>
-           </div>
-           <div id="dashOutletFilterDiv" class="hidden" style="width: 200px;">
-             <select id="dashOutletFilter" class="form-control" onchange="loadDashboard()"></select>
            </div>
         </div>
 
@@ -1064,6 +1069,7 @@
 
        document.querySelectorAll('.menu-item').forEach(e=>e.classList.remove('active'));
        if (menuElement) menuElement.classList.add('active');
+       document.getElementById('sidebarDashTools').classList.toggle('hidden', p !== 'dashboard');
        if(p==='fillin'){ document.getElementById('fillDate').value=getLocalDateISO(); updateDateDisplay(); initFillInPage(); }
        if(p==='dashboard') loadDashboard();
     }

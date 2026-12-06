@@ -68,6 +68,8 @@
   .brand-app{display:flex;align-items:center;gap:10px;flex-shrink:0}
   .brand-app .mk{width:24px;height:24px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:12px}
   .brand-app .mk.hq{background:var(--accent)}
+  /* Di workspace, logo BI-Space sudah ada di header utama. */
+  html.workspace-embedded .brand-app .mk{display:none}
   .brand-app .nm{display:flex;flex-direction:column;line-height:1.05}
   .brand-app .nm b{font-size:12px;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
   .brand-app .nm span{font-size:10px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-top:1px}
@@ -479,7 +481,7 @@
   @keyframes analysis-spin{to{transform:rotate(360deg)}}
 </style>
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 <style media="screen">
   body.sales-analysis-page .kpis .kpi {border:0;border-radius:0;box-shadow:none}
   body.sales-analysis-page .kpis .kpi + .kpi {border-left:1px solid #e7e5e4}
