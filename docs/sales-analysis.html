@@ -930,6 +930,8 @@ const dailyReportCopyCache = new Map();
 let dailyReportPrepareId = 0;
 let dailyReportDataVersion = 0;
 let monthLoadId = 0;
+// Ikon target (◎) untuk kalender, legenda dan panel detail.
+const TARGET_ICON = '<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg>';
 const salesViewVersions=new Map();
 const salesViewKey=(year,month,outlet)=>[year,month,outlet].join('|');
 let salesSavePending = false;
@@ -1700,7 +1702,6 @@ function renderCalendar(){
   }
 }
 
-const TARGET_ICON = '<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg>';
 function makeCalendarTarget(dayInfo, dayNum){
   const tag=document.createElement('button');
   tag.className='daily-target';
