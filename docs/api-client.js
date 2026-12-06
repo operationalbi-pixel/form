@@ -160,6 +160,81 @@
     refreshBadge(); global.setInterval(refreshBadge, 30000);
   }
 
+  /* SOPi bisa digeser (mouse/sentuh). Setelah dilepas menempel ke tepi kiri/kanan
+     terdekat, dan posisinya disimpan per browser. Mengembalikan fungsi yang bernilai
+     true sekali setelah drag, agar klik yang menutup drag tidak membuka panel. */
+  function installSopiDrag(dock, handle) {
+    var STORAGE_KEY = 'bi_sopi_position';
+    var MARGIN = 8;
+    var THRESHOLD = 6;
+    var drag = null;
+    var justDragged = false;
+    var style = document.createElement('style');
+    style.textContent = '#biSopiDock.bi-sopi-placed{bottom:auto!important;right:auto!important}#biSopiDock.bi-sopi-snap{transition:left .22s ease,top .22s ease}#biSopiFloat{touch-action:none;cursor:grab}#biSopiDock.bi-sopi-dragging #biSopiFloat{cursor:grabbing;animation:none!important}@media(prefers-reduced-motion:reduce){#biSopiDock.bi-sopi-snap{transition:none}}';
+    document.head.appendChild(style);
+
+    function clamp(value, min, max) { return Math.min(Math.max(value, min), Math.max(min, max)); }
+    function place(left, top) {
+      var rect = dock.getBoundingClientRect();
+      dock.classList.add('bi-sopi-placed');
+      dock.style.left = clamp(left, MARGIN, global.innerWidth - rect.width - MARGIN) + 'px';
+      dock.style.top = clamp(top, MARGIN, global.innerHeight - rect.height - MARGIN) + 'px';
+    }
+    function save(side, topRatio) {
+      try { global.localStorage.setItem(STORAGE_KEY, JSON.stringify({ side: side, top: topRatio })); } catch (error) {}
+    }
+    function restore() {
+      var saved = null;
+      try { saved = JSON.parse(global.localStorage.getItem(STORAGE_KEY) || 'null'); } catch (error) {}
+      if (!saved || (saved.side !== 'left' && saved.side !== 'right') || typeof saved.top !== 'number') return;
+      var rect = dock.getBoundingClientRect();
+      var left = saved.side === 'left' ? MARGIN : global.innerWidth - rect.width - MARGIN;
+      place(left, saved.top * (global.innerHeight - rect.height));
+    }
+    function snapToEdge() {
+      var rect = dock.getBoundingClientRect();
+      var side = rect.left + rect.width / 2 < global.innerWidth / 2 ? 'left' : 'right';
+      var available = Math.max(1, global.innerHeight - rect.height);
+      dock.classList.add('bi-sopi-snap');
+      place(side === 'left' ? MARGIN : global.innerWidth - rect.width - MARGIN, rect.top);
+      global.setTimeout(function () { dock.classList.remove('bi-sopi-snap'); }, 260);
+      save(side, clamp(rect.top / available, 0, 1));
+    }
+
+    handle.addEventListener('pointerdown', function (event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      var rect = dock.getBoundingClientRect();
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top, moved: false };
+    });
+    handle.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var dx = event.clientX - drag.startX;
+      var dy = event.clientY - drag.startY;
+      if (!drag.moved) {
+        if (Math.abs(dx) < THRESHOLD && Math.abs(dy) < THRESHOLD) return;
+        drag.moved = true;
+        dock.classList.add('bi-sopi-dragging');
+        try { handle.setPointerCapture(event.pointerId); } catch (error) {}
+      }
+      event.preventDefault();
+      place(drag.left + dx, drag.top + dy);
+    });
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var moved = drag.moved;
+      drag = null;
+      dock.classList.remove('bi-sopi-dragging');
+      try { handle.releasePointerCapture(event.pointerId); } catch (error) {}
+      if (moved) { justDragged = true; snapToEdge(); global.setTimeout(function () { justDragged = false; }, 400); }
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('dragstart', function (event) { event.preventDefault(); });
+    global.addEventListener('resize', function () { if (dock.classList.contains('bi-sopi-placed')) restore(); });
+    restore();
+    return function () { if (!justDragged) return false; justDragged = false; return true; };
+  }
+
   function installSopiWidget() {
     if (/\/(?:chat|sopi(?:-(?:admin|source))?)\.html$/i.test(global.location.pathname)) return;
     var token = '';
@@ -277,7 +352,9 @@
       global.visualViewport.addEventListener('scroll', syncSopiViewport);
     }
     button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', function () {
+    var suppressClick = installSopiDrag(dock, button);
+    button.addEventListener('click', function (event) {
+      if (suppressClick()) { event.preventDefault(); return; }
       if (panel.classList.contains('open')) close(); else open();
     });
     closeButton.addEventListener('click', close);
