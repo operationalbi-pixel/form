@@ -32,7 +32,7 @@
     var entry=readEntry();
     var request=current={mode:mode||'',started:clock(),resumed:!!entry,validated:false,ready:null};
     state.style.display='grid';
-    state.innerHTML='<div class="card"><div class="spinner"></div><strong>Membuka Berita Acara...</strong><p>Memverifikasi akun dan menyiapkan halaman.</p></div>';
+    state.innerHTML='<div class="card bi-skel-host"><div class="bi-skel" role="status" aria-live="polite"><div class="bi-skel-head"><span></span><span></span></div><div class="bi-skel-tiles"><span></span><span></span><span></span><span></span></div><div class="bi-skel-split"><span></span><span></span></div><div class="bi-skel-rows"><span></span><span></span><span></span><span></span><span></span></div><span class="bi-skel-sr">Membuka Berita Acara</span></div></div>';
     request.timer=setTimeout(()=>{if(current===request&&!request.shown)fail('Halaman belum merespons. Coba buka kembali Berita Acara.')},45000);
     // Resume the existing BA session while BI-Space revalidates the employee in parallel.
     // The iframe stays hidden until both checks are complete and identities match.
