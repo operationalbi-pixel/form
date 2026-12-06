@@ -252,41 +252,76 @@
     transition: height .38s cubic-bezier(.2, .8, .2, 1), box-shadow .38s;
   }
   #app.mega-open .mega-panel { box-shadow: 0 30px 40px -20px rgba(28, 25, 23, .14); }
+  /* Panel: nama menu besar di kiri; periode di baris atas dan task di bawahnya.
+     Skala rasio emas (phi = 1,618): nama menu = periode x phi^2,
+     periode = task x akar phi. */
   #app .mega-panel-inner {
+    --mega-task: 13px;
+    --mega-sub: calc(var(--mega-task) * 1.272);
+    --mega-title: calc(var(--mega-sub) * 2.618);
     width: min(100%, 1440px);
     margin: 0 auto;
-    padding: 18px clamp(16px, 3.1vw, 48px) 40px;
+    padding: 22px clamp(16px, 3.1vw, 48px) 40px;
     display: grid;
-    grid-template-columns: minmax(180px, 240px) minmax(200px, 280px) minmax(200px, 280px);
-    justify-content: start;
-    gap: clamp(32px, 5vw, 72px);
+    grid-template-columns: minmax(260px, max-content) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(40px, 6vw, 96px);
   }
   #app .mega-col { min-width: 0; opacity: 0; transform: translateY(-6px); transition: opacity .25s, transform .25s; }
   #app.mega-open .mega-col { opacity: 1; transform: none; }
-  #app.mega-open .mega-col:nth-child(2) { transition-delay: .05s; }
-  #app.mega-open .mega-col:nth-child(3) { transition-delay: .1s; }
-  #app .mega-label { margin: 0 0 12px; color: var(--secondary-text); font-size: 12px; font-weight: 500; }
-  #app .mega-big {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
+  #app.mega-open .mega-col:nth-child(2) { transition-delay: .06s; }
+  #app .mega-title {
     min-height: 0 !important;
-    margin: 0 0 6px;
+    margin: 0;
     padding: 0;
     border: 0;
     background: none;
     color: var(--fg);
-    font-size: 26px;
+    font-size: var(--mega-title);
     font-weight: 600;
-    letter-spacing: -.01em;
-    line-height: 1.3;
+    letter-spacing: -.03em;
+    line-height: 1;
     text-align: left;
     cursor: pointer;
   }
-  #app .mega-big small { color: var(--secondary-text); font-size: 12px; font-weight: 500; letter-spacing: 0; }
-  #app .mega-big:hover,
-  #app .mega-big:focus-visible,
-  #app .mega-big.current { color: var(--action); }
+  #app .mega-title:hover,
+  #app .mega-title:focus-visible { color: var(--action); }
+  #app .mega-periods { display: flex; flex-wrap: wrap; gap: 4px 32px; margin: 0 0 18px; }
+  #app .mega-period {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 0 !important;
+    padding: 4px 0 10px;
+    border: 0;
+    background: none;
+    color: var(--stone-500, #78716c);
+    font-size: var(--mega-sub);
+    font-weight: 600;
+    letter-spacing: -.01em;
+    cursor: pointer;
+  }
+  #app .mega-period small { color: var(--secondary-text); font-size: 11px; font-weight: 500; letter-spacing: 0; }
+  #app .mega-period::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--action);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .22s var(--ease-out, ease);
+  }
+  #app .mega-period:hover,
+  #app .mega-period:focus-visible { color: var(--fg); }
+  #app .mega-period.current { color: var(--action); }
+  #app .mega-period.current::after { transform: scaleX(1); }
+  #app .mega-task-list { max-width: 560px; columns: 2; column-gap: 40px; }
+  #app .mega-task-list > * { break-inside: avoid; }
   #app .mega-task {
     display: flex;
     align-items: center;
@@ -299,7 +334,7 @@
     box-shadow: none;
     transform: none;
     color: var(--fg);
-    font-size: 13px;
+    font-size: var(--mega-task, 13px);
     font-weight: 500;
     text-decoration: none;
   }

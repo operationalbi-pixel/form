@@ -165,5 +165,5 @@ Semua halaman di `docs/` memakai satu palet 60-30-10. Token-nya ada di `docs/wor
 
 `docs/index.html` punya dua pola navigasi modul (Dashboard, Task, halaman khusus, Admin). Gayanya ada di `docs/app-shell.css`.
 
-- **Web (layar >760px dengan kursor):** modul ada di segmented capsule di tengah header. Saat kursor diarahkan ke modul yang punya task, header mengembang menjadi panel menu dan layar utama blur. Untuk Task, panel berisi periode, daftar task periode yang ditunjuk, dan task yang belum selesai. Capsule periode task pindah ke judul halaman.
+- **Web (layar >760px dengan kursor):** modul ada di segmented capsule di tengah header. Saat kursor diarahkan ke modul yang punya task, header mengembang menjadi panel menu dan layar utama blur. Panel berisi nama menu besar di kiri. Untuk Task, periode ada di baris atas dan task periode yang ditunjuk di bawahnya. Ukuran huruf memakai rasio emas: nama menu = periode × φ², periode = task × √φ. Capsule periode task pindah ke judul halaman.
 - **HP dan tablet sentuh:** dock melayang di bawah, dengan capsule periode task di header. Dock menampilkan 4 modul; sisanya ada di tombol "lainnya".
