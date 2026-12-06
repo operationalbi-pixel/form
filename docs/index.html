@@ -81,7 +81,7 @@
     @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-2" media="screen">
-<link rel="stylesheet" href="app-shell.css?v=20261206-1" media="screen">
+<link rel="stylesheet" href="app-shell.css?v=20261206-2" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -117,7 +117,7 @@
   </section>
 
   <section id="app" class="screen app hidden">
-    <header class="app-header"><div class="app-header-inner"><a class="top-brand" href="#" onclick="navigate('dashboard');return false"><span class="brand-mark">B</span><span class="top-brand-copy"><strong>BAKERZIN</strong><small>Tasks & Forms</small></span></a><nav id="topNavigation" class="top-navigation" aria-label="Periode task" hidden></nav><div class="top-user"><div id="sideAvatar" class="user-avatar">BZ</div><div class="user-copy"><strong id="sideName">—</strong><span id="sideMeta">—</span></div><button class="logout-icon-button" type="button" aria-label="Keluar dari akun" title="Keluar dari akun" onclick="doLogout()"><span class="material-symbols-rounded" aria-hidden="true">logout</span></button></div></div></header>
+    <header class="app-header"><div class="app-header-inner"><a class="top-brand" href="#" onclick="navigate('dashboard');return false"><span class="brand-mark">B</span><span class="top-brand-copy"><strong>BAKERZIN</strong><small>Tasks & Forms</small></span></a><nav id="moduleNavigation" class="module-navigation" aria-label="Navigasi modul"></nav><nav id="topNavigation" class="top-navigation" aria-label="Periode task" hidden></nav><div class="top-user"><div id="sideAvatar" class="user-avatar">BZ</div><div class="user-copy"><strong id="sideName">—</strong><span id="sideMeta">—</span></div><button class="logout-icon-button" type="button" aria-label="Keluar dari akun" title="Keluar dari akun" onclick="doLogout()"><span class="material-symbols-rounded" aria-hidden="true">logout</span></button></div></div><div id="megaPanel" class="mega-panel" aria-hidden="true"><div id="megaPanelInner" class="mega-panel-inner"></div></div></header>
     <main class="main">
       <header class="topbar"><div><div id="pageKicker" class="page-kicker">Overview</div><h1 id="pageTitle" class="page-title">Dashboard</h1></div><div id="today" class="date-chip"></div></header>
       <div id="workspace"></div>
@@ -211,7 +211,7 @@
     function applyAppData(data){BAKERZIN_STATE.user=data.user;BAKERZIN_STATE.tasks=data.tasks||[];BAKERZIN_STATE.pages=data.pages||[];BAKERZIN_STATE.completions=data.completions||{};BAKERZIN_STATE.news=data.news||BAKERZIN_STATE.news;BAKERZIN_STATE.appUrl=data.appUrl||'';BAKERZIN_STATE.completionOutlet=data.completionOutlet||'';renderUserProfile();renderTopNavigation();renderPage();}
     function renderUserProfile(){var user=BAKERZIN_STATE.user||{};bakerzinById('sideName').textContent=user.name||'Rekan Bakerzin';bakerzinById('sideMeta').textContent=(user.nik||'—')+' · '+(user.outlet||'—');bakerzinById('sideAvatar').textContent=initials(user.name||'Bakerzin')}
     var BAKERZIN_PERIODS=['DAILY','WEEKLY','MONTHLY','YEARLY'];
-    function renderTopNavigation(){renderAppDock();renderPeriodCapsule(true);syncTopNavigation()}
+    function renderTopNavigation(){renderAppDock();renderModuleCapsule();placeTopNavigation();renderPeriodCapsule(true);syncTopNavigation()}
     function dockIconName(value,fallback){var icon=String(value||'').toLowerCase().replace(/[^a-z0-9_]/g,'');return icon||fallback}
     function appDockItems(){
       var items=[{page:'dashboard',icon:'home',label:'Dashboard'},{page:'TASKS',icon:'task_alt',label:'Task'}];
@@ -256,6 +256,91 @@
     window.addEventListener('resize',placePeriodIndicator);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placePeriodIndicator);
     document.addEventListener('click',function(event){if(!event.target.closest('#appDockSheet,[data-dock-more]'))closeTopMenus(false)});
+    var TOP_NAV_QUERY=window.matchMedia?window.matchMedia('(min-width: 761px) and (hover: hover)'):null,megaCloseTimer=null,megaPeriod='';
+    function topNavMode(){return !!(TOP_NAV_QUERY&&TOP_NAV_QUERY.matches)}
+    function moduleTasks(page){var tasks=BAKERZIN_STATE.tasks||[];if(page==='TASKS')return tasks.filter(function(task){return !task.pageId});if(page.indexOf('PAGE:')===0){var id=page.slice(5);return tasks.filter(function(task){return String(task.pageId)===id})}return []}
+    function moduleHasPanel(page){return moduleTasks(page).length>0}
+    function renderModuleCapsule(){
+      var nav=bakerzinById('moduleNavigation');if(!nav)return;
+      nav.innerHTML='<div class="seg-capsule module-capsule"><span class="seg-indicator" aria-hidden="true"></span>'+appDockItems().map(function(item){var panel=moduleHasPanel(item.page);return '<button class="seg-item module-item" type="button" data-module-page="'+escAttr(item.page)+'"'+(panel?' aria-haspopup="true" aria-expanded="false" aria-controls="megaPanel"':'')+'>'+esc(item.label)+'</button>'}).join('')+'</div>';
+      nav.querySelectorAll('[data-module-page]').forEach(function(button){
+        button.addEventListener('mouseenter',function(){previewModule(button)});
+        button.addEventListener('focus',function(){if(button.dataset.skipPreview){delete button.dataset.skipPreview;return}previewModule(button)});
+        button.addEventListener('click',function(){closeMegaPanel(true);openDockPage(button.dataset.modulePage)});
+      });
+    }
+    function moveModuleIndicator(button){var capsule=button&&button.parentNode,indicator=capsule&&capsule.querySelector('.seg-indicator');if(!indicator)return;indicator.style.left=button.offsetLeft+'px';indicator.style.width=button.offsetWidth+'px';indicator.style.opacity='1'}
+    function syncModuleCapsule(){
+      var nav=bakerzinById('moduleNavigation');if(!nav)return;
+      var active=activeDockPage(),current=null;
+      nav.querySelectorAll('[data-module-page]').forEach(function(button){var on=button.dataset.modulePage===active;button.classList.toggle('active',on);if(on){button.setAttribute('aria-current','page');current=button}else button.removeAttribute('aria-current')});
+      var indicator=nav.querySelector('.seg-indicator');
+      if(current)moveModuleIndicator(current);else if(indicator)indicator.style.opacity='0';
+    }
+    function previewModule(button){
+      if(!topNavMode())return;
+      clearTimeout(megaCloseTimer);moveModuleIndicator(button);
+      var page=button.dataset.modulePage;
+      if(!moduleHasPanel(page)){closeMegaPanel(false);return}
+      fillMegaPanel(page);openMegaPanel(button);
+    }
+    function megaPeriodColumn(period){
+      var tasks=moduleTasks('TASKS').filter(function(task){return task.frequency===period});
+      return '<p class="mega-label">Task '+esc(labelFreq(period).toLowerCase())+'</p>'+(tasks.length?tasks.slice(0,8).map(megaTaskRow).join(''):'<p class="mega-empty">Belum ada task.</p>')+'<button class="mega-more" type="button" data-mega-go="'+escAttr(period)+'">Lihat semua task '+esc(labelFreq(period).toLowerCase())+'</button>';
+    }
+    function megaPendingColumn(tasks){
+      var pending=tasks.filter(function(task){return !isDone(task)});
+      return '<p class="mega-label">Belum selesai</p>'+(pending.length?pending.slice(0,6).map(megaTaskRow).join(''):'<p class="mega-empty">Semua task sudah selesai.</p>');
+    }
+    function fillMegaPanel(page){
+      var inner=bakerzinById('megaPanelInner');if(!inner)return;
+      var tasks=moduleTasks(page),html;
+      if(page==='TASKS'){
+        if(BAKERZIN_PERIODS.indexOf(megaPeriod)<0)megaPeriod=BAKERZIN_STATE.lastFrequency||'DAILY';
+        html='<div class="mega-col"><p class="mega-label">Periode task</p>'+BAKERZIN_PERIODS.map(function(period){var count=tasks.filter(function(task){return task.frequency===period}).length;return '<button class="mega-big'+(period===megaPeriod?' current':'')+'" type="button" data-mega-period="'+period+'" data-mega-go="'+period+'">'+esc(labelFreq(period))+'<small>'+count+'</small></button>'}).join('')+'</div><div class="mega-col" id="megaPeriodColumn">'+megaPeriodColumn(megaPeriod)+'</div><div class="mega-col">'+megaPendingColumn(tasks)+'</div>';
+      }else{
+        var item=appDockItems().find(function(entry){return entry.page===page})||{label:'Halaman'};
+        html='<div class="mega-col"><p class="mega-label">'+esc(item.label)+'</p><button class="mega-big" type="button" data-mega-go="'+escAttr(page)+'">Buka '+esc(item.label)+'<small>'+tasks.length+'</small></button></div><div class="mega-col"><p class="mega-label">Task</p>'+tasks.slice(0,8).map(megaTaskRow).join('')+'</div><div class="mega-col">'+megaPendingColumn(tasks)+'</div>';
+      }
+      inner.innerHTML=html;inner.dataset.module=page;
+      inner.querySelectorAll('[data-mega-period]').forEach(function(button){button.addEventListener('mouseenter',function(){megaPeriod=button.dataset.megaPeriod;inner.querySelectorAll('[data-mega-period]').forEach(function(other){other.classList.toggle('current',other===button)});var column=bakerzinById('megaPeriodColumn');if(column){column.innerHTML=megaPeriodColumn(megaPeriod);bindMegaGo(column)}sizeMegaPanel()})});
+      bindMegaGo(inner);
+    }
+    function bindMegaGo(root){root.querySelectorAll('[data-mega-go]').forEach(function(button){button.addEventListener('click',function(){var page=button.dataset.megaGo;closeMegaPanel(true);if(BAKERZIN_PERIODS.indexOf(page)>=0)navigate(page);else openDockPage(page)})})}
+    function sizeMegaPanel(){var panel=bakerzinById('megaPanel'),inner=bakerzinById('megaPanelInner'),app=bakerzinById('app');if(panel&&inner&&app&&app.classList.contains('mega-open'))panel.style.height=inner.scrollHeight+'px'}
+    function openMegaPanel(button){
+      var app=bakerzinById('app'),panel=bakerzinById('megaPanel');if(!app||!panel)return;
+      app.classList.add('mega-open');panel.setAttribute('aria-hidden','false');sizeMegaPanel();
+      document.querySelectorAll('#moduleNavigation [aria-haspopup]').forEach(function(other){other.setAttribute('aria-expanded',String(other===button))});
+    }
+    function closeMegaPanel(immediate){
+      clearTimeout(megaCloseTimer);
+      var app=bakerzinById('app'),panel=bakerzinById('megaPanel');
+      if(app)app.classList.remove('mega-open');
+      if(panel){panel.style.height='0';panel.setAttribute('aria-hidden','true')}
+      document.querySelectorAll('#moduleNavigation [aria-haspopup]').forEach(function(button){button.setAttribute('aria-expanded','false')});
+      if(immediate!==false)syncModuleCapsule();
+    }
+    function scheduleMegaClose(){clearTimeout(megaCloseTimer);megaCloseTimer=setTimeout(function(){closeMegaPanel(true)},250)}
+    function placeTopNavigation(){
+      var app=bakerzinById('app'),nav=bakerzinById('topNavigation');if(!app||!nav)return;
+      var desktop=topNavMode();app.classList.toggle('top-nav-mode',desktop);
+      if(desktop){var topbar=app.querySelector('.main > .topbar'),chip=bakerzinById('today');if(topbar&&nav.parentNode!==topbar)topbar.insertBefore(nav,chip&&chip.parentNode===topbar?chip:null)}
+      else{var inner=app.querySelector('.app-header-inner'),user=inner&&inner.querySelector('.top-user');if(inner&&nav.parentNode!==inner)inner.insertBefore(nav,user)}
+      if(!desktop)closeMegaPanel(true);
+      placePeriodIndicator();syncModuleCapsule();
+    }
+    if(TOP_NAV_QUERY){if(TOP_NAV_QUERY.addEventListener)TOP_NAV_QUERY.addEventListener('change',placeTopNavigation);else if(TOP_NAV_QUERY.addListener)TOP_NAV_QUERY.addListener(placeTopNavigation)}
+    window.addEventListener('resize',function(){syncModuleCapsule();sizeMegaPanel()});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncModuleCapsule);
+    (function(){
+      var header=document.querySelector('#app .app-header');if(!header)return;
+      header.addEventListener('mouseleave',function(){if(bakerzinById('app').classList.contains('mega-open'))scheduleMegaClose();else syncModuleCapsule()});
+      header.addEventListener('mouseenter',function(){clearTimeout(megaCloseTimer)});
+      header.addEventListener('focusout',function(event){if(!header.contains(event.relatedTarget))closeMegaPanel(true)});
+      header.addEventListener('click',function(event){if(event.target.closest('#megaPanel a'))closeMegaPanel(true)});
+      document.addEventListener('keydown',function(event){if(event.key==='Escape'&&bakerzinById('app').classList.contains('mega-open')){closeMegaPanel(true);var current=document.querySelector('#moduleNavigation .module-item.active');if(current&&header.contains(document.activeElement)){current.dataset.skipPreview='1';current.focus({preventScroll:true})}}});
+    })();
     function isInternalDashboardTask(task) {
       var target = String(task.target || '').trim();
       var title = String(task.title || '').trim();
@@ -271,8 +356,8 @@
     function isMppScheduleTask(task){var title=String(task&&task.title||'').trim(),value=title+' '+String(task&&task.target||'');return /^(?:mpp|schedule|(?:uang\s*)?tip)$/i.test(title)||/mpp(?:\s+outlet)?|uang\s*tip|schedule\s*-?\s*uang/i.test(value)||/^mpp-schedule(?:\.html)?$/i.test(String(task&&task.target||''))}
     function mppScheduleView(task){var title=String(task&&task.title||'').trim();if(/^schedule$/i.test(title))return'schedule';if(/^(?:uang\s*)?tip$/i.test(title))return'tip';return'mpp'}
     function megaTaskRow(task){var done=isDone(task),destination=taskDestination(task);return '<a class="mega-task '+(done?'done':'')+'" href="'+escAttr(destination.url)+'" '+destination.attrs+' role="menuitem"><span class="mega-task-status"><span class="material-symbols-rounded" aria-hidden="true">'+esc(taskIcon(task))+'</span></span><span class="mega-task-title">'+esc(task.title)+'</span></a>'}
-    function syncTopNavigation(){if(BAKERZIN_PERIODS.indexOf(BAKERZIN_STATE.page)>=0)BAKERZIN_STATE.lastFrequency=BAKERZIN_STATE.page;var active=activeDockPage(),overflowActive=false;document.querySelectorAll('#appDock [data-dock-page],#appDockSheet [data-dock-page]').forEach(function(button){var on=button.dataset.dockPage===active;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');if(on&&button.classList.contains('dock-sheet-item'))overflowActive=true});var more=document.querySelector('#appDock [data-dock-more]');if(more)more.classList.toggle('active',overflowActive);renderPeriodCapsule(false)}
-    function closeTopMenus(closeNavigation){var sheet=bakerzinById('appDockSheet'),more=document.querySelector('#appDock [data-dock-more]');if(sheet)sheet.hidden=true;if(more)more.setAttribute('aria-expanded','false')}
+    function syncTopNavigation(){if(BAKERZIN_PERIODS.indexOf(BAKERZIN_STATE.page)>=0)BAKERZIN_STATE.lastFrequency=BAKERZIN_STATE.page;var active=activeDockPage(),overflowActive=false;document.querySelectorAll('#appDock [data-dock-page],#appDockSheet [data-dock-page]').forEach(function(button){var on=button.dataset.dockPage===active;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');if(on&&button.classList.contains('dock-sheet-item'))overflowActive=true});var more=document.querySelector('#appDock [data-dock-more]');if(more)more.classList.toggle('active',overflowActive);syncModuleCapsule();renderPeriodCapsule(false)}
+    function closeTopMenus(closeNavigation){var sheet=bakerzinById('appDockSheet'),more=document.querySelector('#appDock [data-dock-more]');if(sheet)sheet.hidden=true;if(more)more.setAttribute('aria-expanded','false');if(closeNavigation)closeMegaPanel(true)}
     // A full page visit (bookmark or WebView) and an in-app click use the same report route.
     if (new URLSearchParams(location.search).get('view') === 'internal-dashboard') {
       var reportUrl = new URL(location.href);

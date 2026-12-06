@@ -221,6 +221,114 @@
   #app .dock-sheet-item.active { color: var(--action); background: var(--maroon-tint, #fdecee); }
   .dock-sheet-item .material-symbols-rounded { font-size: 22px; color: inherit; }
 
+  /* ---------- Web: kapsul modul di atas dan panel menu ----------
+     Aktif lewat #app.top-nav-mode (layar >760px dengan kursor). Saat kursor
+     diarahkan ke kapsul, header mengembang menjadi panel dan layar utama blur.
+     HP dan tablet sentuh tetap memakai dock. */
+  #app .module-navigation { display: none; grid-column: 2; grid-row: 1; justify-content: center; min-width: 0; }
+  #app.top-nav-mode .module-navigation { display: flex; }
+  #app.top-nav-mode { --dock-space: 0px; }
+  #app.top-nav-mode .app-dock,
+  #app.top-nav-mode .dock-sheet { display: none !important; }
+  #app.top-nav-mode .topbar { align-items: center; gap: 16px; }
+  #app.top-nav-mode .topbar .top-navigation { margin-left: auto; }
+  #app.top-nav-mode .topbar .top-navigation + .date-chip { margin-left: 0; }
+  #app .app-header { transition: background-color .3s var(--ease-out, ease); }
+  #app.mega-open .app-header { background: var(--surface); }
+  #app .module-capsule { transition: background-color .3s var(--ease-out, ease); }
+  #app.mega-open .module-capsule { background: var(--canvas); }
+  #app .module-capsule .seg-indicator { transition: left .28s cubic-bezier(.2, .8, .2, 1), width .28s cubic-bezier(.2, .8, .2, 1), background-color .3s, opacity .2s; }
+  #app.mega-open .module-capsule .seg-indicator { background: var(--maroon-tint, #fdecee); box-shadow: none; }
+  #app .module-item.active { font-weight: 600; }
+
+  #app .mega-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    transition: height .38s cubic-bezier(.2, .8, .2, 1), box-shadow .38s;
+  }
+  #app.mega-open .mega-panel { box-shadow: 0 30px 40px -20px rgba(28, 25, 23, .14); }
+  #app .mega-panel-inner {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+    padding: 18px clamp(16px, 3.1vw, 48px) 40px;
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(200px, 280px) minmax(200px, 280px);
+    justify-content: start;
+    gap: clamp(32px, 5vw, 72px);
+  }
+  #app .mega-col { min-width: 0; opacity: 0; transform: translateY(-6px); transition: opacity .25s, transform .25s; }
+  #app.mega-open .mega-col { opacity: 1; transform: none; }
+  #app.mega-open .mega-col:nth-child(2) { transition-delay: .05s; }
+  #app.mega-open .mega-col:nth-child(3) { transition-delay: .1s; }
+  #app .mega-label { margin: 0 0 12px; color: var(--secondary-text); font-size: 12px; font-weight: 500; }
+  #app .mega-big {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 0 !important;
+    margin: 0 0 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  #app .mega-big small { color: var(--secondary-text); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+  #app .mega-big:hover,
+  #app .mega-big:focus-visible,
+  #app .mega-big.current { color: var(--action); }
+  #app .mega-task {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 5px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  #app .mega-task:hover,
+  #app .mega-task:focus-visible { border: 0; background: none; box-shadow: none; transform: none; color: var(--action); }
+  #app .mega-task-status { width: auto; height: auto; display: inline-grid; place-items: center; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--stone-400, #a8a29e); }
+  #app .mega-task-status .material-symbols-rounded { font-size: 17px; }
+  #app .mega-task.done { color: var(--secondary-text); }
+  #app .mega-task.done .mega-task-status { border: 0; background: none; box-shadow: none; color: #15803d; }
+  #app .mega-task-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; font-weight: inherit; }
+  #app .mega-empty { margin: 0; color: var(--secondary-text); font-size: 13px; }
+  #app .mega-more {
+    min-height: 0 !important;
+    margin-top: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--action);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #app .mega-more:hover { text-decoration: underline; }
+  #app .main { transition: filter .35s var(--ease-out, ease), opacity .35s var(--ease-out, ease); }
+  #app.mega-open .main { filter: blur(12px); opacity: .6; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #app .mega-panel, #app .mega-col, #app .main, #app .module-capsule .seg-indicator { transition: none; }
+  }
+
   /* Chat dan SOPi naik di atas dock di HP agar tidak menutupi tombol dock. */
   @media (max-width: 760px) {
     body.has-app-dock #biAssistantDock,
