@@ -17513,7 +17513,6 @@ const OUTLETS = [
   { code: 'BIPWB', name: 'Bakerzin Pakuwon Mall Bekasi',   role: 'store' },
   { code: 'BIPR',  name: 'Bakerzin Puri Indah Mall',       role: 'store' }
 ];
-const DEFAULT_PASSWORD = 'bakerzin2026';
 
 // ---- nama tab + skema kolom ----
 const SHEETS = {

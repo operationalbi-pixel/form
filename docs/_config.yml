@@ -1,0 +1,4 @@
+# Jangan publikasikan kode backend Apps Script di GitHub Pages.
+# docs/Code.gs tetap ada di repo sebagai sumber untuk tes dan sync ke gas/.
+exclude:
+  - Code.gs
