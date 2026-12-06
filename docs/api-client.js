@@ -292,8 +292,16 @@
     });
   }
 
+  /* Halaman yang dibuka di dalam iframe workspace (situs yang sama) tidak memasang
+     chat/SOPi sendiri: halaman induk sudah punya, kalau tidak tombolnya menumpuk dua. */
+  function isEmbeddedInSameOriginPage() {
+    if (global.top === global.self) return false;
+    try { return global.parent.location.origin === global.location.origin; } catch (error) { return false; }
+  }
+
   function installFloatingWidgets() {
     if (global.BAKERZIN_SUPPRESS_FLOATING_WIDGETS === true) return;
+    if (isEmbeddedInSameOriginPage()) return;
     installChatWidget();
     installSopiWidget();
   }
