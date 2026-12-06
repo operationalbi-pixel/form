@@ -558,10 +558,88 @@
   body.sales-analysis-page .cta-row {border:0;border-radius:var(--radius-inner)}
   body.sales-analysis-page :is(.actions button,.ana-head .tpl-btn,.dayinput-body .save) {border-radius:var(--radius-pill)}
 
+  /* ===== Tahap 2: kalender heatmap + panel detail tanggal ===== */
+  body.sales-analysis-page .pane-left {grid-template-rows:auto minmax(0,1fr) auto}
+  body.sales-analysis-page .pane-right {display:flex;flex-direction:column}
+  body.sales-analysis-page .pane-right > :is(.spinners,.totals) {display:none}
+  body.sales-analysis-page .month-title {align-items:center}
+  body.sales-analysis-page .month-nav {width:30px;height:30px;border:0;border-radius:var(--radius-pill);background:var(--tile);color:var(--ink);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  body.sales-analysis-page .month-nav:hover {background:var(--paper-2)}
+
+  /* Kartu bulanan di kolom kanan: target + sisa hari, angka besar, progress */
+  body.sales-analysis-page .kpi-month {grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 16px;flex:none}
+  body.sales-analysis-page .kpi-target {grid-row:1;grid-column:1}
+  body.sales-analysis-page .kpi-left {grid-row:1;grid-column:2;text-align:right}
+  body.sales-analysis-page .kpi-achieve {grid-row:2;grid-column:1/-1;justify-content:space-between}
+  body.sales-analysis-page .kpi-achieve .val {font-size:24px}
+  body.sales-analysis-page .kpi-progress {grid-row:3;grid-column:1/-1;margin:6px 0 2px}
+
+  /* Sel kalender */
+  body.sales-analysis-page .cell .date .dow {font-size:0;display:inline-flex;align-items:center}
+  body.sales-analysis-page .status-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+  body.sales-analysis-page .status-dot.wait {background:#ef9f27}
+  body.sales-analysis-page .cell.under,body.sales-analysis-page .cell.under.selected {background:#fcebeb}
+  body.sales-analysis-page .cell.hit,body.sales-analysis-page .cell.hit.selected {background:#eaf3de}
+  body.sales-analysis-page .cell.near {background:#fff}
+  body.sales-analysis-page .cell-foot {align-items:center}
+  body.sales-analysis-page .daily-target.has-sales {flex:1;margin-left:0;gap:6px}
+  body.sales-analysis-page .daily-target .tbar {flex:1;height:4px;border-radius:2px;background:rgba(120,113,108,.18);overflow:hidden}
+  body.sales-analysis-page .daily-target .tbar i {display:block;height:100%;background:var(--mute)}
+  body.sales-analysis-page .daily-target.has-sales strong {font-size:11px;font-weight:600;min-width:28px;text-align:right}
+
+  /* Legenda */
+  body.sales-analysis-page .legend {font-size:11px;letter-spacing:0;text-transform:none;gap:16px;padding:0 4px}
+  body.sales-analysis-page .legend .lg {gap:5px}
+  body.sales-analysis-page .legend .target-icon {width:12px;height:12px}
+  body.sales-analysis-page .legend .sw {width:12px;height:12px;border-radius:4px;display:inline-block}
+  body.sales-analysis-page .legend .sw.under {background:#fcebeb}
+  body.sales-analysis-page .legend .sw.hit {background:#eaf3de}
+  body.sales-analysis-page .legend .up {color:var(--ok)}
+  body.sales-analysis-page .legend .dn {color:var(--accent)}
+
+  /* Panel detail tanggal */
+  body.sales-analysis-page .day-panel {padding:12px 14px;gap:0}
+  body.sales-analysis-page .dp-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  body.sales-analysis-page .dp-title {font-size:14px;font-weight:600}
+  body.sales-analysis-page .dp-chips {display:flex;gap:6px}
+  body.sales-analysis-page .dp-chip {font-size:11px;border-radius:var(--radius-pill);padding:2px 9px;white-space:nowrap;background:#faeeda;color:#633806}
+  body.sales-analysis-page .dp-chip.ok {background:#eaf3de;color:#27500a}
+  body.sales-analysis-page .dp-chip b {font-weight:600}
+  body.sales-analysis-page .dp-line {font-size:12px;color:var(--mute);margin:4px 0 10px;line-height:1.5}
+  body.sales-analysis-page .dp-line b {color:var(--ink);font-weight:600}
+  body.sales-analysis-page .dp-line .up {color:var(--ok);font-weight:600}
+  body.sales-analysis-page .dp-line .dn {color:var(--accent);font-weight:600}
+  body.sales-analysis-page .dp-line .soft {color:var(--soft)}
+  body.sales-analysis-page .dp-target {display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  body.sales-analysis-page .dp-target .target-icon {width:12px;height:12px}
+  body.sales-analysis-page .dp-tabs {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  body.sales-analysis-page .dp-seg {display:inline-flex;gap:2px;background:var(--paper);border-radius:var(--radius-pill);padding:3px}
+  body.sales-analysis-page .dp-seg button {border:0;background:transparent;border-radius:var(--radius-pill);padding:5px 12px;font-size:12px;color:var(--mute)}
+  body.sales-analysis-page .dp-seg button.on {background:#fff;color:var(--accent);font-weight:500}
+  body.sales-analysis-page .dp-open {border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:500;padding:4px 2px;margin-left:auto}
+  body.sales-analysis-page .day-panel:not(.is-hq) .dp-seg {display:none}
+  body.sales-analysis-page .day-panel.tab-stmt #hqDetailPanel {display:none!important}
+  body.sales-analysis-page .day-panel.tab-outlet .dp-stmt {display:none}
+  body.sales-analysis-page .dp-stmt {display:flex;flex-direction:column;flex:1;min-height:0}
+  body.sales-analysis-page .dp-stmt > .h {padding:2px 0 6px;font-size:10px}
+  body.sales-analysis-page .dp-stmt .stmt-body {padding:0}
+  body.sales-analysis-page #hqDetailPanel {flex:1;min-height:0;display:flex;flex-direction:column}
+  body.sales-analysis-page #hqDetailPanel > .h {display:none}
+  body.sales-analysis-page #hqDetailPanel .body {max-height:none;flex:1;min-height:0;overflow-y:auto}
+  body.sales-analysis-page .hq-row {grid-template-columns:50px minmax(0,1fr) 30px 52px auto;gap:7px;padding:4px 6px;min-height:30px;font-size:12.5px}
+  body.sales-analysis-page .hq-row.selected {background:var(--accent-soft);box-shadow:none}
+  body.sales-analysis-page .hq-row .code {background:var(--paper);color:var(--mute);font-family:inherit;font-weight:600;font-size:11px;padding:2px 0}
+  body.sales-analysis-page .hq-row .nm {font-size:12.5px}
+  body.sales-analysis-page .hq-bar {height:4px;border-radius:2px;background:var(--paper);overflow:hidden}
+  body.sales-analysis-page .hq-bar i {display:block;height:100%;background:var(--accent)}
+  body.sales-analysis-page .hq-row .vl {font-family:inherit;font-weight:600;font-size:12.5px}
+  body.sales-analysis-page .hq-row .st {width:auto;height:auto;justify-self:start;border-radius:var(--radius-pill);padding:2px 9px;font-family:inherit;font-size:11px;font-weight:500;white-space:nowrap;background:#eaf3de;color:#27500a}
+  body.sales-analysis-page .hq-row .st.due {background:var(--paper);color:var(--mute)}
+  body.sales-analysis-page .hq-row .st.na {background:#faeeda;color:#633806}
+
   @media(max-width:768px){
     body.sales-analysis-page .main {padding:0 10px 10px}
-    body.sales-analysis-page .kpi-month {grid-template-columns:1fr auto;gap:8px 12px}
-    body.sales-analysis-page .kpi-progress {grid-column:1/-1}
+    body.sales-analysis-page .day-panel {min-height:420px}
   }
 </style>
 </head>
@@ -604,8 +682,10 @@
     <section class="pane-left">
       <div class="monthhead">
         <div class="month-title">
+          <button class="arr month-nav" type="button" data-spin="month" data-dir="-1" aria-label="Bulan sebelumnya">‹</button>
           <h2 id="monthName">—</h2>
           <span class="yr" id="yearName">—</span>
+          <button class="arr month-nav" type="button" data-spin="month" data-dir="1" aria-label="Bulan berikutnya">›</button>
         </div>
         <div class="crumbs">
           <b id="crumbOutlet">—</b>
@@ -614,14 +694,6 @@
           <span class="sep">/</span>
           <span>Minggu</span><b id="crumbWeek">—</b>
         </div>
-      </div>
-
-      <!-- Satu kartu bulanan: target, achievement, persentase, progress dan penanda laju hari ini. -->
-      <div class="kpis kpi-month" aria-label="Pencapaian bulan ini">
-        <div class="kpi-target" id="kpiTarget" title="Target bulan"><span class="lbl">Bulan ini</span><svg class="target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><span class="val" id="targetVal">—</span></div>
-        <div class="kpi-achieve"><span class="val" id="mtdVal">—</span><span class="kpi-pct" id="mtdPct">—</span></div>
-        <div class="kpi-progress" title="Garis hitam = posisi hari ini dalam bulan"><span class="fillbar" id="mtdBar"></span><i class="pace" id="mtdPace"></i></div>
-        <div class="kpi-left" id="daysLeft">—</div>
       </div>
 
       <div class="calwrap">
@@ -637,6 +709,14 @@
     </section>
 
     <aside class="pane-right">
+      <!-- Satu kartu bulanan: target, achievement, persentase, progress dan penanda laju hari ini. -->
+      <div class="kpis kpi-month" aria-label="Pencapaian bulan ini">
+        <div class="kpi-target" id="kpiTarget" title="Target bulan"><span class="lbl">Bulan ini</span><svg class="target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><span class="val" id="targetVal">—</span></div>
+        <div class="kpi-achieve"><span class="val" id="mtdVal">—</span><span class="kpi-pct" id="mtdPct">—</span></div>
+        <div class="kpi-progress" title="Garis hitam = posisi hari ini dalam bulan"><span class="fillbar" id="mtdBar"></span><i class="pace" id="mtdPace"></i></div>
+        <div class="kpi-left" id="daysLeft">—</div>
+      </div>
+
       <div class="spinners">
         <div class="spin">
           <div class="h">Year <span class="auto">auto</span></div>
@@ -693,12 +773,26 @@
         <small id="salesAmountStatus" role="status" aria-live="polite" style="display:block;padding:0 12px 8px;color:var(--mute)"></small>
       </div>
 
-      <div id="hqDetailPanel" class="card hq-detail" style="display:none">
+      <!-- Detail tanggal terpilih: ringkasan, lalu tab Outlet (BIHQ) | Statement. -->
+      <div class="card grow day-panel tab-outlet" id="dayPanel">
+        <div class="dp-head">
+          <span class="dp-title" id="dpTitle">—</span>
+          <span class="dp-chips" id="dpChips"></span>
+        </div>
+        <p class="dp-line" id="dpLine">—</p>
+        <div class="dp-tabs" id="dpTabs">
+          <span class="dp-seg" role="tablist">
+            <button type="button" class="on" data-tab="outlet" role="tab">Outlet (<span id="dpOutletCount">0</span>)</button>
+            <button type="button" data-tab="stmt" role="tab">Statement</button>
+          </span>
+          <button type="button" class="dp-open" id="dpOpen">Detail hari ›</button>
+        </div>
+      <div id="hqDetailPanel" class="dp-pane hq-detail" style="display:none">
         <div class="h"><span id="hqDetailTitle">Detail Outlet</span><span class="meta" id="hqDetailMeta">—</span></div>
         <div class="body" id="hqDetailList"></div>
       </div>
 
-      <div class="card grow">
+      <div class="dp-pane dp-stmt">
         <div class="h">
           <span>Statement · Analisa</span>
           <span class="scope" id="scopeTabs">
@@ -726,6 +820,7 @@
             <button class="primary" id="submitBtn">Submit →</button>
           </div>
         </div>
+      </div>
       </div>
     </aside>
   </main>
@@ -828,12 +923,15 @@ const state = {
   hqOutletAna: null,
   dash: null,
   targetsCache: {},      // { 'YYYY-MM': { OUTLET_CODE: number } }
-  defaultTarget: 0       // from Config.monthly_target
+  defaultTarget: 0,      // from Config.monthly_target
+  dpTab: 'outlet'        // tab panel detail tanggal (BIHQ): 'outlet' | 'stmt'
 };
 const dailyReportCopyCache = new Map();
 let dailyReportPrepareId = 0;
 let dailyReportDataVersion = 0;
 let monthLoadId = 0;
+// Ikon target (◎) untuk kalender, legenda dan panel detail.
+const TARGET_ICON = '<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg>';
 const salesViewVersions=new Map();
 const salesViewKey=(year,month,outlet)=>[year,month,outlet].join('|');
 let salesSavePending = false;
@@ -1183,10 +1281,13 @@ function render(){
   document.getElementById('mtdVal').textContent    = 'Rp'+fmtShort(m.total);
   document.getElementById('mtdVal').title          = 'Achievement: Rp '+fmtIDR(m.total);
   document.getElementById('mtdPct').textContent    = m.pct.toFixed(1).replace('.',',')+'%';
-  document.getElementById('daysLeft').textContent  = 'Sisa '+(dim-day)+' hari';
+  // Kartu bulanan mengacu ke hari ini (bukan tanggal yang diklik): bulan lalu = penuh, bulan depan = belum mulai.
+  const viewKey = year*100+month, todayKey = today.getFullYear()*100+today.getMonth()+1;
+  const refDay = viewKey===todayKey ? today.getDate() : viewKey<todayKey ? dim : 0;
+  document.getElementById('daysLeft').textContent  = refDay>=dim ? 'Bulan selesai' : 'Sisa '+(dim-refDay)+' hari';
   document.getElementById('mtdBar').style.transform = `scaleX(${Math.min(1, m.target?m.total/m.target:0)})`;
-  // Penanda laju: posisi hari terpilih dalam bulan. Di depan penanda = di atas laju target.
-  const pace = Math.min(1, day/dim), onPace = m.target ? m.total/m.target >= pace : true;
+  // Penanda laju: posisi hari ini dalam bulan. Di depan penanda = di atas laju target.
+  const pace = Math.min(1, refDay/dim), onPace = m.target ? m.total/m.target >= pace : true;
   document.getElementById('mtdPace').style.left = (pace*100)+'%';
   document.getElementById('mtdPct').classList.toggle('behind', !onPace);
   document.getElementById('mtdSub').textContent    = 'MTD · Rp '+fmtShort(m.total);
@@ -1206,6 +1307,7 @@ function render(){
   // panel swap
   document.getElementById('dayInputPanel').style.display = isHQ?'none':'';
   document.getElementById('hqDetailPanel').style.display = isHQ?'':'none';
+  renderDayPanel(selDay, dt, isHQ);
 
   if(!isHQ){
     document.getElementById('inpMeta').textContent =
@@ -1269,13 +1371,15 @@ function render(){
 
   // legend
   const legendBar=document.getElementById('legendBar');
-  legendBar.style.display=isHQ?'none':'flex';
-  legendBar.innerHTML = isHQ ? '' : `
-    <strong>Store:</strong>
-    <span class="lg"><span class="b on">D</span> Harian</span>
-    <span class="lg"><span class="b on">W</span> Mingguan</span>
-    <span class="lg"><span class="b on">M</span> Bulanan</span>
-    <span class="lg"><span class="b due">!</span> Belum</span>
+  legendBar.style.display='flex';
+  legendBar.innerHTML = `
+    <span class="lg"><b class="up">▲</b>/<b class="dn">▼</b> vs hari sama minggu lalu</span>
+    <span class="lg">${TARGET_ICON} target harian</span>
+    <span class="lg"><span class="sw under"></span> di bawah 85% target</span>
+    <span class="lg"><span class="sw hit"></span> target tercapai</span>
+    ${isHQ ? '<span class="lg"><span class="status-dot wait"></span> analisa belum lengkap</span>' : `
+    <span class="lg"><span class="b on">D</span><span class="b on">W</span><span class="b on">M</span> laporan harian/mingguan/bulanan</span>
+    <span class="lg"><span class="b due">!</span> belum</span>`}
   `;
 
   renderCalendar();
@@ -1378,6 +1482,43 @@ function renderStatement(){
   }
 }
 
+// Ringkasan tanggal terpilih: sales, % target harian, perubahan vs hari sama minggu lalu.
+function renderDayPanel(selDay, dt, isHQ){
+  const panel = document.getElementById('dayPanel');
+  const tab = isHQ ? state.dpTab : 'stmt';
+  panel.classList.toggle('is-hq', isHQ);
+  panel.classList.toggle('tab-outlet', tab==='outlet');
+  panel.classList.toggle('tab-stmt', tab==='stmt');
+  document.querySelectorAll('#dpTabs [data-tab]').forEach(b=>{
+    const on = b.dataset.tab===tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on?'true':'false');
+  });
+  document.getElementById('dpTitle').textContent = `${ID_DOW_LONG[dt.getDay()]}, ${pad2(dt.getDate())} ${ID_MONTHS_SHORT[dt.getMonth()]}`;
+  const allOutlets = salesOutlets();
+  document.getElementById('dpOutletCount').textContent = allOutlets.length;
+  const chips = document.getElementById('dpChips');
+  if (isHQ && selDay){
+    const reportDone = selDay.contributors.filter(c=>c.reported!==undefined?c.reported:c.status!=='na').length;
+    const analysisDone = selDay.contributors.filter(c=>c.status==='done').length;
+    const full = n => n>=allOutlets.length ? 'ok' : 'wait';
+    chips.innerHTML = `<span class="dp-chip ${full(reportDone)}">Report <b>${reportDone}/${allOutlets.length}</b></span><span class="dp-chip ${full(analysisDone)}">Analisa <b>${analysisDone}/${allOutlets.length}</b></span>`;
+  } else chips.innerHTML = '';
+  const line = document.getElementById('dpLine');
+  if (!selDay){ line.textContent = '—'; return; }
+  const sales = Number(selDay.sales)||0, target = Number(selDay.dailyTarget)||0, prev = Number(selDay.prevSales)||0;
+  const prevDt = selDay.prevDate ? parseDateKey(selDay.prevDate) : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()-7);
+  const parts = [];
+  parts.push(sales>0 ? `<b>Rp${fmtShort(sales)}</b>` : '<span class="soft">Belum ada sales</span>');
+  if (target>0) parts.push(`${sales>0?Math.round(sales/target*100)+'% ':''}<span class="dp-target" title="Target harian">${TARGET_ICON}Rp${fmtShort(target)}</span>`);
+  if (sales>0 && prev>0){
+    const pct = (sales-prev)/prev*100;
+    const cls = pct>1.5?'up':(pct<-1.5?'dn':'flat');
+    parts.push(`<span class="${cls}">${pct>=0?'▲':'▼'} ${Math.abs(pct).toFixed(1).replace('.',',')}%</span> vs ${ID_DOW_SHORT[prevDt.getDay()]} lalu`);
+  }
+  line.innerHTML = parts.join(' · ');
+}
+
 function renderHQDetail(){
   if (!state.dash || !state.dash.isAggregate) return;
   const {year, month, day, scope, dash} = state;
@@ -1410,6 +1551,7 @@ function renderHQDetail(){
 
   const allOutlets = salesOutlets();
   let done = 0;
+  const maxSales = Math.max(1, ...contributors.map(x=>Number(x.sales)||0));
   allOutlets.forEach(o=>{
     const c = contributors.find(x=>x.outlet===o.code);
     const st = c?c.status:'na';
@@ -1420,10 +1562,12 @@ function renderHQDetail(){
     row.innerHTML = `
       <span class="code">${o.code}</span>
       <span class="nm">${o.name.replace('Bakerzin ','')}</span>
+      <span class="hq-bar">${scope==='day'&&salesVal>0?`<i style="width:${Math.round(salesVal/maxSales*100)}%"></i>`:''}</span>
       <span class="vl">${scope==='day'?(salesVal>0?`<span class="rp">Rp</span>${fmtShort(salesVal)}`:'<span style="color:var(--soft)">—</span>'):''}</span>
-      <span class="st ${st==='pending'?'due':st==='na'?'na':''}">${st==='done'?'✓':st==='pending'?'!':'·'}</span>
+      <span class="st ${st==='pending'?'due':st==='na'?'na':''}">${st==='done'?'Dianalisa':st==='pending'?'Belum dianalisa':'Belum report'}</span>
     `;
-    row.addEventListener('click', ()=>{ state.hqOutletAna = o.code; render(); });
+    row.title = 'Lihat analisa '+o.code;
+    row.addEventListener('click', ()=>{ state.hqOutletAna = o.code; state.dpTab = 'stmt'; render(); });
     list.append(row);
   });
   meta.textContent = `${allOutlets.length} outlet · ${done} sudah analisa`;
@@ -1491,13 +1635,22 @@ function renderCalendar(){
         }
         appendGlobalCalendarTags(cell, dInfo.global);
 
+        const dayTarget = Number(dInfo.dailyTarget)||0;
+        if(dInfo.sales>0 && dayTarget>0){
+          const ach = dInfo.sales/dayTarget;
+          cell.classList.add(ach>=1?'hit':ach<0.85?'under':'near');
+        }
         if (isHQ){
-          const reportDone = dInfo.contributors.filter(c=>c.reported!==undefined?c.reported:c.status!=='na').length;
           const analysisDone = dInfo.contributors.filter(c=>c.status==='done').length;
-          const counts = document.createElement('div'); counts.className='done-counts';
-          counts.innerHTML=`<span>Report <b>${reportDone}/${allOutlets.length}</b></span><span>Analisa <b>${analysisDone}/${allOutlets.length}</b></span>`;
+          if(dInfo.sales>0 || analysisDone>0){
+            const dot = document.createElement('span');
+            const complete = analysisDone>=allOutlets.length;
+            dot.className = 'status-dot '+(complete?'ok':'wait');
+            dot.title = complete ? 'Analisa semua outlet lengkap' : `Analisa ${analysisDone}/${allOutlets.length} outlet`;
+            dw.replaceChildren(dot);
+          }
           const foot=document.createElement('div'); foot.className='cell-foot';
-          foot.append(counts,makeCalendarTarget(dInfo,dayNum));
+          foot.append(makeCalendarTarget(dInfo,dayNum));
           cell.append(foot);
         } else {
           // store badges
@@ -1512,7 +1665,11 @@ function renderCalendar(){
           foot.append(bd,makeCalendarTarget(dInfo,dayNum));
           cell.append(foot);
         }
-        cell.addEventListener('click', ()=>{ state.day = dayNum; render(); openDayModal(dayNum); });
+        cell.title = dayNum===day ? 'Klik lagi untuk membuka detail hari' : '';
+        cell.addEventListener('click', ()=>{
+          if(state.day===dayNum){ openDayModal(dayNum); return; }
+          state.day = dayNum; render();
+        });
       }
       grid.append(cell);
     }
@@ -1549,8 +1706,13 @@ function makeCalendarTarget(dayInfo, dayNum){
   const tag=document.createElement('button');
   tag.className='daily-target';
   tag.type='button';
-  tag.innerHTML=`<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><strong>${fmtTargetJt(dayInfo&&dayInfo.dailyTarget)}</strong>`;
-  tag.title=session.role==='admin'?'Klik untuk lihat dan edit target harian per outlet':'Klik untuk lihat target harian outlet';
+  const sales=Number(dayInfo&&dayInfo.sales)||0, target=Number(dayInfo&&dayInfo.dailyTarget)||0;
+  if(sales>0 && target>0){
+    const pct=Math.round(sales/target*100);
+    tag.classList.add('has-sales');
+    tag.innerHTML=`<span class="tbar"><i style="width:${Math.min(100,pct)}%"></i></span><strong>${pct}%</strong>`;
+  } else tag.innerHTML=`${TARGET_ICON}<strong>${fmtTargetJt(dayInfo&&dayInfo.dailyTarget)}</strong>`;
+  tag.title=(target>0?'Target harian Rp'+fmtShort(target)+' · ':'')+(session.role==='admin'?'klik untuk lihat dan edit target harian per outlet':'klik untuk lihat target harian outlet');
   tag.addEventListener('click',event=>{ event.stopPropagation(); openDailyTargetModal(dayNum); });
   return tag;
 }
@@ -1703,6 +1865,15 @@ document.getElementById('scopeTabs').addEventListener('click', e=>{
   document.querySelectorAll('#scopeTabs button').forEach(b=>b.classList.remove('on'));
   e.target.classList.add('on');
   state.scope = e.target.dataset.scope;
+  render();
+});
+
+document.getElementById('dpTabs').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.id==='dpOpen'){ openDayModal(state.day); return; }
+  if(!b.dataset.tab) return;
+  state.dpTab = b.dataset.tab;
   render();
 });
 
