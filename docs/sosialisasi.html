@@ -72,6 +72,13 @@
       box-shadow: 0 10px 35px rgba(28,25,23,.08) !important;
     }
     .bi-brand { color: var(--bi-red) !important; }
+    /* Inside BI-Space this topbar is the sub header: the account is already in the BI-Space header. */
+    .bi-topbar-actions { display: flex; align-items: center; }
+    .bi-topbar-actions:empty { display: none; }
+    @media (min-width: 641px) { html.workspace-embedded .bi-topbar { padding: 10px 32px !important; } }
+    html.workspace-embedded .bi-topbar .bi-brand { font-size: 16px; }
+    html.workspace-embedded .bi-topbar .bi-user-meta { display: none !important; }
+    html.workspace-embedded .bi-topbar-actions button { width: auto; }
     .bi-back {
       display: inline-flex; align-items: center; gap: 7px; min-height: 42px;
       padding: 0 14px; border: 1px solid #d6d3d1; border-radius: 14px;
@@ -103,7 +110,7 @@
   </style>
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 </head>
 <body class="bi-socialization">
   <div id="root">
@@ -322,7 +329,8 @@
             <nav className="bi-topbar border-b p-4 flex justify-between items-center sticky z-50">
               <div className="bi-brand flex items-center gap-2 font-bold text-xl"><Icon name="BookOpen" /><span>Portal Sosialisasi</span></div>
               <div className="flex items-center gap-4">
-                <div className="text-right hidden sm:block">
+                <div id="bi-topbar-actions" className="bi-topbar-actions"></div>
+                <div className="bi-user-meta text-right hidden sm:block">
                   <p className="text-sm font-semibold text-white">{currentUser?.name}</p>
                   <div className="flex items-center justify-end gap-1 text-xs text-slate-400">
                      <span className="bg-slate-700 px-1 rounded">{currentUser?.section}</span>
@@ -578,10 +586,14 @@
       const [reportData, setReportData] = useState([]);
       const myMaterials = materials.filter(m => m.section === 'ALL' || m.section === user.section);
       const handleViewReport = () => { setLoading(true); api.getUserRep((data) => { setLoading(false); setReportData(data); setShowReport(true); }); };
+      // Inside BI-Space the report button lives in the sub header (topbar) instead of a separate greeting row.
+      const [topbarSlot, setTopbarSlot] = useState(null);
+      useEffect(() => { if (document.documentElement.classList.contains('workspace-embedded')) setTopbarSlot(document.getElementById('bi-topbar-actions')); }, []);
+      const reportButton = <button onClick={handleViewReport} className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow-lg w-full sm:w-auto justify-center"><Icon name="List" size={18} /> Lihat Laporan Training Saya</button>;
       return (
         <div>
           {showReport && <UserPersonalReportModal data={reportData} user={user} onClose={() => setShowReport(false)} />}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"><h2 className="text-2xl font-bold">Halo, {user.name} <span className="text-sm font-normal bg-slate-700 px-2 rounded ml-2 align-middle">{user.section}</span></h2><button onClick={handleViewReport} className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition shadow-lg w-full sm:w-auto justify-center"><Icon name="List" size={18} /> Lihat Laporan Training Saya</button></div>
+          {topbarSlot ? ReactDOM.createPortal(reportButton, topbarSlot) : <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"><h2 className="text-2xl font-bold">Halo, {user.name} <span className="text-sm font-normal bg-slate-700 px-2 rounded ml-2 align-middle">{user.section}</span></h2>{reportButton}</div>}
           {myMaterials.length === 0 ? <div className="text-center py-12 bg-slate-800 rounded-xl border border-slate-700"><Icon name="CheckCircle" size={48} className="mx-auto text-green-500 mb-4"/><p>Semua materi selesai!</p></div> : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{myMaterials.map(m => (<button key={m.id} onClick={() => onOpenMaterial(m)} className="bg-slate-800 hover:bg-slate-750 border border-slate-700 hover:border-blue-500 p-6 rounded-xl text-left relative group overflow-hidden"><div className="absolute top-0 right-0 p-4 opacity-10"><Icon name={m.type==='youtube'?'Play':'BookOpen'} size={64}/></div><div className="relative z-10"><div className="flex gap-2 mb-2"><span className="text-[10px] bg-blue-900 px-2 py-1 rounded uppercase">{m.type}</span><span className="text-[10px] bg-slate-700 px-2 py-1 rounded uppercase">{m.section}</span></div><h3 className="text-xl font-bold mb-1">{m.title}</h3><p className="text-xs text-slate-400">{m.questions.length} Pertanyaan</p></div></button>))}</div>}
         </div>
       );

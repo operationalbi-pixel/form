@@ -87,7 +87,7 @@
     <!-- NAVBAR PREMIUM -->
     <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16"> <!-- Sedikit lebih ramping (h-16) agar elegan -->
+            <div class="flex justify-between h-14"> <!-- Sub header di bawah header BI-Space -->
                 <div class="flex items-center">
                     <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center text-white font-bold text-lg shadow-blue-200 shadow-md">
                         A
@@ -101,7 +101,8 @@
                     <button onclick="switchBaMode('user')" class="ba-mode-switch inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-bold text-blue-800 transition hover:border-blue-800 hover:bg-blue-800 hover:text-white" title="Buka tampilan pembuatan dokumen" aria-label="Switch to User Mode">
                         <i class="fa-solid fa-user"></i><span class="ba-mode-label-desktop">SWITCH TO USER MODE</span><span class="ba-mode-label-mobile">USER MODE</span>
                     </button>
-                    <div class="text-right hidden sm:block">
+                    <!-- Nama akun sudah tampil di header BI-Space; elemen tetap ada untuk script. -->
+                    <div class="hidden">
                         <div class="text-xs font-bold text-slate-700" id="approverName">Loading...</div>
                         <div class="text-[10px] text-slate-400 font-medium">Authorized Approver</div>
                     </div>
@@ -109,16 +110,13 @@
                     <button onclick="openApprovalSettings()" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700" title="Pemetaan approval" aria-label="Buka pemetaan approval">
                         <i class="fas fa-cog" aria-hidden="true"></i>
                     </button>
-                    <button onclick="window.location.reload()" class="text-slate-400 hover:text-red-600 transition p-2 rounded-full hover:bg-red-50" title="Logout">
-                        <i class="fa-solid fa-power-off"></i>
-                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
     <!-- CONTENT WRAPPER -->
-    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <main class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
     
         <!-- MODERN TABS -->
         <div class="chrome-tabs-container max-w-7xl mx-auto rounded-t-xl border border-b-0 border-slate-200 shadow-sm bg-white">

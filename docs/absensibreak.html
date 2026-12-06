@@ -241,13 +241,24 @@
   .dashboard-auth-card h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.03em; }
   .dashboard-auth-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
   .dashboard-auth-card .mini-btn { margin-top: 18px; }
+  /* Sub header: profil menjadi satu baris tipis (nama · jabatan · outlet) dengan tombol laporan di kanan. */
+  #home-col .profile #box-report-action { flex: none; }
+  #home-col .profile .report-btn { width: auto; min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; box-shadow: none; }
+  #home-col .profile .report-btn > span:first-child { width: auto; height: auto; background: none; color: var(--accent); }
+  #home-col .profile .report-btn > span { align-self: center; grid-row: auto; }
+  #home-col .profile .report-btn > span:nth-child(2) { font-size: 13px; }
+  #home-col .profile .report-btn small { display: none; }
+  html.workspace-embedded body.absensi-break-page .screen.top { padding-top: 12px; }
+  html.workspace-embedded body.absensi-break-page #home-col > .card:first-child { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 4px 0; }
+  html.workspace-embedded #home-col .profile #p-ava { display: none; }
+  html.workspace-embedded #home-col .profile #p-name { font-size: 15px !important; }
   @media (max-width: 600px) {
     body.absensi-break-page .screen.top { padding-left: 12px; padding-right: 12px; }
     body.absensi-break-page .card { border-radius: 16px; }
   }
 </style>
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 </head>
 <body class="absensi-break-page">
 
@@ -295,17 +306,18 @@
           <div class="muted" style="font-size: 12px;" id="p-sub"></div>
         </div>
         <button class="mini-btn dashboard-back-standard" id="btn-logout" type="button" aria-label="Kembali ke Dashboard" title="Kembali ke Dashboard">← Dashboard</button>
+        <!-- Akses laporan selalu di depan untuk BIHQ / Grade 3+, tidak bergantung status break.
+             Berada di baris profil supaya halaman hanya punya satu sub header. -->
+        <div id="box-report-action" class="hidden">
+          <button class="btn ghost report-btn" id="btn-break-report" title="PDF · pilih outlet dan periode">
+            <span aria-hidden="true">↓</span>
+            <span>Download Laporan</span>
+            <small>PDF · pilih outlet dan periode</small>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Akses laporan selalu di depan untuk BIHQ / Grade 3+, tidak bergantung status break -->
-    <div id="box-report-action" class="hidden">
-      <button class="btn ghost report-btn" id="btn-break-report">
-        <span aria-hidden="true">↓</span>
-        <span>Download Laporan Break Staff</span>
-        <small>PDF · pilih outlet dan periode</small>
-      </button>
-    </div>
 
     <!-- Ditampilkan saat login ulang sambil memulihkan break aktif dari Break_log -->
     <div id="box-sync-state" class="card center hidden">

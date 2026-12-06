@@ -98,6 +98,14 @@
     .dashboard-return {
       white-space: nowrap; margin-left: auto;
     }
+    /* Sub header: Teams/Budget/Summary capsule plus the open page's controls on one row.
+       The page title is dropped because the active capsule already names the page. */
+    .mpp-toolbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; min-width: 0; }
+    .mpp-toolbar-actions:empty { display: none; }
+    .mpp-toolbar-actions > .d-flex { gap: 12px !important; flex-wrap: wrap; justify-content: flex-end; }
+    .mpp-head-merged, #page-summary > h3 { display: none !important; }
+    #page-employee > .custom-tabs { margin-top: 0; }
+    @media (min-width: 901px) { html.workspace-embedded .main-content { padding: 20px 32px 32px; } }
     .staff-entry-card { overflow: visible; }
     .staff-suggestions {
       position: absolute; top: calc(100% + 6px); right: 0; left: 0; z-index: 1080;
@@ -417,7 +425,10 @@
       html, body { min-height: 100%; overflow-x: hidden; overflow-y: auto; }
       #app-view { display: block; width: 100%; height: auto; min-height: 100dvh; }
       .main-content { width: 100%; min-width: 0; padding: 18px 12px calc(24px + env(safe-area-inset-bottom)); overflow: visible; }
-      .module-toolbar { align-items: stretch; margin-bottom: 16px; }
+      .module-toolbar { align-items: stretch; margin-bottom: 16px; flex-wrap: wrap; }
+      .mpp-toolbar-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
+      .mpp-toolbar-actions > .d-flex { justify-content: flex-start; }
+      .mpp-toolbar-actions :is(.form-select, .input-group) { width: 100% !important; }
       .module-context-nav { min-width: 0; overflow-x: auto; }
       .module-context-nav .nav-btn { min-width: max-content; padding: 9px 11px; }
       .dashboard-return { padding: 9px 11px; }
@@ -430,7 +441,7 @@
     }
   </style>
   <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
-<link rel="stylesheet" href="workspace.css?v=20261206-3" media="screen">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 </head>
 <body>
 
@@ -470,6 +481,7 @@
           <button class="nav-btn" id="nav-budget" type="button" onclick="app.nav('page-budget')"><i class="fas fa-calculator"></i> Budget MPP</button>
           <button class="nav-btn" id="nav-summary" type="button" onclick="app.nav('page-summary')"><i class="fas fa-chart-pie"></i> Summary</button>
         </nav>
+        <div class="mpp-toolbar-actions" id="mpp-toolbar-actions"></div>
         <button onclick="app.logout()" class="btn btn-outline-danger rounded-3 py-2 px-3 fw-600 border-2 dashboard-return dashboard-back-standard" type="button" title="Kembali ke Dashboard" aria-label="Kembali ke Dashboard">← Dashboard</button>
       </div>
 
@@ -3931,6 +3943,27 @@
     });
 
     // --- APP CORE ---
+    // Moves the open MPP page's header controls (filters, view toggle, add buttons)
+    // into the toolbar next to the capsule, and back again when the page changes.
+    // Nodes are moved, not copied, so ids and handlers keep working.
+    function syncMppToolbar(page) {
+      const slot = document.getElementById('mpp-toolbar-actions');
+      if (!slot) return;
+      Array.from(slot.children).forEach(node => {
+        if (node._home) node._home.parentNode.insertBefore(node, node._home);
+      });
+      document.querySelectorAll('.mpp-head-merged').forEach(el => el.classList.remove('mpp-head-merged'));
+      const head = page && page.querySelector(':scope > .d-flex.justify-content-between');
+      const controls = head && head.lastElementChild;
+      if (!controls || controls === head.firstElementChild) return;
+      if (!controls._home) {
+        controls._home = document.createComment('mpp-controls');
+        head.insertBefore(controls._home, controls);
+      }
+      slot.appendChild(controls);
+      head.classList.add('mpp-head-merged');
+    }
+
     const app = {
       user: null,
       dataEmp: [],
@@ -3996,6 +4029,7 @@
         const isMppPage = ['page-employee', 'page-budget', 'page-summary'].includes(pageId);
         if(contextNav) contextNav.classList.toggle('d-none', !isMppPage);
         if(moduleToolbar) moduleToolbar.classList.toggle('d-none', !isMppPage);
+        syncMppToolbar(isMppPage ? target : null);
 
         // 3. Update Active Button
         document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
