@@ -65,6 +65,16 @@
   }
 
   function defaultMenus() {
+    // Bawaan saat user belum menyusun menu: aplikasi yang bisa ia akses (lihat quickMenuTasks di index.html).
+    if (typeof window.quickMenuTasks === 'function') {
+      try {
+        return window.quickMenuTasks().map(function (t) {
+          var url = '';
+          try { url = taskDestination(t).url; } catch (e) {}
+          return enrichMenuIcon({ id: 'task:' + t.id, title: t.title || 'Tanpa judul', icon: 'link', type: 'task', taskId: t.id, url: url });
+        });
+      } catch (e) {}
+    }
     return DEFAULT_MENUS.map(function (m) {
       return enrichMenuIcon({ id: m.id, title: m.title, icon: m.icon, type: m.type, url: m.url });
     });
@@ -177,7 +187,7 @@
     var menus = loadSaved();
     var html = '<section class="qm-section" aria-label="Menu cepat dashboard">';
     html += '<div class="qm-head"><div class="qm-kicker"><span class="material-symbols-rounded" aria-hidden="true">apps</span>Menu Cepat</div>';
-    html += '<button type="button" class="qm-reset" id="qmReset" title="Kosongkan menu">Kosongkan</button></div>';
+    html += '<button type="button" class="qm-reset" id="qmReset" title="Kembalikan menu bawaan">Atur ulang</button></div>';
     html += '<div class="qm-grid">';
     menus.forEach(function (item, index) {
       html += '<button type="button" class="qm-item" data-qm-index="' + index + '">';
@@ -319,6 +329,13 @@
     if (!workspace || workspace.querySelector('.report-frame') || document.getElementById('app')?.classList.contains('report-open')) return;
     ensureStyles();
     ensureModal();
+    // Dashboard bento: menu cepat mengisi kotaknya sendiri.
+    var slot = workspace.querySelector('#bentoQuick');
+    if (slot) {
+      slot.innerHTML = renderGrid();
+      wireGrid(slot.querySelector('.qm-section'));
+      return;
+    }
     var existing = workspace.querySelector('.qm-section');
     var news = workspace.querySelector('#dashboardNews') || workspace.querySelector('.dashboard-news');
     if (!force && existing) {

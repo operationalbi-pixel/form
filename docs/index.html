@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&amp;icon_names=add_link,add_photo_alternate,add_to_drive,analytics,archive,assignment,bakery_dining,barcode_scanner,calendar_month,category,checklist,cloud,dashboard,dataset,delete,description,download,edit,edit_document,event,fact_check,folder,grade,grid_view,group,home,inventory,inventory_2,kitchen,link,list_alt,local_dining,local_shipping,location_on,logout,monitoring,more_horiz,more_vert,move_to_inbox,newspaper,package_2,payments,point_of_sale,print,qr_code,receipt_long,restaurant,scale,schedule,search,settings,shopping_basket,shopping_cart,storage,store,storefront,task_alt,unarchive,upload,view_list,warehouse,widgets,work&amp;display=block" rel="stylesheet">
   <script src="config.js"></script>
-  <script src="api-client.js?v=20261201-qm5"></script>
+  <script src="api-client.js?v=20261206-qm6"></script>
   <script src="project-timeline-routing.js?v=1"></script>
   <script>
     (function () {
@@ -81,7 +81,7 @@
     @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
-<link rel="stylesheet" href="app-shell.css?v=20261206-4" media="screen">
+<link rel="stylesheet" href="app-shell.css?v=20261206-5" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -394,6 +394,7 @@
     function navigate(page){if(page==='project-timeline'){BAKERZIN_STATE.page=page;history.pushState(null,'','#form='+encodeURIComponent(new URL('project-timeline.html',location.href).pathname));syncTopNavigation();closeTopMenus(true);renderPage();return}if(location.hash === '#internal-dashboard' || location.hash.indexOf('#form=') === 0) history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
     function renderPage(){
       var reportOpen = location.hash === '#internal-dashboard';
+      bakerzinById('app').classList.remove('is-dashboard');
       var formUrl = currentWorkspaceForm();
       bakerzinById('app').classList.toggle('report-open',reportOpen || !!formUrl);
       if (formUrl) {
@@ -443,14 +444,21 @@
       bakerzinById('pageTitle').textContent=titles[BAKERZIN_STATE.page][1];
       var list=freq?BAKERZIN_STATE.tasks.filter(function(t){return t.frequency===freq&&!t.pageId}):BAKERZIN_STATE.tasks;
       var dashboard='';
+      bakerzinById('app').classList.toggle('is-dashboard',BAKERZIN_STATE.page==='dashboard');
       if(BAKERZIN_STATE.page==='dashboard'){
         var displayName=BAKERZIN_STATE.user?BAKERZIN_STATE.user.name:'Rekan Bakerzin';
-        dashboard='<section class="dashboard-hero"><div class="hero-copy"><small> </small><h2>Selamat datang, '+esc(displayName)+'.</h2><p> </p></div></section>'+renderDashboardNews();
+        dashboard='<div class="dash-bento">'+renderDashboardNews()+renderDashboardGreeting(displayName)+'<nav id="bentoQuick" class="bento-tile bento-quick" aria-label="Menu cepat"></nav></div>';
       }
       bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard:taskCard(list,freq||'ALL');
     }
     function renderCustomPage(id){var page=(BAKERZIN_STATE.pages||[]).filter(function(item){return item.id===id})[0];if(!page){navigate('dashboard');toast('Halaman tidak ditemukan.',true);return}var list=BAKERZIN_STATE.tasks.filter(function(task){return task.pageId===id});bakerzinById('pageKicker').textContent='Workspace';bakerzinById('pageTitle').textContent=page.title;bakerzinById('workspace').innerHTML=taskCard(list,'PAGE:'+id)}
-    function renderDashboardNews(){var list=BAKERZIN_STATE.news||[];if(!list.length)return'';BAKERZIN_STATE.dashboardNewsIndex=Math.max(0,Math.min(Number(BAKERZIN_STATE.dashboardNewsIndex||0),list.length-1));var item=list[BAKERZIN_STATE.dashboardNewsIndex]||{},imageUrl=newsDisplayImageUrl(item.imageUrl),link=item.linkUrl?'<a class="dashboard-news-link" href="'+escAttr(item.linkUrl)+'" target="_blank" rel="noopener noreferrer">Baca selengkapnya <span aria-hidden="true">→</span></a>':'',navigation='';if(list.length>1){navigation='<div class="dashboard-news-nav" aria-label="Pilih berita"><div class="dashboard-news-dots">'+list.map(function(row,index){return'<button class="'+(index===BAKERZIN_STATE.dashboardNewsIndex?'active':'')+'" type="button" onclick="selectDashboardNews('+index+')" aria-label="Berita '+(index+1)+' dari '+list.length+'" aria-current="'+(index===BAKERZIN_STATE.dashboardNewsIndex?'true':'false')+'"></button>'}).join('')+'</div></div>'}return '<section id="dashboardNews" class="dashboard-news '+(imageUrl?'':'no-image')+'" aria-label="Berita dan informasi Bakerzin" ontouchstart="dashboardNewsTouchStart(event)" ontouchend="dashboardNewsTouchEnd(event)"><div class="dashboard-news-copy"><div class="dashboard-news-kicker"><span class="material-symbols-rounded" aria-hidden="true">newspaper</span>Informasi terbaru</div><h3>'+esc(item.title||'Informasi Bakerzin')+'</h3><p>'+esc(item.content||'')+'</p><div class="dashboard-news-meta">'+link+'</div></div>'+(imageUrl?'<div class="dashboard-news-media"><img src="'+escAttr(imageUrl)+'" alt="'+escAttr(item.title||'Gambar berita Bakerzin')+'" loading="lazy" onerror="this.closest(&quot;.dashboard-news&quot;).classList.add(&quot;no-image&quot;);this.parentNode.remove()"></div>':'')+navigation+'</section>'}
+    function renderDashboardNews(){var list=BAKERZIN_STATE.news||[];if(!list.length)return'';BAKERZIN_STATE.dashboardNewsIndex=Math.max(0,Math.min(Number(BAKERZIN_STATE.dashboardNewsIndex||0),list.length-1));var index=BAKERZIN_STATE.dashboardNewsIndex,item=list[index]||{},imageUrl=newsDisplayImageUrl(item.imageUrl),link=item.linkUrl?'<a class="bento-cta" href="'+escAttr(item.linkUrl)+'" target="_blank" rel="noopener noreferrer">Baca selengkapnya <span aria-hidden="true">→</span></a>':'',navigation='';if(list.length>1){navigation='<div class="bento-dots" aria-label="Pilih berita">'+list.map(function(row,i){return'<button class="'+(i===index?'active':'')+'" type="button" onclick="selectDashboardNews('+i+')" aria-label="Berita '+(i+1)+' dari '+list.length+'" aria-current="'+(i===index?'true':'false')+'"></button>'}).join('')+'</div>'}return '<section id="dashboardNews" class="bento-tile bento-news'+(imageUrl?'':' no-image')+'" aria-label="Berita dan informasi Bakerzin" ontouchstart="dashboardNewsTouchStart(event)" ontouchend="dashboardNewsTouchEnd(event)">'+(imageUrl?'<div class="bento-news-media"><img src="'+escAttr(imageUrl)+'" alt="'+escAttr(item.title||'Gambar berita Bakerzin')+'" onerror="this.closest(&quot;.bento-news&quot;).classList.add(&quot;no-image&quot;);this.parentNode.remove()"></div>':'')+'<div class="bento-news-body"><div class="bento-news-copy"><p class="bento-kicker">Informasi terbaru</p><h2>'+esc(item.title||'Informasi Bakerzin')+'</h2>'+(item.content?'<p class="bento-news-text">'+esc(item.content)+'</p>':'')+'</div>'+(link||navigation?'<div class="bento-news-actions">'+link+navigation+'</div>':'')+'</div></section>'}
+    // Sapaan mengikuti jam perangkat: pagi, siang, sore, malam, memakai nama depan.
+    function dashboardGreeting(){var hour=new Date().getHours();if(hour>=4&&hour<11)return['Selamat pagi','Semoga harimu lancar dan penuh semangat.'];if(hour>=11&&hour<15)return['Selamat siang','Tetap semangat, setengah hari sudah terlewati.'];if(hour>=15&&hour<18)return['Selamat sore','Sedikit lagi, semoga shift berjalan lancar.'];return['Selamat malam','Terima kasih untuk kerja kerasmu hari ini.']}
+    function dashboardFirstName(name){var word=String(name||'').trim().split(/\s+/)[0]||'';if(!word)return'Rekan Bakerzin';return word.charAt(0).toUpperCase()+word.slice(1).toLowerCase()}
+    function renderDashboardGreeting(name){var greet=dashboardGreeting(),date=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());return '<section class="bento-tile bento-greet"><p class="bento-date"><span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>'+esc(date)+'</p><h2 class="bento-hello">'+esc(greet[0])+', '+esc(dashboardFirstName(name))+'</h2><p class="bento-sub">'+esc(greet[1])+'</p></section>'}
+    // Menu cepat bawaan (quick-menu.js) bila user belum menyusun sendiri: aplikasi yang bisa diakses (Sales, MPP, Break, Berita Acara, Insight, dll.) lebih dulu, lalu task lain; maksimal 6.
+    function quickMenuTasks(){var seen={},apps=[],others=[];(BAKERZIN_STATE.tasks||[]).forEach(function(task){var destination=taskDestination(task),key=String(destination.url).replace(/([?&])task=[^&#]*/,'$1');if(seen[key])return;seen[key]=1;(isInternalDashboardTask(task)||workspaceFormUrl(destination.url)||isBeritaAcaraTarget(task.target)?apps:others).push(task)});return apps.concat(others).slice(0,6)}
     function refreshDashboardNews(){var current=bakerzinById('dashboardNews');if(current)current.outerHTML=renderDashboardNews()}
     function selectDashboardNews(index){var list=BAKERZIN_STATE.news||[];if(!list.length)return;BAKERZIN_STATE.dashboardNewsIndex=Math.max(0,Math.min(Number(index)||0,list.length-1));refreshDashboardNews()}
     function moveDashboardNews(direction){var list=BAKERZIN_STATE.news||[];if(!list.length)return;BAKERZIN_STATE.dashboardNewsIndex=(BAKERZIN_STATE.dashboardNewsIndex+(Number(direction)||0)+list.length)%list.length;refreshDashboardNews()}
