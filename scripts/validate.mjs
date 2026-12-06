@@ -353,7 +353,7 @@ if (!socializationHtml.includes("localStorage.getItem('bakerzin_session')")) fai
 if (socializationHtml.includes("view === 'LOGIN'") || socializationHtml.includes('function LoginScreen') || socializationHtml.includes("runServer('loginUser'")) failures.push('Halaman login lama masih aktif di Portal Sosialisasi');
 if (!socializationHtml.includes("location.href = 'index.html'")) failures.push('Portal Sosialisasi belum memiliki tombol kembali ke Dashboard');
 if (!socializationHtml.includes('socializationBootstrap') || !socializationHtml.includes('socializationSubmitQuiz')) failures.push('Portal Sosialisasi belum memakai endpoint internal');
-if (!socializationHtml.includes('--bi-red: #be1e3a')) failures.push('Tema BI-Space belum diterapkan ke Portal Sosialisasi');
+if (!socializationHtml.includes('--bi-red: #9f172b')) failures.push('Tema BI-Space belum diterapkan ke Portal Sosialisasi');
 if (!socializationHtml.includes('@media (max-width: 640px)')) failures.push('Portal Sosialisasi belum memiliki layout mobile');
 if (!await text('docs/index.html').then(value => value.includes("sosialisasi.html?task="))) failures.push('Menu Sosialisasi belum diarahkan ke halaman internal');
 
@@ -1210,7 +1210,7 @@ if (/<button data-complete="'\+esc\(t\.id\)\+'">Selesai<\/button>/.test(chatHtml
   failures.push('Tombol teks Selesai masih dipakai pada sticky task');
 }
 if (!/\.pin \.task-done-btn[^{]*\{[^}]*border-radius:7px/.test(chatHtml)) failures.push('Tombol centang sticky task belum berbentuk kotak');
-if (!/\.pin \.task-done-btn\{[^}]*background:#1fa361/.test(chatHtml)) failures.push('Tombol centang sticky task belum berwarna hijau');
+if (!/\.pin \.task-done-btn\{[^}]*background:#15803d/.test(chatHtml)) failures.push('Tombol centang sticky task belum berwarna hijau');
 if (chatHtml.includes('class="task-info-btn"')) failures.push('Tombol i sticky task belum disatukan dengan menu titik tiga');
 if (!chatHtml.includes('id="taskInfoFromMenu"')) failures.push('Menu titik tiga belum memuat Informasi Penyelesaian');
 if (!/\.pin\{[^}]*padding:(?:5px 6px 5px 10px|0 6px 0 0)/.test(chatHtml)) failures.push('Kotak sticky task belum diringkas tingginya');

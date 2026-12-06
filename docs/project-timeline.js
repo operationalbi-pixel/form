@@ -45,7 +45,7 @@
       rows.forEach((row,index) => {
         if (!row.start || day < row.start || day > (row.end || row.start)) return;
         const bar = make('button','calendar-task', (row.status === 'Done' ? '✓ ' : '') + row.todo);
-        bar.type = 'button'; bar.title = row.todo; bar.style.setProperty('--bar-color',row.status === 'Done' ? '#15803d' : ['#4f46e5','#2563eb','#0e7490','#7e22ce','#b45309'][index%5]);
+        bar.type = 'button'; bar.title = row.todo; bar.style.setProperty('--bar-color',row.status === 'Done' ? '#15803d' : '#44403c');
         bar.addEventListener('click',() => { state.highlighted = row.start; setMonth(row.start); render(); const target = document.getElementById('activity-row-'+index); if (target) target.scrollIntoView({block:'nearest'}); });
         cell.appendChild(bar);
       });
