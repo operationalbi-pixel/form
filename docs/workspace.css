@@ -134,3 +134,21 @@
     *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   }
 }
+
+/* Halaman login: panel berita berlatar gelap, jadi teksnya harus terang.
+   Dibatasi ke .news-panel agar .brand-copy di sidebar (latar terang) tidak ikut berubah. */
+.dashboard-page .news-panel :is(.news-title,.news-wrap,.brand-copy strong) {color:#fff!important}
+.dashboard-page .news-panel :is(.news-copy,.brand-copy,.brand-copy span,.eyebrow) {color:rgba(255,255,255,.75)!important}
+.dashboard-page .news-panel .news-date {color:rgba(255,255,255,.7)}
+
+/* Titik carousel: tetap titik kecil, area sentuh 24px. */
+.dashboard-page .news-panel .news-dots {align-items:center}
+.dashboard-page .news-panel .news-dots button {position:relative;min-height:24px;height:24px;background:transparent!important}
+.dashboard-page .news-panel .news-dots button::before {content:"";position:absolute;left:0;right:0;top:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.3);transition:background .3s}
+.dashboard-page .news-panel .news-dots button.active::before {background:#fff}
+
+/* Mobile/tablet: form login tampil paling atas, banner berita di bawahnya. */
+@media (max-width:900px) {
+  .dashboard-page .landing .login-panel {order:-1}
+  .dashboard-page .landing .news-panel {min-height:auto}
+}
