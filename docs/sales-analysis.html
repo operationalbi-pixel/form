@@ -566,6 +566,27 @@
   body.sales-analysis-page .month-nav {width:30px;height:30px;border:0;border-radius:var(--radius-pill);background:var(--tile);color:var(--ink);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none}
   body.sales-analysis-page .month-nav:hover {background:var(--paper-2)}
 
+  /* Sub header satu baris: judul · filter outlet · ‹ bulan › · status sinkron · Target daily.
+     Teks biasa (tanpa huruf kapital semua / mono), info yang sudah ada di panel disembunyikan. */
+  body.sales-analysis-page .pane-left {grid-template-rows:minmax(0,1fr) auto}
+  body.sales-analysis-page .monthhead {display:none}
+  body.sales-analysis-page .divider,body.sales-analysis-page .meta .item-extra {display:none}
+  body.sales-analysis-page .brand-app .nm b {font-size:16px;font-weight:600;letter-spacing:0;text-transform:none}
+  body.sales-analysis-page .brand-app .nm span {font-size:12px;letter-spacing:0;text-transform:none;margin-top:2px}
+  body.sales-analysis-page .meta {gap:12px}
+  body.sales-analysis-page .meta .item {font-size:13px;letter-spacing:0;text-transform:none}
+  body.sales-analysis-page .meta select {font-family:inherit;font-size:13px;font-weight:500;height:34px;padding:0 12px 0 14px;max-width:200px}
+  body.sales-analysis-page .month-title {gap:6px}
+  body.sales-analysis-page .month-title h2 {font-size:16px;font-weight:600;letter-spacing:0;line-height:1;color:var(--ink)}
+  body.sales-analysis-page .month-title .yr {font-family:inherit;font-style:normal;font-size:16px;font-weight:600;color:var(--ink)}
+  body.sales-analysis-page .month-nav {width:28px;height:28px;font-size:15px}
+  body.sales-analysis-page .meta .sync-item {margin-left:auto}
+  body.sales-analysis-page .meta .live {font-family:inherit;font-size:12px;letter-spacing:0;text-transform:none;color:var(--ok)}
+  body.sales-analysis-page .meta .live::before {background:var(--ok);box-shadow:none}
+  body.sales-analysis-page .meta .live.sync {color:var(--mute)}
+  body.sales-analysis-page .meta .live.sync::before {background:var(--warn)}
+  body.sales-analysis-page .btn-top {font-family:inherit;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;height:34px;padding:0 14px}
+
   /* Kartu bulanan di kolom kanan: target + sisa hari, angka besar, progress */
   body.sales-analysis-page .kpi-month {grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 16px;flex:none}
   body.sales-analysis-page .kpi-target {grid-row:1;grid-column:1}
@@ -659,14 +680,23 @@
     </div>
     <div class="divider"></div>
     <div class="meta">
-      <div class="item">Outlet <b id="outletCodeTop">—</b></div>
-      <div class="item" id="filterItem" style="display:none">Filter
-        <select id="outletFilter">
-          <option value="ALL">ALL · Semua Outlet</option>
+      <div class="item item-extra">Outlet <b id="outletCodeTop">—</b></div>
+      <div class="item" id="filterItem" style="display:none"><span class="item-extra">Filter</span>
+        <select id="outletFilter" aria-label="Pilih outlet">
+          <option value="ALL">Semua outlet</option>
         </select>
       </div>
-      <div class="item">Hari ini <b id="todayLabel">—</b></div>
-      <div class="item"><span class="live" id="syncStatus">Sinkron</span></div>
+      <!-- Navigasi bulan di sub header (satu baris dengan judul dan filter). -->
+      <div class="item month-item">
+        <div class="month-title">
+          <button class="arr month-nav" type="button" data-spin="month" data-dir="-1" aria-label="Bulan sebelumnya">‹</button>
+          <h2 id="monthName">—</h2>
+          <span class="yr" id="yearName">—</span>
+          <button class="arr month-nav" type="button" data-spin="month" data-dir="1" aria-label="Bulan berikutnya">›</button>
+        </div>
+      </div>
+      <div class="item item-extra">Hari ini <b id="todayLabel">—</b></div>
+      <div class="item sync-item"><span class="live" id="syncStatus">Sinkron</span></div>
     </div>
     <div class="actions">
       <div class="daily-report-tools" id="dailyReportTools">
@@ -681,12 +711,6 @@
 
     <section class="pane-left">
       <div class="monthhead">
-        <div class="month-title">
-          <button class="arr month-nav" type="button" data-spin="month" data-dir="-1" aria-label="Bulan sebelumnya">‹</button>
-          <h2 id="monthName">—</h2>
-          <span class="yr" id="yearName">—</span>
-          <button class="arr month-nav" type="button" data-spin="month" data-dir="1" aria-label="Bulan berikutnya">›</button>
-        </div>
         <div class="crumbs">
           <b id="crumbOutlet">—</b>
           <span class="sep">/</span>
@@ -1152,7 +1176,7 @@ function refreshSalesOutletPickers(year=state.year,month=state.month){
   if(!outlets.some(o=>o.code===state.hqOutletAna))state.hqOutletAna=(outlets[0]||{}).code||'';
   const sel=document.getElementById('outletFilter');
   sel.replaceChildren();
-  const all=document.createElement('option');all.value='ALL';all.textContent='ALL · Semua Outlet';sel.append(all);
+  const all=document.createElement('option');all.value='ALL';all.textContent='Semua outlet';sel.append(all);
   outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.code;opt.textContent=o.code+' · '+o.name;sel.append(opt);});
   sel.value=state.outletFilter;
 }
@@ -1171,7 +1195,7 @@ function enterApp(initialDashboard){
     tools.style.display='flex';
     document.getElementById('filterItem').style.display='';
     const sel = document.getElementById('outletFilter');
-    sel.innerHTML='<option value="ALL">ALL · Semua Outlet</option>';
+    sel.innerHTML='<option value="ALL">Semua outlet</option>';
     salesOutlets().forEach(o=>{
       const opt = document.createElement('option');
       opt.value = o.code; opt.textContent = o.code+' · '+o.name;
