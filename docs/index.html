@@ -81,7 +81,7 @@
     @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-2" media="screen">
-<link rel="stylesheet" href="app-shell.css?v=20261206-2" media="screen">
+<link rel="stylesheet" href="app-shell.css?v=20261206-3" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -284,26 +284,31 @@
       if(!moduleHasPanel(page)){closeMegaPanel(false);return}
       fillMegaPanel(page);openMegaPanel(button);
     }
-    function megaPeriodColumn(period){
-      var tasks=moduleTasks('TASKS').filter(function(task){return task.frequency===period});
-      return '<p class="mega-label">Task '+esc(labelFreq(period).toLowerCase())+'</p>'+(tasks.length?tasks.slice(0,8).map(megaTaskRow).join(''):'<p class="mega-empty">Belum ada task.</p>')+'<button class="mega-more" type="button" data-mega-go="'+escAttr(period)+'">Lihat semua task '+esc(labelFreq(period).toLowerCase())+'</button>';
+    function megaPeriodTasks(period){return moduleTasks('TASKS').filter(function(task){return task.frequency===period})}
+    function megaTaskList(tasks,period){
+      return '<div class="mega-task-list">'+(tasks.length?tasks.slice(0,10).map(megaTaskRow).join(''):'<p class="mega-empty">Belum ada task.</p>')+'</div>'+(period?'<button class="mega-more" type="button" data-mega-go="'+escAttr(period)+'">Lihat semua task '+esc(labelFreq(period).toLowerCase())+'</button>':'');
     }
-    function megaPendingColumn(tasks){
-      var pending=tasks.filter(function(task){return !isDone(task)});
-      return '<p class="mega-label">Belum selesai</p>'+(pending.length?pending.slice(0,6).map(megaTaskRow).join(''):'<p class="mega-empty">Semua task sudah selesai.</p>');
+    function showMegaPeriod(inner,button){
+      megaPeriod=button.dataset.megaPeriod;
+      inner.querySelectorAll('[data-mega-period]').forEach(function(other){other.classList.toggle('current',other===button)});
+      var list=bakerzinById('megaPeriodTasks');if(list){list.innerHTML=megaTaskList(megaPeriodTasks(megaPeriod),megaPeriod);bindMegaGo(list)}
+      sizeMegaPanel();
     }
     function fillMegaPanel(page){
       var inner=bakerzinById('megaPanelInner');if(!inner)return;
-      var tasks=moduleTasks(page),html;
+      var tasks=moduleTasks(page),item=appDockItems().find(function(entry){return entry.page===page})||{label:'Halaman'},body;
       if(page==='TASKS'){
         if(BAKERZIN_PERIODS.indexOf(megaPeriod)<0)megaPeriod=BAKERZIN_STATE.lastFrequency||'DAILY';
-        html='<div class="mega-col"><p class="mega-label">Periode task</p>'+BAKERZIN_PERIODS.map(function(period){var count=tasks.filter(function(task){return task.frequency===period}).length;return '<button class="mega-big'+(period===megaPeriod?' current':'')+'" type="button" data-mega-period="'+period+'" data-mega-go="'+period+'">'+esc(labelFreq(period))+'<small>'+count+'</small></button>'}).join('')+'</div><div class="mega-col" id="megaPeriodColumn">'+megaPeriodColumn(megaPeriod)+'</div><div class="mega-col">'+megaPendingColumn(tasks)+'</div>';
+        body='<div class="mega-periods" role="group" aria-label="Periode task">'+BAKERZIN_PERIODS.map(function(period){var count=tasks.filter(function(task){return task.frequency===period}).length;return '<button class="mega-period'+(period===megaPeriod?' current':'')+'" type="button" data-mega-period="'+period+'" data-mega-go="'+period+'">'+esc(labelFreq(period))+'<small>'+count+'</small></button>'}).join('')+'</div><div id="megaPeriodTasks">'+megaTaskList(megaPeriodTasks(megaPeriod),megaPeriod)+'</div>';
       }else{
-        var item=appDockItems().find(function(entry){return entry.page===page})||{label:'Halaman'};
-        html='<div class="mega-col"><p class="mega-label">'+esc(item.label)+'</p><button class="mega-big" type="button" data-mega-go="'+escAttr(page)+'">Buka '+esc(item.label)+'<small>'+tasks.length+'</small></button></div><div class="mega-col"><p class="mega-label">Task</p>'+tasks.slice(0,8).map(megaTaskRow).join('')+'</div><div class="mega-col">'+megaPendingColumn(tasks)+'</div>';
+        body=megaTaskList(tasks,'')+'<button class="mega-more" type="button" data-mega-go="'+escAttr(page)+'">Buka '+esc(item.label)+'</button>';
       }
-      inner.innerHTML=html;inner.dataset.module=page;
-      inner.querySelectorAll('[data-mega-period]').forEach(function(button){button.addEventListener('mouseenter',function(){megaPeriod=button.dataset.megaPeriod;inner.querySelectorAll('[data-mega-period]').forEach(function(other){other.classList.toggle('current',other===button)});var column=bakerzinById('megaPeriodColumn');if(column){column.innerHTML=megaPeriodColumn(megaPeriod);bindMegaGo(column)}sizeMegaPanel()})});
+      inner.innerHTML='<div class="mega-col mega-title-col"><button class="mega-title" type="button" data-mega-go="'+escAttr(page)+'">'+esc(item.label)+'</button></div><div class="mega-col mega-body">'+body+'</div>';
+      inner.dataset.module=page;
+      inner.querySelectorAll('[data-mega-period]').forEach(function(button){
+        button.addEventListener('mouseenter',function(){showMegaPeriod(inner,button)});
+        button.addEventListener('focus',function(){showMegaPeriod(inner,button)});
+      });
       bindMegaGo(inner);
     }
     function bindMegaGo(root){root.querySelectorAll('[data-mega-go]').forEach(function(button){button.addEventListener('click',function(){var page=button.dataset.megaGo;closeMegaPanel(true);if(BAKERZIN_PERIODS.indexOf(page)>=0)navigate(page);else openDockPage(page)})})}
