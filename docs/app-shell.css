@@ -381,3 +381,94 @@
     #app .app-dock.has-overflow .dock-more { display: grid; }
   }
 }
+
+/* ---------- Dashboard bento ----------
+   Tiga kotak: Informasi terbaru (gambar besar), sapaan + tanggal, dan menu cepat.
+   Kotak putih tanpa garis di atas kanvas #F5F5F4, sudut 20px squircle (kembali ke
+   sudut biasa di browser yang belum mendukung corner-shape). Judul halaman disembunyikan
+   karena sapaan sudah menjadi judul Dashboard. */
+@media screen {
+  #app.is-dashboard .main > .topbar { display: none; }
+  .dash-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "news greet" "news quick";
+    gap: 12px;
+    height: clamp(380px, calc(100dvh - 64px - 64px - var(--dock-space, 0px)), 560px);
+  }
+  #app.top-nav-mode .dash-bento { height: clamp(380px, calc(100dvh - 64px - 64px), 560px); }
+  .dash-bento:not(:has(.bento-news)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "greet" "quick"; height: auto; }
+  .bento-tile {
+    min-width: 0;
+    background: var(--surface, #fff);
+    border: 0;
+    border-radius: 20px;
+    corner-shape: squircle;
+    box-shadow: none;
+  }
+  .bento-news { grid-area: news; display: flex; flex-direction: column; overflow: hidden; }
+  .bento-greet { grid-area: greet; display: flex; flex-direction: column; justify-content: center; padding: 22px 24px; }
+  .bento-quick { grid-area: quick; padding: 14px; display: flex; flex-direction: column; }
+
+  .bento-news-media { flex: 1 1 auto; min-height: 0; background: var(--canvas, #f5f5f4); }
+  .bento-news-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .bento-news-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 16px 22px 18px; }
+  .bento-news.no-image .bento-news-body { flex: 1; align-items: flex-end; padding: 28px; }
+  .bento-news-copy { min-width: 0; }
+  .bento-kicker, .bento-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--action, #c8102e); }
+  .bento-label { color: var(--stone-600, #57534e); padding: 2px 8px 8px; }
+  .bento-news-copy h2 { margin: 4px 0 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.25; color: var(--fg, #1c1917); overflow-wrap: anywhere; }
+  .bento-news.no-image .bento-news-copy h2 { font-size: clamp(22px, 2.4vw, 32px); }
+  .bento-news-text { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--stone-600, #57534e); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bento-news-actions { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .bento-cta {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px;
+    border-radius: 999px; background: var(--action, #c8102e); color: #fff; font-size: 13px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .bento-cta:hover { background: #a50d25; }
+  .bento-cta:focus-visible, .bento-dots button:focus-visible { outline: 2px solid var(--action, #c8102e); outline-offset: 2px; }
+  .bento-dots { display: flex; align-items: center; gap: 2px; }
+  .bento-dots button { position: relative; width: 14px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .bento-dots button::before { content: ""; position: absolute; left: 4px; right: 4px; top: 9px; height: 6px; border-radius: 3px; background: var(--stone-300, #d6d3d1); transition: background .2s; }
+  .bento-dots button.active { width: 24px; }
+  .bento-dots button.active::before { background: var(--action, #c8102e); }
+
+  .bento-date { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--stone-600, #57534e); }
+  .bento-date .material-symbols-rounded { font-size: 16px; color: var(--action, #c8102e); }
+  .bento-hello { margin: 10px 0 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -.02em; color: var(--fg, #1c1917); }
+  .bento-sub { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--stone-600, #57534e); }
+
+  /* Isi kotak menu cepat dibuat oleh quick-menu.js (menu pilihan user, disimpan di perangkat). */
+  .bento-quick { overflow: hidden; }
+  .bento-quick .qm-section { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+  .bento-quick .qm-head { margin: 0 0 4px; padding: 2px 4px 0 8px; }
+  .bento-quick .qm-kicker { gap: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--stone-600, #57534e); }
+  .bento-quick .qm-kicker .material-symbols-rounded { display: none; }
+  .bento-quick .qm-grid { flex: 1; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: 4px; overflow-y: auto; scrollbar-width: none; }
+  .bento-quick :is(.qm-item, .qm-add) {
+    min-height: 0; justify-content: flex-start; gap: 8px; padding: 10px 4px; border: 0; border-radius: 12px; corner-shape: squircle;
+    background: transparent; box-shadow: none; transform: none; color: var(--fg, #1c1917);
+  }
+  .bento-quick :is(.qm-item, .qm-add):hover { background: var(--canvas, #f5f5f4); transform: none; box-shadow: none; }
+  .bento-quick :is(.qm-item, .qm-add):focus-visible { outline: 2px solid var(--action, #c8102e); outline-offset: 2px; }
+  .bento-quick .qm-icon.material-symbols-rounded, .bento-quick .qm-add .material-symbols-rounded {
+    width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; corner-shape: squircle;
+    background: var(--canvas, #f5f5f4); color: var(--action, #c8102e); font-size: 22px;
+  }
+  .bento-quick .qm-add .material-symbols-rounded { background: transparent; outline: 1.5px dashed var(--stone-300, #d6d3d1); outline-offset: -1.5px; color: var(--stone-600, #57534e); }
+  .bento-quick :is(.qm-item, .qm-add):hover .material-symbols-rounded { background: #fff; }
+  .bento-quick .qm-label, .bento-quick .qm-add span:last-child { font-size: 12px; font-weight: 500; color: var(--fg, #1c1917); }
+
+  @media (max-width: 760px) {
+    .dash-bento { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "greet" "news" "quick"; height: auto; gap: 10px; }
+    .bento-greet { padding: 18px 18px; }
+    .bento-news-media { flex: none; aspect-ratio: 16 / 9; }
+    .bento-news-body { flex-direction: column; align-items: stretch; padding: 14px 16px 16px; }
+    .bento-news-actions { flex-direction: row; align-items: center; justify-content: space-between; }
+    .bento-news.no-image .bento-news-body { padding: 20px 18px; }
+    .bento-quick { padding: 10px; }
+    .bento-quick .qm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+}

@@ -390,7 +390,7 @@
 // Dashboard quick menu grid
 try {
   var s = document.createElement('script');
-  s.src = 'quick-menu.js?v=20261201-qm5';
+  s.src = 'quick-menu.js?v=20261206-qm6';
   s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 } catch (e) {}
