@@ -11,7 +11,8 @@
   background: transparent !important; color: #1c1917 !important; font-size: 20px !important; letter-spacing: .3em; text-align: center; box-shadow: none !important;
 }
 #login-modal #admin-nik::placeholder { color: #a8a29e; letter-spacing: .3em; }
-#login-modal #admin-nik:focus { outline: none; border-bottom-color: #1c1917 !important; }
+/* Fokus cukup ditandai garis bawah yang menggelap; cincin fokus merah dari workspace.css tidak dipakai di sini. */
+#login-modal #admin-nik:focus, #login-modal #admin-nik:focus-visible { outline: none !important; box-shadow: none !important; border-bottom-color: #1c1917 !important; }
 #login-modal #login-error { margin: 0; background: transparent !important; border: 0 !important; padding: 0 !important; color: #57534e !important; }
 #login-modal .oh-login-submit {
   width: 100%; height: 44px; border: 0; border-radius: 8px; background: #1c1917 !important; color: #fff !important;
@@ -41,6 +42,15 @@
   /* Saat tab Jadwal Kirim / Produk & Stock aktif, hanya baris tab dari bagian Pesanan yang tetap tampil. */
   #sec-orders.oh-show-other { height: auto !important; flex: none !important; overflow: visible !important; }
   #sec-orders.oh-show-other > :not(#order-submenu) { display: none !important; }
+
+  /* Jadwal Kirim: satu bulan penuh muat satu layar; baris minggu membagi tinggi yang tersedia. */
+  #sec-calendar:not(.hidden) { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  #sec-calendar > div:first-child { margin-bottom: 12px !important; }
+  #sec-calendar > div:last-child { flex: 1; min-height: 0; margin-bottom: 0 !important; display: flex; flex-direction: column; }
+  #sec-calendar .calendar-header-cell { padding-top: 8px; padding-bottom: 8px; }
+  #calendar-body { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  #calendar-body .calendar-day { min-height: 0; padding: 6px 8px; overflow: hidden; }
+  #calendar-body .calendar-day .mt-2 { margin-top: 2px; }
 }
 @media screen and (max-width: 767px) {
   #sec-orders.oh-show-other { display: none !important; }
