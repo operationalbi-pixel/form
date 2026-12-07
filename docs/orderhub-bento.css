@@ -1,0 +1,90 @@
+/* OrderHub · beranda User.
+   Peran warna : putih/stone untuk dasar, merah Boga hanya untuk aksi + New Order,
+                 biru elektrik untuk data (progress, angka terjual), hijau untuk centang/selesai.
+   Layout      : bento grid satu layar (laptop ke atas) dengan rasio emas φ = 1.618.
+     Kolom  .5 .5 | .5 .5 .618   -> aksi kiri : data kanan = 1 : 1.618, Top Items : Outlet = 1.618 : 1
+     Baris  1 | 1.618 | .618     -> stat : tabel = 1 : 1.618, New Order di kiri, Riwayat/Admin strip ringkas
+   Di bawah 1024px tampilan bertumpuk aslinya tetap dipakai. */
+:root { --electric: #1f5bff; --electric-strong: #1647d6; --electric-tint: #eef3ff; }
+
+/* Biru elektrik: data. */
+#view-dashboard > div:nth-child(1) > :nth-child(2) .w-12 { background: var(--electric-tint) !important; color: var(--electric) !important; }
+#view-dashboard > div:nth-child(1) > :nth-child(2) span.text-\[10px\] { background: var(--electric-tint) !important; color: var(--electric-strong) !important; }
+#view-dashboard > div:nth-child(1) > :nth-child(3) { background: var(--electric) !important; }
+#view-dashboard > div:nth-child(1) > :nth-child(3) > .absolute { display: none; }
+#view-dashboard > div:nth-child(1) > :nth-child(3) p,
+#view-dashboard > div:nth-child(1) > :nth-child(3) .material-icons { color: rgba(255,255,255,.72) !important; }
+#view-dashboard > div:nth-child(1) > :nth-child(3) .bg-white\/10 { background: rgba(255,255,255,.28) !important; }
+#stat-progress { background: #fff !important; box-shadow: none !important; }
+#stat-percent { text-shadow: none !important; }
+#stat-item-list td:nth-child(3) { color: var(--electric) !important; }
+#stat-item-list td:nth-child(4) .rounded-full > div { background: var(--electric) !important; }
+#stat-item-list tr:hover .line-clamp-2 { color: var(--electric) !important; }
+
+@media screen and (min-width: 1024px) {
+  body > header.glass-header { height: 64px; }
+
+  #main-container:has(> #view-dashboard:not(.hidden)) { padding: 16px 24px !important; overflow: hidden !important; }
+  #main-container:has(> #view-dashboard:not(.hidden)) > footer { display: none; }
+
+  #view-dashboard:not(.hidden) {
+    max-width: 1320px;
+    height: 100%;
+    display: grid;
+    grid-template-columns: .5fr .5fr .5fr .5fr .618fr;
+    grid-template-rows: 1fr 1.618fr .618fr;
+    grid-template-areas:
+      "new  new  stock sold prog"
+      "new  new  top   top  out"
+      "hist adm  top   top  out";
+    gap: 12px;
+  }
+  /* Tiga baris asli (stat, aksi, tabel) dilebur supaya semua tile berada di satu grid. */
+  #view-dashboard > * { margin: 0 !important; }
+  #view-dashboard > div { display: contents; }
+  #view-dashboard > div:nth-child(1) > :nth-child(1) { grid-area: stock; }
+  #view-dashboard > div:nth-child(1) > :nth-child(2) { grid-area: sold; }
+  #view-dashboard > div:nth-child(1) > :nth-child(3) { grid-area: prog; }
+  #view-dashboard > div:nth-child(2) > :nth-child(1) { grid-area: new; }
+  #view-dashboard > div:nth-child(2) > :nth-child(2) { grid-area: hist; }
+  #view-dashboard > div:nth-child(2) > :nth-child(3) { grid-area: adm; }
+  #view-dashboard > div:nth-child(3) > :nth-child(1) { grid-area: top; }
+  #view-dashboard > div:nth-child(3) > :nth-child(2) { grid-area: out; }
+
+  #view-dashboard > div > * { min-width: 0; min-height: 0; border-radius: 20px !important; }
+
+  /* Tile stat: isi didorong ke bawah, label di atas, angka besar di bawah. */
+  #view-dashboard > div:nth-child(1) > * { padding: 20px !important; display: flex; flex-direction: column; justify-content: space-between; }
+  #view-dashboard > div:nth-child(1) .mb-4 { margin-bottom: 0 !important; }
+  #view-dashboard > div:nth-child(1) .w-12 { width: 40px; height: 40px; }
+  #view-dashboard > div:nth-child(1) h3 { font-size: 32px; line-height: 38px; }
+  #view-dashboard > div:nth-child(1) > :nth-child(3) .mt-4 { margin-top: 0 !important; }
+
+  /* New Order: tile utama, satu-satunya aksen merah. */
+  #view-dashboard > div:nth-child(2) > :nth-child(1) { gap: 16px; padding: 24px !important; }
+  #view-dashboard > div:nth-child(2) > :nth-child(1) > div { width: 80px; height: 80px; }
+  #view-dashboard > div:nth-child(2) > :nth-child(1) > div .material-icons { font-size: 40px; }
+  #view-dashboard > div:nth-child(2) > :nth-child(1) > span { font-size: 20px; color: var(--stone-900, #1c1917); }
+  #view-dashboard > div:nth-child(2) > :nth-child(1)::after {
+    content: "Pilih produk hampers lalu kirim pesanan";
+    font-size: 13px; color: var(--stone-500, #78716c); text-align: center; max-width: 200px;
+  }
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2) { padding: 14px 8px !important; gap: 10px; }
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2) > div { width: 44px; height: 44px; }
+
+  /* Top Items dan Outlet Performance: tinggi mengikuti grid, isi di-scroll di dalam tile. */
+  #view-dashboard > div:nth-child(3) > * { display: flex; flex-direction: column; overflow: hidden; padding: 20px !important; }
+  #view-dashboard > div:nth-child(3) h3 { margin-bottom: 12px !important; flex: none; }
+  #view-dashboard > div:nth-child(3) > * > :not(h3) { flex: 1; min-height: 0; overflow-y: auto; max-height: none !important; }
+  #view-dashboard > div:nth-child(3) thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+
+  /* Riwayat dan Admin: strip ringkas, ikon di kiri label. */
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2) { flex-direction: row !important; justify-content: flex-start !important; padding: 0 20px !important; gap: 12px; }
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2) > div { width: 40px !important; height: 40px !important; }
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2) > span { font-size: 14px; }
+  #view-dashboard > div:nth-child(2) > :nth-child(n+2)::after { content: "chevron_right"; font-family: 'Material Icons'; font-size: 20px; margin-left: auto; color: #a8a29e; }
+  /* Stat: angka 28px agar baris stat yang lebih pendek tetap lega. */
+  #view-dashboard > div:nth-child(1) > * { padding: 16px 20px !important; }
+  #view-dashboard > div:nth-child(1) h3 { font-size: 28px !important; line-height: 34px !important; }
+  #view-dashboard > div:nth-child(1) .w-12 { width: 36px !important; height: 36px !important; }
+}
