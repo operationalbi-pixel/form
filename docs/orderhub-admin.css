@@ -1,0 +1,47 @@
+/* OrderHub Admin · login tanpa kotak dan navigasi lewat tab (tanpa sidebar). */
+
+/* Login: latar abu terang seperti dashboard BI-Space, hanya kolom PIN bergaris bawah dan tombol MASUK. */
+#login-modal.login-bg { background: #f5f5f4 !important; background-image: none !important; }
+#login-modal > .oh-login {
+  width: 100%; max-width: 280px; padding: 0 !important; display: grid; gap: 20px;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+#login-modal #admin-nik {
+  width: 100%; padding: 10px 4px !important; border: 0 !important; border-bottom: 2px solid #a8a29e !important; border-radius: 0 !important;
+  background: transparent !important; color: #1c1917 !important; font-size: 20px !important; letter-spacing: .3em; text-align: center; box-shadow: none !important;
+}
+#login-modal #admin-nik::placeholder { color: #a8a29e; letter-spacing: .3em; }
+#login-modal #admin-nik:focus { outline: none; border-bottom-color: #1c1917 !important; }
+#login-modal #login-error { margin: 0; background: transparent !important; border: 0 !important; padding: 0 !important; color: #57534e !important; }
+#login-modal .oh-login-submit {
+  width: 100%; height: 44px; border: 0; border-radius: 8px; background: #1c1917 !important; color: #fff !important;
+  font: 700 13px/1 'Inter', system-ui, sans-serif; letter-spacing: .12em; cursor: pointer;
+}
+#login-modal .oh-login-submit:hover { background: #44403c !important; }
+
+/* Tab Jadwal Kirim / Produk & Stock dan cincin progres hanya untuk layar lebar; HP memakai navigasi bawahnya sendiri. */
+#sec-orders #order-submenu .oh-section-tab, #sec-orders #order-submenu .progress-rings { display: none !important; }
+
+@media screen and (min-width: 768px) {
+  /* Sidebar dihilangkan; semua navigasi ada di baris tab. */
+  #desktop-sidebar, button[onclick="toggleDesktopSidebar()"] { display: none !important; }
+
+  #order-submenu { align-items: flex-end; }
+  #sec-orders #order-submenu .oh-section-tab { display: flex !important; }
+  #order-submenu #tab-calendar { margin-left: 12px; }
+
+  /* Grafik Pesanan dan Delivery: kanan atas, sejajar baris tab. */
+  #sec-orders #order-submenu .progress-rings {
+    display: flex !important; align-items: center; gap: 16px; margin: 0 0 4px auto !important; padding: 0 4px !important; border: 0 !important; flex: none;
+  }
+  #order-submenu .progress-rings button { display: flex; align-items: center; gap: 8px; font-size: 12px; background: transparent; border: 0; cursor: pointer; }
+  #order-submenu .month-ring { width: 40px; height: 40px; }
+  #order-submenu .month-ring b { width: 32px; height: 32px; font-size: 10px; }
+
+  /* Saat tab Jadwal Kirim / Produk & Stock aktif, hanya baris tab dari bagian Pesanan yang tetap tampil. */
+  #sec-orders.oh-show-other { height: auto !important; flex: none !important; overflow: visible !important; }
+  #sec-orders.oh-show-other > :not(#order-submenu) { display: none !important; }
+}
+@media screen and (max-width: 767px) {
+  #sec-orders.oh-show-other { display: none !important; }
+}
