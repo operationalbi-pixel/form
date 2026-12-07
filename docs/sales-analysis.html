@@ -689,9 +689,87 @@
   body.sales-analysis-page .day-panel {position:relative}
   body.sales-analysis-page .day-panel:not(.is-hq) .dp-tabs {position:absolute;top:10px;right:14px;margin:0}
 
+  /* Sub header: tanpa subjudul outlet dan status sinkron; bulan dan tahun dinavigasi terpisah. */
+  body.sales-analysis-page .brand-app .nm span,body.sales-analysis-page .meta .sync-item {display:none}
+  body.sales-analysis-page .month-title {gap:14px}
+  body.sales-analysis-page .month-title .nav-group {display:inline-flex;align-items:center;gap:6px}
+  body.sales-analysis-page .month-title h2 {min-width:84px;text-align:center}
+  body.sales-analysis-page .month-title .yr {min-width:40px;text-align:center}
+  /* Daftar outlet: cukup kode outlet (nama lengkap ada di tooltip). */
+  body.sales-analysis-page .hq-row .nm {display:none}
+  body.sales-analysis-page .hq-row {grid-template-columns:56px minmax(0,1fr) 56px auto}
+
+  /* ===== Modal (Detail Harian, Target Harian) mengikuti tema utama =====
+     Latar #F5F5F4, kartu putih tanpa garis, sudut 20px (kartu) / 12px (isian) / 8px (tag) / kapsul. */
+  body.sales-analysis-page .modal-bg {background:rgba(28,25,23,.35);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  body.sales-analysis-page .modal {background:var(--paper);border:0;border-radius:var(--radius-tile);corner-shape:squircle;box-shadow:0 24px 64px rgba(28,25,23,.22);overflow:hidden}
+  body.sales-analysis-page .modal .mh {background:transparent;color:var(--ink);padding:16px 20px 10px}
+  body.sales-analysis-page .modal .mh h3 {font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.3}
+  body.sales-analysis-page .modal .mh .close {width:32px;height:32px;border-radius:var(--radius-pill);background:#fff;color:var(--mute);font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  body.sales-analysis-page .modal .mh .close:hover {color:var(--ink)}
+  body.sales-analysis-page .day-modal .copy-daily-report {font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;height:32px;padding:0 14px;border:0;border-radius:var(--radius-pill)}
+  body.sales-analysis-page .day-modal .copy-daily-report.unavailable {background:var(--paper-2);color:var(--mute)}
+  body.sales-analysis-page .dm-summary {background:#fff;border:0;margin:0 16px;border-radius:var(--radius-tile);corner-shape:squircle;padding:14px 18px}
+  body.sales-analysis-page .dm-summary .sum-lbl {font-family:inherit;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}
+  body.sales-analysis-page .dm-summary .sum-val {font-family:inherit;font-size:22px;font-weight:700;letter-spacing:-.01em}
+  body.sales-analysis-page .dm-summary .sum-val .rp {font-size:13px}
+  body.sales-analysis-page .dm-summary .sum-delta {font-family:inherit;font-size:13px;font-weight:600;border-radius:var(--radius-pill);padding:3px 10px}
+  body.sales-analysis-page .dm-summary .sum-context {font-size:12px}
+  body.sales-analysis-page .dm-divider {background:transparent;border:0;padding:14px 20px 8px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  body.sales-analysis-page .dm-divider :is(span,b,small) {font-family:inherit;letter-spacing:0;text-transform:none}
+  body.sales-analysis-page .dm-body {background:transparent;padding:0 16px 16px}
+  body.sales-analysis-page .ob-grid {border:0;gap:10px}
+  body.sales-analysis-page .ob {border:0!important;border-radius:var(--radius-tile);corner-shape:squircle;background:#fff;padding:14px;gap:8px}
+  body.sales-analysis-page .ob.pending {background:#fff}
+  body.sales-analysis-page .ob.na {background:#fafaf9;opacity:1}
+  body.sales-analysis-page .ob-h .code {background:var(--paper);color:var(--mute);font-family:inherit;font-size:11px;font-weight:600;letter-spacing:0;border-radius:var(--radius-tag);corner-shape:squircle;padding:2px 8px}
+  body.sales-analysis-page .ob.pending .ob-h .code {background:var(--accent-soft);color:var(--accent)}
+  body.sales-analysis-page .ob-h .nm {font-size:13px;font-weight:500}
+  body.sales-analysis-page .ob-h .st {width:20px;height:20px;border-radius:50%;font-family:inherit;font-size:11px}
+  body.sales-analysis-page .ob-sales {font-family:inherit;font-size:16px;font-weight:700}
+  body.sales-analysis-page .ob-sales .rp {font-size:11px}
+  body.sales-analysis-page :is(.ob-delta,.ob-diff,.ob-stats) {font-family:inherit}
+  body.sales-analysis-page .ob-delta {font-size:11px;font-weight:600;border-radius:var(--radius-pill);padding:1px 8px}
+  body.sales-analysis-page .ob-diff {font-size:11px}
+  body.sales-analysis-page .ob-ana,body.sales-analysis-page .ob-single .ob-ana {font-family:inherit;font-size:12.5px;line-height:1.55;background:var(--paper);border:0;border-radius:var(--radius-inner);corner-shape:squircle;padding:10px 12px}
+  body.sales-analysis-page .ob.pending .ob-ana {font-family:inherit;font-style:normal;font-size:12.5px;background:#faeeda;color:#633806;border:0}
+  body.sales-analysis-page .ob.na .ob-ana {font-family:inherit;font-size:12.5px;color:var(--soft)}
+  body.sales-analysis-page .ob-hq-entry {border-top:0;padding-top:2px;gap:8px}
+  body.sales-analysis-page .ob-hq-entry .rp {font-family:inherit;font-size:12px}
+  body.sales-analysis-page .ob-hq-entry input {height:36px;border:0!important;border-radius:var(--radius-inner);background:var(--paper);font-family:inherit;font-size:13px;font-weight:600;padding:0 12px}
+  body.sales-analysis-page .ob-hq-entry input:focus {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  body.sales-analysis-page .ob-hq-entry button {height:36px;min-height:0;border:0;border-radius:var(--radius-pill);font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:0 16px}
+  body.sales-analysis-page .global-panel {background:#fff!important;border:0;margin:0 0 10px;border-radius:var(--radius-tile);corner-shape:squircle;padding:12px 16px}
+  body.sales-analysis-page .global-panel :is(.gp-title,.gp-meta) {font-family:inherit;letter-spacing:0;text-transform:none}
+  body.sales-analysis-page .global-panel .gp-title {font-size:13px;font-weight:600}
+  body.sales-analysis-page .global-panel .gp-meta {font-size:12px}
+  body.sales-analysis-page .gp-chip {border:0;background:var(--paper);border-radius:var(--radius-tag);font-size:12px;padding:4px 8px}
+  body.sales-analysis-page .gp-chip b {font-family:inherit;letter-spacing:0;border-radius:6px;font-size:10px}
+  body.sales-analysis-page :is(.gp-add,.gp-form button) {font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:var(--radius-pill);height:32px;padding:0 14px}
+  body.sales-analysis-page .gp-form {border:0;background:var(--paper);border-radius:var(--radius-inner)}
+  body.sales-analysis-page .gp-add {background:var(--accent);border:0;color:#fff}
+  body.sales-analysis-page .gp-form :is(select,input,textarea) {border:0;border-radius:var(--radius-tag);font-family:inherit;letter-spacing:0}
+  /* Modal Target Harian */
+  body.sales-analysis-page .modal .toolbar {background:transparent;border:0;padding:0 20px 10px}
+  body.sales-analysis-page .modal .tbl {background:#fff;margin:0 16px;border-radius:var(--radius-tile);corner-shape:squircle}
+  body.sales-analysis-page .modal .tbl th {background:#fff;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:1px solid var(--paper-2)}
+  body.sales-analysis-page .modal .tbl td {border-bottom:1px solid var(--paper)}
+  body.sales-analysis-page .modal .tbl td.code {font-family:inherit;font-size:12px;font-weight:600}
+  body.sales-analysis-page .modal .tbl input.tg-input {font-family:inherit;border:0;border-radius:var(--radius-tag);background:var(--paper);height:32px}
+  body.sales-analysis-page .modal .tbl input.tg-input:focus {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
+  body.sales-analysis-page .modal .footer {background:transparent;border:0;padding:12px 20px 16px}
+  body.sales-analysis-page .modal .footer .info {font-family:inherit;font-size:12px;letter-spacing:0}
+  body.sales-analysis-page .modal :is(.footer,.toolbar) button {font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;border:0;border-radius:var(--radius-pill);height:34px;padding:0 16px;background:#fff}
+  body.sales-analysis-page .modal .footer button.primary {background:var(--accent);color:#fff}
+  body.sales-analysis-page .modal .footer button.primary:disabled {background:var(--paper-2);color:var(--mute)}
+
   @media(max-width:768px){
     body.sales-analysis-page .main {padding:0 10px 10px}
     body.sales-analysis-page .day-panel {min-height:420px}
+    body.sales-analysis-page .ob-grid {grid-template-columns:minmax(0,1fr)}
+    body.sales-analysis-page .modal .mh {padding:14px 16px 8px}
+    body.sales-analysis-page .dm-summary {margin:0 12px}
+    body.sales-analysis-page .dm-body {padding:0 12px 12px}
   }
 </style>
 </head>
@@ -720,10 +798,16 @@
       <!-- Navigasi bulan di sub header (satu baris dengan judul dan filter). -->
       <div class="item month-item">
         <div class="month-title">
-          <button class="arr month-nav" type="button" data-spin="month" data-dir="-1" aria-label="Bulan sebelumnya">‹</button>
-          <h2 id="monthName">—</h2>
-          <span class="yr" id="yearName">—</span>
-          <button class="arr month-nav" type="button" data-spin="month" data-dir="1" aria-label="Bulan berikutnya">›</button>
+          <span class="nav-group">
+            <button class="arr month-nav" type="button" data-spin="month" data-dir="-1" aria-label="Bulan sebelumnya">‹</button>
+            <h2 id="monthName">—</h2>
+            <button class="arr month-nav" type="button" data-spin="month" data-dir="1" aria-label="Bulan berikutnya">›</button>
+          </span>
+          <span class="nav-group">
+            <button class="arr month-nav" type="button" data-spin="year" data-dir="-1" aria-label="Tahun sebelumnya">‹</button>
+            <span class="yr" id="yearName">—</span>
+            <button class="arr month-nav" type="button" data-spin="year" data-dir="1" aria-label="Tahun berikutnya">›</button>
+          </span>
         </div>
       </div>
       <div class="item item-extra">Hari ini <b id="todayLabel">—</b></div>
@@ -1621,7 +1705,7 @@ function renderHQDetail(){
       <span class="vl">${scope==='day'?(salesVal>0?`<span class="rp">Rp</span>${fmtShort(salesVal)}`:'<span style="color:var(--soft)">—</span>'):''}</span>
       <span class="st ${st==='pending'?'due':st==='na'?'na':''}">${st==='done'?'Dianalisa':st==='pending'?'Belum dianalisa':'Belum report'}</span>
     `;
-    row.title = 'Lihat analisa '+o.code;
+    row.title = o.code+' · '+o.name+' · klik untuk lihat analisa';
     row.addEventListener('click', ()=>{ state.hqOutletAna = o.code; state.dpTab = 'stmt'; render(); });
     list.append(row);
   });
