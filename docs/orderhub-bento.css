@@ -21,6 +21,11 @@
 #stat-item-list td:nth-child(4) .rounded-full > div { background: var(--electric) !important; }
 #stat-item-list tr:hover .line-clamp-2 { color: var(--electric) !important; }
 
+/* Katalog produk: kartu selebar tetap dan berada di tengah, berapa pun jumlah produknya. */
+@media screen and (min-width: 768px) {
+  #product-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 232px)) !important; justify-content: center; }
+}
+
 @media screen and (min-width: 1024px) {
   body > header.glass-header { height: 64px; }
 
