@@ -14,42 +14,6 @@
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         
-        /* Gaya umum untuk item menu */
-        .sidebar-item { display: flex; align-items: center; padding: 0.75rem 1rem; margin-bottom: 0.25rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #4b5563; transition: all 0.2s; cursor: pointer; }
-        .sidebar-item:hover { background-color: #fef2f2; color: #991b1b; }
-        .sidebar-item-active { background-color: #f3f4f6; color: #7f1d1d; border-right: 4px solid #7f1d1d; }
-        
-        /* Gaya untuk sub-menu (tombol BA) */
-        .sidebar-subitem { display: flex; align-items: center; padding: 0.5rem 1rem 0.5rem 2.5rem; font-size: 0.8rem; font-weight: 500; color: #6b7280; border-radius: 0.5rem; transition: all 0.2s; }
-        .sidebar-subitem:hover { color: #991b1b; background-color: #fff1f2; }
-        .sidebar-subitem i { margin-right: 0.75rem; width: 16px; text-align: center; opacity: 0.7; }
-
-        /* Gaya untuk Tombol Kategori */
-        .sidebar-category-toggle {
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between;
-            padding: 0.75rem 1rem; 
-            margin-bottom: 0.5rem; 
-            border-radius: 0.5rem; 
-            font-size: 0.875rem; 
-            font-weight: 700; 
-            color: #1f2937;
-            background-color: #e5e7eb;
-            transition: all 0.2s; 
-            cursor: pointer;
-            border: 1px solid #d1d5db;
-        }
-        .sidebar-category-toggle:hover {
-            background-color: #d1d5db;
-            color: #7f1d1d;
-        }
-        .sidebar-category-toggle i.fa-chevron-down {
-            transition: transform 0.3s;
-        }
-        .sidebar-category-toggle.expanded i.fa-chevron-down {
-            transform: rotate(180deg);
-        }
         
         /* CHROME TAB STYLE */
         .chrome-tabs-container { display: flex; align-items: flex-end; padding-left: 0.5rem; padding-right: 0.5rem; border-bottom: 1px solid #e5e7eb; }
@@ -68,180 +32,306 @@
         }
         .modal-animate { animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
-        .ba-user-toolbar {
-            display: grid;
-            grid-template-columns: max-content minmax(0, 1fr);
-            align-items: end;
-            gap: 1rem;
-        }
-        .ba-user-heading { min-width: 132px; white-space: nowrap; }
-        .ba-user-filters {
-            display: grid;
-            grid-template-columns: minmax(170px, 1fr) minmax(140px, .8fr) minmax(250px, 1.45fr) minmax(150px, .9fr) 42px;
-            align-items: center;
-            gap: .65rem;
-            min-width: 0;
-        }
+        /* ===== Header satu baris: + Buat Berita Acara | DIGITAL BA | Outlet | Tipe | Cari | kalender | Approval Mode | Logout ===== */
+        html:root, html > body { overflow-x: clip !important; }
+        .ba-user-page { min-height: 100vh; background: #f8fafc; color: #1e293b; }
+        .ba-uhead { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #e2e8f0; }
+        .ba-head-row { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px 24px; }
+        .ba-head-brand { position: relative; z-index: 70; display: flex; align-items: center; gap: 12px; flex: none; }
+        .ba-head-title { height: 42px; padding: 0 14px 0 2px; border: 0; border-right: 1px solid #e2e8f0; background: none; font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: #1e293b; white-space: nowrap; cursor: pointer; }
+        .ba-head-title:hover { color: #c8102e; }
+        .ba-head-title:focus { outline: none; }
+        .ba-head-title:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; border-radius: 6px; }
+
+        .ba-user-toolbar { flex: 1 1 auto; min-width: 0; }
+        .ba-user-filters { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .ba-user-filters > * { min-width: 0; }
-        .ba-user-filters input,
-        .ba-user-filters select { width: 100%; min-width: 0; }
-        .ba-user-history-table { width: 100%; table-layout: fixed; }
+        .ba-uf-outlet, .ba-uf-type { position: relative; width: 170px; flex: none; }
+        .ba-uf-search { position: relative; flex: 1 1 auto; min-width: 160px; }
+        .ba-uf-date { position: relative; width: 42px; flex: none; }
+        .ba-uf-outlet select, .ba-uf-type select, .ba-uf-search input { width: 100%; height: 42px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; outline: none; transition: background-color .15s, border-color .15s; }
+        .ba-uf-outlet select, .ba-uf-type select { appearance: none; -webkit-appearance: none; padding: 0 32px 0 12px; cursor: pointer; }
+        .ba-uf-outlet select:disabled { cursor: default; opacity: 1; }
+        .ba-uf-outlet > i, .ba-uf-type > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 12px; pointer-events: none; }
+        .ba-uf-search input { padding: 0 12px 0 36px; border-color: #dbeafe; background: #f5f9ff; }
+        .ba-uf-search input::placeholder { color: #94a3b8; }
+        .ba-uf-search > i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #60a5fa; font-size: 13px; pointer-events: none; }
+        .ba-uf-outlet select:hover, .ba-uf-type select:hover, .ba-uf-search input:hover { background: #fff; }
+        .ba-uf-outlet select:focus, .ba-uf-type select:focus, .ba-uf-search input:focus { background: #fff; border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(31, 91, 255, .12); }
+
+        /* Rentang tanggal: tombol kalender, dua kolom tanggal di panel kecil (sama dengan Approval). */
+        .ba-urange-btn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 14px; cursor: pointer; }
+        .ba-urange-btn:hover { background: #fff; }
+        .ba-urange-btn.has-value { color: #1e3a8a; border-color: #93c5fd; background: #eff6ff; }
+        .ba-urange-btn.has-value::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #1f5bff; }
+        .ba-urange-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 280px; display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, .14); }
+        .ba-urange-pop[hidden] { display: none; }
+        .ba-urange-pop label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+        .ba-urange-pop input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; text-transform: none; letter-spacing: 0; }
+        .ba-urange-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .ba-urange-actions button { height: 34px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #475569; background: #f1f5f9; }
+        .ba-urange-actions .ba-urange-done { color: #fff; background: #1e3a8a; }
+
+        .ba-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+        #appContainer .ba-uhead .ba-mode-switch, .ba-uhead .ba-mode-switch { height: 42px; min-height: 42px; padding: 0 14px !important; border-radius: 8px; font-size: 12px; letter-spacing: .02em; }
+        .ba-icon-btn { width: 42px; height: 42px; display: grid; place-items: center; flex: none; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
+        .ba-icon-btn:hover { background: #fef2f2; color: #c8102e; border-color: #fecaca; }
+
+        /* ===== + Buat Berita Acara: Kategori (1) | Jenis BA (1.618) ===== */
+        .ba-new-wrap { position: relative; }
+        .ba-new-btn { height: 42px; display: inline-flex; align-items: center; gap: 9px; padding: 0 14px; border: 0; border-radius: 10px; background: #c8102e; color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+        .ba-new-btn:hover, .ba-new-btn[aria-expanded="true"] { background: #a50d25; }
+        .ba-new-btn:focus { outline: none; }
+        .ba-new-btn:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+        .ba-new-caret { font-size: 10px; opacity: .85; transition: transform .2s; }
+        .ba-new-btn[aria-expanded="true"] .ba-new-caret { transform: rotate(180deg); }
+        .ba-new-short { display: none; }
+        .ba-new-dim { position: fixed; inset: 0; z-index: 40; background: rgba(28, 25, 23, .28); }
+        .ba-new-dim[hidden] { display: none; }
+        .ba-new-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; width: min(560px, calc(100vw - 32px)); background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; box-shadow: 0 18px 40px rgba(28, 25, 23, .22); overflow: hidden; transform-origin: top left; animation: baNewIn .16s ease-out; }
+        .ba-new-menu[hidden] { display: none; }
+        @keyframes baNewIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+        .ba-new-search { position: relative; margin: 12px; display: flex; align-items: center; height: 42px; border: 1px solid #e7e5e4; border-radius: 10px; background: #fafaf9; }
+        .ba-new-search:focus-within { border-color: #d6d3d1; background: #fff; }
+        .ba-new-search > i { position: absolute; left: 13px; color: #78716c; font-size: 13px; pointer-events: none; }
+        .ba-new-search input { flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 36px; border: 0; background: transparent; color: #1c1917; font-size: 14px; outline: none; }
+        .ba-new-search input::-webkit-search-cancel-button { display: none; }
+        .ba-new-found { flex: none; font-size: 12px; color: #78716c; white-space: nowrap; }
+        .ba-new-search kbd { flex: none; margin: 0 10px; font-family: inherit; font-size: 11px; color: #a8a29e; border: 1px solid #e7e5e4; border-radius: 5px; padding: 1px 6px; background: #fff; }
+        .ba-new-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); border-top: 1px solid #f5f5f4; min-height: 300px; max-height: min(420px, calc(100vh - 170px)); }
+        .ba-new-cats { padding: 8px; background: #fafaf9; border-right: 1px solid #f5f5f4; overflow-y: auto; }
+        .ba-new-list { padding: 8px; overflow-y: auto; }
+        .ba-new-cat { width: 100%; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #57534e; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+        .ba-new-cat > i { width: 16px; text-align: center; color: #a8a29e; }
+        .ba-new-cat > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ba-new-cat .ba-new-arr { flex: none; margin-left: auto; font-size: 10px; color: #d6d3d1; }
+        .ba-new-cat:hover { color: #1c1917; }
+        .ba-new-cat.on { background: #fff; color: #1c1917; box-shadow: 0 1px 3px rgba(28, 25, 23, .1); }
+        .ba-new-cat.on > i { color: #c8102e; }
+        .ba-new-cat.on .ba-new-arr { color: #a8a29e; }
+        .ba-new-cat:disabled { opacity: .4; cursor: default; }
+        .ba-new-cat:focus { outline: none; }
+        .ba-new-cat:focus-visible { box-shadow: inset 0 0 0 2px #fca5a5; }
+        .ba-new-head { padding: 10px 12px 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a8a29e; }
+        .ba-new-item { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: #292524; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
+        .ba-new-ib { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 7px; background: #f5f5f4; color: #57534e; font-size: 12px; }
+        .ba-new-item:hover, .ba-new-item:focus-visible, .ba-new-item.is-first { background: #fafaf9; outline: none; }
+        .ba-new-item:hover .ba-new-ib, .ba-new-item:focus-visible .ba-new-ib { background: #fdecee; color: #c8102e; }
+        .ba-new-item:focus { outline: none; }
+        .ba-new-item mark { background: #fef08a; color: inherit; border-radius: 3px; padding: 0 1px; }
+        .ba-new-empty { padding: 28px 12px; text-align: center; font-size: 13px; color: #78716c; }
+
+        /* ===== Tabel riwayat ===== */
+        .ba-user-main { padding: 20px 24px 28px; }
+        .ba-user-page.ba-form-open .ba-user-toolbar { visibility: hidden; }
+        .ba-user-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: clip; }
+        .ba-user-cardhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+        .ba-seg { display: inline-flex; gap: 2px; padding: 3px; background: #f1f5f9; border-radius: 10px; max-width: 100%; overflow-x: auto; }
+        .ba-seg-btn { flex: none; max-width: none !important; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 0; border-radius: 8px; background: transparent; color: #64748b; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+        .ba-seg-btn:hover { color: #1e293b; }
+        .ba-seg-short { display: none; }
+        .ba-seg-btn em { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; color: #475569; }
+        .ba-seg-btn.is-active { background: #fff; color: #1e3a8a; box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+        .ba-seg-btn.is-active em { background: #1f5bff; color: #fff; }
+        .ba-seg-btn:focus { outline: none; }
+        .ba-seg-btn:focus-visible { box-shadow: 0 0 0 2px #93c5fd; }
+        .ba-refresh-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
+        .ba-refresh-btn:hover { background: #f1f5f9; color: #1e293b; }
+
+        .ba-user-history-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
         .ba-user-history-table th,
-        .ba-user-history-table td { padding: .8rem .75rem; overflow-wrap: anywhere; }
-        .ba-user-history-table th:nth-child(1) { width: 10%; }
-        .ba-user-history-table th:nth-child(2) { width: 17%; }
+        .ba-user-history-table td { padding: .85rem 1rem; overflow-wrap: anywhere; }
+        .ba-user-history-table thead th { background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .06em; box-shadow: inset 0 -1px 0 #e2e8f0, inset 0 1px 0 #e2e8f0; }
+        .ba-user-history-table tbody td { border-bottom: 1px solid #f1f5f9; }
+        .ba-user-history-table tbody tr:last-child td { border-bottom: 0; }
+        .ba-user-history-table tbody tr:hover td { background: #fafafa; }
+        .ba-user-history-table th:nth-child(1) { width: 11%; }
+        .ba-user-history-table th:nth-child(2) { width: 20%; }
         .ba-user-history-table th:nth-child(3) { width: 25%; }
         .ba-user-history-table th:nth-child(4) { width: 8%; }
-        .ba-user-history-table th:nth-child(5) { width: 15%; }
-        .ba-user-history-table th:nth-child(6) { width: 15%; }
+        .ba-user-history-table th:nth-child(5) { width: 13%; }
+        .ba-user-history-table th:nth-child(6) { width: 13%; }
         .ba-user-history-table th:nth-child(7) { width: 10%; }
+        .ba-user-history-table td.ba-id-cell { white-space: nowrap; overflow-wrap: normal; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #64748b; }
+        #appContainer .ba-user-history-table td.ba-id-cell::before { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
         .ba-status-badge,
         .ba-detail-button { white-space: nowrap; }
-
-        @media (max-width: 1180px) {
-            .ba-user-toolbar { grid-template-columns: 1fr; align-items: stretch; }
-            .ba-user-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .ba-user-filters > :nth-child(3) { grid-column: 1 / -1; }
-            .ba-user-filters > :last-child { width: 42px; justify-self: end; }
+        .ba-status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+        .ba-status-ok { background: #dcfce7; color: #166534; }
+        .ba-status-wait { background: #fef3c7; color: #92400e; }
+        .ba-status-rej { background: #fee2e2; color: #991b1b; }
+        #submissionTableBody.ba-slide-left { animation: baSlideFromRight .3s ease-out; }
+        #submissionTableBody.ba-slide-right { animation: baSlideFromLeft .3s ease-out; }
+        @keyframes baSlideFromRight { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+        @keyframes baSlideFromLeft { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .ba-new-menu, #submissionTableBody.ba-slide-left, #submissionTableBody.ba-slide-right { animation: none; }
         }
-        @media (max-width: 760px) {
-            .ba-user-filters { grid-template-columns: 1fr; }
-            .ba-user-filters > :nth-child(3) { grid-column: auto; }
-            .ba-user-history-table { min-width: 760px; }
+
+        @media (min-width: 901px) {
+            /* Header beku: header satu baris, lalu judul kolom tabel menempel di bawahnya. */
+            .ba-user-table-wrap { overflow: visible !important; }
+            .ba-user-history-table thead th { position: sticky; top: var(--ba-nav-h, 64px); z-index: 20; }
+        }
+        @media (min-width: 901px) and (max-width: 1180px) {
+            .ba-uf-outlet, .ba-uf-type { width: 140px; }
+            .ba-new-long { display: none; }
+            .ba-new-short { display: inline; }
+            /* Tabel lebih rapat: ID tetap satu baris, pil status boleh dua baris. */
+            .ba-user-main { padding: 16px; }
+            .ba-user-history-table th, .ba-user-history-table td { padding: .75rem .6rem; }
+            .ba-user-history-table th:nth-child(2) { width: 22%; }
+            .ba-user-history-table th:nth-child(3) { width: 21%; }
+            .ba-user-history-table th:nth-child(5) { width: 12%; }
+            .ba-user-history-table th:nth-child(6) { width: 15%; }
+            .ba-user-history-table td.ba-id-cell { font-size: 11px; }
+            .ba-status-badge { white-space: normal; line-height: 1.3; border-radius: 8px; }
+        }
+        @media (max-width: 900px) {
+            /* HP: baris atas tombol + judul + aksi, filter di bawahnya; header ikut ter-scroll. */
+            .ba-uhead { position: relative; }
+            .ba-head-row { flex-wrap: wrap; padding: 10px 12px; row-gap: 8px; }
+            .ba-head-brand { flex: 1 1 auto; min-width: 0; gap: 8px; }
+            .ba-head-title { border-right: 0; padding-right: 0; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+            .ba-user-toolbar { order: 3; flex: 1 1 100%; }
+            /* Outlet | Tipe | kalender di satu baris, kolom cari selebar layar di bawahnya. */
+            .ba-user-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 42px; }
+            .ba-uf-outlet, .ba-uf-type { width: auto; }
+            .ba-uf-date { grid-column: 3; grid-row: 1; width: 42px; }
+            .ba-uf-search { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+            .ba-urange-pop { right: 0; width: min(280px, calc(100vw - 24px)); }
+            .ba-new-long { display: none; }
+            .ba-new-short { display: inline; }
+            .ba-new-btn { padding: 0 12px; }
+            .ba-new-caret { display: none; }
+            .ba-new-menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
+            .ba-new-split { max-height: calc(100vh - 150px); }
+            .ba-new-search kbd { display: none; }
+            .ba-new-found { margin-right: 10px; }
+            .ba-user-main { padding: 12px !important; }
+            .ba-user-cardhead { padding: 10px; }
+        }
+        @media (max-width: 420px) {
+            .ba-head-title { display: none; }
+            .ba-user-cardhead { padding: 8px; gap: 6px; }
+            .ba-seg { scrollbar-width: none; }
+            .ba-seg::-webkit-scrollbar { display: none; }
+            .ba-seg { gap: 0; }
+            .ba-seg-btn { padding: 7px 7px; gap: 5px; font-size: 12px; }
+            .ba-new-cats, .ba-new-list { padding: 6px; }
+            .ba-new-cat { gap: 8px; padding: 0 8px; font-size: 12px; }
+            .ba-new-cat .ba-new-arr { display: none; }
+            .ba-new-item { gap: 10px; padding: 6px 8px; }
+            .ba-seg-btn em { padding: 1px 6px; }
+            .ba-refresh-btn { width: 32px; }
+            .ba-seg-btn > i { display: none; }
+            .ba-seg-long { display: none; }
+            .ba-seg-short { display: inline; }
         }
     </style>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800 antialiased overflow-hidden">
+<body class="bg-gray-50 font-sans text-gray-800 antialiased">
 
-    <div class="flex h-screen">
-        
-        <!-- SIDEBAR -->
-        <aside class="w-72 bg-white shadow-xl z-20 hidden md:flex flex-col transition-all duration-300 relative border-r border-gray-200">
-            <div class="h-14 flex items-center px-6 border-b border-gray-100 shrink-0">
-                <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-red-900 to-red-700 flex items-center justify-center text-white font-black text-sm shadow-md mr-3">BA</div>
-                <div>
-                    <div class="text-lg font-extrabold text-red-900 tracking-tight leading-none">DIGITAL BA</div>
-                    <div class="text-[10px] text-gray-400 font-medium tracking-widest uppercase">System</div>
-                </div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto py-6 px-4 space-y-3">
-                
-                <!-- Dashboard Menu -->
-                <a href="#" onclick="window.location.reload()" class="sidebar-item sidebar-item-active">
-                    <i class="fas fa-th-large w-6 text-lg"></i>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="px-2 mt-6 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Buat Berita Acara Baru</div>
-                
-                <!-- KATEGORI OPERASIONAL -->
-                <div>
-                    <button id="toggleOperasional" onclick="toggleCategory('Operasional')" class="w-full sidebar-category-toggle focus:outline-none">
-                        <div class="flex items-center">
-                            <i class="fas fa-tools mr-3 text-red-700"></i>
-                            <span>Operasional</span>
+    <div class="ba-user-page" id="baUserPage">
+        <!-- HEADER SATU BARIS: + Buat Berita Acara | DIGITAL BA | Outlet | Tipe | Cari | kalender | Approval Mode | Logout -->
+        <nav class="ba-uhead" aria-label="Digital BA">
+            <div class="ba-head-row">
+                <div class="ba-head-brand">
+                    <div class="ba-new-wrap">
+                        <button type="button" id="baNewBtn" class="ba-new-btn" onclick="toggleBaNewMenu(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="baNewMenu" title="Buat Berita Acara (/)">
+                            <i class="fas fa-plus" aria-hidden="true"></i><span class="ba-new-long">Buat Berita Acara</span><span class="ba-new-short">Buat BA</span><i class="fas fa-chevron-down ba-new-caret" aria-hidden="true"></i>
+                        </button>
+                        <div id="baNewMenu" class="ba-new-menu" role="dialog" aria-label="Buat Berita Acara" hidden>
+                            <div class="ba-new-search">
+                                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="baNewSearch" placeholder="Cari jenis BA…" autocomplete="off" aria-label="Cari jenis Berita Acara">
+                                <span id="baNewFound" class="ba-new-found" aria-live="polite" hidden></span>
+                                <kbd>Esc</kbd>
+                            </div>
+                            <div class="ba-new-split">
+                                <div id="baNewCats" class="ba-new-cats" aria-label="Kategori Berita Acara"></div>
+                                <div id="baNewList" class="ba-new-list" aria-label="Jenis Berita Acara"></div>
+                            </div>
                         </div>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div id="categoryOperasional" class="hidden space-y-1 mt-1 mb-2">
-                        <button onclick="loadForm('Komplain Customer')" class="w-full sidebar-subitem text-left"><i class="fas fa-exclamation-circle"></i><span class="truncate">Komplain Customer</span></button>
-                        <button onclick="loadForm('Konsumsi General Cleaning')" class="w-full sidebar-subitem text-left"><i class="fas fa-broom"></i><span class="truncate">Konsumsi GC</span></button>
-                        <button onclick="loadForm('Refund Customer')" class="w-full sidebar-subitem text-left"><i class="fas fa-undo-alt"></i><span class="truncate">Refund Customer</span></button>
-                        <button onclick="loadForm('Customer Entertain')" class="w-full sidebar-subitem text-left"><i class="fas fa-glass-cheers"></i><span class="truncate">Customer Entertain</span></button>
-                        <button onclick="loadForm('Minute of Meeting')" class="w-full sidebar-subitem text-left"><i class="fas fa-users"></i><span class="truncate">Minute Of Meeting</span></button>
-                        <button onclick="loadForm('Test Food')" class="w-full sidebar-subitem text-left"><i class="fas fa-flask"></i><span class="truncate">Test Food</span></button>
-                        <button onclick="loadForm('Discount Karyawan')" class="w-full sidebar-subitem text-left"><i class="fas fa-percent"></i><span class="truncate">Discount Karyawan</span></button>
-                        <button onclick="loadForm('Cancel Online')" class="w-full sidebar-subitem text-left"><i class="fas fa-motorcycle"></i><span class="truncate">Cancel Online</span></button>
+                    </div>
+                    <button type="button" class="ba-head-title" onclick="baGoDashboard()" title="Kembali ke dashboard">DIGITAL BA</button>
+                </div>
+
+                <div class="ba-user-toolbar">
+                    <div class="ba-user-filters">
+                        <div class="ba-uf-outlet">
+                            <select id="outletFilter" aria-label="Outlet" disabled><option value="">Loading...</option></select>
+                            <i class="fas fa-store" aria-hidden="true"></i>
+                        </div>
+                        <div class="ba-uf-type">
+                            <select id="typeFilter" onchange="filterTable()" aria-label="Tipe BA">
+                                <option value="">Semua Tipe BA</option>
+                                <optgroup label="Operasional">
+                                    <option value="Komplain Customer">Komplain Cust.</option>
+                                    <option value="Konsumsi General Cleaning">Konsumsi GC</option>
+                                    <option value="Refund Customer">Refund Customer</option>
+                                    <option value="Customer Entertain">Customer Entertain</option>
+                                    <option value="Minute of Meeting">MoM Meeting</option>
+                                    <option value="Test Food">Test Food</option>
+                                    <option value="Discount Karyawan">Discount Karyawan</option>
+                                    <option value="Cancel Online">Cancel Online</option>
+                                </optgroup>
+                                <optgroup label="Finance">
+                                    <option value="Quotation">Quotation</option>
+                                    <option value="Invoice">Invoice</option>
+                                    <option value="Void">Void</option>
+                                </optgroup>
+                                <optgroup label="Inventory">
+                                    <option value="Waste Pcs To Pcs">Waste</option>
+                                    <option value="Revisi Stock Opname">Revisi SO</option>
+                                    <option value="Penjualan & Dispose Asset">Jual/Dispose Asset</option>
+                                </optgroup>
+                                <optgroup label="Marketing">
+                                    <option value="KOL Foodies">KOL Foodies</option>
+                                </optgroup>
+                                <optgroup label="Purchasing">
+                                    <option value="Purchasing Non Supplier">Purchasing Non-Sup</option>
+                                </optgroup>
+
+                            </select>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </div>
+                        <div class="ba-uf-search">
+                            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="text" id="infoFilter" oninput="filterTable()" placeholder="Cari info atau ID dokumen" aria-label="Cari info atau ID dokumen" autocomplete="off">
+                        </div>
+                        <div class="ba-uf-date">
+                            <button type="button" id="baURangeBtn" class="ba-urange-btn" onclick="toggleBaURange(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="baURangePop" title="Semua tanggal" aria-label="Tanggal: Semua tanggal">
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                            </button>
+                            <div id="baURangePop" class="ba-urange-pop" role="dialog" aria-label="Rentang tanggal" hidden>
+                                <label>Dari tanggal<input type="date" id="startDateFilter" onchange="onBaURangeChange()"></label>
+                                <label>Sampai tanggal<input type="date" id="endDateFilter" onchange="onBaURangeChange()"></label>
+                                <div class="ba-urange-actions">
+                                    <button type="button" onclick="clearBaURange()">Hapus</button>
+                                    <button type="button" class="ba-urange-done" onclick="closeBaURange()">Selesai</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- KATEGORI FINANCE -->
-                <div>
-                    <button id="toggleFinance" onclick="toggleCategory('Finance')" class="w-full sidebar-category-toggle focus:outline-none">
-                        <div class="flex items-center">
-                            <i class="fas fa-wallet mr-3 text-red-700"></i>
-                            <span>Finance</span>
-                        </div>
-                        <i class="fas fa-chevron-down text-xs"></i>
+                <div class="ba-head-actions">
+                    <button id="switchApprovalMode" class="ba-mode-switch hidden items-center gap-2 border border-red-200 bg-red-50 text-red-800 font-bold transition hover:border-red-800 hover:bg-red-800 hover:text-white" onclick="switchBaMode('approval')" title="Kembali ke tampilan approval" aria-label="SWITCH TO APPROVAL MODE">
+                        <i class="fas fa-user-shield" aria-hidden="true"></i><span class="ba-mode-label-desktop">APPROVAL MODE</span><span class="ba-mode-label-mobile">APPROVAL</span>
                     </button>
-                    <div id="categoryFinance" class="hidden space-y-1 mt-1 mb-2">
-                        <button onclick="loadForm('Quotation')" class="w-full sidebar-subitem text-left"><i class="fas fa-file-invoice-dollar"></i><span>Quotation</span></button>
-                        <button onclick="loadForm('Invoice')" class="w-full sidebar-subitem text-left"><i class="fas fa-file-invoice"></i><span>Invoice</span></button>
-                        <button onclick="loadForm('Void')" class="w-full sidebar-subitem text-left"><i class="fas fa-ban"></i><span class="truncate">Void Transaksi</span></button>
-                    </div>
-                </div>
-
-                <!-- KATEGORI INVENTORY -->
-                <div>
-                    <button id="toggleInventory" onclick="toggleCategory('Inventory')" class="w-full sidebar-category-toggle focus:outline-none">
-                        <div class="flex items-center">
-                            <i class="fas fa-boxes-stacked mr-3 text-red-700"></i>
-                            <span>Inventory</span>
-                        </div>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div id="categoryInventory" class="hidden space-y-1 mt-1 mb-2">
-                        <button onclick="loadForm('Waste Pcs To Pcs')" class="w-full sidebar-subitem text-left"><i class="fas fa-trash-alt"></i><span class="truncate">Waste</span></button>
-                        <button onclick="loadForm('Revisi Stock Opname')" class="w-full sidebar-subitem text-left"><i class="fas fa-box-open"></i><span class="truncate">Revisi Stock Opname</span></button>
-                        <button onclick="loadForm('Penjualan & Dispose Asset')" class="w-full sidebar-subitem text-left"><i class="fas fa-money-bill-wave"></i><span class="truncate">Jual/Dispose Asset</span></button>
-                    </div>
-                </div>
-
-                <!-- KATEGORI MARKETING -->
-                <div>
-                    <button id="toggleMarketing" onclick="toggleCategory('Marketing')" class="w-full sidebar-category-toggle focus:outline-none">
-                        <div class="flex items-center">
-                            <i class="fas fa-bullhorn mr-3 text-red-700"></i>
-                            <span>Marketing</span>
-                        </div>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div id="categoryMarketing" class="hidden space-y-1 mt-1 mb-2">
-                        <button onclick="loadForm('KOL Foodies')" class="w-full sidebar-subitem text-left"><i class="fas fa-utensils"></i><span class="truncate">KOL Foodies</span></button>
-                    </div>
-                </div>
-
-                <!-- KATEGORI PURCHASING -->
-                <div>
-                    <button id="togglePurchasing" onclick="toggleCategory('Purchasing')" class="w-full sidebar-category-toggle focus:outline-none">
-                        <div class="flex items-center">
-                            <i class="fas fa-shopping-cart mr-3 text-red-700"></i>
-                            <span>Purchasing</span>
-                        </div>
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </button>
-                    <div id="categoryPurchasing" class="hidden space-y-1 mt-1 mb-2">
-                        <button onclick="loadForm('Purchasing Non Supplier')" class="w-full sidebar-subitem text-left"><i class="fas fa-truck-ramp-box"></i><span class="truncate">Pembelian Non-Supplier</span></button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="p-4 border-t border-gray-100 shrink-0">
-                <button onclick="window.location.reload()" class="flex items-center text-gray-500 hover:text-red-700 text-sm font-medium transition-colors w-full px-4 py-2 hover:bg-red-50 rounded-lg">
-                    <i class="fas fa-sign-out-alt w-6"></i><span>Logout</span>
-                </button>
-            </div>
-        </aside>
-
-        <!-- MAIN CONTENT -->
-        <div class="flex-1 flex flex-col h-screen overflow-x-hidden overflow-y-auto bg-gray-100 relative">
-            <header class="h-14 bg-white shadow-sm border-b border-gray-200 flex items-center justify-between px-6 z-10 shrink-0">
-                <button class="md:hidden text-gray-600 focus:outline-none"><i class="fas fa-bars text-xl"></i></button>
-                <div class="hidden md:block text-gray-500 text-sm"><span class="font-medium text-gray-400">Home</span><span class="mx-2">/</span><span class="font-bold text-gray-800">Dashboard</span></div>
-                <div class="flex items-center space-x-6">
-                    <button id="switchApprovalMode" onclick="switchBaMode('approval')" class="ba-mode-switch hidden items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-bold text-red-800 transition hover:border-red-800 hover:bg-red-800 hover:text-white" title="Kembali ke tampilan approval" aria-label="Switch to Approval Mode">
-                        <i class="fas fa-user-shield"></i><span class="ba-mode-label-desktop">SWITCH TO APPROVAL MODE</span><span class="ba-mode-label-mobile">APPROVAL</span>
-                    </button>
+                    <button type="button" class="ba-icon-btn" onclick="window.location.reload()" title="Logout" aria-label="Logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button>
                     <!-- Nama akun sudah tampil di header BI-Space; elemen tetap ada untuk script. -->
                     <div class="hidden">
-                        <div class="text-sm font-bold text-gray-800 uppercase" id="userNameDisplay">Loading...</div>
-                        <div class="text-xs text-gray-500" id="outletNameDisplay">...</div>
+                        <div id="userNameDisplay">Loading...</div>
+                        <div id="outletNameDisplay">...</div>
                     </div>
                 </div>
-            </header>
+            </div>
+        </nav>
+        <div id="baNewDim" class="ba-new-dim" hidden></div>
 
-            <main id="mainContent" class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6 scroll-smooth">
+        <main id="mainContent" class="ba-user-main">
                 <!-- FORM CONTAINER -->
                 <div id="formContainer" class="hidden flex justify-center mb-10">
                     <div class="w-full max-w-[210mm]"> 
@@ -254,91 +344,34 @@
                 </div>
 
                 <!-- LIST VIEW -->
-                <div id="listView" class="space-y-6 animate-fade-in-up max-w-7xl mx-auto">
-                    <div class="ba-user-toolbar">
-                        <div class="ba-user-heading"><h1 class="text-2xl font-bold text-gray-800 flex items-center">Dashboard <i class="fas fa-info-circle text-gray-400 text-sm ml-2 cursor-pointer hover:text-red-700"></i></h1></div>
-                        <div class="ba-user-filters">
-                            <!-- SEARCH INFO (NEW) -->
-                            <div class="relative">
-                                <input type="text" id="infoFilter" onkeyup="filterTable()" placeholder="Cari Info..." class="appearance-none bg-white border border-gray-300 hover:border-red-800 text-gray-700 py-2 px-3 rounded shadow-sm text-sm focus:outline-none focus:ring-1 focus:ring-red-500 w-48 font-medium">
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400"><i class="fas fa-search text-xs"></i></div>
+                <div id="listView" class="animate-fade-in-up">
+                    <div id="historySection" class="ba-user-card">
+                        <div class="ba-user-cardhead">
+                            <div class="ba-seg" role="tablist" aria-label="Status dokumen">
+                                <button type="button" onclick="setTab('all')" id="tab-all" class="ba-seg-btn is-active" role="tab" aria-selected="true"><i class="fas fa-list-ul" aria-hidden="true"></i>Semua <em id="tabCount-all">0</em></button>
+                                <button type="button" onclick="setTab('wait')" id="tab-wait" class="ba-seg-btn" role="tab" aria-selected="false"><i class="fas fa-clock" aria-hidden="true"></i><span class="ba-seg-long">Menunggu Approval</span><span class="ba-seg-short">Menunggu</span> <em id="tabCount-wait">0</em></button>
+                                <button type="button" onclick="setTab('approved')" id="tab-approved" class="ba-seg-btn" role="tab" aria-selected="false"><i class="fas fa-check-circle" aria-hidden="true"></i>Approved <em id="tabCount-approved">0</em></button>
                             </div>
-
-                            <div class="relative group">
-                                <select id="outletFilter" class="appearance-none bg-white border border-gray-300 hover:border-red-800 text-gray-700 py-2 pl-3 pr-8 rounded shadow-sm text-sm focus:outline-none focus:ring-1 focus:ring-red-500 w-40 cursor-not-allowed font-medium" disabled><option value="">Loading...</option></select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500"><i class="fas fa-chevron-down text-xs"></i></div>
-                            </div>
-                             <div class="flex bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
-                                <input type="date" id="startDateFilter" onchange="filterTable()" class="py-2 px-3 text-sm text-gray-700 focus:outline-none hover:bg-gray-50 border-r border-gray-200">
-                                <input type="date" id="endDateFilter" onchange="filterTable()" class="py-2 px-3 text-sm text-gray-700 focus:outline-none hover:bg-gray-50">
-                            </div>
-                            <div class="relative">
-                                <select id="typeFilter" onchange="filterTable()" class="appearance-none bg-white border border-gray-300 hover:border-red-800 text-gray-700 py-2 pl-3 pr-8 rounded shadow-sm text-sm focus:outline-none focus:ring-1 focus:ring-red-500 min-w-[140px] font-medium">
-                                    <option value="">Semua Tipe BA</option>
-                                    <optgroup label="Operasional">
-                                        <option value="Komplain Customer">Komplain Cust.</option>
-                                        <option value="Konsumsi General Cleaning">Konsumsi GC</option>
-                                        <option value="Refund Customer">Refund Customer</option>
-                                        <option value="Customer Entertain">Customer Entertain</option>
-                                        <option value="Minute of Meeting">MoM Meeting</option>
-                                        <option value="Test Food">Test Food</option>
-                                        <option value="Discount Karyawan">Discount Karyawan</option>
-                                        <option value="Cancel Online">Cancel Online</option>
-                                    </optgroup>
-                                    <optgroup label="Finance">
-                                        <option value="Quotation">Quotation</option>
-                                        <option value="Invoice">Invoice</option>
-                                        <option value="Void">Void</option>
-                                    </optgroup>
-                                    <optgroup label="Inventory">
-                                        <option value="Waste Pcs To Pcs">Waste</option>
-                                        <option value="Revisi Stock Opname">Revisi SO</option>
-                                        <option value="Penjualan & Dispose Asset">Jual/Dispose Asset</option>
-                                    </optgroup>
-                                    <optgroup label="Marketing">
-                                        <option value="KOL Foodies">KOL Foodies</option>
-                                    </optgroup>
-                                    <optgroup label="Purchasing">
-                                        <option value="Purchasing Non Supplier">Purchasing Non-Sup</option>
-                                    </optgroup>
-                                </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500"><i class="fas fa-chevron-down text-xs"></i></div>
-                            </div>
-                             <button onclick="resetFilters()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded shadow-sm text-sm font-bold transition"><i class="fas fa-sync-alt"></i></button>
+                            <button type="button" onclick="reloadTable()" class="ba-refresh-btn" title="Muat ulang" aria-label="Muat ulang"><i class="fas fa-sync-alt" aria-hidden="true"></i></button>
                         </div>
-                    </div>
-                    
-                    <div id="historySection" class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                        <div class="pt-4 px-6 bg-gray-50">
-                            <h3 class="font-bold text-sm text-gray-700 uppercase tracking-wide mb-3">Submission History</h3>
-                            <div class="flex items-center justify-between border-b border-gray-200">
-                                <div class="chrome-tabs-container w-full md:w-auto overflow-x-auto scrollbar-hide">
-                                    <button onclick="setTab('all')" id="tab-all" class="chrome-tab chrome-tab-active whitespace-nowrap"><i class="fas fa-list-ul mr-2 text-xs"></i> Semua</button>
-                                    <button onclick="setTab('wait')" id="tab-wait" class="chrome-tab chrome-tab-inactive whitespace-nowrap"><i class="fas fa-clock mr-2 text-xs"></i> Menunggu Approval</button>
-                                    <button onclick="setTab('approved')" id="tab-approved" class="chrome-tab chrome-tab-inactive whitespace-nowrap"><i class="fas fa-check-circle mr-2 text-xs"></i> Approved</button>
-                                </div>
-                                <button onclick="reloadTable()" class="mb-1 text-xs font-bold text-red-700 hover:text-red-900 flex items-center whitespace-nowrap px-3 py-1"><i class="fas fa-sync-alt mr-1"></i> Refresh</button>
-                            </div>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="ba-user-history-table w-full text-sm text-left">
-                                <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-200 font-semibold tracking-wider">
+                        <div class="ba-user-table-wrap overflow-x-auto">
+                            <table class="ba-user-history-table text-left">
+                                <thead class="uppercase">
                                     <tr>
-                                        <th class="px-6 py-3">Tipe</th>
-                                        <th class="px-6 py-3">ID Dokumen</th>
-                                        <!-- COLUMN INFO DETAIL (NEW) -->
-                                        <th class="px-6 py-3">Info</th>
-                                        <th class="px-6 py-3">Outlet</th>
-                                        <th class="px-6 py-3">Tanggal</th>
-                                        <th class="px-6 py-3 text-center">Status</th>
-                                        <th class="px-6 py-3 text-right">Aksi</th>
+                                        <th>Tipe</th>
+                                        <th>ID Dokumen</th>
+                                        <th>Info</th>
+                                        <th>Outlet</th>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="submissionTableBody" class="divide-y divide-gray-100 bg-white"><tr><td colspan="7" class="px-6 py-14 text-center text-gray-500"><i class="fas fa-circle-notch fa-spin mr-2 text-red-700"></i> Memuat riwayat dokumen...</td></tr></tbody>
+                                <tbody id="submissionTableBody"><tr><td colspan="7" class="px-6 py-14 text-center text-gray-500"><i class="fas fa-circle-notch fa-spin mr-2 text-red-700"></i> Memuat riwayat dokumen...</td></tr></tbody>
                             </table>
                         </div>
                         <!-- PAGINATION FOOTER -->
-                        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-2">
+                        <div class="px-4 py-3 border-t border-gray-200 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-2">
                             <span id="paginationInfo" class="text-xs text-gray-500 font-medium">Menampilkan 0-0 dari 0 data</span>
                             <div class="flex space-x-2">
                                 <button onclick="changePage(-1)" id="btnPrev" class="px-3 py-1 text-xs font-bold text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition"><i class="fas fa-chevron-left mr-1"></i> Prev</button>
@@ -347,8 +380,7 @@
                         </div>
                     </div>
                 </div>
-            </main>
-        </div>
+        </main>
     </div>
 
     <!-- GLOBAL CUSTOM MODAL (Pengganti Alert) -->
@@ -390,7 +422,6 @@
     let originalData = []; 
     let currentDetailData = null;
     let currentTab = 'all';
-    let openCategory = null; 
     
     // PAGINATION STATE
     let currentPage = 1;
@@ -435,7 +466,6 @@
             .withSuccessHandler(applyApprovalAccess)
             .withFailureHandler(error => console.warn('Akses Approval Mode tidak dapat diperiksa:', error))
             .getBaApprovalAccess(window.userData);
-        setupCategoryToggles(); 
         reloadTable();
         overrideNativeAlert(); 
     }
@@ -489,47 +519,260 @@
         return String(name).trim().toUpperCase().replace(/\s+/g, ' ');
     }
     
-    function toggleCategory(category) {
-        const submenu = document.getElementById('category' + category);
-        const toggleBtn = document.getElementById('toggle' + category);
-        const categories = ['Operasional', 'Finance', 'Inventory', 'Marketing', 'Purchasing'];
+    // --- + BUAT BERITA ACARA: Kategori (1) | Jenis BA (1.618), cari global lintas kategori ---
+    const BA_NEW_CATS = [
+        { key: 'Operasional', icon: 'fa-tools', items: [
+            ['Komplain Customer', 'fa-exclamation-circle', 'Komplain Customer'],
+            ['Konsumsi General Cleaning', 'fa-broom', 'Konsumsi General Cleaning'],
+            ['Refund Customer', 'fa-undo-alt', 'Refund Customer'],
+            ['Customer Entertain', 'fa-glass-cheers', 'Customer Entertain'],
+            ['Minute of Meeting', 'fa-users', 'Minute of Meeting'],
+            ['Test Food', 'fa-flask', 'Test Food'],
+            ['Discount Karyawan', 'fa-percent', 'Discount Karyawan'],
+            ['Cancel Online', 'fa-motorcycle', 'Cancel Online'] ] },
+        { key: 'Finance', icon: 'fa-wallet', items: [
+            ['Quotation', 'fa-file-invoice-dollar', 'Quotation'],
+            ['Invoice', 'fa-file-invoice', 'Invoice'],
+            ['Void', 'fa-ban', 'Void Transaksi'] ] },
+        { key: 'Inventory', icon: 'fa-boxes-stacked', items: [
+            ['Waste Pcs To Pcs', 'fa-trash-alt', 'Waste'],
+            ['Revisi Stock Opname', 'fa-box-open', 'Revisi Stock Opname'],
+            ['Penjualan & Dispose Asset', 'fa-money-bill-wave', 'Jual/Dispose Asset'] ] },
+        { key: 'Marketing', icon: 'fa-bullhorn', items: [
+            ['KOL Foodies', 'fa-utensils', 'KOL Foodies'] ] },
+        { key: 'Purchasing', icon: 'fa-shopping-cart', items: [
+            ['Purchasing Non Supplier', 'fa-truck-ramp-box', 'Pembelian Non-Supplier'] ] }
+    ];
+    const baNew = { cat: 'Operasional', scope: '*' };
+    const baCanHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-        if (submenu.classList.contains('hidden')) {
-            categories.forEach(cat => {
-                const sub = document.getElementById('category' + cat);
-                const btn = document.getElementById('toggle' + cat);
-                if (cat !== category) {
-                    sub.classList.add('hidden');
-                    btn.classList.remove('expanded');
-                }
+    function baNewLabel(label, query) {
+        const i = query ? label.toLowerCase().indexOf(query) : -1;
+        if (i < 0) return escapeBaHtml(label);
+        return escapeBaHtml(label.slice(0, i)) + '<mark>' + escapeBaHtml(label.slice(i, i + query.length)) + '</mark>' + escapeBaHtml(label.slice(i + query.length));
+    }
+    function baNewItem(item, query, first) {
+        return '<button type="button" class="ba-new-item' + (first ? ' is-first' : '') + '" data-type="' + escapeBaHtml(item[0]) + '">' +
+            '<span class="ba-new-ib"><i class="fas ' + item[1] + '" aria-hidden="true"></i></span><span>' + baNewLabel(item[2], query) + '</span></button>';
+    }
+    function baNewCatButton(cat, on, disabled) {
+        return '<button type="button" class="ba-new-cat' + (on ? ' on' : '') + '" data-cat="' + cat.key + '"' + (disabled ? ' disabled' : '') + '>' +
+            '<i class="fas ' + cat.icon + '" aria-hidden="true"></i><span>' + cat.key + '</span><i class="fas fa-chevron-right ba-new-arr" aria-hidden="true"></i></button>';
+    }
+    function baNewRender() {
+        const query = document.getElementById('baNewSearch').value.trim().toLowerCase();
+        const found = document.getElementById('baNewFound');
+        let cats = '', list = '';
+        if (query) {
+            let total = 0, first = true;
+            const hits = BA_NEW_CATS.map(cat => ({ cat, items: cat.items.filter(item => (item[2] + ' ' + item[0]).toLowerCase().includes(query)) }));
+            if (baNew.scope !== '*' && !hits.some(h => h.cat.key === baNew.scope && h.items.length)) baNew.scope = '*';
+            cats = '<button type="button" class="ba-new-cat' + (baNew.scope === '*' ? ' on' : '') + '" data-cat="*"><i class="fas fa-layer-group" aria-hidden="true"></i><span>Semua hasil</span></button>';
+            hits.forEach(h => {
+                total += h.items.length;
+                cats += baNewCatButton(h.cat, baNew.scope === h.cat.key, !h.items.length);
+                if (!h.items.length || (baNew.scope !== '*' && baNew.scope !== h.cat.key)) return;
+                list += '<div class="ba-new-head">' + h.cat.key + '</div>' + h.items.map(item => { const html = baNewItem(item, query, first); first = false; return html; }).join('');
             });
-            submenu.classList.remove('hidden');
-            toggleBtn.classList.add('expanded');
-            openCategory = category;
+            if (!total) list = '<div class="ba-new-empty">Tidak ada jenis BA yang cocok dengan “' + escapeBaHtml(query) + '”.</div>';
+            found.textContent = total + ' jenis BA di semua kategori';
+            found.hidden = false;
         } else {
-            submenu.classList.add('hidden');
-            toggleBtn.classList.remove('expanded');
-            openCategory = null;
+            const active = BA_NEW_CATS.find(cat => cat.key === baNew.cat) || BA_NEW_CATS[0];
+            BA_NEW_CATS.forEach(cat => { cats += baNewCatButton(cat, cat === active, false); });
+            list = '<div class="ba-new-head">' + active.key + '</div>' + active.items.map(item => baNewItem(item, '', false)).join('');
+            found.hidden = true;
         }
+        document.getElementById('baNewCats').innerHTML = cats;
+        document.getElementById('baNewList').innerHTML = list;
     }
-
-    function setupCategoryToggles() {
-        const categories = ['Operasional', 'Finance', 'Inventory', 'Marketing', 'Purchasing'];
-        categories.forEach(cat => {
-            const sub = document.getElementById('category' + cat);
-            const btn = document.getElementById('toggle' + cat);
-            if (cat === openCategory) { sub.classList.remove('hidden'); btn.classList.add('expanded'); } 
-            else { sub.classList.add('hidden'); btn.classList.remove('expanded'); }
+    function baNewPick(key) {
+        const searching = !!document.getElementById('baNewSearch').value.trim();
+        if (searching) { if (baNew.scope === key) return; baNew.scope = key; }
+        else { if (baNew.cat === key) return; baNew.cat = key; }
+        baNewRender();
+        const btn = document.querySelector('#baNewCats [data-cat="' + key + '"]');
+        if (btn && document.activeElement && document.activeElement.closest && document.activeElement.closest('#baNewCats')) btn.focus();
+    }
+    function openBaNewMenu() {
+        closeBaURange();
+        const menu = document.getElementById('baNewMenu');
+        const search = document.getElementById('baNewSearch');
+        search.value = '';
+        baNew.scope = '*';
+        baNewRender();
+        menu.hidden = false;
+        document.getElementById('baNewDim').hidden = false;
+        document.getElementById('baNewBtn').setAttribute('aria-expanded', 'true');
+        search.focus();
+    }
+    function closeBaNewMenu(returnFocus) {
+        const menu = document.getElementById('baNewMenu');
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        document.getElementById('baNewDim').hidden = true;
+        document.getElementById('baNewBtn').setAttribute('aria-expanded', 'false');
+        if (returnFocus) document.getElementById('baNewBtn').focus();
+    }
+    function toggleBaNewMenu(event) {
+        if (event) event.stopPropagation();
+        if (document.getElementById('baNewMenu').hidden) openBaNewMenu(); else closeBaNewMenu(false);
+    }
+    function baNewOpenType(type) {
+        closeBaNewMenu(false);
+        BA_NEW_CATS.forEach(cat => { if (cat.items.some(item => item[0] === type)) baNew.cat = cat.key; });
+        loadForm(type);
+    }
+    function baNewMove(from, step) {
+        const items = Array.from(document.querySelectorAll('#baNewList .ba-new-item'));
+        const next = items[items.indexOf(from) + step];
+        if (next) next.focus();
+        else if (step < 0) document.getElementById('baNewSearch').focus();
+    }
+    (function wireBaNewMenu() {
+        const search = document.getElementById('baNewSearch');
+        const cats = document.getElementById('baNewCats');
+        const list = document.getElementById('baNewList');
+        search.addEventListener('input', baNewRender);
+        search.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const first = list.querySelector('.ba-new-item');
+                if (first) baNewOpenType(first.dataset.type);
+            } else if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                const first = list.querySelector('.ba-new-item');
+                if (first) first.focus();
+            }
         });
+        cats.addEventListener('click', event => {
+            const btn = event.target.closest('.ba-new-cat');
+            if (btn && !btn.disabled) baNewPick(btn.dataset.cat);
+        });
+        cats.addEventListener('mouseover', event => {
+            const btn = event.target.closest('.ba-new-cat');
+            if (baCanHover && btn && !btn.disabled && !search.value.trim()) baNewPick(btn.dataset.cat);
+        });
+        cats.addEventListener('keydown', event => {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            if (event.key === 'ArrowRight') { const first = list.querySelector('.ba-new-item'); if (first) first.focus(); return; }
+            const all = Array.from(cats.querySelectorAll('.ba-new-cat:not(:disabled)'));
+            const next = all[all.indexOf(event.target.closest('.ba-new-cat')) + (event.key === 'ArrowDown' ? 1 : -1)];
+            if (next) { next.focus(); baNewPick(next.dataset.cat); }
+        });
+        list.addEventListener('click', event => {
+            const item = event.target.closest('.ba-new-item');
+            if (item) baNewOpenType(item.dataset.type);
+        });
+        list.addEventListener('keydown', event => {
+            const item = event.target.closest('.ba-new-item');
+            if (!item) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); baNewMove(item, event.key === 'ArrowDown' ? 1 : -1); }
+            else if (event.key === 'ArrowLeft') { event.preventDefault(); const on = cats.querySelector('.ba-new-cat.on'); if (on) on.focus(); }
+        });
+    })();
+    document.addEventListener('click', event => {
+        const menu = document.getElementById('baNewMenu');
+        if (menu && !menu.hidden && !event.target.closest('.ba-new-wrap')) closeBaNewMenu(false);
+        const pop = document.getElementById('baURangePop');
+        if (pop && !pop.hidden && !event.target.closest('.ba-uf-date')) closeBaURange();
+    });
+    document.addEventListener('keydown', event => {
+        const menu = document.getElementById('baNewMenu');
+        if (!menu) return;
+        if (event.key === 'Escape') {
+            if (!menu.hidden) { closeBaNewMenu(true); return; }
+            const pop = document.getElementById('baURangePop');
+            if (pop && !pop.hidden) { closeBaURange(); document.getElementById('baURangeBtn').focus(); }
+            return;
+        }
+        if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || !menu.hidden) return;
+        const target = event.target;
+        if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+        if (document.querySelector('#detailModal:not(.hidden), #globalModal:not(.hidden)')) return;
+        event.preventDefault();
+        openBaNewMenu();
+    });
+
+    // Judul DIGITAL BA: kembali ke dashboard (menutup form yang sedang dibuka).
+    function baGoDashboard() {
+        closeBaNewMenu(false);
+        if (!document.getElementById('formContainer').classList.contains('hidden')) closeForm();
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // --- RENTANG TANGGAL (ikon kalender) ---
+    function baFormatDate(value) {
+        const p = String(value || '').split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+    }
+    function updateBaURangeLabel() {
+        const start = document.getElementById('startDateFilter').value;
+        const end = document.getElementById('endDateFilter').value;
+        let text = 'Semua tanggal';
+        if (start && end) text = baFormatDate(start) + ' – ' + baFormatDate(end);
+        else if (start) text = 'Sejak ' + baFormatDate(start);
+        else if (end) text = 'Sampai ' + baFormatDate(end);
+        const btn = document.getElementById('baURangeBtn');
+        btn.title = text;
+        btn.setAttribute('aria-label', 'Tanggal: ' + text);
+        btn.classList.toggle('has-value', !!(start || end));
+    }
+    function onBaURangeChange() { updateBaURangeLabel(); filterTable(); }
+    function toggleBaURange(event) {
+        if (event) event.stopPropagation();
+        const pop = document.getElementById('baURangePop');
+        if (pop.hidden) {
+            closeBaNewMenu(false);
+            pop.hidden = false;
+            document.getElementById('baURangeBtn').setAttribute('aria-expanded', 'true');
+            document.getElementById('startDateFilter').focus();
+        } else closeBaURange();
+    }
+    function closeBaURange() {
+        const pop = document.getElementById('baURangePop');
+        if (!pop) return;
+        pop.hidden = true;
+        document.getElementById('baURangeBtn').setAttribute('aria-expanded', 'false');
+    }
+    function clearBaURange() {
+        document.getElementById('startDateFilter').value = '';
+        document.getElementById('endDateFilter').value = '';
+        onBaURangeChange();
+    }
+
+    // Tinggi header satu baris dipakai sebagai posisi beku judul kolom tabel.
+    function baSyncStickyOffsets() {
+        const nav = document.querySelector('nav.ba-uhead');
+        if (nav) document.documentElement.style.setProperty('--ba-nav-h', nav.offsetHeight + 'px');
+    }
+    (function baInitHeader() {
+        baSyncStickyOffsets();
+        const nav = document.querySelector('nav.ba-uhead');
+        if (window.ResizeObserver && nav) new ResizeObserver(baSyncStickyOffsets).observe(nav);
+        else window.addEventListener('resize', baSyncStickyOffsets);
+    })();
+
+    const BA_TABS = ['all', 'wait', 'approved'];
     function setTab(tabName) {
+        const step = BA_TABS.indexOf(tabName) - BA_TABS.indexOf(currentTab);
         currentTab = tabName;
-        ['all', 'wait', 'approved'].forEach(t => {
+        BA_TABS.forEach(t => {
             const btn = document.getElementById('tab-' + t);
-            btn.className = (t === tabName) ? "chrome-tab chrome-tab-active whitespace-nowrap" : "chrome-tab chrome-tab-inactive whitespace-nowrap";
+            btn.classList.toggle('is-active', t === tabName);
+            btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
         });
         filterTable();
+        if (step) baSlideTable(step > 0 ? 'left' : 'right');
+    }
+    // Pindah tab: isi tabel masuk dari samping.
+    function baSlideTable(direction) {
+        const body = document.getElementById('submissionTableBody');
+        if (!body) return;
+        body.classList.remove('ba-slide-left', 'ba-slide-right');
+        void body.offsetWidth;
+        body.classList.add('ba-slide-' + direction);
     }
 
     function renderSkeletonLoader() {
@@ -585,6 +828,7 @@
         document.getElementById('endDateFilter').value = '';
         document.getElementById('typeFilter').value = '';
         document.getElementById('infoFilter').value = ''; // NEW
+        updateBaURangeLabel();
         setTab('all');
     }
 
@@ -627,6 +871,7 @@
         const endDateVal = document.getElementById('endDateFilter').value;
         const infoFilterVal = document.getElementById('infoFilter').value.toLowerCase(); // NEW
         
+        const tabCounts = { all: 0, wait: 0, approved: 0 };
         let filteredData = originalData.filter(item => {
             const matchOutlet = cleanOutletName(item.Outlet) === outletFilterVal;
             
@@ -652,23 +897,28 @@
                 }
             }
 
-            let matchTab = true;
             const statusLower = (item.currentStatus || '').toLowerCase();
-            if (currentTab === 'wait') {
-                matchTab = statusLower.includes('menunggu') || statusLower.includes('waiting') || statusLower.includes('pending');
-            } else if (currentTab === 'approved') {
-                matchTab = statusLower === 'approved';
-            }
+            const isWaiting = statusLower.includes('menunggu') || statusLower.includes('waiting') || statusLower.includes('pending');
+            const isApproved = statusLower === 'approved';
+            let matchTab = true;
+            if (currentTab === 'wait') matchTab = isWaiting;
+            else if (currentTab === 'approved') matchTab = isApproved;
 
             // NEW: MATCH INFO
             let matchInfo = true;
             if (infoFilterVal) {
-                const itemInfo = (item.info || '').toLowerCase();
+                const itemInfo = ((item.info || '') + ' ' + (item.Submission_ID || '')).toLowerCase();
                 matchInfo = itemInfo.includes(infoFilterVal);
             }
 
+            if (matchOutlet && matchType && matchDate && matchInfo) {
+                tabCounts.all += 1;
+                if (isWaiting) tabCounts.wait += 1;
+                if (isApproved) tabCounts.approved += 1;
+            }
             return matchOutlet && matchType && matchDate && matchTab && matchInfo;
         });
+        BA_TABS.forEach(t => { const el = document.getElementById('tabCount-' + t); if (el) el.textContent = tabCounts[t]; });
         
         globalData = filteredData;
         currentPage = 1; // Reset to page 1 whenever filters change
@@ -698,17 +948,10 @@
             if(row.type === 'Discount Karyawan') displayType = 'Disc. Karyawan'; 
             if(row.type === 'Cancel Online') displayType = 'Cancel Online'; 
 
-            let rowClass = 'hover:bg-red-50 transition';
-            let statusColor = ''; 
-            
-            if (row.currentStatus === 'Rejected') {
-                 rowClass = 'bg-red-50 hover:bg-red-100 text-red-700 font-medium';
-                 statusColor = 'bg-red-100 text-red-800 border-red-200';
-            } else if (row.currentStatus === 'Approved') {
-                 statusColor = 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'; 
-            } else {
-                 statusColor = 'bg-[#FFF7D1] text-[#785906] border border-[#FDE68A]'; 
-            }
+            // Pil status: Approved hijau, Rejected merah, selain itu (menunggu) kuning.
+            let statusColor = 'ba-status-wait';
+            if (row.currentStatus === 'Rejected') statusColor = 'ba-status-rej';
+            else if (row.currentStatus === 'Approved') statusColor = 'ba-status-ok';
 
             // INFO CONTENT STYLING
             const infoText = row.info && row.info !== '-' ? 
@@ -717,16 +960,13 @@
 
             // Using row.Submission_ID directly for safer lookup regardless of page index
             return `
-            <tr class="${rowClass} border-b last:border-0 border-gray-100 group">
-                <td class="px-6 py-4 font-bold text-gray-700">${displayType}</td>
-                <td class="font-mono text-xs text-gray-500"><span class="inline-block rounded bg-gray-50 px-2 py-1">${row.Submission_ID}</span></td>
-                
-                <!-- NEW INFO COLUMN CONTENT -->
-                <td class="px-6 py-4">${infoText}</td>
-
-                <td class="px-6 py-4 font-medium text-gray-500">${row.Outlet}</td>
-                <td class="px-6 py-4 text-sm text-gray-600">${formatBaTimestamp(row.Timestamp)}</td>
-                <td class="text-center"><span class="ba-status-badge inline-flex items-center justify-center px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wide ${statusColor} shadow-sm">${row.currentStatus}</span></td>
+            <tr>
+                <td class="font-bold text-gray-800">${displayType}</td>
+                <td class="ba-id-cell" title="${row.Submission_ID}">${row.Submission_ID}</td>
+                <td>${infoText}</td>
+                <td class="font-bold text-gray-700">${row.Outlet}</td>
+                <td class="text-gray-600">${formatBaTimestamp(row.Timestamp)}</td>
+                <td><span class="ba-status-badge ${statusColor}">${row.currentStatus}</span></td>
                 <td class="text-right"><button onclick="viewDetail('${row.Submission_ID}')" class="ba-detail-button text-blue-600 hover:text-blue-800 font-bold text-xs bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded transition">Detail</button></td>
             </tr>
         `}).join('');
@@ -1116,6 +1356,9 @@
     function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
     
     function loadForm(type, existingData = null) {
+        closeBaNewMenu(false);
+        document.getElementById('baUserPage').classList.add('ba-form-open');
+        window.scrollTo(0, 0);
         document.getElementById('listView').classList.add('hidden'); 
         document.getElementById('formContainer').classList.remove('hidden'); 
         document.getElementById('formContent').innerHTML = '<div class="text-center py-20 flex flex-col items-center justify-center"><i class="fas fa-circle-notch fa-spin text-4xl text-red-800 mb-4"></i><span class="text-gray-500 font-medium">Memuat Form...</span></div>';
@@ -1157,7 +1400,8 @@
             closeForm();
         }
     }
-    function closeForm() { 
+    function closeForm() {
+        document.getElementById('baUserPage').classList.remove('ba-form-open');
         document.getElementById('formContainer').classList.add('hidden'); 
         document.getElementById('listView').classList.remove('hidden'); 
         document.getElementById('formContent').innerHTML = ''; 
