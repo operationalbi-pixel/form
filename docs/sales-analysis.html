@@ -719,6 +719,18 @@
   body.sales-analysis-page .dm-summary .sum-val .rp {font-size:13px}
   body.sales-analysis-page .dm-summary .sum-delta {font-family:inherit;font-size:13px;font-weight:600;border-radius:var(--radius-pill);padding:3px 10px}
   body.sales-analysis-page .dm-summary .sum-context {font-size:12px}
+  /* Ringkasan rata kiri: angka sejajar dalam satu baris, kalimat pembanding di bawahnya. */
+  body.sales-analysis-page .dm-summary {display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  body.sales-analysis-page .dm-summary .left {display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+  body.sales-analysis-page .dm-summary .sum-block {gap:4px}
+  body.sales-analysis-page .dm-summary .sum-val[style] {font-size:18px!important;line-height:1.2}
+  body.sales-analysis-page .dm-summary .sum-context {max-width:none;text-align:left;color:var(--mute)}
+  /* Tanpa petunjuk "Esc untuk tutup": sudah ada tombol ×. */
+  body.sales-analysis-page .dm-divider > span + span {display:none}
+  /* Satu outlet: kartu sejajar dengan ringkasan, tanpa mengulang sales & perbandingan yang sudah di ringkasan. */
+  body.sales-analysis-page .ob-single {padding:0}
+  body.sales-analysis-page .day-modal.store .ob :is(.ob-stats,.ob-diff) {display:none}
+  body.sales-analysis-page .day-modal.store .ob {min-height:0}
   body.sales-analysis-page .dm-divider {background:transparent;border:0;padding:14px 20px 8px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
   body.sales-analysis-page .dm-divider :is(span,b,small) {font-family:inherit;letter-spacing:0;text-transform:none}
   body.sales-analysis-page .dm-body {background:transparent;padding:0 16px 16px}
