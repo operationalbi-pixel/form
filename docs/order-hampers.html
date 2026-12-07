@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <script src="workspace-entry.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Order Hampers · BI-Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--red:#c8102e;--ink:#292524;--line:#e7e5e4;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;font-family:"Inter","Segoe UI",sans-serif;color:var(--ink);background:#f5f5f4}
+    .shell{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+    .bar{min-height:58px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.96);box-shadow:0 5px 18px rgba(41,37,36,.06)}
+    .back{height:40px;display:grid;place-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--red);background:#fff;text-decoration:none;font-size:13px;font-weight:700}
+    .title{min-width:0}.title strong,.title span{display:block}.title strong{font-size:13px}.title span{margin-top:2px;color:#78716c;font-size:9px}
+    .frame-wrap{position:relative;min-height:0;overflow:hidden}.frame{width:100%;height:100%;display:block;border:0;background:#fff;visibility:hidden}
+    .state{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:24px;background:#f5f5f4}
+    .card{max-width:520px;padding:26px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:center;box-shadow:0 16px 45px rgba(28,25,23,.08)}
+    .spinner{width:36px;height:36px;margin:0 auto 14px;border:4px solid #fdecee;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
+    .card strong{display:block;font-size:15px}.card p{margin:8px 0 0;color:#78716c;font-size:12px;line-height:1.6}
+    .retry{display:inline-block;margin-top:16px;padding:10px 14px;border:0;border-radius:10px;color:#fff;background:var(--red);font-weight:700;text-decoration:none;cursor:pointer}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* Di dalam BI-Space, header workspace sudah menampilkan nama halaman. */
+    html.workspace-embedded .shell{grid-template-rows:minmax(0,1fr)}html.workspace-embedded .shell>.bar{display:none}
+    @media(max-width:600px){.bar{min-height:52px;padding:6px 10px}.title strong{font-size:12px}}
+  </style>
+  <link rel="stylesheet" href="ui-navigation.css?v=20260912-boga-back1">
+  <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
+</head>
+<body>
+  <main class="shell">
+    <header class="bar"><a class="back dashboard-back-standard" href="index.html" aria-label="Kembali ke Dashboard">← Dashboard</a><div class="title"><strong>Order Hampers</strong><span>OrderHub di dalam BI-Space</span></div></header>
+    <section class="frame-wrap">
+      <div id="state" class="state"><div class="card"><div class="spinner"></div><strong>Membuka Order Hampers…</strong><p>Aplikasi dimuat dari Google Apps Script, biasanya beberapa detik.</p></div></div>
+      <iframe id="orderHubFrame" class="frame" title="Order Hampers (OrderHub)" allow="camera; clipboard-write" referrerpolicy="strict-origin"></iframe>
+    </section>
+  </main>
+  <script>
+  (function () {
+    'use strict';
+    // OrderHub tetap berjalan di Apps Script miliknya sendiri; halaman ini hanya membukanya di dalam BI-Space.
+    var STORE_KEY = 'bakerzin_orderhub_app_v1';
+    var PAGES = { index: 1, admin: 1, deliveryset: 1, scanner: 1 };
+    var APP_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+    var GAS_ORIGIN_RE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+    var frame = document.getElementById('orderHubFrame');
+    var state = document.getElementById('state');
+    var params = new URLSearchParams(location.search);
+
+    function stored() { try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; } }
+    var app = params.get('app') || '';
+    if (!APP_RE.test(app)) app = stored();
+    if (!APP_RE.test(app)) {
+      state.innerHTML = '<div class="card"><strong>Order Hampers belum dapat dibuka</strong><p>Buka Order Hampers dari menu BI-Space agar alamat aplikasinya terbaca.</p><a class="retry" href="index.html" target="_top">Kembali ke Dashboard</a></div>';
+      return;
+    }
+    try { localStorage.setItem(STORE_KEY, app); } catch (e) {}
+
+    function pageUrl(page) { return page && page !== 'index' ? app + '?page=' + encodeURIComponent(page) : app; }
+
+    // Simpan halaman aktif di alamat, supaya muat ulang tetap di halaman yang sama.
+    function remember(page) {
+      params.set('app', app);
+      if (page && page !== 'index') params.set('page', page); else params.delete('page');
+      var path = location.pathname + '?' + params.toString();
+      history.replaceState(null, '', path);
+      try {
+        if (window.parent !== window && window.parent.location.origin === location.origin && window.parent.location.hash.indexOf('#form=') === 0) {
+          window.parent.history.replaceState(null, '', '#form=' + encodeURIComponent(path));
+          var host = window.parent.document.querySelector('.report-frame');
+          if (host) host.dataset.formUrl = path;
+        }
+      } catch (e) { /* parent tidak dapat diakses: cukup alamat halaman ini. */ }
+    }
+
+    function open(page) {
+      if (!PAGES[page]) page = 'index';
+      frame.style.visibility = 'hidden';
+      state.style.display = 'grid';
+      frame.src = pageUrl(page);
+      remember(page);
+    }
+
+    frame.addEventListener('load', function () {
+      if (!frame.src || frame.src === 'about:blank') return;
+      state.style.display = 'none';
+      frame.style.visibility = 'visible';
+    });
+
+    // OrderHub (Index/Admin) mengirim pesan ini saat pindah halaman, supaya tidak keluar dari BI-Space.
+    window.addEventListener('message', function (event) {
+      var data = event.data;
+      if (!data || data.type !== 'orderhub:navigate' || !GAS_ORIGIN_RE.test(event.origin)) return;
+      try { event.source.postMessage({ type: 'orderhub:navigate-ack' }, event.origin); } catch (e) {}
+      open(String(data.page || 'index').toLowerCase());
+    });
+
+    open(String(params.get('page') || 'index').toLowerCase());
+  })();
+  </script>
+</body>
+</html>
