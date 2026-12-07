@@ -82,12 +82,56 @@
         .toast i { font-size: 1.25rem; margin-right: 12px; }
         .toast-success i { color: #10b981; }
         .toast-error i { color: #ef4444; }
+
+        /* Header dua baris: (1) judul + tab + aksi, (2) semua filter. Tabel langsung di bawahnya. */
+        .ba-head-row { flex-wrap: wrap; justify-content: flex-start !important; gap: 0 12px; }
+        .ba-head-actions { margin-left: auto; }
+        .ba-head-tabs.chrome-tabs-container { display: flex; align-items: center; gap: 2px; padding: 3px; margin: 0 0 0 16px; background: #f1f5f9; border: 0; border-radius: 10px; align-self: center; }
+        .ba-head-tabs .chrome-tab { margin: 0; padding: 6px 14px; border: 0; border-radius: 8px; font-size: 13px; color: #64748b; }
+        .ba-head-tabs .chrome-tab:hover { background: #e2e8f0; border-radius: 8px; }
+        .ba-head-tabs .chrome-tab-active { background: #fff !important; color: #1e3a8a !important; border-radius: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+        .badge-count { background-color: #1f5bff; box-shadow: none; }
+        .ba-approval-card { border-radius: 12px !important; }
+        .ba-approval-card > .ba-approval-table-wrap { border-radius: 0 0 12px 12px; }
+
+        /* Rentang tanggal: satu tombol, dua kolom tanggal di panel kecil. */
+        .ba-range { position: relative; }
+        .ba-range-btn { width: 100%; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap; }
+        .ba-range-btn:hover { background: #fff; }
+        .ba-range-btn.has-value { color: #1e293b; border-color: #93c5fd; background: #eff6ff; }
+        .ba-range-btn > span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+        .ba-range-btn i { color: #94a3b8; font-size: 12px; }
+        .ba-range-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: 280px; display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, .14); }
+        .ba-range-pop[hidden] { display: none; }
+        .ba-range-pop label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+        .ba-range-pop input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; text-transform: none; letter-spacing: 0; }
+        .ba-range-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .ba-range-actions button { height: 34px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #475569; background: #f1f5f9; }
+        .ba-range-actions .ba-range-done { color: #fff; background: #1e3a8a; }
+
+        @media (min-width: 901px) {
+            .ba-approval-toolbar { padding: 12px 16px !important; }
+            .ba-approval-toolbar > .grid { display: flex !important; align-items: center; gap: 8px !important; }
+            .ba-approval-toolbar > .grid > div { flex: 0 0 auto; }
+            .ba-approval-toolbar > .grid > .ba-f-outlet, .ba-approval-toolbar > .grid > .ba-f-type { width: 190px; }
+            .ba-approval-toolbar > .grid > .ba-f-search { flex: 1 1 auto; min-width: 180px; }
+            .ba-approval-toolbar > .grid > .ba-f-date { width: 230px; }
+            .ba-approval-toolbar > .grid > .ba-f-reset { width: 42px; }
+            .ba-approval-toolbar .ba-f-label { display: none; }
+        }
+        @media (max-width: 900px) {
+            .ba-head-row { height: auto !important; min-height: 3.5rem; padding: 8px 0; }
+            .ba-head-row > :first-child { flex: 1 1 0; min-width: 0; }
+            .ba-head-tabs.chrome-tabs-container { order: 3; flex-basis: 100%; margin: 8px 0 0; }
+            .ba-head-tabs .chrome-tab { flex: 1 1 0; justify-content: center; }
+            .ba-range-pop { left: 0; right: 0; width: auto; }
+        }
     </style>
 
     <!-- NAVBAR PREMIUM -->
     <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-14"> <!-- Sub header di bawah header BI-Space -->
+            <div class="ba-head-row flex justify-between h-14"> <!-- Sub header di bawah header BI-Space: judul, tab, aksi -->
                 <div class="flex items-center">
                     <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center text-white font-bold text-lg shadow-blue-200 shadow-md">
                         A
@@ -97,7 +141,16 @@
                         <div class="text-[10px] text-blue-600 font-bold uppercase tracking-wider mt-0.5" id="roleDisplay">...</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="ba-head-tabs chrome-tabs-container" role="tablist" aria-label="Daftar dokumen">
+                    <button onclick="setTab('need_action')" id="tab-need_action" class="chrome-tab chrome-tab-active" role="tab">
+                        <i class="fas fa-bell mr-2 text-sm"></i> Need Action 
+                        <span id="badgeCount" class="badge-count">0</span>
+                    </button>
+                    <button onclick="setTab('all_doc')" id="tab-all_doc" class="chrome-tab" role="tab">
+                        <i class="fas fa-history mr-2 text-sm"></i> All Document
+                    </button>
+                </div>
+                <div class="ba-head-actions flex items-center gap-4">
                     <button onclick="switchBaMode('user')" class="ba-mode-switch inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-bold text-blue-800 transition hover:border-blue-800 hover:bg-blue-800 hover:text-white" title="Buka tampilan pembuatan dokumen" aria-label="Switch to User Mode">
                         <i class="fa-solid fa-user"></i><span class="ba-mode-label-desktop">SWITCH TO USER MODE</span><span class="ba-mode-label-mobile">USER MODE</span>
                     </button>
@@ -118,27 +171,16 @@
     <!-- CONTENT WRAPPER -->
     <main class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
     
-        <!-- MODERN TABS -->
-        <div class="chrome-tabs-container max-w-7xl mx-auto rounded-t-xl border border-b-0 border-slate-200 shadow-sm bg-white">
-            <button onclick="setTab('need_action')" id="tab-need_action" class="chrome-tab chrome-tab-active">
-                <i class="fas fa-bell mr-2 text-sm"></i> Need Action 
-                <span id="badgeCount" class="badge-count animate-pulse">0</span>
-            </button>
-            <button onclick="setTab('all_doc')" id="tab-all_doc" class="chrome-tab">
-                <i class="fas fa-history mr-2 text-sm"></i> All Document
-            </button>
-        </div>
-
         <!-- MAIN CARD CONTAINER -->
-        <div class="bg-white rounded-b-xl shadow-lg border border-slate-200 overflow-hidden relative">
+        <div class="ba-approval-card bg-white rounded-b-xl shadow-lg border border-slate-200 relative">
             
             <!-- FILTER TOOLBAR (Clean Layout) -->
             <div class="ba-approval-toolbar p-6 bg-white border-b border-slate-100">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                     
                     <!-- Outlet Filter -->
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Outlet</label>
+                    <div class="md:col-span-2 ba-f-outlet">
+                        <label class="ba-f-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Outlet</label>
                         <div class="relative focus-ring rounded-lg">
                             <select id="filterOutlet" onchange="filterTable()" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none bg-slate-50 text-slate-700 appearance-none cursor-pointer hover:bg-white transition">
                                 <option value="">Semua Outlet</option>
@@ -148,8 +190,8 @@
                     </div>
 
                     <!-- Type Filter -->
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Tipe BA</label>
+                    <div class="md:col-span-2 ba-f-type">
+                        <label class="ba-f-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Tipe BA</label>
                         <div class="relative focus-ring rounded-lg">
                             <select id="filterType" onchange="filterTable()" class="w-full border border-slate-200 rounded-lg p-2.5 text-sm outline-none bg-slate-50 text-slate-700 appearance-none cursor-pointer hover:bg-white transition">
                                 <option value="">Semua Tipe</option>
@@ -185,26 +227,34 @@
                     </div>
                     
                     <!-- NEW FILTER: CARI INFO (Highlight) -->
-                    <div class="md:col-span-3">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Cari</label>
+                    <div class="md:col-span-3 ba-f-search">
+                        <label class="ba-f-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Cari</label>
                         <div class="relative focus-ring rounded-lg group">
-                            <input type="text" id="filterInfo" onkeyup="filterTable()" placeholder="Ketik Keterangan / No Bill..." class="w-full border border-blue-100 bg-blue-50/30 rounded-lg pl-9 p-2.5 text-sm outline-none text-slate-700 placeholder-slate-400 transition group-hover:bg-white">
+                            <input type="text" id="filterInfo" onkeyup="filterTable()" placeholder="Cari keterangan atau no bill" aria-label="Cari keterangan atau no bill" class="w-full border border-blue-100 bg-blue-50/30 rounded-lg pl-9 p-2.5 text-sm outline-none text-slate-700 placeholder-slate-400 transition group-hover:bg-white">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-blue-400 text-xs"></i>
                         </div>
                     </div>
 
-                    <!-- Date Filters -->
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Dari Tanggal</label>
-                        <input type="date" id="filterStart" onchange="filterTable()" class="w-full border border-slate-200 bg-slate-50 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 text-slate-600 transition">
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Sampai Tanggal</label>
-                        <input type="date" id="filterEnd" onchange="filterTable()" class="w-full border border-slate-200 bg-slate-50 rounded-lg p-2.5 text-sm outline-none focus:border-blue-500 text-slate-600 transition">
+                    <!-- Rentang tanggal -->
+                    <div class="md:col-span-4 ba-f-date">
+                        <label class="ba-f-label block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Tanggal</label>
+                        <div class="ba-range">
+                            <button type="button" id="baRangeBtn" class="ba-range-btn" onclick="toggleBaRange(event)" aria-haspopup="dialog" aria-expanded="false" aria-controls="baRangePop">
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i><span id="baRangeLabel">Semua tanggal</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <div id="baRangePop" class="ba-range-pop" role="dialog" aria-label="Rentang tanggal" hidden>
+                                <label>Dari tanggal<input type="date" id="filterStart" onchange="onBaRangeChange()"></label>
+                                <label>Sampai tanggal<input type="date" id="filterEnd" onchange="onBaRangeChange()"></label>
+                                <div class="ba-range-actions">
+                                    <button type="button" onclick="clearBaRange()">Hapus</button>
+                                    <button type="button" class="ba-range-done" onclick="closeBaRange()">Selesai</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Reset Button -->
-                    <div class="md:col-span-1">
+                    <div class="md:col-span-1 ba-f-reset">
                         <button onclick="resetFilters()" class="w-full h-[42px] bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 rounded-lg transition flex items-center justify-center" title="Reset Filter">
                             <i class="fa-solid fa-rotate-left"></i>
                         </button>
@@ -565,8 +615,51 @@
         document.getElementById('filterInfo').value = ""; // RESET INFO INPUT
         document.getElementById('filterStart').value = "";
         document.getElementById('filterEnd').value = "";
+        updateBaRangeLabel();
         filterTable();
     }
+
+    // Rentang tanggal: tombol menampilkan rentang aktif, panel berisi dua kolom tanggal.
+    function baFormatDate(value) {
+        const p = String(value || '').split('-');
+        return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+    }
+    function updateBaRangeLabel() {
+        const start = document.getElementById('filterStart').value;
+        const end = document.getElementById('filterEnd').value;
+        let text = 'Semua tanggal';
+        if (start && end) {
+            const s = baFormatDate(start), e = baFormatDate(end);
+            text = (start.slice(0, 4) === end.slice(0, 4) ? s.slice(0, 5) : s) + ' – ' + e;
+        } else if (start) text = 'Sejak ' + baFormatDate(start);
+        else if (end) text = 'Sampai ' + baFormatDate(end);
+        document.getElementById('baRangeLabel').textContent = text;
+        document.getElementById('baRangeBtn').classList.toggle('has-value', !!(start || end));
+    }
+    function onBaRangeChange() { updateBaRangeLabel(); filterTable(); }
+    function toggleBaRange(event) {
+        if (event) event.stopPropagation();
+        const pop = document.getElementById('baRangePop');
+        if (pop.hidden) { pop.hidden = false; document.getElementById('baRangeBtn').setAttribute('aria-expanded', 'true'); document.getElementById('filterStart').focus(); }
+        else closeBaRange();
+    }
+    function closeBaRange() {
+        document.getElementById('baRangePop').hidden = true;
+        document.getElementById('baRangeBtn').setAttribute('aria-expanded', 'false');
+    }
+    function clearBaRange() {
+        document.getElementById('filterStart').value = '';
+        document.getElementById('filterEnd').value = '';
+        onBaRangeChange();
+    }
+    document.addEventListener('click', function (event) {
+        const pop = document.getElementById('baRangePop');
+        if (pop && !pop.hidden && !event.target.closest('.ba-range')) closeBaRange();
+    });
+    document.addEventListener('keydown', function (event) {
+        const pop = document.getElementById('baRangePop');
+        if (event.key === 'Escape' && pop && !pop.hidden) { closeBaRange(); document.getElementById('baRangeBtn').focus(); }
+    });
 
     function filterTable() {
         const fOutlet = document.getElementById('filterOutlet').value;
