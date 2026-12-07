@@ -55,3 +55,7 @@
 @media screen and (max-width: 767px) {
   #sec-orders.oh-show-other { display: none !important; }
 }
+
+/* Angka data memakai biru elektrik: jumlah pesanan baru di tab Baru dan jumlah item di Jadwal Kirim. */
+#badge-sidebar-new { background: #1f5bff !important; color: #fff !important; }
+#calendar-body .calendar-day span.inline-block { background: #eef3ff !important; color: #1647d6 !important; border-color: #c3d3ff !important; }
