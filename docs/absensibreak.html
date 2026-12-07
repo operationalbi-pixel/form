@@ -1086,6 +1086,12 @@
   function noScanInCutoff(tsOut) {
     return jakartaDayStart(tsOut) + 86400000;
   }
+  // Break yang tidak di-scan kembali sampai ganti hari (WIB) sudah dianggap NO SCAN IN,
+  // jadi tidak boleh tampil lagi di daftar "sedang break" dan hitungan terlambatnya berhenti.
+  function stillOnBreak(b) {
+    var ts = Number(b && b.tsOut);
+    return !!ts && nowSrv() < noScanInCutoff(ts);
+  }
   function tickCountdown() {
     var b = APP.state.activeBreak;
     if (!b) return;
@@ -1478,8 +1484,9 @@
   function renderMonitor() {
     var res = APP.lastMon;
     if (!res) return;
-    $('mon-live').innerHTML = res.live.length
-      ? res.live.map(function (b) { return liveItemHtml(b, true); }).join('')
+    var live = (res.live || []).filter(stillOnBreak);
+    $('mon-live').innerHTML = live.length
+      ? live.map(function (b) { return liveItemHtml(b, true); }).join('')
       : '<div class="empty">Tidak ada yang sedang break.</div>';
     bindStaffClicks($('mon-live'));
   }
@@ -1533,8 +1540,9 @@
     show('hq-days', tab !== 'live');
 
     if (tab === 'live') {
-      $('hq-list').innerHTML = d.live.length
-        ? d.live.map(function (b) { return liveItemHtml(b, true); }).join('')
+      var live = (d.live || []).filter(stillOnBreak);
+      $('hq-list').innerHTML = live.length
+        ? live.map(function (b) { return liveItemHtml(b, true); }).join('')
         : '<div class="empty">Tidak ada yang sedang break' + (APP.hq.outlet !== 'ALL' ? ' di ' + esc(APP.hq.outlet) : '') + '.</div>';
     } else {
       var rep = d.report.slice();
