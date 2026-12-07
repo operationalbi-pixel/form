@@ -1751,8 +1751,10 @@
     if (!dateFrom || !dateTo) { $('rp-err').textContent = 'Pilih tanggal dari dan sampai.'; return; }
     if (dateTo < dateFrom) { $('rp-err').textContent = 'Tanggal sampai harus setelah tanggal dari.'; return; }
 
-    busy(btn, true, 'Menyiapkan…');
-    api({ fn: 'breakreport', outlet: outlet, dateFrom: dateFrom, dateTo: dateTo }, { retries: 1, timeoutMs: 28000 })
+    busy(btn, true, 'Menyiapkan… bisa 1–2 menit');
+    // Laporan sebulan untuk semua outlet bisa butuh lebih dari 1 menit di Apps Script.
+    // Tunggu sampai 3 menit dan jangan ulangi otomatis (mengulang hanya menambah beban server).
+    api({ fn: 'breakreport', outlet: outlet, dateFrom: dateFrom, dateTo: dateTo }, { retries: 0, timeoutMs: 180000 })
       .then(function (res) {
         busy(btn, false);
         if (!res.ok) { $('rp-err').textContent = res.error || 'Gagal memuat laporan.'; return; }
@@ -1762,7 +1764,9 @@
       })
       .catch(function (e) {
         busy(btn, false);
-        $('rp-err').textContent = 'Gagal memuat laporan: ' + e.message;
+        $('rp-err').textContent = (e && e.name === 'AbortError')
+          ? 'Server belum selesai menyiapkan laporan setelah 3 menit. Coba rentang tanggal lebih pendek atau pilih satu outlet.'
+          : 'Gagal memuat laporan: ' + (e && e.message ? e.message : e);
       });
   });
 
