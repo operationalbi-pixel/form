@@ -687,6 +687,8 @@
   html.workspace-embedded body.sales-analysis-page .dp-stmt .actions {padding-right:64px}
   /* Akun outlet tidak punya tab: "Detail hari ›" duduk sebaris dengan judul tanggal. */
   body.sales-analysis-page .day-panel {position:relative}
+  body.sales-analysis-page .day-panel:not(.is-hq) #anaLab {display:none}
+  body.sales-analysis-page .day-panel:not(.is-hq) .ana-head {justify-content:flex-end}
   body.sales-analysis-page .day-panel:not(.is-hq) .dp-tabs {position:absolute;top:10px;right:14px;margin:0}
 
   /* Sub header: tanpa subjudul outlet dan status sinkron; bulan dan tahun dinavigasi terpisah. */
@@ -933,7 +935,7 @@
 
       <div class="dp-pane dp-stmt">
         <div class="h">
-          <span class="stmt-title">Statement</span>
+          <span class="stmt-title">Analisa</span>
           <span class="scope" id="scopeTabs">
             <button class="on" data-scope="day">Harian</button>
             <button data-scope="week">Mingguan</button>
@@ -1450,7 +1452,7 @@ function render(){
 
   if(!isHQ){
     document.getElementById('inpMeta').textContent =
-      ID_DOW_LONG[dt.getDay()]+' · '+pad2(day)+' '+ID_MONTHS_SHORT[month-1]+' · '+(session.role==='admin'?'BIHQ untuk '+state.outletFilter:(selDay&&selDay.daily.status==='done'?'tersimpan':'belum disimpan'));
+      session.role==='admin'?'untuk '+state.outletFilter:(selDay&&selDay.daily.status==='done'?'Tersimpan':'Belum diisi');
     const salesKey=salesEditorKey('sales');
     const hasDailyRecord=!!(selDay&&selDay.daily&&selDay.daily.status&&selDay.daily.status!=='na');
     const amountValue=salesEditorDrafts.has(salesKey)?salesEditorDrafts.get(salesKey):(dSales>0||hasDailyRecord)?fmtIDR(dSales):'';
@@ -1491,9 +1493,11 @@ function render(){
   document.getElementById('anaCount').textContent = ana.value.length;
   document.getElementById('submitBtn').disabled = isHQ || session.role==='admin';
   document.getElementById('tplBtn').style.display = (isHQ||session.role==='admin')?'none':'';
-  document.getElementById('savedAt').textContent = hasDraft ? 'perubahan belum disimpan' : txt? `tersimpan · ${txt.length} char` : 'belum disimpan';
+  document.getElementById('savedAt').textContent = hasDraft ? 'perubahan belum disimpan' : txt? 'Tersimpan' : 'Belum disimpan';
 
   renderStatement();
+  // Statement harian sama dengan ringkasan di bawah judul tanggal; tampilkan hanya untuk Mingguan/Bulanan.
+  document.getElementById('stmtText').style.display = scope==='day' ? 'none' : '';
   renderHQDetail();
 
   // CTA
