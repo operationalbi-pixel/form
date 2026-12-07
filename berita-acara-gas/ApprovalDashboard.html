@@ -97,8 +97,6 @@
         .ba-burger[aria-expanded="true"] { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
         .ba-burger:focus { outline: none; }
         .ba-burger:focus-visible { outline: 2px solid #1f5bff; outline-offset: 2px; }
-        .ba-burger-dot { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 9px; background: #1f5bff; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
-        .ba-burger[aria-expanded="true"] .ba-burger-dot { display: none; }
         .ba-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; width: 260px; padding: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 14px 32px rgba(15, 23, 42, .16); transform-origin: top left; animation: baMenuIn .16s ease-out; }
         .ba-menu[hidden] { display: none; }
         @keyframes baMenuIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -191,7 +189,7 @@
                 <div class="ba-head-brand">
                     <div class="ba-menu-wrap">
                         <button type="button" id="baMenuBtn" class="ba-burger" onclick="toggleBaMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-controls="baMenu" aria-label="Buka menu Approval">
-                            <i class="fa-solid fa-bars" aria-hidden="true"></i><span id="baMenuDot" class="ba-burger-dot hidden" aria-hidden="true">0</span>
+                            <i class="fa-solid fa-bars" aria-hidden="true"></i>
                         </button>
                         <div id="baMenu" class="ba-menu" role="menu" aria-label="Menu Approval" hidden>
                             <button type="button" onclick="setTab('need_action')" id="tab-need_action" class="ba-menu-item chrome-tab-active" role="menuitemradio" aria-checked="true">
@@ -629,8 +627,6 @@
         const badge = document.getElementById('badgeCount');
         badge.textContent = count;
         if(count > 0) badge.classList.remove('hidden'); else badge.classList.add('hidden');
-        const dot = document.getElementById('baMenuDot');
-        if (dot) { dot.textContent = count; dot.classList.toggle('hidden', count <= 0); }
     }
 
     function populateOutletFilter(data) {
