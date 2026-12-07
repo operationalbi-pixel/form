@@ -61,5 +61,11 @@
 #calendar-body .calendar-day span.inline-block { background: #eef3ff !important; color: #1647d6 !important; border-color: #c3d3ff !important; }
 #orders-table .status-badge.status-new { background: #eef3ff !important; color: #1647d6 !important; border-color: #c3d3ff !important; }
 
-/* Tipe pesanan: kotak kuning muda supaya terbaca pertama di tiap baris. */
+/* Tipe pesanan: kotak berwarna supaya terbaca pertama di tiap baris; tiap tipe punya warna sendiri.
+   Hijau, biru dan merah tidak dipakai karena sudah berarti selesai, data, dan New Order. */
 .oh-type-pill { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 4px; padding: 3px 8px; border-radius: 6px; background: #fff6c7; color: #6b4e00; border: 1px solid #f3dd85; line-height: 1.3; white-space: nowrap !important; }
+.oh-type-delivery_customer { background: #fff6c7; color: #6b4e00; border-color: #f3dd85; }
+.oh-type-delivery_many     { background: #ffe39a; color: #5a3b00; border-color: #e9bf45; }
+.oh-type-pickup_outlet     { background: #ffe6d5; color: #7a3412; border-color: #f6c19c; }
+.oh-type-pickup_store      { background: #efe7ff; color: #4c2a85; border-color: #d4c2f4; }
+.oh-type-stock_outlet      { background: #fce7f3; color: #7d1a4f; border-color: #f3bcd8; }
