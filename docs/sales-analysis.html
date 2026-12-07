@@ -701,7 +701,7 @@
   body.sales-analysis-page .month-title .yr {min-width:40px;text-align:center}
   /* Daftar outlet: cukup kode outlet (nama lengkap ada di tooltip). */
   body.sales-analysis-page .hq-row .nm {display:none}
-  body.sales-analysis-page .hq-row {grid-template-columns:56px minmax(0,1fr) 56px auto}
+  body.sales-analysis-page .hq-row {grid-template-columns:56px 62px minmax(0,1fr) auto}
 
   /* ===== Modal (Detail Harian, Target Harian) mengikuti tema utama =====
      Latar #F5F5F4, kartu putih tanpa garis, sudut 20px (kartu) / 12px (isian) / 8px (tag) / kapsul. */
@@ -1709,7 +1709,9 @@ function renderHQDetail(){
   const allOutlets = salesOutlets();
   let done = 0;
   const maxSales = Math.max(1, ...contributors.map(x=>Number(x.sales)||0));
-  allOutlets.forEach(o=>{
+  // Urut dari sales terbesar (outlet tanpa sales di bawah, urutan asli dipertahankan).
+  const salesOf = o => { const c = contributors.find(x=>x.outlet===o.code); return c ? Number(c.sales)||0 : 0; };
+  allOutlets.slice().sort((a,b)=>salesOf(b)-salesOf(a)).forEach(o=>{
     const c = contributors.find(x=>x.outlet===o.code);
     const st = c?c.status:'na';
     const salesVal = c?c.sales||0:0;
@@ -1719,8 +1721,8 @@ function renderHQDetail(){
     row.innerHTML = `
       <span class="code">${o.code}</span>
       <span class="nm">${o.name.replace('Bakerzin ','')}</span>
-      <span class="hq-bar">${scope==='day'&&salesVal>0?`<i style="width:${Math.round(salesVal/maxSales*100)}%"></i>`:''}</span>
       <span class="vl">${scope==='day'?(salesVal>0?`<span class="rp">Rp</span>${fmtShort(salesVal)}`:'<span style="color:var(--soft)">—</span>'):''}</span>
+      <span class="hq-bar">${scope==='day'&&salesVal>0?`<i style="width:${Math.round(salesVal/maxSales*100)}%"></i>`:''}</span>
       <span class="st ${st==='pending'?'due':st==='na'?'na':''}">${st==='done'?'Dianalisa':st==='pending'?'Belum dianalisa':'Belum report'}</span>
     `;
     row.title = o.code+' · '+o.name+' · klik untuk lihat analisa';
