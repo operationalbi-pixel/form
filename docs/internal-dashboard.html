@@ -828,37 +828,66 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
   html.report-direct button[onclick="showModal('m-complain')"] {display:none}
   #app {position:relative}
   #sb, #app.show-reports #sb {display:none}
+  /* Menu laporan: panel di bawah tombol, Kategori (kiri, 1) | Laporan (kanan, 1.6). */
+  #app.show-reports::before {content:"";position:absolute;inset:var(--rm-top,60px) 0 0;z-index:85;background:rgba(28,25,23,.28)}
   #app.show-reports #sb {
-    display:flex;position:absolute;top:60px;left:12px;z-index:90;
-    width:min(520px,calc(100% - 24px));min-width:0;max-height:calc(100% - 72px);
-    border:1px solid #e7e5e4;border-radius:12px;background:#fff;
-    box-shadow:0 12px 32px rgba(28,25,23,.16);overflow:hidden;
+    display:flex;flex-direction:column;position:absolute;top:var(--rm-top,60px);left:12px;z-index:90;
+    width:min(560px,calc(100% - 24px));min-width:0;max-height:calc(100% - var(--rm-top,60px) - 12px);
+    border:1px solid #e7e5e4;border-radius:14px;background:#fff;
+    box-shadow:0 18px 40px rgba(28,25,23,.22);overflow:hidden;animation:rmIn .16s ease-out;
   }
+  @keyframes rmIn {from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none}}
   #app.show-reports #main {display:flex}
-  #sb .sb-head {display:flex;align-items:center;justify-content:space-between;padding:16px;min-height:0}
-  #sb .sb-tog {display:none}
-  #sb .report-close {width:36px;height:36px;border:0;border-radius:8px;background:#fafaf9;color:#1c1917;cursor:pointer;font-size:20px}
-  #sb .report-search-wrap {position:relative;z-index:2;flex:none;padding:12px 16px 8px;background:#fff}
-  #sb .report-search {width:100%;min-height:40px;padding:8px 12px;border:1px solid #e7e5e4;border-radius:8px;background:#fff;color:#1c1917;font:inherit}
-  #sb .report-search:focus-visible,#sb .ni:focus-visible,#sb .report-close:focus-visible {outline:2px solid #c8102e;outline-offset:2px}
-  #sb .sb-nav {position:relative;z-index:1;min-height:0;padding:8px 16px 16px;overflow-y:auto;scrollbar-width:thin}
-  #sb .sbg {margin:0 0 16px}
-  #sb .sbg[hidden],#sb .ni[hidden],#sb .report-empty[hidden] {display:none}
-  #sb .sbg-h {padding:4px 0 8px;cursor:default}
-  #sb .sbg-lbl {display:block;opacity:1;font-size:11px;color:#57534e}
-  #sb .sbg-arr {display:none}
-  #sb .sbg-b,#sb.col .sbg-b {display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;max-height:none!important;overflow:visible}
-  #sb .ni,#sb.col .ni {display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;min-height:88px;margin:0;padding:10px 8px;text-align:center;color:#1c1917;border-radius:8px}
+  #sb .sb-head,#sb .sb-tog {display:none}
+  #sb .report-search-wrap {position:relative;flex:none;padding:12px;background:#fff}
+  #sb .report-search {width:100%;height:42px;padding:0 12px 0 38px;border:1px solid #e7e5e4;border-radius:10px;
+    background:#fafaf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+    color:#1c1917;font:inherit;font-size:14px}
+  #sb .report-search::-webkit-search-cancel-button {display:none}
+  #sb .report-search:focus,#sb .report-search:focus-visible {outline:none!important;box-shadow:none!important;border-color:#a8a29e;background-color:#fff}
+  #sb .rm-found {position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:12px;color:#78716c;pointer-events:none}
+  #sb .rm-found[hidden] {display:none}
+  #sb .rm-split {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.618fr);flex:1 1 auto;min-height:300px;border-top:1px solid #f5f5f4}
+  #sb .rm-cats {padding:8px;background:#fafaf9;border-right:1px solid #f5f5f4;overflow-y:auto}
+  #sb .rm-cat {width:100%;display:flex;align-items:center;gap:10px;height:42px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;text-align:left;cursor:pointer}
+  #sb .rm-cat[hidden] {display:none}
+  #sb .rm-cat svg {width:16px;height:16px;flex:none;color:#a8a29e}
+  #sb .rm-cat span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sb .rm-cat:hover {background:#f5f5f4}
+  #sb .rm-cat.on {background:#fff;color:#1c1917;box-shadow:0 1px 3px rgba(28,25,23,.1)}
+  #sb .rm-cat.on svg {color:#c8102e}
+  #sb .rm-cat:disabled {opacity:.4;cursor:default;background:transparent}
+  #sb .rm-cat:focus-visible,#sb .ni:focus-visible {outline:2px solid #c8102e;outline-offset:-2px}
+  #sb .sb-nav {min-height:0;max-height:min(60vh,520px);padding:8px;overflow-y:auto;scrollbar-width:thin}
+  #sb .sbg {margin:0}
+  #sb .sbg[hidden],#sb .sbg.rm-off,#sb .ni[hidden],#sb .report-empty[hidden] {display:none}
+  #sb .sbg-h {display:flex;padding:10px 10px 6px;cursor:default;background:none}
+  #sb .sbg-hico,#sb .sbg-arr {display:none}
+  #sb .sbg-lbl {display:block;opacity:1;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a8a29e}
+  #sb .sbg-b,#sb.col .sbg-b {display:block;max-height:none!important;overflow:visible}
+  #sb .ni,#sb.col .ni {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-width:0;min-height:44px;margin:0;padding:6px 10px;text-align:left;color:#292524;border-radius:8px}
   #sb .ni::before {display:none}
-  #sb .ni .ico {width:36px;height:36px;border-radius:8px;background:#f5f5f4;color:#c8102e}
-  #sb .ni .ico svg {width:20px;height:20px}
-  #sb .ni .lbl {display:block;opacity:1;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:12px}
-  #sb .ni.act {background:#f5f5f4;color:#a50d25}
-  #sb .report-empty {padding:16px 0;color:#57534e}
-  #tb .report-launcher {display:inline-flex;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 12px;border:1px solid #e7e5e4;border-radius:8px;background:#fff;color:#1c1917;font:600 13px Inter, sans-serif;cursor:pointer}
+  #sb .ni .ico {display:grid;place-items:center;width:28px;height:28px;min-width:28px;border-radius:7px;background:#f5f5f4;color:#57534e}
+  #sb .ni .ico svg {width:15px;height:15px}
+  #sb .ni .lbl {display:block;opacity:1;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:13px;font-weight:500}
+  #sb .ni:hover,#sb .ni.rm-first {background:#fafaf9;color:#1c1917}
+  #sb .ni.act,#sb .ni.act:hover {background:#fdecee;color:#a50d25}
+  #sb .ni.act .lbl {font-weight:700}
+  #sb .ni.act .ico {background:#c8102e;color:#fff}
+  #sb .ni.act::after {content:"Sedang dibuka";margin-left:auto;padding-left:8px;font-size:10px;font-weight:700;color:#c8102e;white-space:nowrap}
+  #sb .ni mark {background:#fef08a;color:inherit;border-radius:3px;padding:0 1px}
+  #sb .report-empty {padding:16px 10px;color:#57534e;font-size:13px}
+  /* Tombol Menu laporan: merah Boga, sama dengan + Buat Berita Acara di Digital BA. */
+  #tb .report-launcher {display:inline-flex;align-items:center;gap:8px;flex:none;padding:0 14px;border:0;background:#c8102e;color:#fff;font:700 13px Inter, sans-serif;cursor:pointer}
   #tb .report-launcher,#tb .ms-btn,#tb .flt,#tb .tb-filters > button {box-sizing:border-box;height:40px;min-height:40px;border-radius:8px}
-  #tb .report-launcher:hover,#sb .report-close:hover {background:#fafaf9}
+  #tb .report-launcher:hover,#tb .report-launcher[aria-expanded="true"] {background:#a50d25}
+  #tb .report-launcher .rm-caret {opacity:.85;transition:transform .2s}
+  #tb .report-launcher[aria-expanded="true"] .rm-caret {transform:rotate(180deg)}
   #tb .report-launcher:focus-visible {outline:2px solid #c8102e;outline-offset:2px}
+  @media (prefers-reduced-motion: reduce) {
+    #app.show-reports #sb {animation:none}
+    #tb .report-launcher .rm-caret {transition:none}
+  }
   /* Sub header: the active report's title and actions sit in #tb, so the page starts with content. */
   #tb {gap:12px}
   #tb .tb-page {flex:1 1 auto;min-width:0;display:flex;align-items:center}
@@ -878,8 +907,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     #tb .tb-page {flex:1 1 calc(100% - 160px)}
     #tb .tb-page .sh {flex-wrap:wrap;gap:8px}
     #tb .tb-page .sh-acts {flex-wrap:wrap}
-    #app.show-reports #sb {top:52px;max-height:calc(100% - 64px)}
-    #sb .sbg-b {grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+    #sb .ni.act::after {display:none}
   }
 }
 </style>
@@ -901,8 +929,10 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     <button class="report-close" type="button" aria-label="Tutup menu laporan" onclick="setReportMenu(false, true)">×</button>
   </div>
 
-  <div class="report-search-wrap"><input id="report-search" class="report-search" type="search" placeholder="Cari laporan..." aria-label="Cari laporan" oninput="filterReports(this.value)"></div>
+  <div class="report-search-wrap"><input id="report-search" class="report-search" type="search" placeholder="Cari laporan..." aria-label="Cari laporan" oninput="filterReports(this.value)"><span class="rm-found" id="rm-found" hidden></span></div>
 
+  <div class="rm-split">
+  <div class="rm-cats" id="rm-cats" aria-label="Kategori laporan"></div>
   <nav class="sb-nav">
     <div class="sbg" id="sbg-sales">
       <div class="sbg-h">
@@ -965,6 +995,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
     </div>
     <p class="report-empty" id="report-empty" hidden>Tidak ada laporan yang cocok.</p>
   </nav>
+  </div>
 
   <div class="sb-foot">
     <div class="sb-av">DZ</div>
@@ -976,7 +1007,7 @@ html,body,#app,#sb,#tb,#main,#cnt,.form-header {background:#fff}
 <div id="main">
   <!-- ════ GLOBAL TOP BAR ════ -->
   <div id="tb">
-    <button class="report-launcher" type="button" aria-controls="sb" aria-expanded="false" onclick="setReportMenu(this.getAttribute('aria-expanded') !== 'true')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Menu laporan</span></button>
+    <button class="report-launcher" type="button" aria-controls="sb" aria-expanded="false" onclick="setReportMenu(this.getAttribute('aria-expanded') !== 'true')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Menu laporan</span><svg class="rm-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div id="tb-page" class="tb-page"></div>
     
     <div class="tb-filters" id="global-filters">
@@ -1702,25 +1733,137 @@ function setReportMenu(open, restoreFocus = false) {
   button.setAttribute('aria-expanded', String(open));
   if (open) {
     panel.classList.remove('col');
-    document.getElementById('report-search').focus();
+    // Panel turun tepat di bawah tombol, di mana pun tombol berada (di HP baris atas bisa bertumpuk).
+    const appBox = app.getBoundingClientRect();
+    app.style.setProperty('--rm-top', Math.round(button.getBoundingClientRect().bottom - appBox.top + 8) + 'px');
+    buildReportCats();
+    const search = document.getElementById('report-search');
+    search.value = '';
+    RM.searching = false;
+    RM.group = rmActiveGroup();
+    rmRender();
+    search.focus();
   } else if (restoreFocus) button.focus();
 }
-function filterReports(value) {
-  const query = value.trim().toLocaleLowerCase('id');
-  let visible = 0;
-  document.querySelectorAll('#sb .sbg').forEach(group => {
-    const groupMatches = group.querySelector('.sbg-lbl').textContent.toLocaleLowerCase('id').includes(query);
+
+// Menu laporan: kategori di kiri, laporan kategori itu di kanan.
+// Pencarian mencari nama laporan di semua kategori; hasilnya dikelompokkan per kategori.
+const RM = {groups: null, group: null, searching: false};
+const RM_ALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>';
+function buildReportCats() {
+  if (RM.groups) return;
+  const box = document.getElementById('rm-cats');
+  // Grup yang disembunyikan halaman (misalnya Settings pada mode direct) tidak ikut jadi kategori.
+  RM.groups = Array.from(document.querySelectorAll('#sb .sbg')).filter(group => getComputedStyle(group).display !== 'none');
+  const all = document.createElement('button');
+  all.type = 'button';
+  all.className = 'rm-cat';
+  all.dataset.group = '*';
+  all.hidden = true;
+  all.innerHTML = RM_ALL_ICON + '<span>Semua hasil</span>';
+  box.appendChild(all);
+  RM.groups.forEach(group => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'rm-cat';
+    button.dataset.group = group.id;
+    button.innerHTML = group.querySelector('.sbg-hico').innerHTML;
+    const label = document.createElement('span');
+    label.textContent = group.querySelector('.sbg-lbl').textContent;
+    button.appendChild(label);
+    box.appendChild(button);
+  });
+  if (window.lucide) lucide.createIcons();
+  box.addEventListener('click', event => {
+    const button = event.target.closest('.rm-cat');
+    if (button && !button.disabled) { RM.group = button.dataset.group; rmRender(); }
+  });
+  box.addEventListener('mouseover', event => {
+    const button = event.target.closest('.rm-cat');
+    if (button && !button.disabled && button.dataset.group !== RM.group && matchMedia('(hover: hover)').matches) { RM.group = button.dataset.group; rmRender(); }
+  });
+  box.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const buttons = Array.from(box.querySelectorAll('.rm-cat')).filter(button => !button.hidden && !button.disabled);
+    const index = buttons.indexOf(document.activeElement);
+    const next = buttons[(index + (event.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length];
+    next.focus();
+    RM.group = next.dataset.group;
+    rmRender();
+  });
+}
+function rmActiveGroup() {
+  const group = document.querySelector('#sb .ni.act') && document.querySelector('#sb .ni.act').closest('.sbg');
+  return group && RM.groups.includes(group) ? group.id : RM.groups[0].id;
+}
+function rmLabel(label, query) {
+  if (label.dataset.text === undefined) label.dataset.text = label.textContent;
+  const text = label.dataset.text;
+  const at = query ? text.toLocaleLowerCase('id').indexOf(query) : -1;
+  label.textContent = at < 0 ? text : text.slice(0, at);
+  if (at < 0) return false;
+  const mark = document.createElement('mark');
+  mark.textContent = text.slice(at, at + query.length);
+  label.append(mark, text.slice(at + query.length));
+  return true;
+}
+function rmRender() {
+  if (!RM.groups) return;
+  const query = document.getElementById('report-search').value.trim().toLocaleLowerCase('id');
+  const searching = query !== '';
+  const counts = {};
+  let total = 0;
+  RM.groups.forEach(group => {
     let count = 0;
     group.querySelectorAll('.ni[data-page]').forEach(item => {
-      const match = groupMatches || item.textContent.toLocaleLowerCase('id').includes(query);
+      const match = rmLabel(item.querySelector('.lbl'), query) || !searching;
       item.hidden = !match;
+      item.classList.remove('rm-first');
       if (match) count++;
     });
-    group.hidden = count === 0;
-    visible += count;
+    counts[group.id] = count;
+    total += count;
   });
-  document.getElementById('report-empty').hidden = visible !== 0;
+  if (searching && (!RM.searching || (RM.group !== '*' && !counts[RM.group]))) RM.group = '*';
+  if (!searching && (RM.group === '*' || !RM.group)) RM.group = rmActiveGroup();
+  RM.searching = searching;
+  RM.groups.forEach(group => {
+    group.hidden = false;
+    group.classList.toggle('rm-off', searching ? (!counts[group.id] || (RM.group !== '*' && RM.group !== group.id)) : group.id !== RM.group);
+  });
+  document.querySelectorAll('#rm-cats .rm-cat').forEach(button => {
+    const id = button.dataset.group;
+    if (id === '*') button.hidden = !searching;
+    button.disabled = searching && id !== '*' && !counts[id];
+    button.classList.toggle('on', id === RM.group);
+  });
+  const found = document.getElementById('rm-found');
+  found.hidden = !searching || total === 0;
+  found.textContent = total + ' laporan di semua kategori';
+  document.getElementById('report-empty').hidden = !searching || total !== 0;
+  const first = searching && document.querySelector('#sb .sbg:not(.rm-off) .ni[data-page]:not([hidden])');
+  if (first) first.classList.add('rm-first');
 }
+function filterReports() { rmRender(); }
+document.getElementById('report-search').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    const first = document.querySelector('#sb .ni.rm-first') || document.querySelector('#sb .sbg:not(.rm-off) .ni[data-page]:not([hidden])');
+    if (first) { event.preventDefault(); first.click(); }
+  } else if (event.key === 'ArrowDown') {
+    const first = document.querySelector('#sb .sbg:not(.rm-off) .ni[data-page]:not([hidden])');
+    if (first) { event.preventDefault(); first.focus(); }
+  }
+});
+// Tombol / membuka Menu laporan langsung di kolom cari.
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+  const target = event.target;
+  if (target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (document.getElementById('app').classList.contains('show-reports')) return;
+  event.preventDefault();
+  setReportMenu(true);
+});
 document.querySelectorAll('#sb .ni[data-page]').forEach(item => {
   item.setAttribute('role', 'button');
   item.tabIndex = 0;
