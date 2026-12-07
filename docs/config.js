@@ -5,6 +5,9 @@ window.BAKERZIN_CONFIG = Object.freeze({
   // Kosongkan agar alamat dashboard mengikuti lokasi GitHub Pages saat ini.
   SITE_BASE_URL: '',
 
+  // Code.gs OrderHub (Order Hampers). Halaman order-hampers*.html memanggilnya lewat doPost.
+  ORDERHUB_API_URL: 'https://script.google.com/macros/s/AKfycbzax0JP64OpWL54pFTmI2AFkabA844DZwns8VCCmdjnmZaHyaZCNRPVP4c4jTvn4Hnq/exec',
+
   // Jalur Stock Opname V2 diproses oleh Cloudflare Worker dan antrean khusus.
   SO_V2_ENABLED: true
 });
