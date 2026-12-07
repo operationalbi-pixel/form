@@ -126,6 +126,42 @@
             .ba-head-tabs .chrome-tab { flex: 1 1 0; justify-content: center; }
             .ba-range-pop { left: 0; right: 0; width: auto; }
         }
+
+        /* Tab: latar putih tab aktif adalah satu penanda yang bergeser (animasi slide). */
+        .ba-head-tabs.chrome-tabs-container { position: relative; }
+        .ba-head-tabs .chrome-tab { position: relative; z-index: 1; transition: color .2s, background-color .2s; }
+        .ba-head-tabs .chrome-tab-active { background: transparent !important; box-shadow: none; }
+        .ba-head-tabs .chrome-tab:focus { outline: none; }
+        .ba-head-tabs .chrome-tab:focus-visible { outline: 2px solid #1f5bff; outline-offset: 1px; }
+        .ba-tab-glider { position: absolute; z-index: 0; top: 3px; left: 0; width: 0; height: calc(100% - 6px); background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, .08); transition: transform .3s cubic-bezier(.4, 0, .2, 1), width .3s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
+        #approvalBody.ba-slide-left { animation: baSlideFromRight .3s ease-out; }
+        #approvalBody.ba-slide-right { animation: baSlideFromLeft .3s ease-out; }
+        @keyframes baSlideFromRight { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+        @keyframes baSlideFromLeft { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .ba-tab-glider { transition: none; }
+            #approvalBody.ba-slide-left, #approvalBody.ba-slide-right { animation: none; }
+        }
+
+        /* Kolom cari: teks mulai setelah ikon kaca pembesar. */
+        #filterInfo { padding-left: 36px !important; }
+        .ba-f-search .fa-magnifying-glass { top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+        /* Judul kolom tabel diapit dua garis merah Boga. Garis dibuat dengan bayangan dalam supaya ikut saat header dibekukan. */
+        .ba-approval-toolbar { border-bottom: 0 !important; }
+        .ba-approval-table thead { border-bottom: 0 !important; }
+        .ba-approval-table thead th { background: #f8fafc; box-shadow: inset 0 2px 0 #c8102e, inset 0 -2px 0 #c8102e; }
+
+        /* Header beku di layar lebar: sub header, baris filter, lalu judul kolom.
+           overflow-x: hidden pada html/body (MobileResponsiveStyles) membuat body jadi wadah scroll sendiri sehingga sticky
+           tidak pernah menempel; clip tetap memotong geser ke samping tanpa efek itu. */
+        html:root, html > body { overflow-x: clip !important; }
+        @media (min-width: 901px) {
+            .ba-approval-toolbar { position: sticky; top: var(--ba-nav-h, 56px); z-index: 30; border-radius: 12px 12px 0 0; }
+            .ba-approval-card > .ba-approval-table-wrap { overflow: visible; }
+            .ba-approval-table thead.table-head-fixed { position: static; backdrop-filter: none; }
+            .ba-approval-table thead th { position: sticky; top: calc(var(--ba-nav-h, 56px) + var(--ba-bar-h, 66px)); z-index: 20; }
+        }
     </style>
 
     <!-- NAVBAR PREMIUM -->
@@ -142,6 +178,7 @@
                     </div>
                 </div>
                 <div class="ba-head-tabs chrome-tabs-container" role="tablist" aria-label="Daftar dokumen">
+                    <span id="baTabGlider" class="ba-tab-glider" aria-hidden="true"></span>
                     <button onclick="setTab('need_action')" id="tab-need_action" class="chrome-tab chrome-tab-active" role="tab">
                         <i class="fas fa-bell mr-2 text-sm"></i> Need Action 
                         <span id="badgeCount" class="badge-count">0</span>
@@ -598,6 +635,7 @@
     }
 
     function setTab(tabName) {
+        const changed = currentTab !== tabName;
         currentTab = tabName;
         if(tabName === 'need_action') {
             document.getElementById('tab-need_action').classList.add('chrome-tab-active');
@@ -607,6 +645,8 @@
             document.getElementById('tab-all_doc').classList.add('chrome-tab-active');
         }
         filterTable();
+        baMoveTabGlider(true);
+        if (changed) baSlideTable(tabName === 'all_doc' ? 'left' : 'right');
     }
 
     function resetFilters() {
@@ -660,6 +700,51 @@
         const pop = document.getElementById('baRangePop');
         if (event.key === 'Escape' && pop && !pop.hidden) { closeBaRange(); document.getElementById('baRangeBtn').focus(); }
     });
+
+    // Tab: penanda putih bergeser ke tab aktif; isi tabel masuk dari arah tab yang dituju.
+    function baMoveTabGlider(animate) {
+        const glider = document.getElementById('baTabGlider');
+        const active = document.querySelector('.ba-head-tabs .chrome-tab-active');
+        if (!glider || !active) return;
+        if (!animate) glider.style.transition = 'none';
+        glider.style.width = active.offsetWidth + 'px';
+        glider.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+        if (!animate) { void glider.offsetWidth; glider.style.transition = ''; }
+    }
+    function baSlideTable(direction) {
+        const body = document.getElementById('approvalBody');
+        if (!body) return;
+        body.classList.remove('ba-slide-left', 'ba-slide-right');
+        void body.offsetWidth;
+        body.classList.add(direction === 'left' ? 'ba-slide-left' : 'ba-slide-right');
+    }
+    document.addEventListener('animationend', function (event) {
+        if (event.target.id === 'approvalBody') event.target.classList.remove('ba-slide-left', 'ba-slide-right');
+    });
+
+    // Header beku (layar lebar): filter menempel di bawah sub header, judul kolom di bawah filter.
+    function baSyncStickyOffsets() {
+        const nav = document.querySelector('nav');
+        const bar = document.querySelector('.ba-approval-toolbar');
+        if (!nav || !bar) return;
+        document.documentElement.style.setProperty('--ba-nav-h', nav.offsetHeight + 'px');
+        document.documentElement.style.setProperty('--ba-bar-h', bar.offsetHeight + 'px');
+    }
+    function baInitHeader() {
+        baSyncStickyOffsets();
+        baMoveTabGlider(false);
+        if (window.ResizeObserver) {
+            const observer = new ResizeObserver(function () { baSyncStickyOffsets(); baMoveTabGlider(false); });
+            ['nav', '.ba-approval-toolbar', '.ba-head-tabs'].forEach(function (selector) {
+                const el = document.querySelector(selector);
+                if (el) observer.observe(el);
+            });
+        } else {
+            window.addEventListener('resize', function () { baSyncStickyOffsets(); baMoveTabGlider(false); });
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', baInitHeader);
+    else baInitHeader();
 
     function filterTable() {
         const fOutlet = document.getElementById('filterOutlet').value;
