@@ -2,8 +2,8 @@
    Peran warna : putih/stone untuk dasar, merah Boga hanya untuk aksi + New Order,
                  biru elektrik untuk data (progress, angka terjual), hijau untuk centang/selesai.
    Layout      : bento grid satu layar (laptop ke atas) dengan rasio emas φ = 1.618.
-     Kolom  .5 .5 | .5 .5 .618   -> aksi kiri : data kanan = 1 : 1.618, Top Items : Outlet = 1.618 : 1
-     Baris  1 | 1.618 | .618     -> stat : tabel = 1 : 1.618, New Order di kiri, Riwayat/Admin strip ringkas
+     Kolom  1 1 1 | .618         -> data di kiri, rel aksi kanan .618, Top Items : Outlet = 2 : 1
+     Baris  1 | 1.618 | .5 .5    -> stat : tabel = 1 : 1.618, New Order di rel kanan, Riwayat/Admin strip ringkas
    Di bawah 1024px tampilan bertumpuk aslinya tetap dipakai. */
 :root { --electric: #1f5bff; --electric-strong: #1647d6; --electric-tint: #eef3ff; }
 
@@ -31,12 +31,13 @@
     max-width: 1320px;
     height: 100%;
     display: grid;
-    grid-template-columns: .5fr .5fr .5fr .5fr .618fr;
-    grid-template-rows: 1fr 1.618fr .618fr;
+    grid-template-columns: 1fr 1fr 1fr .618fr;
+    grid-template-rows: 1fr 1.618fr .5fr .5fr;
     grid-template-areas:
-      "new  new  stock sold prog"
-      "new  new  top   top  out"
-      "hist adm  top   top  out";
+      "stock sold prog new"
+      "top   top  out  new"
+      "top   top  out  hist"
+      "top   top  out  adm";
     gap: 12px;
   }
   /* Tiga baris asli (stat, aksi, tabel) dilebur supaya semua tile berada di satu grid. */
