@@ -575,6 +575,8 @@
   body.sales-analysis-page .brand-app .nm span {font-size:12px;letter-spacing:0;text-transform:none;margin-top:2px}
   body.sales-analysis-page .meta {gap:12px}
   body.sales-analysis-page .meta .item {font-size:13px;letter-spacing:0;text-transform:none}
+  /* Pilihan outlet menyatu dengan latar: tanpa cincin fokus merah (yang juga terpotong di header). */
+  body.sales-analysis-page .meta select:focus,body.sales-analysis-page .meta select:focus-visible {outline:none!important;box-shadow:none!important;background:var(--paper-2)}
   body.sales-analysis-page .meta select {font-family:inherit;font-size:13px;font-weight:500;height:34px;padding:0 12px 0 14px;max-width:200px}
   body.sales-analysis-page .month-title {gap:6px}
   body.sales-analysis-page .month-title h2 {font-size:16px;font-weight:600;letter-spacing:0;line-height:1;color:var(--ink)}
@@ -1294,7 +1296,7 @@ function refreshSalesOutletPickers(year=state.year,month=state.month){
   const sel=document.getElementById('outletFilter');
   sel.replaceChildren();
   const all=document.createElement('option');all.value='ALL';all.textContent='Semua outlet';sel.append(all);
-  outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.code;opt.textContent=o.code+' · '+o.name;sel.append(opt);});
+  outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.code;opt.textContent=o.code+' · '+o.name.replace(/^Bakerzin\s+/i,'');sel.append(opt);});
   sel.value=state.outletFilter;
 }
 
@@ -1315,7 +1317,7 @@ function enterApp(initialDashboard){
     sel.innerHTML='<option value="ALL">Semua outlet</option>';
     salesOutlets().forEach(o=>{
       const opt = document.createElement('option');
-      opt.value = o.code; opt.textContent = o.code+' · '+o.name;
+      opt.value = o.code; opt.textContent = o.code+' · '+o.name.replace(/^Bakerzin\s+/i,'');
       sel.append(opt);
     });
     sel.addEventListener('change', e=>{ state.outletFilter=e.target.value; loadMonth(state.year,state.month); });
