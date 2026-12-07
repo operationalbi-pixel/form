@@ -211,7 +211,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 </style><style>
 #mf-pending-count{background:var(--delivery-active-green);color:white;border-radius:999px;padding:1px 5px;font:700 9px/1.35 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #manifest-tab.active #mf-pending-count{background:white;color:var(--delivery-active-green)}
-</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=7"></head>
+</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=8"></head>
   <body class="flex h-screen overflow-hidden text-sm" onclick="closeAllMenus(event)">
 
     <!-- LOGIN MODAL -->
@@ -902,7 +902,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
         confirmCallback = null;
       }
 
-      function toggleOrderMenu(){showSection("orders");} function ohOpenSection(id, el){ showSection(id); if(el) el.classList.add('active'); }
+      function toggleOrderMenu(){showSection("orders");} function ohTypePill(type, label){ const t = String(type || 'other').replace(/[^a-z_]/gi, ''); const icons = { delivery_customer: 'local_shipping', delivery_many: 'alt_route', pickup_outlet: 'storefront', pickup_store: 'warehouse', stock_outlet: 'inventory_2' }; const names = { pickup_store: 'AMBIL GUDANG', stock_outlet: 'STOK OUTLET' }; return '<span class="oh-type-pill oh-type-' + t + '">' + (icons[t] ? '<span class="material-icons" aria-hidden="true">' + icons[t] + '</span>' : '') + (names[t] || label) + '</span>'; } function ohOpenSection(id, el){ showSection(id); if(el) el.classList.add('active'); }
 
       function filterOrders(tab, el) {
           if(activeTab!==tab&&ohUsesOrderMonth(tab))ohOrderMonth=ohCurrentOrderMonth();
@@ -1264,7 +1264,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
               </td>
               
               <td class="px-3 py-2.5 align-top whitespace-nowrap">
-                  <div class="text-[10px] font-bold uppercase tracking-wide block"><span class="oh-type-pill oh-type-${String(o.type || 'other').replace(/[^a-z_]/gi, '')}">${o.type === 'stock_outlet' ? '▣ STOK OUTLET' : o.type === 'pickup_store' ? '⌂ AMBIL GUDANG' : typeDisplay}</span></div>
+                  <div class="text-[10px] font-bold uppercase tracking-wide block">${ohTypePill(o.type, typeDisplay)}</div>
                   <div class="text-[11px] text-slate-600 block">${o.outlet || '-'}</div>
               </td>
               
