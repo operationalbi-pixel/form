@@ -104,6 +104,32 @@
     .mpp-toolbar-actions:empty { display: none; }
     .mpp-toolbar-actions > .d-flex { gap: 12px !important; flex-wrap: wrap; justify-content: flex-end; }
     .mpp-head-merged, #page-summary > h3 { display: none !important; }
+    /* Semua kontrol di baris toolbar: tinggi 40px dan bentuk kapsul, sama dengan
+       Teams/Budget/Summary dan Hirarki/List (lintasan 4px + tombol 32px). */
+    #mpp-module-toolbar :is(.form-select, .input-group, .btn-danger, .dashboard-return) {
+      height: 40px !important; min-height: 40px !important; border-radius: 999px !important; box-shadow: none !important;
+    }
+    #mpp-module-toolbar .form-select {
+      width: 200px; padding: 0 36px 0 16px !important; border: 1px solid #e7e5e4 !important;
+      background-color: #fff; font-size: 14px; font-weight: 500; color: #1c1917; background-position: right 14px center;
+    }
+    #mpp-module-toolbar .form-select:disabled { background-color: #fafaf9; color: #57534e; }
+    #mpp-module-toolbar .mpp-emp-search {
+      width: 240px; flex-wrap: nowrap; align-items: center; overflow: hidden;
+      border: 1px solid #e7e5e4; background: #fff;
+    }
+    #mpp-module-toolbar .mpp-emp-search:focus-within { border-color: #a8a29e; }
+    #mpp-module-toolbar .mpp-emp-search .input-group-text {
+      height: 100%; padding: 0 4px 0 16px; border: 0; background: transparent; color: #78716c; font-size: 13px;
+    }
+    #mpp-module-toolbar .mpp-emp-search .form-control {
+      height: 100%; min-height: 0 !important; padding: 0 16px 0 8px !important; border: 0 !important;
+      border-radius: 0 !important; background: transparent; font-size: 14px; box-shadow: none !important; outline: none;
+    }
+    #mpp-module-toolbar .btn-danger { display: inline-flex; align-items: center; gap: 8px; padding: 0 18px !important; font-size: 14px; }
+    #mpp-module-toolbar .btn-danger i { margin: 0 !important; }
+    #mpp-module-toolbar .dashboard-return { display: inline-flex; align-items: center; padding: 0 16px !important; border-width: 1px !important; font-size: 14px; }
+    #mpp-module-toolbar .btn-group > .btn { height: 32px; min-height: 32px; font-size: 14px; }
     #page-employee > .custom-tabs { margin-top: 0; }
     @media (min-width: 901px) { html.workspace-embedded .main-content { padding: 20px 32px 32px; } }
     .staff-entry-card { overflow: visible; }
@@ -297,29 +323,33 @@
       border-color: var(--primary); box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
     }
 
-    /* --- ORG CHART (TREE) --- */
+    /* --- ORG CHART (TREE) ---
+       Bagan selalu di tengah kartu; jika lebih lebar dari kartu, kartu bisa digeser ke samping.
+       Garis tipis 1.5px. Rantai satu-ke-satu tersambung lurus karena setiap ul dan li
+       berpusat pada node induknya (padding bawaan ul dibuang). */
+    .tree { width: max-content; min-width: 100%; padding: 4px 8px 8px; }
     .tree ul {
-      padding-top: 20px; position: relative;
-      transition: all 0.5s; display: flex; justify-content: center;
+      display: flex; justify-content: center; align-items: flex-start;
+      position: relative; margin: 0; padding: 20px 0 0; list-style: none;
     }
+    .tree > ul { padding-top: 0; }
     .tree li {
-      float: left; text-align: center;
-      list-style-type: none; position: relative;
-      padding: 20px 10px 0 10px;
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      list-style: none; text-align: center; padding: 20px 8px 0;
     }
     .tree li::before, .tree li::after {
       content: ''; position: absolute; top: 0; right: 50%;
-      border-top: 2px solid #d6d3d1; width: 50%; height: 20px;
+      width: 50%; height: 20px; border-top: 1.5px solid #d6d3d1;
     }
-    .tree li::after { right: auto; left: 50%; border-left: 2px solid #d6d3d1; }
-    .tree li:only-child::after, .tree li:only-child::before { display: none; }
+    .tree li::after { right: auto; left: calc(50% - 0.75px); border-left: 1.5px solid #d6d3d1; }
     .tree li:only-child { padding-top: 0; }
+    .tree li:only-child::before, .tree li:only-child::after { display: none; }
     .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
-    .tree li:last-child::before{ border-right: 2px solid #d6d3d1; border-radius: 0 8px 0 0; }
-    .tree li:first-child::after{ border-radius: 8px 0 0 0; }
-    .tree ul ul::before{
-      content: ''; position: absolute; top: 0; left: 50%;
-      border-left: 2px solid #d6d3d1; width: 0; height: 20px;
+    .tree li:last-child::before { border-right: 1.5px solid #d6d3d1; border-radius: 0 10px 0 0; }
+    .tree li:first-child::after { border-radius: 10px 0 0 0; }
+    .tree ul ul::before {
+      content: ''; position: absolute; top: 0; left: calc(50% - 0.75px);
+      width: 0; height: 20px; border-left: 1.5px solid #d6d3d1;
     }
 
     .tree-node {
@@ -494,24 +524,24 @@
           </div>
           <div class="d-flex gap-3 align-items-center">
             <!-- Filter Outlet -->
-            <select id="filter-emp-outlet" class="form-select shadow-sm" style="width: 200px; border-radius: 10px;" onchange="app.filterTable()">
+            <select id="filter-emp-outlet" class="form-select" aria-label="Filter outlet" onchange="app.refreshEmpView()">
                <option value="">Loading...</option>
             </select>
 
             <!-- View Toggle -->
-            <div class="btn-group shadow-sm bg-white rounded-3">
+            <div class="btn-group">
                 <button class="btn btn-outline-secondary active fw-600" id="btn-view-tree" onclick="app.switchViewMode('TREE')"><i class="fas fa-sitemap me-1"></i> Hirarki</button>
                 <button class="btn btn-outline-secondary fw-600" id="btn-view-list" onclick="app.switchViewMode('LIST')"><i class="fas fa-list me-1"></i> List</button>
             </div>
 
             <!-- Search -->
-            <div class="input-group shadow-sm" style="width: 240px;">
-                <span class="input-group-text bg-white border-end-0 ps-3 rounded-start-3"><i class="fas fa-search text-muted"></i></span>
-                <input type="text" class="form-control border-start-0 rounded-end-3" id="search-emp" placeholder="Cari..." onkeyup="app.filterTable()">
+            <div class="input-group mpp-emp-search">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="search" class="form-control" id="search-emp" placeholder="Cari nama atau NIK" aria-label="Cari nama atau NIK" oninput="app.refreshEmpView()">
             </div>
 
             <!-- Add Button -->
-            <button class="btn btn-danger shadow-sm px-4 py-2 fw-700 rounded-3" onclick="app.openAddStaff()">
+            <button class="btn btn-danger mpp-add-staff fw-600" onclick="app.openAddStaff()">
               <i class="fas fa-plus me-2"></i> Staff
             </button>
           </div>
@@ -4146,6 +4176,12 @@
         });
       },
 
+      // Filter outlet dan pencarian langsung menyegarkan tampilan yang sedang dibuka.
+      refreshEmpView: () => {
+        if(app.viewMode === 'LIST') app.filterTable();
+        else app.renderHierarchy();
+      },
+
       filterTable: () => {
         const term = document.getElementById('search-emp').value.toLowerCase();
         const outletFilter = document.getElementById('filter-emp-outlet').value;
@@ -4168,12 +4204,14 @@
 
          const curTab = app.currentTab.toUpperCase();
          const outletFilter = document.getElementById('filter-emp-outlet').value;
+         const term = document.getElementById('search-emp').value.trim().toLowerCase();
 
          const emps = app.dataEmp.filter(e => {
              const sec = (e.section||'').toUpperCase();
              let matchTab = (curTab === 'SERVICE' && sec === 'SERVICE') || (curTab === 'KITCHEN' && sec === 'KITCHEN');
              let matchOutlet = outletFilter === "" || e.outlet === outletFilter;
-             return matchTab && matchOutlet;
+             let matchName = !term || String(e.name||'').toLowerCase().includes(term) || String(e.nik||'').toLowerCase().includes(term);
+             return matchTab && matchOutlet && matchName;
          });
 
          if(emps.length === 0) {
@@ -4245,6 +4283,9 @@
          const rootPos = curTab === 'SERVICE' ? 'STORE MANAGER' : 'SOUS CHEF';
          const treeHtml = `<ul>${buildTree(rootPos)}</ul>`;
          container.innerHTML = treeHtml;
+         // Bagan lebih lebar dari layar (mis. di HP): geser ke tengah agar puncak hirarki langsung terlihat.
+         const treeCard = document.getElementById('view-mode-tree');
+         if (treeCard) treeCard.scrollLeft = Math.max(0, (treeCard.scrollWidth - treeCard.clientWidth) / 2);
       },
 
       // --- EMPLOYEE ACTIONS ---
