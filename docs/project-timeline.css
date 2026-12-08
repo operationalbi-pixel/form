@@ -79,3 +79,28 @@
   .calendar-head,.activity-head{background:#fff;border-bottom:1px solid #f5f5f4}
   .archive-info{margin:0;color:#57534e;font-size:11px;line-height:1.4}
 }
+
+/* Menu Project: ikon strip 3 di kiri judul, item ber-ikon seperti menu laporan Insight. */
+@media screen{
+  .toolbar .project-menu{order:-1}
+  .project-menu summary{width:40px;min-height:40px;height:40px;padding:0;justify-content:center;border-radius:10px;color:#44403c}
+  .project-menu summary:hover,.project-menu[open] summary{background:#f5f5f4;border-color:#d6d3d1}
+  .project-menu-list{left:0;right:auto;width:248px;max-height:min(70vh,460px);padding:6px;border-radius:14px;z-index:20}
+  .project-menu-list .pm-title{margin:4px 10px 6px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a8a29e}
+  .project-menu-list button,.project-menu-list label{gap:12px;min-height:44px;padding:0 10px;border-radius:8px;font-weight:500;cursor:pointer}
+  .project-menu-list .pm-ic{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:7px;background:#f5f5f4;color:#57534e}
+  .project-menu-list .pm-ic svg{width:16px;height:16px}
+  .project-menu-list button:hover .pm-ic,.project-menu-list label:hover .pm-ic{background:#fdecee;color:#c8102e}
+  .project-menu-list button:disabled .pm-ic{background:#fafaf9;color:#a8a29e}
+  .project-menu-list .archive-filter span:not(.pm-ic){flex:1}
+  .project-menu-list .archive-filter input{accent-color:#c8102e;width:16px;height:16px;min-height:0;margin:0}
+  /* Status langsung bisa diganti dari baris kegiatan. */
+  .activity-table select.status-select{appearance:none;-webkit-appearance:none;min-height:0!important;height:26px;padding:0 24px 0 10px!important;border:0!important;border-radius:999px!important;
+    font:inherit;font-size:11px;font-weight:700;cursor:pointer;background-repeat:no-repeat;background-position:right 8px center;background-size:8px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2378716c' stroke-width='1.5'/%3E%3C/svg%3E")}
+  .activity-table select.status-select.status-done{background-color:#dcfce7!important;color:#15803d!important}
+  .activity-table select.status-select.status-progress{background-color:#fef3c7!important;color:#b45309!important}
+  .activity-table select.status-select.status-cancel{background-color:#fdecee!important;color:#c8102e!important}
+  .activity-table select.status-select.status-pending{background-color:#f5f5f4!important;color:#57534e!important}
+  .activity-table select.status-select:disabled{opacity:.6;cursor:progress}
+}

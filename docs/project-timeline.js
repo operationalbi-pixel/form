@@ -52,6 +52,29 @@
       grid.appendChild(cell);
     });
   }
+  const STATUSES = [['Pending','Pending'],['On Progress','In Progress'],['Done','Done'],['Cancel','Cancel']];
+  function statusLabel(value) { const found = STATUSES.find(item => item[0] === value); return found ? found[1] : 'Pending'; }
+  function statusClass(value) { return value === 'Done' ? 'status-done' : value === 'Cancel' ? 'status-cancel' : value === 'On Progress' ? 'status-progress' : 'status-pending'; }
+  // Status bisa diganti langsung dari baris: tampilan berubah seketika, lalu disimpan; jika gagal dikembalikan.
+  function statusSelect(row) {
+    const select = make('select','status-select ' + statusClass(row.status || 'Pending'));
+    select.setAttribute('aria-label','Status ' + row.todo);
+    STATUSES.forEach(item => { const option = make('option','',item[1]); option.value = item[0]; select.appendChild(option); });
+    select.value = row.status || 'Pending';
+    select.addEventListener('change',async () => {
+      const previous = row.status || 'Pending', next = select.value;
+      select.className = 'status-select ' + statusClass(next); select.disabled = true;
+      try {
+        await call('projectTimelineSave',[{ id:row.id, name:row.name, outlet:row.outlet, start:row.start, end:row.end || row.start, todo:row.todo, pic:row.pic, note:row.note, status:next }]);
+        row.status = next; message('Status "' + row.todo + '" menjadi ' + statusLabel(next) + '.');
+        render();
+      } catch (error) {
+        select.value = previous; select.className = 'status-select ' + statusClass(previous);
+        message('Status belum tersimpan: ' + error.message,true);
+      } finally { select.disabled = false; }
+    });
+    return select;
+  }
   function renderActivities(rows, archived) {
     const list = $('activity-list'); list.replaceChildren();
     $('empty-activities').hidden = !!rows.length;
@@ -65,8 +88,10 @@
       const details = make('td','activity-details'); details.appendChild(make('strong','',row.todo));
       if (row.pic) details.appendChild(make('span','activity-pic',row.pic));
       if (row.note) details.appendChild(make('p','activity-note',row.note));
-      const status = make('td',''); const badge = make('span','status-badge',row.status === 'On Progress' ? 'In Progress' : (row.status || 'Pending'));
-      badge.classList.add(row.status === 'Done' ? 'status-done' : row.status === 'Cancel' ? 'status-cancel' : row.status === 'On Progress' ? 'status-progress' : 'status-pending'); status.appendChild(badge);
+      const status = make('td','');
+      if (archived) {
+        const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge);
+      } else status.appendChild(statusSelect(row));
       const actions = make('td','activity-actions');
       if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit); }
       tr.append(number,date,details,status,actions); list.appendChild(tr);
