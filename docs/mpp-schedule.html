@@ -104,6 +104,19 @@
     .mpp-toolbar-actions:empty { display: none; }
     .mpp-toolbar-actions > .d-flex { gap: 12px !important; flex-wrap: wrap; justify-content: flex-end; }
     .mpp-head-merged, #page-summary > h3 { display: none !important; }
+    /* Budget MPP: bar Fulfillment (Actual / Budget) di tengah toolbar, tinggi 40px seperti kontrol lain. */
+    .mpp-fulfillment { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
+    .mpp-fulfillment.d-none { display: none !important; }
+    .mpp-fulfillment-label { font-size: 14px; font-weight: 600; color: #44403c; white-space: nowrap; }
+    .mpp-fulfillment-track {
+      width: min(280px, 100%); height: 40px; padding: 3px; border: 2px solid #c8102e; border-radius: 999px;
+      background: #fff; box-sizing: border-box; overflow: hidden;
+    }
+    .mpp-fulfillment-fill {
+      height: 100%; min-width: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(90deg, #8f0b21 0%, #c8102e 55%, #ef3b55 100%);
+      color: #fff; font-size: 14px; font-weight: 700; transition: width .5s cubic-bezier(.2,.7,.2,1);
+    }
     /* Semua kontrol di baris toolbar: tinggi 40px dan bentuk kapsul, sama dengan
        Teams/Budget/Summary dan Hirarki/List (lintasan 4px + tombol 32px). */
     #mpp-module-toolbar :is(.form-select, .input-group, .btn-danger, .dashboard-return) {
@@ -462,6 +475,8 @@
       .module-context-nav { min-width: 0; overflow-x: auto; }
       .module-context-nav .nav-btn { min-width: max-content; padding: 9px 11px; }
       .dashboard-return { padding: 9px 11px; }
+      .mpp-fulfillment { order: 3; flex-basis: 100%; justify-content: flex-start; }
+      .mpp-fulfillment-track { flex: 1; width: auto; }
       .page-section > .d-flex, .page-section .card-header.d-flex { flex-wrap: wrap; gap: 12px; }
       .table-responsive { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .modal-dialog { margin: 10px; max-width: calc(100% - 20px); }
@@ -511,6 +526,12 @@
           <button class="nav-btn" id="nav-budget" type="button" onclick="app.nav('page-budget')"><i class="fas fa-calculator"></i> Budget MPP</button>
           <button class="nav-btn" id="nav-summary" type="button" onclick="app.nav('page-summary')"><i class="fas fa-chart-pie"></i> Summary</button>
         </nav>
+        <div class="mpp-fulfillment d-none" id="mpp-fulfillment" role="group" aria-label="Fulfillment">
+          <span class="mpp-fulfillment-label">Fulfillment</span>
+          <div class="mpp-fulfillment-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mpp-fulfillment-bar">
+            <div class="mpp-fulfillment-fill" id="mpp-fulfillment-fill" style="width:0%">0%</div>
+          </div>
+        </div>
         <div class="mpp-toolbar-actions" id="mpp-toolbar-actions"></div>
         <button onclick="app.logout()" class="btn btn-outline-danger rounded-3 py-2 px-3 fw-600 border-2 dashboard-return dashboard-back-standard" type="button" title="Kembali ke Dashboard" aria-label="Kembali ke Dashboard">← Dashboard</button>
       </div>
@@ -4059,6 +4080,8 @@
         const isMppPage = ['page-employee', 'page-budget', 'page-summary'].includes(pageId);
         if(contextNav) contextNav.classList.toggle('d-none', !isMppPage);
         if(moduleToolbar) moduleToolbar.classList.toggle('d-none', !isMppPage);
+        const fulfillment = document.getElementById('mpp-fulfillment');
+        if(fulfillment) fulfillment.classList.toggle('d-none', pageId !== 'page-budget');
         syncMppToolbar(isMppPage ? target : null);
 
         // 3. Update Active Button
@@ -4591,6 +4614,7 @@
              }
          });
 
+         app.updateFulfillment(rows);
          const services = rows.filter(r => r.section === 'SERVICE').sort((a,b) => a.sortIndex - b.sortIndex);
          const kitchens = rows.filter(r => r.section === 'KITCHEN').sort((a,b) => a.sortIndex - b.sortIndex);
 
@@ -4638,6 +4662,20 @@
          if(services.length > 0) { tbody.innerHTML += `<tr><td colspan="5" class="group-header ps-4">SECTION SERVICE</td></tr>`; renderRows(services); }
          if(kitchens.length > 0) { tbody.innerHTML += `<tr><td colspan="5" class="group-header ps-4">SECTION KITCHEN</td></tr>`; renderRows(kitchens); }
          if(!tbody.querySelector('.budget-edit-wrapper, .fw-700')) tbody.innerHTML += '<tr><td colspan="5" class="text-center text-muted py-5">Belum ada budget atau staff untuk ditampilkan.</td></tr>';
+      },
+      // Fulfillment = total Actual / total Budget dari posisi yang tampil (outlet terpilih atau konsolidasi).
+      updateFulfillment: (rows) => {
+         const fill = document.getElementById('mpp-fulfillment-fill');
+         const bar = document.getElementById('mpp-fulfillment-bar');
+         if(!fill || !bar) return;
+         const scoped = (rows || []).filter(r => r.section === 'SERVICE' || r.section === 'KITCHEN');
+         const budget = scoped.reduce((t, r) => t + (Number(r.budget) || 0), 0);
+         const actual = scoped.reduce((t, r) => t + (Number(r.actual) || 0), 0);
+         const pct = budget > 0 ? Math.round(actual / budget * 100) : 0;
+         fill.style.width = Math.min(100, pct) + '%';
+         fill.textContent = pct + '%';
+         bar.setAttribute('aria-valuenow', String(Math.min(100, pct)));
+         bar.title = `${actual} dari ${budget} orang`;
       },
       saveBudget: () => {
          const outlet = document.getElementById('sel-budget-outlet').value;
