@@ -55,6 +55,10 @@
         .ba-uf-outlet > i, .ba-uf-type > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 12px; pointer-events: none; }
         .ba-uf-search input { padding: 0 12px 0 36px; border-color: #dbeafe; background: #f5f9ff; }
         .ba-uf-search input::placeholder { color: #94a3b8; }
+        /* workspace.css BI-Space memberi padding 12px kiri-kanan ke semua input/select; selector id supaya teks tetap mulai setelah ikon. */
+        #infoFilter { min-height: 42px; padding: 0 12px 0 36px !important; border: 1px solid #dbeafe; border-radius: 8px; background-color: #f5f9ff; box-shadow: none; }
+        #outletFilter, #typeFilter { min-height: 42px; padding: 0 32px 0 12px !important; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; }
+        #infoFilter:focus, #outletFilter:focus, #typeFilter:focus { background-color: #fff; border-color: #93c5fd; }
         .ba-uf-search > i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #60a5fa; font-size: 13px; pointer-events: none; }
         .ba-uf-outlet select:hover, .ba-uf-type select:hover, .ba-uf-search input:hover { background: #fff; }
         .ba-uf-outlet select:focus, .ba-uf-type select:focus, .ba-uf-search input:focus { background: #fff; border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(31, 91, 255, .12); }
@@ -91,25 +95,25 @@
         .ba-new-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 60; width: min(560px, calc(100vw - 32px)); background: #fff; border: 1px solid #e7e5e4; border-radius: 14px; box-shadow: 0 18px 40px rgba(28, 25, 23, .22); overflow: hidden; transform-origin: top left; animation: baNewIn .16s ease-out; }
         .ba-new-menu[hidden] { display: none; }
         @keyframes baNewIn { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
-        .ba-new-search { position: relative; margin: 12px; display: flex; align-items: center; height: 42px; border: 1px solid #e7e5e4; border-radius: 10px; background: #fafaf9; }
-        .ba-new-search:focus-within { border-color: #d6d3d1; background: #fff; }
-        .ba-new-search > i { position: absolute; left: 13px; color: #78716c; font-size: 13px; pointer-events: none; }
-        .ba-new-search input { flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 36px; border: 0; background: transparent; color: #1c1917; font-size: 14px; outline: none; }
-        .ba-new-search input::-webkit-search-cancel-button { display: none; }
-        .ba-new-found { flex: none; font-size: 12px; color: #78716c; white-space: nowrap; }
-        .ba-new-search kbd { flex: none; margin: 0 10px; font-family: inherit; font-size: 11px; color: #a8a29e; border: 1px solid #e7e5e4; border-radius: 5px; padding: 1px 6px; background: #fff; }
-        .ba-new-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); border-top: 1px solid #f5f5f4; min-height: 300px; max-height: min(420px, calc(100vh - 170px)); }
+        .ba-new-search { position: relative; padding: 12px; }
+        .ba-new-search > i { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); color: #78716c; font-size: 13px; pointer-events: none; }
+        #baNewSearch { width: 100%; height: 42px; min-height: 42px; padding: 0 12px 0 38px !important; border: 1px solid #e7e5e4; border-radius: 10px; background-color: #fff; color: #1c1917; font-size: 14px; outline: none; box-shadow: none; }
+        #baNewSearch:focus { border-color: #a8a29e; outline: none; box-shadow: none; }
+        #baNewSearch::-webkit-search-cancel-button { display: none; }
+        .ba-new-found { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #78716c; white-space: nowrap; pointer-events: none; }
+        .ba-new-found[hidden] { display: none; }
+        /* Tinggi daftar dibatasi supaya panel muat di layar (BI-Space menaruh halaman di bawah header-nya), sisanya di-scroll. */
+        .ba-new-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); border-top: 1px solid #f5f5f4; height: min(340px, calc(100vh - 240px)); min-height: 200px; }
+        .ba-new-cats, .ba-new-list { min-height: 0; overscroll-behavior: contain; }
         .ba-new-cats { padding: 8px; background: #fafaf9; border-right: 1px solid #f5f5f4; overflow-y: auto; }
         .ba-new-list { padding: 8px; overflow-y: auto; }
         .ba-new-cat { width: 100%; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #57534e; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
         .ba-new-cat > i { width: 16px; text-align: center; color: #a8a29e; }
         .ba-new-cat > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .ba-new-cat .ba-new-arr { flex: none; margin-left: auto; font-size: 10px; color: #d6d3d1; }
-        .ba-new-cat:hover { color: #1c1917; }
+        .ba-new-cat:hover { background: #f5f5f4; }
         .ba-new-cat.on { background: #fff; color: #1c1917; box-shadow: 0 1px 3px rgba(28, 25, 23, .1); }
         .ba-new-cat.on > i { color: #c8102e; }
-        .ba-new-cat.on .ba-new-arr { color: #a8a29e; }
-        .ba-new-cat:disabled { opacity: .4; cursor: default; }
+        .ba-new-cat:disabled { opacity: .4; cursor: default; background: transparent; }
         .ba-new-cat:focus { outline: none; }
         .ba-new-cat:focus-visible { box-shadow: inset 0 0 0 2px #fca5a5; }
         .ba-new-head { padding: 10px 12px 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a8a29e; }
@@ -205,9 +209,7 @@
             .ba-new-btn { padding: 0 12px; }
             .ba-new-caret { display: none; }
             .ba-new-menu { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
-            .ba-new-split { max-height: calc(100vh - 150px); }
-            .ba-new-search kbd { display: none; }
-            .ba-new-found { margin-right: 10px; }
+            .ba-new-split { height: min(380px, calc(100vh - 220px)); }
             .ba-user-main { padding: 12px !important; }
             .ba-user-cardhead { padding: 10px; }
         }
@@ -220,7 +222,6 @@
             .ba-seg-btn { padding: 7px 7px; gap: 5px; font-size: 12px; }
             .ba-new-cats, .ba-new-list { padding: 6px; }
             .ba-new-cat { gap: 8px; padding: 0 8px; font-size: 12px; }
-            .ba-new-cat .ba-new-arr { display: none; }
             .ba-new-item { gap: 10px; padding: 6px 8px; }
             .ba-seg-btn em { padding: 1px 6px; }
             .ba-refresh-btn { width: 32px; }
@@ -244,9 +245,8 @@
                         <div id="baNewMenu" class="ba-new-menu" role="dialog" aria-label="Buat Berita Acara" hidden>
                             <div class="ba-new-search">
                                 <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                                <input type="search" id="baNewSearch" placeholder="Cari jenis BA…" autocomplete="off" aria-label="Cari jenis Berita Acara">
+                                <input type="search" id="baNewSearch" placeholder="Cari jenis BA..." autocomplete="off" aria-label="Cari jenis Berita Acara">
                                 <span id="baNewFound" class="ba-new-found" aria-live="polite" hidden></span>
-                                <kbd>Esc</kbd>
                             </div>
                             <div class="ba-new-split">
                                 <div id="baNewCats" class="ba-new-cats" aria-label="Kategori Berita Acara"></div>
@@ -557,7 +557,7 @@
     }
     function baNewCatButton(cat, on, disabled) {
         return '<button type="button" class="ba-new-cat' + (on ? ' on' : '') + '" data-cat="' + cat.key + '"' + (disabled ? ' disabled' : '') + '>' +
-            '<i class="fas ' + cat.icon + '" aria-hidden="true"></i><span>' + cat.key + '</span><i class="fas fa-chevron-right ba-new-arr" aria-hidden="true"></i></button>';
+            '<i class="fas ' + cat.icon + '" aria-hidden="true"></i><span>' + cat.key + '</span></button>';
     }
     function baNewRender() {
         const query = document.getElementById('baNewSearch').value.trim().toLowerCase();
