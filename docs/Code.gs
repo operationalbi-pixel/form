@@ -638,40 +638,66 @@ function projectTimelineBootstrap(token) {
   });
 }
 
+// Simpan kegiatan tidak memakai ScriptLock bersama: kunci itu juga dipegang proses lain di backend ini
+// dan sering habis waktu ("Batas waktu penguncian habis"). Sebagai gantinya baris ditulis per ID:
+// sebelum menulis, sel ID di baris tujuan dicek ulang (Arsip bisa menggeser baris), dan kegiatan baru
+// memakai appendRow yang atomik. Arsip, Copy, dan Rename tetap memakai ScriptLock.
+function projectTimelineFindRow_(sheet, id) {
+  const ids = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
+  const found = [];
+  ids.forEach(function (row, index) { if (index && String(row[0]) === id) found.push(index + 1); });
+  if (found.length !== 1) throw new Error('Kegiatan tidak ditemukan atau ID tidak unik. Muat ulang halaman lalu coba lagi.');
+  return found[0];
+}
+
+function projectTimelineWriteRow_(sheet, id, write) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const rowNumber = projectTimelineFindRow_(sheet, id);
+    const current = sheet.getRange(rowNumber, 1, 1, 12).getValues()[0];
+    if (String(current[0]) !== id) continue;
+    write(rowNumber, current);
+    return;
+  }
+  throw new Error('Data kegiatan sedang berubah. Coba simpan lagi.');
+}
+
 function projectTimelineSave(token, form) {
   return safe_(function () {
     const context = projectTimelineContext_(token);
     form = form || {};
-    const lock = LockService.getScriptLock();
-    lock.waitLock(30000);
-    try {
-      const sheet = context.spreadsheet.getSheetByName('Projects');
-      if (!sheet) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
-      const rows = sheet.getDataRange().getValues();
-      const id = String(form.id || '').trim();
-      const found = [];
-      if (id) rows.forEach(function (row, index) { if (index && String(row[0]) === id) found.push(index); });
-      if (id && found.length !== 1) throw new Error('Kegiatan tidak ditemukan atau ID tidak unik.');
-      const old = id ? rows[found[0]] : null;
-      if (old && !projectTimelineCanAccess_(context, old[2])) throw new Error('Anda tidak berhak mengubah kegiatan ini.');
-      if (form.markDone === true) {
-        if (!old) throw new Error('Kegiatan tidak ditemukan.');
-        sheet.getRange(found[0] + 1, 8).setValue('Done');
-        SpreadsheetApp.flush();
-        return { id:id };
-      }
-      const text = function (value, max) { const result = String(value || '').trim().slice(0,max); if (/^[=+\-@]/.test(result)) throw new Error('Teks tidak boleh dimulai dengan karakter rumus spreadsheet.'); return result; };
-      const name = text(form.name, 200), todo = text(form.todo, 1000), pic = text(form.pic, 200), note = text(form.note, 2000);
-      const outlet = old ? String(old[2]) : (context.all ? text(form.outlet, 100) : context.outlet);
-      const start = String(form.start || ''), end = String(form.end || start), status = String(form.status || 'Pending');
-      const validDate = function (value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(value + 'T00:00:00Z'); return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
+    const sheet = context.spreadsheet.getSheetByName('Projects');
+    if (!sheet) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
+    const id = String(form.id || '').trim();
+    if (form.markDone === true) {
+      if (!id) throw new Error('Kegiatan tidak ditemukan.');
+      projectTimelineWriteRow_(sheet, id, function (rowNumber, old) {
+        if (!projectTimelineCanAccess_(context, old[2])) throw new Error('Anda tidak berhak mengubah kegiatan ini.');
+        sheet.getRange(rowNumber, 8).setValue('Done');
+      });
+      SpreadsheetApp.flush();
+      return { id:id };
+    }
+    const text = function (value, max) { const result = String(value || '').trim().slice(0,max); if (/^[=+\-@]/.test(result)) throw new Error('Teks tidak boleh dimulai dengan karakter rumus spreadsheet.'); return result; };
+    const name = text(form.name, 200), todo = text(form.todo, 1000), pic = text(form.pic, 200), note = text(form.note, 2000);
+    const start = String(form.start || ''), end = String(form.end || start), status = String(form.status || 'Pending');
+    const validDate = function (value) { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(value + 'T00:00:00Z'); return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
+    const buildRow = function (rowId, outlet) {
       if (!name || !todo || !outlet || !validDate(start) || !validDate(end) || end < start) throw new Error('Nama Project, outlet, kegiatan, dan tanggal yang valid wajib diisi.');
       if (!projectTimelineCanAccess_(context, outlet) || ['Pending','On Progress','Done','Cancel'].indexOf(status) < 0) throw new Error('Outlet atau status tidak diizinkan.');
-      const row = [id || 'PRJ-' + Utilities.getUuid(), name, outlet, new Date(start + 'T12:00:00+07:00'), new Date(end + 'T12:00:00+07:00'), todo, pic, status, note, new Date(), '', ''];
-      if (old) sheet.getRange(found[0] + 1, 1, 1, 12).setValues([row]); else sheet.appendRow(row);
+      return [rowId, name, outlet, new Date(start + 'T12:00:00+07:00'), new Date(end + 'T12:00:00+07:00'), todo, pic, status, note, new Date(), '', ''];
+    };
+    if (id) {
+      projectTimelineWriteRow_(sheet, id, function (rowNumber, old) {
+        if (!projectTimelineCanAccess_(context, old[2])) throw new Error('Anda tidak berhak mengubah kegiatan ini.');
+        sheet.getRange(rowNumber, 1, 1, 12).setValues([buildRow(id, String(old[2]))]);
+      });
       SpreadsheetApp.flush();
-      return { id:row[0] };
-    } finally { lock.releaseLock(); }
+      return { id:id };
+    }
+    const row = buildRow('PRJ-' + Utilities.getUuid(), context.all ? text(form.outlet, 100) : context.outlet);
+    sheet.appendRow(row);
+    SpreadsheetApp.flush();
+    return { id:row[0] };
   });
 }
 
@@ -762,10 +788,8 @@ function projectTimelineManage_(token, name, outlet, newName, fromArchive, opera
         row[0] = 'PRJ-' + Utilities.getUuid(); row[1] = newName; row[7] = 'Pending'; row[9] = new Date(); row[10] = ''; row[11] = '';
         return row.map(function (v) { return typeof v === 'string' && v.charAt(0) === '=' ? "'" + v : v; });
       });
-      const first = active.getLastRow() + 1;
-      const extra = first + copies.length - 1 - active.getMaxRows();
-      if (extra > 0) active.insertRowsAfter(active.getMaxRows(),extra);
-      active.getRange(first,1,copies.length,12).setValues(copies);
+      // appendRow per baris: simpan kegiatan berjalan tanpa ScriptLock, jadi baris tujuan tidak boleh dihitung lebih dulu.
+      copies.forEach(function (row) { active.appendRow(row); });
     }
     SpreadsheetApp.flush();
     return {name:newName,outlet:outlet,count:selected.length};
