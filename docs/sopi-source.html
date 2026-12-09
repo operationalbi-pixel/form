@@ -18,6 +18,12 @@
     @media print{body{background:#fff}.shell{width:100%;margin:0}.actions{display:none}.hero,.meta-card,.card{box-shadow:none}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.content{grid-template-columns:1fr 1fr}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
+<style>
+  /* Kartu judul tetap merah: judul dan label harus putih (workspace.css memaksa teks hero menjadi gelap). */
+  .shell .hero :is(h1,h2,p){color:#fff!important}
+  .shell .hero .eyebrow{color:#fff!important;opacity:.85}
+  .shell .hero .action{color:#fff!important}
+</style>
 </head>
 <body>
   <button class="doc-close" id="closeDocument" type="button" aria-label="Tutup dokumen SOP">×</button>
