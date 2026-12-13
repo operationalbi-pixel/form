@@ -8324,7 +8324,7 @@ function syncStaffPerformanceStaffFromMpp_(force) {
 function refreshStaffPerformanceStaffAfterMppWrite_() {
   try {
     CacheService.getScriptCache().remove('staff-performance-mpp-sync-v2-service-only');
-    syncStaffPerformanceStaffFromMpp_(true);
+    // Cukup hapus penanda cache. Sinkronisasi berjalan saat Staff Performance dibuka, sehingga simpan MPP tidak ikut menunggu.
   } catch (error) {
     console.warn('Sinkronisasi Staff Performance ditunda: ' + String(error && error.message || error));
   }
@@ -20038,7 +20038,8 @@ function updateMppEmployee(token, actionType, payload) {
     const action = String(actionType || '').toUpperCase();
     if (action === 'MUTATION') payload.newOutlet = mppValidateRotationOutlet_(targetEmployee, payload.newOutlet);
     if (['MUTATION', 'EDIT', 'RESIGN'].indexOf(action) < 0) throw new Error('Jenis perubahan karyawan tidak valid.');
-    const result = mppWithWriteLock_(function () { return mppLegacyUpdateEmployee_(action, payload); });
+    // Hanya menulis sel milik satu karyawan, jadi tidak perlu mengantre di script lock bersama.
+    const result = mppLegacyUpdateEmployee_(action, payload);
     refreshStaffPerformanceStaffAfterMppWrite_();
     return result;
   });
@@ -20184,7 +20185,13 @@ function mppLegacyUpdateEmployee_(actionType, payload) {
   const sheet = ss.getSheetByName(CONFIG.EMP_SHEET);
   const row = parseInt(payload.rowIndex);
   if (actionType === 'MUTATION') sheet.getRange(row, 3).setValue(payload.newOutlet);
-  else if (actionType === 'RESIGN') { sheet.getRange(row, 9).setValue('Resign'); sheet.getRange(row, 10).setValue(payload.resignDate); }
+  else if (actionType === 'RESIGN') {
+      const reason = String(payload.reason || '').trim().slice(0, 500);
+      const reasonColumn = reason ? mppResignReasonColumn_(sheet) : 0;
+      sheet.getRange(row, 9).setValue('Resign');
+      sheet.getRange(row, 10).setValue(payload.resignDate);
+      if (reasonColumn) sheet.getRange(row, reasonColumn).setValue(/^[=+\-@]/.test(reason) ? "'" + reason : reason);
+  }
   else if (actionType === 'EDIT') {
       sheet.getRange(row, 1).setValue(payload.nik);
       sheet.getRange(row, 2).setValue(payload.name);
@@ -20193,7 +20200,20 @@ function mppLegacyUpdateEmployee_(actionType, payload) {
       sheet.getRange(row, 6).setValue(payload.grade);
       sheet.getRange(row, 7).setValue(payload.section);
   }
+  SpreadsheetApp.flush();
   return { status: 'SUCCESS' };
+}
+
+// Kolom dicari dari judulnya. Kolom A-L sudah dipakai (L menyimpan password), jadi kolom baru selalu dibuat setelahnya.
+function mppResignReasonColumn_(sheet) {
+  const title = 'Alasan Resign';
+  const lastColumn = Math.max(12, sheet.getLastColumn());
+  const headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0];
+  for (let i = 12; i < headers.length; i++) if (String(headers[i] || '').trim().toLowerCase() === title.toLowerCase()) return i + 1;
+  const column = lastColumn + 1;
+  if (column > sheet.getMaxColumns()) sheet.insertColumnAfter(sheet.getMaxColumns());
+  sheet.getRange(1, column).setValue(title);
+  return column;
 }
 
 function mppLegacyUploadPhoto_(base64Data, fileName, mimeType, rowIndex) {
