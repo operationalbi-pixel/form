@@ -12,7 +12,7 @@ let flushes=0, failDeleteAfter = -1, deletes = 0, uuid = 0;
 let archivedRows = null;
 const sheet = data => ({
   getDataRange:() => ({getValues:() => data.map(row => row.slice())}),
-  getRange:(r,c) => ({ setValue(value) { data[r-1][c-1]=value; }, setValues(value) { value.forEach((row,index) => { data[r-1+index] = row.slice(); }); } }),
+  getRange:(r,c,nr=1,nc=1) => ({ getValues:() => Array.from({length:nr},(_,i) => Array.from({length:nc},(_,j) => (data[r-1+i] || [])[c-1+j] ?? '')), setValue(value) { data[r-1][c-1]=value; }, setValues(value) { value.forEach((row,index) => { data[r-1+index] = row.slice(); }); } }),
   getRangeList:ranges => ({setValue(value) { ranges.forEach(range => { data[Number(range.slice(1))-1][1] = value; }); }}),
   getLastRow:() => data.length,
   getMaxRows:() => 1000,
@@ -66,10 +66,30 @@ assert.equal(rows.some(row => row[0] === 'two'),true);
 assert.equal(archivedRows.length,3);
 assert.equal(ctx.projectTimelineBootstrap('123').data.archives.length,2);
 assert.equal(ctx.projectTimelineArchive('123','Launch','A').ok,false);
+// Same project, different content: refuse, name the activity, and keep both records.
 rows.push(['collision','Blocked','A','2026-12-01','2026-12-01','Keep','Ayu','Pending','','','','']);
-archivedRows.push(['collision','Other','A','2026-12-01','2026-12-01','Different','Ayu','Pending','','','Archived','']);
-assert.equal(ctx.projectTimelineArchive('123','Blocked','A').ok,false);
+archivedRows.push(['collision','Blocked','A','2026-12-01','2026-12-01','Different','Ayu','Pending','','','Archived','']);
+const blocked = ctx.projectTimelineArchive('123','Blocked','A');
+assert.equal(blocked.ok,false);
+assert.match(blocked.error,/"Keep" \(collision\)/);
 assert.equal(rows.some(row => row[0] === 'collision'),true);
+// ID reused by another archived project: give the active activity a new ID, even when the first attempt is interrupted.
+rows.push(['short','Christmas','A','2026-12-01','2026-12-01','Brainstorm','Ayu','Done','','','','']);
+rows.push(['unique','Christmas','A','2026-12-02','2026-12-02','Launch','Ayu','Done','','','','']);
+archivedRows.push(['short','Dessert','A','2026-03-11','2026-03-11','Photo','Doni','Done','','','Done','OLD']);
+const oldArchive = JSON.stringify(archivedRows);
+const oldCount = archivedRows.length;
+failDeleteAfter = 0; deletes = 0;
+assert.equal(ctx.projectTimelineArchive('123','Christmas','A').ok,false);
+assert.equal(rows.filter(row => row[1] === 'Christmas').length,2);
+failDeleteAfter = -1;
+assert.equal(ctx.projectTimelineArchive('123','Christmas','A').ok,true);
+assert.equal(rows.some(row => row[1] === 'Christmas'),false);
+assert.equal(JSON.stringify(archivedRows.slice(0,oldCount)),oldArchive);
+const christmas = archivedRows.filter(row => row[1] === 'Christmas');
+assert.equal(christmas.length,2);
+assert.match(christmas.find(row => row[5] === 'Brainstorm')[0],/^PRJ-/);
+assert.equal(christmas.find(row => row[5] === 'Launch')[0],'unique');
 assert.equal(ctx.projectTimelineCopy('123','Launch','B','Illegal',true).ok,false);
 assert.equal(ctx.projectTimelineCopy('','Launch','A','Illegal',true).ok,false);
 assert.equal(ctx.projectTimelineCopy('123','Launch','A','Launch Copy',true).ok,true);

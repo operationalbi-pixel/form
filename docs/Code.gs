@@ -736,10 +736,22 @@ function projectTimelineArchive(token, name, outlet) {
         row[10] = 'Archived';
         return row;
       });
-      desired.forEach(function (row) {
+      // ID lama berupa angka acak pendek dan bisa kembar dengan arsip project lain. Kegiatan aktif diberi ID baru;
+      // ID ditulis ke Projects lebih dulu agar arsip yang terhenti di tengah tetap dikenali saat diulang.
+      const renumber = [];
+      desired.forEach(function (row, position) {
         const matches = copied.filter(function (saved) { return String(saved[0] || '').trim() === String(row[0]).trim(); });
-        if (matches.length > 1 || (matches.length === 1 && row.some(function (value, i) { return valueKey(value) !== valueKey(matches[0][i]); }))) throw new Error('ID kegiatan sudah ada di arsip dengan data berbeda. Arsip dibatalkan.');
+        if (!matches.length) return;
+        const sameProject = matches.some(function (saved) { return String(saved[1] || '') === name && String(saved[2] || '') === outlet; });
+        if (!sameProject) { renumber.push(position); return; }
+        if (matches.length > 1 || row.some(function (value, i) { return valueKey(value) !== valueKey(matches[0][i]); })) throw new Error('Kegiatan "' + String(row[5] || '').slice(0, 80) + '" (' + row[0] + ') sudah ada di arsip project ini dengan data berbeda. Arsip dibatalkan.');
       });
+      renumber.forEach(function (position) {
+        const newId = 'PRJ-' + Utilities.getUuid();
+        source.getRange(selected[position].index, 1).setValue(newId);
+        desired[position][0] = newId;
+      });
+      if (renumber.length) SpreadsheetApp.flush();
       desired.forEach(function (row) {
         if (!copied.some(function (saved) { return String(saved[0] || '').trim() === String(row[0]).trim(); })) archive.appendRow(row.map(function (value) { return typeof value === 'string' && value.charAt(0) === '=' ? "'" + value : value; }));
       });
