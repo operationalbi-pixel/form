@@ -153,3 +153,6 @@ assert.match(worker, /UPPER\(TRIM\(status\)\) = 'ACTIVE'/);
 assert.match(worker, /row\.position \|\| "-", 120\)\.replace\(\/\\s\+\/g, " "\)\.toUpperCase\(\)/);
 
 console.log('OK: Staff Performance filters Service staff, excludes resignations, normalizes positions, and securely edits Config_Indicators.');
+
+// Shares the MPP staff sync, so both run together.
+await import('./test-mpp-employee-update.mjs');
