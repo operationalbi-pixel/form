@@ -3982,7 +3982,10 @@
               mppApiCall(action, args).then(function (data) {
                 if (chain.success) chain.success(data);
               }).catch(function (error) {
-                if (chain.failure) chain.failure(error); else ui.toast(error.message || String(error), 'error');
+                if (chain.failure) { chain.failure(error); return; }
+                // Tanpa penangan khusus, layar "Memproses data" tetap harus ditutup saat server gagal.
+                ui.loader(false);
+                ui.toast(error.message || String(error), 'error');
               });
             };
           }
@@ -4142,6 +4145,14 @@
            if(app.viewMode === 'LIST') app.filterTable();
            else app.renderHierarchy();
         }).apiGetEmployees(app.user);
+      },
+
+      // Memuat ulang daftar staff di belakang layar, tanpa menutup halaman.
+      refreshEmpSilently: () => {
+        google.script.run
+          .withSuccessHandler(data => { app.dataEmp = data || []; app.refreshEmpView(); })
+          .withFailureHandler(error => console.warn('Daftar staff belum diperbarui:', error))
+          .apiGetEmployees(app.user);
       },
 
       renderEmp: (list) => {
@@ -4443,7 +4454,20 @@
          const payload = { rowIndex: document.getElementById('res-idx').value, resignDate: document.getElementById('res-date').value, reason: document.getElementById('res-reason').value };
          if(!payload.resignDate) return ui.toast('Isi Tanggal', 'error');
          ui.modal.close('mod-res'); ui.loader(true);
-         google.script.run.withSuccessHandler(()=>{ ui.loader(false); ui.toast('Resigned'); app.loadEmp(); }).apiUpdateEmployee('RESIGN', payload);
+         google.script.run
+           .withSuccessHandler(() => {
+              ui.loader(false); ui.toast('Staff berhasil diproses resign');
+              app.dataEmp = app.dataEmp.filter(e => String(e.rowIndex) !== String(payload.rowIndex));
+              app.refreshEmpView();
+              app.refreshEmpSilently();
+           })
+           .withFailureHandler(error => {
+              // Server bisa saja sudah menyimpan sebelum waktu tunggu habis, jadi daftar dimuat ulang.
+              ui.loader(false);
+              ui.toast('Resign belum terkonfirmasi: ' + (error && error.message ? error.message : String(error)) + ' Cek daftar staff sebelum mencoba lagi.', 'error');
+              app.refreshEmpSilently();
+           })
+           .apiUpdateEmployee('RESIGN', payload);
       },
 
       viewPhoto: (url) => {
