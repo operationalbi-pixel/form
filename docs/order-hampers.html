@@ -676,8 +676,17 @@
             }
             modal.classList.remove('hidden');
         }
-        // Ringkasan order di pop-up berhasil: nama outlet, lalu tiap hampers dengan jumlahnya.
-        function orderSummaryHtml(outlet, items) {
+        // Label, ikon, dan warna jenis pesanan sama dengan halaman admin (ohTypePill dan orderhub-admin.css).
+        const ORDER_TYPE_PILLS = {
+            delivery_customer: ['DELIVERY KE SATU ALAMAT', 'local_shipping', '#b45309'],
+            delivery_many: ['DELIVERY KE BANYAK ALAMAT', 'alt_route', '#3730a3'],
+            pickup_outlet: ['PICKUP DI OUTLET', 'storefront', '#0f766e'],
+            pickup_store: ['AMBIL GUDANG', 'warehouse', '#374151'],
+            stock_outlet: ['STOK OUTLET', 'inventory_2', '#86198f']
+        };
+        // Ringkasan order di pop-up berhasil: outlet, jenis pesanan, lalu tiap hampers dengan jumlahnya.
+        function orderSummaryHtml(outlet, type, items) {
+            const [label, icon, color] = ORDER_TYPE_PILLS[type] || [getTypeLabel(type), 'sell', '#57534e'];
             const rows = products.filter(p => items[p.id] > 0).map(p => `
                 <li class="flex items-center justify-between gap-4 py-2.5">
                     <span class="text-sm font-medium text-slate-600 text-left leading-snug">${escapeOrderText(p.name)}</span>
@@ -685,13 +694,16 @@
                 </li>`).join('');
             return `
                 <div class="bg-stone-100 rounded-2xl px-5 pt-4 pb-2">
-                    <p class="font-bold text-slate-800 text-base leading-snug pb-3 border-b border-slate-200">${escapeOrderText(outlet)}</p>
+                    <div class="pb-4 border-b border-slate-200">
+                        <p class="font-bold text-slate-800 text-base leading-snug">${escapeOrderText(outlet)}</p>
+                        <span class="mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white whitespace-nowrap" style="background:${color}"><span class="material-icons" style="font-size:14px;line-height:1" aria-hidden="true">${icon}</span>${escapeOrderText(label)}</span>
+                    </div>
                     <ul class="divide-y divide-slate-200 max-h-[34vh] overflow-y-auto -mr-3 pr-3 custom-scrollbar">${rows}</ul>
                 </div>`;
         }
-        function showOrderSummary(id, outlet, items) {
+        function showOrderSummary(id, order) {
             const box = document.getElementById(id);
-            box.innerHTML = orderSummaryHtml(outlet, items);
+            box.innerHTML = orderSummaryHtml(order.outlet, order.type, order.items);
             box.classList.remove('hidden');
         }
         function closeNotification() { document.getElementById('custom-modal').classList.add('hidden'); }
@@ -853,10 +865,18 @@
         }
         }
 
+        // Setelah order belum terkonfirmasi, Riwayat harus diambil ulang dari server sebelum dipakai mengecek.
+        let ordersOutdated = false;
+        function refreshOutdatedOrders() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '<p class="text-center text-slate-400 py-10 text-sm">Memuat riwayat terbaru...</p>';
+            google.script.run.withSuccessHandler(d => { ordersOutdated = false; orders = d || []; renderHistory(); tryUpdateStats(); }).withFailureHandler(() => { list.innerHTML = '<p class="text-center text-slate-500 py-10 text-sm">Riwayat terbaru belum bisa dimuat. Periksa koneksi, lalu buka Riwayat lagi.</p>'; }).getAllOrders();
+        }
         function showPage(pageId) { 
             ['dashboard', 'order', 'cart', 'history'].forEach(id => document.getElementById('view-' + id).classList.add('hidden')); 
             document.getElementById('view-' + pageId).classList.remove('hidden'); 
             updateFloatingButton();
+            if (pageId === 'history' && ordersOutdated) refreshOutdatedOrders();
             window.scrollTo(0,0);
         }
         function goToAdmin() { orderHubOpen('order-hampers-admin.html'); }
@@ -1195,9 +1215,18 @@
             const data = { type: type, outlet: document.getElementById('input-outlet').value, name: document.getElementById('input-name').value, date: document.getElementById('input-date').value, items: cart, deliveryDetails: {}, note: note };
             
             const sendData = (payload) => {
+                if (navigator.onLine === false) { showNotification("Order Belum Dikirim", 'Tidak ada koneksi internet. Isian Anda masih tersimpan di halaman ini. Sambungkan internet, lalu kirim lagi.', "error"); return; }
+                // Server bisa saja sudah menyimpan order walau jawabannya tidak sampai, jadi minta cek Riwayat agar tidak dobel.
+                const unconfirmed = (reason) => {
+                    btn.innerHTML = txt; btn.disabled = false;
+                    showNotification("Order Belum Terkonfirmasi", reason + ' Cek Riwayat dulu. Kalau ordernya belum ada, kirim lagi. Isian Anda masih tersimpan di halaman ini.', "error");
+                    ordersOutdated = true;
+                };
+                const waitTimer = setTimeout(() => unconfirmed('Server belum menjawab setelah 2 menit.'), 120000);
                 btn.innerHTML = '<span class="material-icons animate-spin text-sm">sync</span> Menyimpan & Menyiapkan Sheet...'; btn.disabled = true;
                 google.script.run.withSuccessHandler((res) => {
-                    if(res.success) { 
+                    clearTimeout(waitTimer);
+                    if(res && res.success) { 
                         cart={}; 
                         resetOrderForm(); 
                         showPage('dashboard'); 
@@ -1205,16 +1234,19 @@
                         
                         if (res.type === 'delivery_many' && res.sheetUrl) {
                             document.getElementById('post-submit-id').innerText = res.orderId;
-                            showOrderSummary('post-submit-summary', payload.outlet, payload.items);
+                            showOrderSummary('post-submit-summary', payload);
                             document.getElementById('post-submit-link').href = res.sheetUrl;
                             document.getElementById('modal-post-submit').classList.remove('hidden');
                         } else {
                             showNotification("Order Berhasil!", 'ID: ' + res.orderId, "success");
-                            showOrderSummary('modal-order-summary', payload.outlet, payload.items);
+                            showOrderSummary('modal-order-summary', payload);
                         }
                     } 
-                    else { showNotification("Gagal", 'Error pengiriman', "error"); }
+                    else { showNotification("Order Gagal", (res && (res.message || res.error)) || 'Server tidak menyimpan order ini. Silakan coba lagi.', "error"); }
                     btn.innerHTML = txt; btn.disabled = false;
+                }).withFailureHandler((error) => {
+                    clearTimeout(waitTimer);
+                    unconfirmed(/^Server|^Balasan/.test(error.message) ? error.message : error instanceof TypeError ? 'Koneksi terputus sebelum server menjawab.' : 'Server menjawab: ' + error.message.replace(/\.+$/, '') + '.');
                 }).submitOrder(payload);
             };
 
