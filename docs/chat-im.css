@@ -162,13 +162,18 @@ body{--line:#eeecea}
 #side .side-close{display:none;margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#57534e;place-items:center;cursor:pointer;flex:0 0 auto}
 #side .side-close:hover{background:#f5f5f4;color:#c8102e}
 .side-close svg,.top .close svg{width:20px;height:20px}
-#main .top-copy{display:grid;grid-template-columns:minmax(0,auto) auto 1fr;align-items:center;column-gap:4px}
-#main .top-copy #roomTitle{grid-column:1}
-#main .top-copy #roomSubtitle{grid-column:1/-1}
-.group-delete{grid-column:2;width:32px;height:32px;margin:-4px 0;border:0;border-radius:50%;background:transparent;color:#78716c;display:grid;place-items:center;padding:0;cursor:pointer}
-.group-delete[hidden]{display:none}
-.group-delete:hover{background:#fdecee;color:#c8102e}
-.group-delete svg{width:17px;height:17px}
+/* Menu titik tiga di daftar grup, hanya pada grup yang bisa dihapus pengguna. */
+.room-item{position:relative}
+.room-item:has(>.room[style*="none"]){display:none}
+#rooms .room-item.has-menu .room{padding-right:40px}
+.room-menu-btn{position:absolute;top:50%;right:4px;width:34px;height:40px;margin-top:-20px;border:0;border-radius:17px;background:transparent;color:#78716c;display:grid;place-items:center;padding:0;cursor:pointer;transition:background-color .15s,color .15s}
+.room-menu-btn:hover,.room-menu-btn[aria-expanded=true]{background:rgba(28,25,23,.07);color:#c8102e}
+#rooms .room-menu-btn svg{width:18px;height:18px;stroke-width:3}
+.room-menu{position:fixed;z-index:30;display:none;min-width:168px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 2px 6px rgba(28,25,23,.06),0 14px 40px rgba(28,25,23,.16)}
+.room-menu.open{display:block;animation:chat-pop .18s cubic-bezier(.2,.8,.2,1)}
+.room-menu button{width:100%;min-height:42px;border:0;border-radius:12px;background:transparent;color:#a50d25;display:flex;align-items:center;gap:10px;padding:0 13px;font-size:13px;font-weight:600;cursor:pointer}
+.room-menu button:hover{background:#fdecee}
+.room-menu svg{width:17px;height:17px}
 /* Tiga tugas sejajar: tombol cukup ikon agar judulnya terbaca. */
 #pins:has(.pin:nth-child(3)) .task-done-btn{width:32px;padding:0;justify-content:center}
 #pins:has(.pin:nth-child(3)) .task-done-btn span{display:none}
@@ -255,6 +260,5 @@ body .file-chip{border:0;border-radius:16px;padding:7px 13px;font-size:12px}
   body .modal,body .bi-form,body .bi-panel{border-radius:24px 24px 0 0}
   .modal-layer.open:not(.complete-layer)>.modal,.bi-form-layer.open>.bi-form,.bi-panel-layer.open>.bi-panel{animation:chat-sheet .3s cubic-bezier(.2,.8,.2,1)}
   body .field :is(input,textarea,select),body .bi-field :is(input,textarea,select),body .search-box input{font-size:16px!important}
-  .group-delete{width:40px;height:40px;margin:-8px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
