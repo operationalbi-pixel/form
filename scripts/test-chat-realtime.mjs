@@ -8,7 +8,7 @@ const pick = name => {
   assert.ok(start >= 0, name);
   return backend.slice(start, backend.indexOf('\n}', start) + 2);
 };
-const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState'].map(pick).join('\n');
+const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','deleteChatRoom'].map(pick).join('\n');
 
 const sheets = {
   CHAT_ROOMS: [['h'],['GENERAL','GENERAL','','General',true,'',0],['OUTLET:A','OUTLET','A','A',true,'',0]],
@@ -22,13 +22,14 @@ const sheet = name => ({
   appendRow: row => { assert.ok(locked); sheets[name].push(row); },
   getRange: (r,c,nr = 1,nc = 1) => ({
     getValues: () => { if (name === 'CHAT_MESSAGES') messageReads += nr; return Array.from({length:nr},(_,i) => Array.from({length:nc},(_,j) => sheets[name][r - 1 + i][c - 1 + j] ?? '')); },
-    setValue: value => { sheets[name][r - 1][c - 1] = value; }
+    setValue: value => { sheets[name][r - 1][c - 1] = value; },
+    setValues: values => { values.forEach((row,i) => row.forEach((value,j) => { sheets[name][r - 1 + i][c - 1 + j] = value; })); }
   })
 });
 const book = { getSheetByName: name => sheet(name) };
 const ctx = vm.createContext({
   console: { warn() {} },
-  CHAT_DB: { MESSAGES: new Array(13).fill('x') },
+  CHAT_DB: { MESSAGES: new Array(13).fill('x'), ROOMS: new Array(11).fill('x') },
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },
   findEmployee_: nik => ({ nik, name: nik, outlet: nik === 'Z' ? 'B' : 'A' }), assertEmployeeActive_() {},
@@ -101,6 +102,22 @@ const state = ctx.getChatReadState('ME','OUTLET:A').data;
 assert.equal(state.total,3);
 assert.equal(state.reads.join(','),'3,4');
 assert.equal(ctx.getChatReadState('Z','OUTLET:A').ok,false);
+
+// Only the creator deletes a custom group; it is deactivated and audited, never removed.
+sheets.CHAT_AUDIT = [['h']];
+sheets.CHAT_MEMBERS = [['h'],['CUSTOM:1','ME','','','','ME'],['CUSTOM:1','P1','','','','ME']];
+sheets.CHAT_ROOMS.push(['CUSTOM:1','CUSTOM','','Tim',true,'',3,'','ME','ME','']);
+assert.equal(ctx.deleteChatRoom('P1','CUSTOM:1').ok,false);
+assert.equal(ctx.deleteChatRoom('ME','OUTLET:A').ok,false);
+assert.equal(ctx.deleteChatRoom('ME','GENERAL').ok,false);
+assert.equal(sheets.CHAT_ROOMS.filter(row => row[4] === false).length,0);
+assert.equal(ctx.deleteChatRoom('ME','CUSTOM:1').ok,true);
+const gone = sheets.CHAT_ROOMS.find(row => row[0] === 'CUSTOM:1');
+assert.equal(gone[4],false);
+assert.equal(gone[3] + gone[6],'Tim3');
+assert.equal(sheets.CHAT_AUDIT.length,2);
+assert.equal(sheets.CHAT_AUDIT[1][1],'DELETE_ROOM');
+assert.ok(backend.includes('chatDeleteRoom: deleteChatRoom,') && backend.includes('!rooms[String(row[1])].active) return;'));
 
 // Only one definition may exist: a second file silently replaced getChatMessages before.
 const realtime = await readFile('gas/FirebaseRtdb.gs','utf8');
