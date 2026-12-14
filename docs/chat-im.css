@@ -150,4 +150,115 @@
   #composer textarea{font-size:16px}
   #jumpLatest{right:12px}
 }
-@media(prefers-reduced-motion:reduce){#messages .msg-actions{transition:none}}
+
+/* Garis pemisah dan scrollbar yang lebih lembut. */
+body{--line:#eeecea}
+.app,.app *{scrollbar-width:thin;scrollbar-color:#dcd8d4 transparent}
+#side{border-right-color:#f1efed}
+#main .top,#pins.pins.visible{border-bottom-color:#f1efed}
+#composer.composer{border-top-color:#f1efed}
+
+/* Satu tombol tutup: di kepala chat pada desktop, di daftar grup pada HP. */
+#side .side-close{display:none;margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#57534e;place-items:center;cursor:pointer;flex:0 0 auto}
+#side .side-close:hover{background:#f5f5f4;color:#c8102e}
+.side-close svg,.top .close svg{width:20px;height:20px}
+/* Menu titik tiga di daftar grup, hanya pada grup yang bisa dihapus pengguna. */
+.room-item{position:relative}
+.room-item:has(>.room[style*="none"]){display:none}
+#rooms .room-item.has-menu .room{padding-right:40px}
+.room-menu-btn{position:absolute;top:50%;right:4px;width:34px;height:40px;margin-top:-20px;border:0;border-radius:17px;background:transparent;color:#78716c;display:grid;place-items:center;padding:0;cursor:pointer;transition:background-color .15s,color .15s}
+.room-menu-btn:hover,.room-menu-btn[aria-expanded=true]{background:rgba(28,25,23,.07);color:#c8102e}
+#rooms .room-menu-btn svg{width:18px;height:18px;stroke-width:3}
+.room-menu{position:fixed;z-index:30;display:none;min-width:168px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 2px 6px rgba(28,25,23,.06),0 14px 40px rgba(28,25,23,.16)}
+.room-menu.open{display:block;animation:chat-pop .18s cubic-bezier(.2,.8,.2,1)}
+.room-menu button{width:100%;min-height:42px;border:0;border-radius:12px;background:transparent;color:#a50d25;display:flex;align-items:center;gap:10px;padding:0 13px;font-size:13px;font-weight:600;cursor:pointer}
+.room-menu button:hover{background:#fdecee}
+.room-menu svg{width:17px;height:17px}
+/* Tiga tugas sejajar: tombol cukup ikon agar judulnya terbaca. */
+#pins:has(.pin:nth-child(3)) .task-done-btn{width:32px;padding:0;justify-content:center}
+#pins:has(.pin:nth-child(3)) .task-done-btn span{display:none}
+
+/* Toast */
+.toast,.toast.center{position:fixed;z-index:200;left:50%;right:auto;top:auto;bottom:calc(82px + env(safe-area-inset-bottom));width:max-content;max-width:min(420px,calc(100vw - 32px));display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px;border-radius:22px;background:#fff;color:var(--ink);font-size:13px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 1px 3px rgba(28,25,23,.08),0 10px 32px rgba(28,25,23,.16);opacity:0;transform:translate(-50%,14px) scale(.96);transition:opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.toast.show,.toast.center.show{opacity:1;transform:translate(-50%,0) scale(1)}
+body:has(:is(.modal-layer,.bi-form-layer,.bi-panel-layer).open) .toast{top:calc(16px + env(safe-area-inset-top));bottom:auto}
+.toast-icon{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f0efed;color:#57534e}
+.toast-icon svg{width:15px;height:15px;stroke-width:2.4}
+.toast.success .toast-icon{background:#e8f6ed;color:#15803d}
+.toast.error .toast-icon{background:#fdecee;color:#c8102e}
+.toast.wait .toast-icon svg{animation:chat-spin .8s linear infinite}
+.toast-text{min-width:0;overflow-wrap:anywhere}
+
+/* Dialog, panel, dan menu memakai satu bentuk. */
+body .modal-layer,body .bi-form-layer,body .bi-panel-layer{background:rgba(28,25,23,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+body .modal,body .bi-form,body .bi-panel{border-radius:24px;box-shadow:0 20px 60px rgba(28,25,23,.18)}
+body .modal-head h3,body .bi-form-head h3,body .bi-panel-head strong{font-size:17px;font-weight:700;letter-spacing:0}
+body .x,body .bi-x{width:36px;height:36px;border:0;border-radius:50%;background:#f5f5f4;color:#57534e;display:grid;place-items:center;padding:0;flex:0 0 auto}
+body .x:hover,body .bi-x:hover{background:#fdecee;color:#c8102e}
+body .x svg,body .bi-x svg{width:17px;height:17px}
+body .field label,body .bi-field label{font-size:12px;font-weight:600}
+body .field :is(input:not([type=radio],[type=checkbox]),textarea,select),body .bi-field :is(input:not([type=radio],[type=checkbox]),textarea,select),body .search-box input,body .bi-monthbar select{border:1px solid transparent;border-radius:14px;background:#f5f5f4;font-size:14px;transition:border-color .15s,background .15s}
+body .field :is(input,textarea,select):focus,body .bi-field :is(input,textarea,select):focus,body .search-box input:focus{border-color:#c8102e;background:#fff}
+body .choice label,body .bi-rule label,body .bi-percent{border-radius:14px;font-size:13px}
+body :is(.primary,.secondary,.danger,.bi-primary,.bi-secondary){min-height:42px;border:0;border-radius:21px;padding:0 20px;font-size:13px;font-weight:600}
+body :is(.secondary,.bi-secondary){background:#f0efed;color:#44403c}
+body :is(.secondary,.bi-secondary):hover{background:#e7e5e4}
+body :is(.primary,.bi-primary):hover{background:#a50d25}
+body .danger{background:#c8102e;color:#fff}
+body .danger:hover{background:#a50d25}
+body .manage-actions .danger{background:#fdecee;color:#c8102e}
+body .task-attachment-actions button{border:0;border-radius:18px;background:#f5f5f4;min-height:36px;padding:0 15px;font-size:12px;font-weight:600}
+body .complete-dialog{border-radius:24px!important}
+body .complete-dialog .modal-actions{justify-content:center}
+body .complete-icon{border-radius:50%}
+.complete-icon svg{width:24px;height:24px}
+body .complete-dialog p{font-size:13px;line-height:1.5}
+body .bi-tab{font-size:13px;font-weight:600;transition:color .15s}
+body .bi-summary{border:0;border-radius:18px;background:#f5f5f4}
+body .bi-row,body .search-result,body .history-row,body .progress-row,body .task-detail-row{border:0;border-radius:16px;background:#f8f7f6}
+body :is(.bi-row-copy,.search-result,.history-row,.progress-row) strong{font-size:13px;font-weight:600}
+body :is(.bi-row-copy,.search-result,.history-row,.progress-row,.bi-member-copy,.mention-copy) span{font-size:12px}
+body .task-detail-row span{font-size:11px;letter-spacing:.04em}
+body .task-detail-row :is(strong,p){font-size:13px}
+body .bi-row-action{border:0;border-radius:50%;background:#fff;color:#57534e}
+body .bi-row-action.complete{background:#e8f6ed;color:#15803d}
+body .bi-row-action.complete:hover{background:#15803d;color:#fff}
+body .bi-pop,body .bi-target-menu,body .mention-menu,body .bi-member-results{border:0;border-radius:18px;box-shadow:0 2px 6px rgba(28,25,23,.06),0 14px 40px rgba(28,25,23,.16)}
+body .bi-pop button,body .bi-target-menu button,body .mention-option{border-radius:12px;font-size:13px}
+body .bi-member-copy strong{font-size:13px}
+body .bi-member-copy strong,body .mention-copy strong{font-weight:600}
+body .bi-selected-member{border:0;background:#f5f5f4;border-radius:14px}
+body .file-chip{border:0;border-radius:16px;padding:7px 13px;font-size:12px}
+#main .reply-bar button{width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+#main .reply-bar button svg{width:15px;height:15px}
+#messages .file-mark svg{width:20px;height:20px}
+#readerContent h4{margin:16px 0 6px;font-size:13px;color:#57534e}
+.reader-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px}
+.reader-row small{margin-left:auto;font-size:12px;color:#6b6560}
+.reader-mark{width:18px;color:#a8a29e;display:grid}
+.reader-row.read .reader-mark{color:#1d6fd1}
+.reader-mark svg{width:18px;height:18px}
+.reader-none{margin:4px 0;font-size:13px;color:#6b6560}
+
+/* Animasi kemunculan */
+@keyframes chat-enter{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes chat-fade{from{opacity:0}}
+@keyframes chat-rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes chat-sheet{from{transform:translateY(100%)}}
+@keyframes chat-pop{from{opacity:0;transform:translateY(6px) scale(.95)}}
+.modal-layer.open,.bi-form-layer.open,.bi-panel-layer.open{animation:chat-fade .18s ease}
+.modal-layer.open>.modal,.bi-form-layer.open>.bi-form,.bi-panel-layer.open>.bi-panel{animation:chat-rise .28s cubic-bezier(.2,.8,.2,1)}
+.bi-pop.open,.bi-target-menu.open,.mention-menu.visible,.bi-member-results.open,.reply-bar.show,.file-strip.visible,#jumpLatest.show{animation:chat-pop .18s cubic-bezier(.2,.8,.2,1)}
+#messages.opening,#pins.opening{animation:chat-fade .24s ease}
+#rooms .room,#rooms .room-icon,#main .top button,#composer button,.msg-actions button,.task-done-btn{transition:background-color .15s,color .15s,transform .12s}
+#composer .send-btn:active,#main .top button:active,#side button:active,.task-done-btn:active{transform:scale(.94)}
+#rooms .room:active{transform:scale(.985)}
+
+@media(max-width:720px){
+  #side .side-close{display:grid}
+  #main .top .close{display:none!important}
+  body .modal,body .bi-form,body .bi-panel{border-radius:24px 24px 0 0}
+  .modal-layer.open:not(.complete-layer)>.modal,.bi-form-layer.open>.bi-form,.bi-panel-layer.open>.bi-panel{animation:chat-sheet .3s cubic-bezier(.2,.8,.2,1)}
+  body .field :is(input,textarea,select),body .bi-field :is(input,textarea,select),body .search-box input{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
