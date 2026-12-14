@@ -17,7 +17,7 @@ window.BAKERZIN_CONFIG = Object.freeze({
 try {
   if (/\/chat\.html$/i.test(window.location.pathname)) {
     var biChatEnhancement = document.createElement('script');
-    biChatEnhancement.src = 'chat-enhancements.js?v=20261214-1';
+    biChatEnhancement.src = 'chat-enhancements.js?v=20261214-2';
     biChatEnhancement.async = true;
     (document.head || document.documentElement).appendChild(biChatEnhancement);
   }
