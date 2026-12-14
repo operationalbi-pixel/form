@@ -15,13 +15,19 @@
 #rooms .room{padding:9px 10px;border-radius:12px;gap:12px}
 #rooms .room:hover{background:#f5f5f4;color:var(--ink)}
 #rooms .room.active{background:#fdecee;color:var(--ink)}
-#rooms .room-icon{width:42px;height:42px;border-radius:50%;background:#f0efed;color:#57534e;font-size:13px}
+#rooms .room-icon{flex:none;width:42px;height:42px;border-radius:50%;background:#f0efed;color:#57534e;font-size:13px}
 #rooms .room-icon svg{width:20px;height:20px}
 #rooms .room.active .room-icon{background:#c8102e;color:#fff}
 #rooms .room-copy strong{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rooms .room-copy span{display:block;font-size:12px;color:#6b6560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rooms .room.unread .room-copy strong{font-weight:700}
 #rooms .count{font-size:11px;font-weight:600}
+#rooms .room-copy{flex:1 1 auto;min-width:0}
+#rooms .room-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;align-self:stretch;justify-content:center;min-height:38px}
+#rooms .room-time{font-size:11px;color:#6b6560;white-space:nowrap}
+#rooms .room-side .count{margin:0}
+#rooms .room.unread .room-time{color:#c8102e;font-weight:600}
+#rooms .room.unread .room-copy span{color:#1c1917}
 
 #main .top{min-height:calc(60px + env(safe-area-inset-top));background:#fff;gap:10px;padding-left:16px;padding-right:12px}
 #main .top-avatar{width:40px;height:40px;border-radius:50%;background:#c8102e;color:#fff;font-size:13px;flex:0 0 auto}
@@ -70,6 +76,7 @@
 #messages .delivery-dot{width:15px;height:15px;border-radius:0;background:transparent;box-shadow:none;display:inline-grid;place-items:center}
 #messages .delivery-dot svg{width:15px;height:15px}
 #messages .delivery-dot.failed{color:#c8102e}
+#messages .delivery-dot.read{color:#1d6fd1}
 #messages .message.pending .bubble{opacity:1}
 #messages .message.failed .bubble{box-shadow:inset 0 0 0 1px #c8102e}
 #messages .retry{clear:both;display:block;width:100%;min-height:32px;margin-top:4px;border:0;background:transparent;color:#a50d25;font-size:12px;font-weight:600;text-align:right;cursor:pointer;padding:0}

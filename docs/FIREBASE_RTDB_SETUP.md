@@ -72,28 +72,10 @@ Di Google Cloud Console → IAM, service account tersebut idealnya punya role te
 
 ## C. Apps Script — kode
 
-1. Buat file script baru, tempel isi [`gas/FirebaseRtdb.gs`](../gas/FirebaseRtdb.gs) dari repo.
-2. Di `apiActions_()` (Code.gs) tambahkan:
+Tidak ada yang perlu ditempel manual. `gas/` di-deploy otomatis dari `main`:
 
-```javascript
-getFirebasePublicConfig: getFirebasePublicConfig,
-```
-
-3. Hook publish setelah pesan tersimpan.
-
-**Di `sendChatMessage`** (setelah `appendChatMessage_` / sebelum return):
-
-```javascript
-try { publishChatRealtimeTick_(roomId, message); } catch (e) {}
-```
-
-**Di `notifyChatRoom_`** (opsional, untuk task):
-
-```javascript
-try { publishChatRealtimeTick_(roomId, { id: entityId, sequence: 0 }); } catch (e) {}
-```
-
-4. **Deploy** → Manage deployments → Edit → **New version** → Deploy.
+- `appendChatMessage_` (Code.gs) mengirim tick setelah pesan atau tugas tersimpan.
+- `getFirebasePublicConfig` sudah terdaftar di `apiActions_()`.
 
 ---
 
@@ -102,7 +84,7 @@ try { publishChatRealtimeTick_(roomId, { id: entityId, sequence: 0 }); } catch (
 `docs/chat.html` sudah dilengkapi listener Firebase (jika config tersedia).  
 Hard refresh chat setelah deploy.
 
-Jika RTDB belum dikonfigurasi, chat **otomatis fallback** ke poll 1,5 detik (tetap jalan).
+Chat tetap mengecek pesan baru tiap 1,5 detik. Setelah tick terbukti masuk, pengecekan melambat ke 8 detik; bila ada pesan yang datang tanpa tick, kembali ke 1,5 detik.
 
 ---
 
@@ -124,7 +106,7 @@ Jika RTDB belum dikonfigurasi, chat **otomatis fallback** ke poll 1,5 detik (tet
 | OAuth gagal | `FCM_PRIVATE_KEY` format `\\n`, client email benar |
 | Client tidak listen | `FIREBASE_API_KEY` + rules `.read: true` pada `chatTicks` |
 | Permission denied di browser | Rules belum di-Publish |
-| Tetap lambat | Hard refresh; console: `[BI-Chat] RTDB listening` |
+| Tetap lambat | Hard refresh; console: `[BI-Chat] Memakai pengecekan berkala` atau `Sinyal ditolak` berarti tick tidak aktif |
 
 ---
 

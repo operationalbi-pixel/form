@@ -129,6 +129,8 @@ function apiActions_() {
     chatSend: sendChatMessage,
     chatMarkRead: markChatRoomRead,
     chatReaders: getChatMessageReaders,
+    chatReadState: getChatReadState,
+    getFirebasePublicConfig: getFirebasePublicConfig,
     chatCreateTask: createChatTask,
     chatUpdateTask: updateChatTask,
     chatDeleteTask: deleteChatTask,
@@ -16146,6 +16148,9 @@ function getChatBootstrap(token) {
     const memberRooms = {}, memberCounts = {};
     chatSheetRows_('CHAT_MEMBERS').forEach(function (row) { const id = String(row[0]); memberCounts[id] = (memberCounts[id] || 0) + 1; if (normalizeNik_(row[1]) === employee.nik) memberRooms[id] = true; });
     Object.keys(memberRooms).forEach(function (id) { const room = meta[id]; if (room && room.active && room.type === 'CUSTOM') rooms.push({ id: id, title: room.title || 'Group', type: 'CUSTOM', description: room.description || '', memberCount: memberCounts[id] || 1, unread: Math.max(0, (latest[id] || 0) - (reads[id] || 0)) }); });
+    let previews = {};
+    try { previews = chatPreviewMap_(latest); } catch (error) { console.warn('Pesan terakhir belum dapat dibaca: ' + error); }
+    rooms.forEach(function (room) { room.lastMessage = previews[room.id] && previews[room.id].preview || null; });
     return { user: userView_(employee), rooms: rooms, outlets: outlets, tasks: chatPendingTasks_(employee), generatedAt: new Date().toISOString() };
   });
 }
@@ -16265,12 +16270,14 @@ function updateChatRoomDescription(token, roomId, description) {
   });
 }
 
-function getChatMessages(token, roomId, beforeSequence) {
+function getChatMessages(token, roomId, beforeSequence, afterSequence) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
     roomId = requireChatRoom_(employee, roomId); ensureChatDatabase_();
-    const before = Number(beforeSequence || Number.MAX_SAFE_INTEGER);
-    const rows = chatSheetRows_('CHAT_MESSAGES').filter(function (row) { return String(row[1]) === roomId && Number(row[2]) < before && !row[12]; }).slice(-100);
+    const before = Number(beforeSequence || Number.MAX_SAFE_INTEGER), after = Math.max(0, Number(afterSequence || 0));
+    if (after && chatKnownLatestSequence_(roomId) === after) return { messages: [], hasMore: false, oldestSequence: 0, latestSequence: after };
+    const rows = chatSheetRows_('CHAT_MESSAGES').filter(function (row) { return String(row[1]) === roomId && Number(row[2]) < before && Number(row[2]) > after && !row[12]; }).slice(after ? -200 : -100);
+    if (after && !rows.length) return { messages: [], hasMore: false, oldestSequence: 0, latestSequence: after };
     const attachmentMap = {}, taskMap = {};
     chatSheetRows_('CHAT_ATTACHMENTS').forEach(function (row) { attachmentMap[String(row[0])] = { id: String(row[0]), name: String(row[4]), mimeType: String(row[5]), size: Number(row[6] || 0) }; });
     chatSheetRows_('CHAT_TASKS').forEach(function (row) { taskMap[String(row[0])] = { id: String(row[0]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', status: String(row[6]) }; });
@@ -16278,7 +16285,7 @@ function getChatMessages(token, roomId, beforeSequence) {
       let attachmentIds = []; try { attachmentIds = JSON.parse(String(row[9] || '[]')); } catch (error) {}
       return { id: String(row[0]), roomId: roomId, sequence: Number(row[2]), senderNik: String(row[3]), senderName: String(row[4]), senderOutlet: String(row[5]), type: String(row[6]), body: String(row[7] || ''), replyToId: String(row[8] || ''), attachments: attachmentIds.map(function (id) { return attachmentMap[id]; }).filter(Boolean), task: row[10] ? taskMap[String(row[10])] || null : null, createdAt: chatIso_(row[11]) };
     });
-    return { messages: messages, hasMore: rows.length === 100, oldestSequence: messages.length ? messages[0].sequence : 0, latestSequence: messages.length ? messages[messages.length - 1].sequence : 0 };
+    return { messages: messages, hasMore: !after && rows.length === 100, oldestSequence: messages.length ? messages[0].sequence : 0, latestSequence: messages.length ? messages[messages.length - 1].sequence : 0 };
   });
 }
 
@@ -16312,6 +16319,7 @@ function saveChatAttachments_(uploads, employee, messageId, taskId) {
 }
 
 function appendChatMessage_(roomId, employee, type, body, replyToId, attachmentIds, taskId, forcedMessageId) {
+  let saved = null;
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     const ss = ensureChatDatabase_(), sheet = ss.getSheetByName('CHAT_MESSAGES'); ensureChatRoomRow_(roomId);
@@ -16320,10 +16328,73 @@ function appendChatMessage_(roomId, employee, type, body, replyToId, attachmentI
     if (roomIndex < 0) throw new Error('Grup chat tidak ditemukan.');
     const sequence = Number(roomRows[roomIndex][6] || 0);
     const id = String(forcedMessageId || Utilities.getUuid());
+    chatRememberLatestSequence_(roomId, 0);
     sheet.appendRow([id, roomId, sequence + 1, employee.nik, employee.name, employee.outlet, type, body, replyToId || '', JSON.stringify(attachmentIds || []), taskId || '', chatNow_(), '']);
     roomSheet.getRange(roomIndex + 2, 7).setValue(sequence + 1);
-    return { id: id, sequence: sequence + 1 };
+    SpreadsheetApp.flush();
+    chatRememberLatestSequence_(roomId, sequence + 1);
+    saved = { id: id, sequence: sequence + 1 };
   } finally { lock.releaseLock(); }
+  // Sinyal hanya berisi nomor urut. Kegagalannya tidak boleh membatalkan pesan yang sudah tersimpan.
+  try { publishChatRealtimeTick_(roomId, saved); } catch (error) { console.warn('Sinyal chat gagal: ' + error); }
+  return saved;
+}
+
+// Hanya penulis pesan yang mengisi cache ini, sehingga pembaca tidak pernah menyimpan nomor lama.
+function chatRememberLatestSequence_(roomId, sequence) {
+  try {
+    const cache = CacheService.getScriptCache(), key = 'chat-latest-seq:' + roomId;
+    if (sequence) cache.put(key, String(sequence), 21600); else cache.remove(key);
+  } catch (error) { console.warn('Cache nomor pesan gagal: ' + error); }
+}
+
+function chatKnownLatestSequence_(roomId) {
+  try { return Number(CacheService.getScriptCache().get('chat-latest-seq:' + roomId) || 0); } catch (error) { return 0; }
+}
+
+function chatPreview_(row) {
+  const body = String(row[7] || '').replace(/\n?\[\[BI_TARGET_V1\|[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim();
+  return { sequence: Number(row[2] || 0), senderNik: normalizeNik_(row[3]), senderName: String(row[4] || ''), type: String(row[6] || ''), body: body.slice(0, 120), hasAttachment: String(row[9] || '').length > 2, createdAt: row[11] ? chatIso_(row[11]) : '' };
+}
+
+/**
+ * Pesan terakhir per grup untuk daftar grup. CHAT_ROOMS menyimpan nomor urut terbaru,
+ * jadi sheet pesan hanya dibaca saat ada pesan yang belum masuk cache.
+ */
+function chatPreviewMap_(latest) {
+  const cacheKey = 'chat-room-previews-v1', cached = readScriptJsonCache_(cacheKey) || {};
+  const isStale = function () { return Object.keys(latest).some(function (id) { return latest[id] > 0 && !(cached[id] && cached[id].seen >= latest[id]); }); };
+  if (!isStale()) return cached;
+  const sheet = chatSpreadsheet_().getSheetByName('CHAT_MESSAGES'), lastRow = sheet ? sheet.getLastRow() : 0;
+  const read = function (start) {
+    sheet.getRange(start, 1, lastRow - start + 1, CHAT_DB.MESSAGES.length).getValues().forEach(function (row) {
+      const id = String(row[1]), sequence = Number(row[2] || 0), current = cached[id] || { seen: 0, preview: null };
+      if (!row[12] && (!current.preview || sequence > current.preview.sequence)) current.preview = chatPreview_(row);
+      current.seen = Math.max(current.seen, sequence);
+      cached[id] = current;
+    });
+  };
+  if (lastRow >= 2) {
+    const tail = Math.max(2, lastRow - 199);
+    read(tail);
+    if (tail > 2 && isStale()) read(2);
+  }
+  // Nomor yang tidak punya baris pesan ditandai sudah diperiksa agar tidak dibaca ulang terus.
+  Object.keys(latest).forEach(function (id) { if (latest[id] > 0 && !(cached[id] && cached[id].seen >= latest[id])) cached[id] = { seen: latest[id], preview: cached[id] ? cached[id].preview : null }; });
+  writeScriptJsonCache_(cacheKey, cached, 21600);
+  return cached;
+}
+
+/** Nomor urut terakhir yang dibaca tiap anggota lain, tanpa nama. */
+function getChatReadState(token, roomId) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    roomId = requireChatRoom_(employee, roomId);
+    const reads = {};
+    chatSheetRows_('CHAT_READS').forEach(function (row) { if (String(row[0]) === roomId) reads[normalizeNik_(row[1])] = Number(row[2] || 0); });
+    const others = chatMembers_(roomId).filter(function (member) { return member.nik !== employee.nik; });
+    return { roomId: roomId, total: others.length, reads: others.map(function (member) { return reads[member.nik] || 0; }).filter(Boolean) };
+  });
 }
 
 function notifyChatRoom_(roomId, employee, title, body, entityId) {
