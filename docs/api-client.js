@@ -1,7 +1,9 @@
 (function (global) {
   'use strict';
 
-  var CHAT_ASSET_VERSION = '20261214-smooth1';
+  // Alamat baru setiap halaman dimuat. chat.html dibuka dalam iframe, sehingga Ctrl+F5 tidak
+  // memperbaruinya dan versi lama dari cache bisa tercampur dengan skrip yang sudah baru.
+  var CHAT_ASSET_VERSION = Date.now().toString(36);
   var SOPI_ASSET_VERSION = '20261119-sopi13';
 
   function installBakerzinTypography() {

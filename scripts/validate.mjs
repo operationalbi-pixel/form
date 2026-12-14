@@ -259,6 +259,7 @@ for (const path of ['docs/index.html', 'docs/stock-card.html', 'docs/showcaselog
 
 const lostFoundHtml = await text('docs/lost-and-found.html');
 if (!lostFoundHtml.includes('name="viewport"') || !lostFoundHtml.includes('viewport-fit=cover')) failures.push('Lost And Found belum memiliki viewport WebView yang aman');
+if (!apiClient.includes('CHAT_ASSET_VERSION = Date.now()')) failures.push('Jendela Pesan harus memuat chat.html dengan alamat baru agar versi lama dari cache tidak terpakai');
 if (!lostFoundHtml.includes('src="config.js"') || !lostFoundHtml.includes('src="api-client.js')) failures.push('Lost And Found belum terhubung ke API BI-Space');
 if (!lostFoundHtml.includes('localStorage.getItem("bakerzin_session")')) failures.push('Lost And Found belum memakai sesi login BI-Space');
 if (!lostFoundHtml.includes('window.location.href = "index.html"')) failures.push('Lost And Found belum memiliki navigasi kembali ke BI-Space');
