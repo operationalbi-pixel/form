@@ -8,7 +8,7 @@ const pick = name => {
   assert.ok(start >= 0, name);
   return backend.slice(start, backend.indexOf('\n}', start) + 2);
 };
-const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','deleteChatRoom'].map(pick).join('\n');
+const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','deleteChatRoom','completeChatTask'].map(pick).join('\n');
 
 const sheets = {
   CHAT_ROOMS: [['h'],['GENERAL','GENERAL','','General',true,'',0],['OUTLET:A','OUTLET','A','A',true,'',0]],
@@ -32,11 +32,11 @@ const ctx = vm.createContext({
   CHAT_DB: { MESSAGES: new Array(13).fill('x'), ROOMS: new Array(11).fill('x') },
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },
-  findEmployee_: nik => ({ nik, name: nik, outlet: nik === 'Z' ? 'B' : 'A' }), assertEmployeeActive_() {},
-  requireChatRoom_: (employee, roomId) => { if (roomId.startsWith('OUTLET:') && roomId.slice(7) !== employee.outlet) throw new Error('Tidak ada akses'); return roomId; },
+  findEmployee_: nik => ({ nik, name: nik, outlet: nik === 'Z' ? 'B' : nik === 'HQ' ? 'BIHQ' : 'A' }), assertEmployeeActive_() {},
+  requireChatRoom_: (employee, roomId) => { if (roomId.startsWith('OUTLET:') && employee.outlet !== 'BIHQ' && roomId.slice(7) !== employee.outlet) throw new Error('Tidak ada akses'); return roomId; },
   normalizeNik_: value => String(value || '').trim().toUpperCase(),
   chatIso_: value => String(value), chatNow_: () => '2026-12-14T03:00:00.000Z',
-  chatSpreadsheet_: () => book, ensureChatDatabase_: () => book, ensureChatRoomRow_() {},
+  chatSpreadsheet_: () => book, ensureChatDatabase_: () => book, ensureChatRoomRow_() {}, notifyChatRoom_() {},
   chatMembers_: () => ['ME','P1','P2','P3'].map(nik => ({ nik })),
   SpreadsheetApp: { flush: () => { assert.ok(locked,'flush before the lock is released'); flushed++; } },
   Utilities: { getUuid: () => 'id-' + sheets.CHAT_MESSAGES.length },
@@ -118,6 +118,28 @@ assert.equal(gone[3] + gone[6],'Tim3');
 assert.equal(sheets.CHAT_AUDIT.length,2);
 assert.equal(sheets.CHAT_AUDIT[1][1],'DELETE_ROOM');
 assert.ok(backend.includes('chatDeleteRoom: deleteChatRoom,') && backend.includes('!rooms[String(row[1])].active) return;'));
+
+// BIHQ can finish any task for every recipient; other accounts only finish their own part.
+const task = (id, status = 'OPEN') => [id,'OUTLET:A','Tugas ' + id,'','','PERSON',status,'P1','P1','2026-12-01',''];
+const part = (id, nik) => ['x',id,'PERSON','A',nik,nik,'OPEN','','',''];
+sheets.CHAT_TASKS = [['h'],task('T1'),task('T2'),task('T3'),task('T4','DONE')];
+sheets.CHAT_ASSIGNMENTS = [['h'],part('T1','P1'),part('T1','P2'),part('T2','P1'),part('T2','P2')];
+const statusOf = id => sheets.CHAT_TASKS.find(row => row[0] === id)[6];
+const partsOf = id => sheets.CHAT_ASSIGNMENTS.filter(row => row[1] === id).map(row => row[6] + ':' + row[7]).join(',');
+assert.equal(ctx.completeChatTask('ME','T1').ok,false);
+assert.equal(ctx.completeChatTask('HQ','T1').ok,true);
+assert.equal(statusOf('T1'),'DONE');
+assert.equal(partsOf('T1'),'DONE:HQ,DONE:HQ');
+assert.equal(partsOf('T2'),'OPEN:,OPEN:');
+assert.equal(ctx.completeChatTask('P1','T2').ok,true);
+assert.equal(statusOf('T2'),'OPEN');
+assert.equal(partsOf('T2'),'DONE:P1,OPEN:');
+assert.equal(ctx.completeChatTask('P1','T2').ok,false);
+assert.equal(ctx.completeChatTask('HQ','T2').ok,true);
+assert.equal(partsOf('T2'),'DONE:P1,DONE:HQ');
+assert.equal(ctx.completeChatTask('HQ','T3').ok,true);
+assert.equal(statusOf('T3'),'DONE');
+assert.equal(ctx.completeChatTask('HQ','T4').ok,false);
 
 // Only one definition may exist: a second file silently replaced getChatMessages before.
 const realtime = await readFile('gas/FirebaseRtdb.gs','utf8');

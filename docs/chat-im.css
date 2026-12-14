@@ -65,7 +65,7 @@
 #messages .meta{float:right;margin:7px 0 0 10px;gap:3px;font-size:11px;line-height:1;color:#6b6560}
 #messages .message.mine .meta{color:#6f4a50}
 #messages .bubble:after{content:'';display:block;clear:both}
-#messages .attachments{margin:5px 0 4px}
+#messages .attachments{margin:5px 0 4px;grid-template-columns:minmax(0,1fr)}
 #messages .media-attachment,#messages .pdf-attachment,#messages .attachment{border:0;max-width:100%;background:#f5f5f4}
 #messages .media-caption{font-size:12px;background:transparent}
 #messages .reply-quote{margin:2px 0 5px;background:#f5f5f4;border-radius:0 8px 8px 0;padding:5px 9px}
@@ -149,6 +149,12 @@
   #composer.composer{padding-left:8px;padding-right:8px;gap:4px}
   #composer textarea{font-size:16px}
   #jumpLatest{right:12px}
+}
+
+/* Daftar grup dan ruang chat memakai rasio 1 : 1,618. */
+@media(min-width:721px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1.618fr)}
+  body .mention-menu,body .file-strip{left:calc(100% / 2.618 + 14px);right:14px}
 }
 
 /* Garis pemisah dan scrollbar yang lebih lembut. */
