@@ -139,7 +139,8 @@ function apiActions_() {
     chatSearch: searchChatMessages,
     chatRoomDetails: getChatRoomDetails,
     chatUpdateRoom: updateChatRoomDescription,
-    chatDeleteRoom: deleteChatRoom,
+    chatArchiveRoom: archiveChatRoom,
+    chatRestoreRoom: restoreChatRoom,
     chatAttachment: getChatAttachment,
     sopiChat: askSopi,
     sopiAdminBootstrap: getSopiAdminBootstrap,
@@ -15999,8 +16000,8 @@ function chatRoomId_(value) {
 
 function chatRoomOutlet_(roomId) { return String(roomId || '').indexOf('OUTLET:') === 0 ? String(roomId).slice(7) : ''; }
 
-function chatRoomRow_(roomId) {
-  return chatSheetRows_('CHAT_ROOMS').filter(function (row) { return String(row[0]) === roomId && row[4] !== false; })[0] || null;
+function chatRoomRow_(roomId, includeArchived) {
+  return chatSheetRows_('CHAT_ROOMS').filter(function (row) { return String(row[0]) === roomId && (includeArchived || row[4] !== false); })[0] || null;
 }
 
 function chatRoomTitle_(roomId) {
@@ -16053,10 +16054,11 @@ function cloudflareHasUploadedMovement_(outlet, periodKey, movementType) {
   return false;
 }
 
-function requireChatRoom_(employee, roomId) {
+// includeArchived hanya dipakai aksi baca, sehingga grup arsip tidak bisa menerima pesan atau tugas baru.
+function requireChatRoom_(employee, roomId, includeArchived) {
   roomId = chatRoomId_(roomId);
   if (chatIsCustomRoom_(roomId)) {
-    const row = chatRoomRow_(roomId), members = chatRoomMemberNiks_(roomId);
+    const row = chatRoomRow_(roomId, includeArchived), members = chatRoomMemberNiks_(roomId);
     if (!row || String(row[1]) !== 'CUSTOM' || !members[employee.nik]) throw new Error('Anda bukan anggota group ini.');
     return roomId;
   }
@@ -16149,11 +16151,12 @@ function getChatBootstrap(token) {
     outlets.forEach(function (outlet) { const id = 'OUTLET:' + outlet; rooms.push({ id: id, title: outlet, type: 'OUTLET', outlet: outlet, description: meta[id] ? meta[id].description : '', unread: Math.max(0, (latest[id] || 0) - (reads[id] || 0)) }); });
     const memberRooms = {}, memberCounts = {}, ownRooms = {};
     chatSheetRows_('CHAT_MEMBERS').forEach(function (row) { const id = String(row[0]); memberCounts[id] = (memberCounts[id] || 0) + 1; if (normalizeNik_(row[1]) === employee.nik) memberRooms[id] = true; if (normalizeNik_(row[5]) === employee.nik) ownRooms[id] = true; });
-    Object.keys(memberRooms).forEach(function (id) { const room = meta[id]; if (room && room.active && room.type === 'CUSTOM') rooms.push({ id: id, title: room.title || 'Group', type: 'CUSTOM', description: room.description || '', memberCount: memberCounts[id] || 1, canDelete: !!ownRooms[id], unread: Math.max(0, (latest[id] || 0) - (reads[id] || 0)) }); });
+    Object.keys(memberRooms).forEach(function (id) { const room = meta[id]; if (room && room.active && room.type === 'CUSTOM') rooms.push({ id: id, title: room.title || 'Group', type: 'CUSTOM', description: room.description || '', memberCount: memberCounts[id] || 1, canManage: !!ownRooms[id], unread: Math.max(0, (latest[id] || 0) - (reads[id] || 0)) }); });
+    const archivedRooms = Object.keys(memberRooms).filter(function (id) { return meta[id] && !meta[id].active && meta[id].type === 'CUSTOM'; }).map(function (id) { return { id: id, title: meta[id].title || 'Group', type: 'CUSTOM', description: meta[id].description || '', memberCount: memberCounts[id] || 1, canManage: !!ownRooms[id], archived: true, archivedByName: meta[id].updatedByName, archivedAt: meta[id].updatedAt, unread: 0 }; });
     let previews = {};
     try { previews = chatPreviewMap_(latest); } catch (error) { console.warn('Pesan terakhir belum dapat dibaca: ' + error); }
-    rooms.forEach(function (room) { room.lastMessage = previews[room.id] && previews[room.id].preview || null; });
-    return { user: userView_(employee), rooms: rooms, outlets: outlets, tasks: chatPendingTasks_(employee), generatedAt: new Date().toISOString() };
+    rooms.concat(archivedRooms).forEach(function (room) { room.lastMessage = previews[room.id] && previews[room.id].preview || null; });
+    return { user: userView_(employee), rooms: rooms, archivedRooms: archivedRooms, outlets: outlets, tasks: chatPendingTasks_(employee), generatedAt: new Date().toISOString() };
   });
 }
 
@@ -16235,7 +16238,7 @@ function getChatTaskProgress(token, taskId) {
 function searchChatMessages(token, roomId, query) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
-    roomId = requireChatRoom_(employee, roomId); query = cleanText_(query, 120).toLowerCase();
+    roomId = requireChatRoom_(employee, roomId, true); query = cleanText_(query, 120).toLowerCase();
     if (query.length < 2) return { results: [] };
     const rows = chatSheetRows_('CHAT_MESSAGES'), results = [];
     for (let index = rows.length - 1; index >= 0 && results.length < 50; index -= 1) {
@@ -16248,33 +16251,39 @@ function searchChatMessages(token, roomId, query) {
 }
 
 /**
- * Menghapus grup buatan pengguna. Grup hanya dinonaktifkan, jadi pesan dan tugasnya tetap ada di database.
+ * Arsip grup buatan pengguna. Anggota tetap bisa membaca pesannya, dan pembuat grup bisa memulihkannya.
  */
-function deleteChatRoom(token, roomId) {
+function archiveChatRoom(token, roomId) { return setChatRoomArchived_(token, roomId, true); }
+
+function restoreChatRoom(token, roomId) { return setChatRoomArchived_(token, roomId, false); }
+
+function setChatRoomArchived_(token, roomId, archived) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
-    roomId = requireChatRoom_(employee, roomId);
-    if (!chatIsCustomRoom_(roomId)) throw new Error('Grup outlet dan General tidak dapat dihapus.');
+    roomId = requireChatRoom_(employee, roomId, true);
+    if (!chatIsCustomRoom_(roomId)) throw new Error('Grup outlet dan General tidak dapat diarsipkan.');
     // ADDED_BY_NIK hanya diisi saat grup dibuat, jadi nilainya selalu NIK pembuat grup.
     const isCreator = chatSheetRows_('CHAT_MEMBERS').some(function (row) { return String(row[0]) === roomId && normalizeNik_(row[5]) === employee.nik; });
-    if (!isCreator) throw new Error('Hanya pembuat grup yang dapat menghapus grup ini.');
+    if (!isCreator) throw new Error('Hanya pembuat grup yang dapat mengarsipkan atau memulihkan grup ini.');
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
     try {
       const ss = ensureChatDatabase_(), sheet = ss.getSheetByName('CHAT_ROOMS'), rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, CHAT_DB.ROOMS.length).getValues(), index = rows.findIndex(function (row) { return String(row[0]) === roomId; });
       if (index < 0) throw new Error('Grup tidak ditemukan.');
-      sheet.getRange(index + 2, 5).setValue(false);
-      sheet.getRange(index + 2, 9, 1, 3).setValues([[employee.nik, employee.name, chatNow_()]]);
-      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'DELETE_ROOM', roomId, roomId, employee.nik, employee.name, JSON.stringify({ title: String(rows[index][3] || '') }), chatNow_()]);
-      SpreadsheetApp.flush();
+      if ((rows[index][4] === false) !== archived) {
+        sheet.getRange(index + 2, 5).setValue(!archived);
+        sheet.getRange(index + 2, 9, 1, 3).setValues([[employee.nik, employee.name, chatNow_()]]);
+        ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), archived ? 'ARCHIVE_ROOM' : 'RESTORE_ROOM', roomId, roomId, employee.nik, employee.name, JSON.stringify({ title: String(rows[index][3] || '') }), chatNow_()]);
+        SpreadsheetApp.flush();
+      }
     } finally { lock.releaseLock(); }
-    return { deleted: true, roomId: roomId };
+    return { roomId: roomId, archived: archived };
   });
 }
 
 function getChatRoomDetails(token, roomId) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
-    roomId = requireChatRoom_(employee, roomId); ensureChatRoomRow_(roomId);
+    roomId = requireChatRoom_(employee, roomId, true); ensureChatRoomRow_(roomId);
     const meta = chatRoomMetaMap_()[roomId] || {}, assignments = chatSheetRows_('CHAT_ASSIGNMENTS');
     const history = chatSheetRows_('CHAT_TASKS').filter(function (row) { return String(row[1]) === roomId; }).sort(function (a, b) { return new Date(b[9] || 0).getTime() - new Date(a[9] || 0).getTime(); }).slice(0, 50).map(function (row) { const view = chatTaskProgressView_(row, assignments); delete view.entries; return view; });
     return { id: roomId, title: meta.title || (roomId === 'GENERAL' ? 'General' : chatRoomOutlet_(roomId)), description: String(meta.description || ''), updatedByName: String(meta.updatedByName || ''), updatedAt: String(meta.updatedAt || ''), history: history };
@@ -16299,7 +16308,7 @@ function updateChatRoomDescription(token, roomId, description) {
 function getChatMessages(token, roomId, beforeSequence, afterSequence) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
-    roomId = requireChatRoom_(employee, roomId); ensureChatDatabase_();
+    roomId = requireChatRoom_(employee, roomId, true); ensureChatDatabase_();
     const before = Number(beforeSequence || Number.MAX_SAFE_INTEGER), after = Math.max(0, Number(afterSequence || 0));
     if (after && chatKnownLatestSequence_(roomId) === after) return { messages: [], hasMore: false, oldestSequence: 0, latestSequence: after };
     const rows = chatSheetRows_('CHAT_MESSAGES').filter(function (row) { return String(row[1]) === roomId && Number(row[2]) < before && Number(row[2]) > after && !row[12]; }).slice(after ? -200 : -100);
@@ -16415,7 +16424,7 @@ function chatPreviewMap_(latest) {
 function getChatReadState(token, roomId) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
-    roomId = requireChatRoom_(employee, roomId);
+    roomId = requireChatRoom_(employee, roomId, true);
     const reads = {};
     chatSheetRows_('CHAT_READS').forEach(function (row) { if (String(row[0]) === roomId) reads[normalizeNik_(row[1])] = Number(row[2] || 0); });
     const others = chatMembers_(roomId).filter(function (member) { return member.nik !== employee.nik; });
@@ -16466,7 +16475,7 @@ function markChatRoomRead(token, roomId, sequence) {
 
 function getChatMessageReaders(token, roomId, sequence) {
   return safe_(function () {
-    const employee = findEmployee_(requireSession_(token).nik); roomId = requireChatRoom_(employee, roomId); sequence = Number(sequence || 0);
+    const employee = findEmployee_(requireSession_(token).nik); roomId = requireChatRoom_(employee, roomId, true); sequence = Number(sequence || 0);
     const reads = {}, members = chatMembers_(roomId); chatSheetRows_('CHAT_READS').forEach(function (row) { if (String(row[0]) === roomId) reads[normalizeNik_(row[1])] = Number(row[2] || 0); });
     const seen = [], unseen = []; members.forEach(function (member) { (reads[member.nik] >= sequence ? seen : unseen).push({ nik: member.nik, name: member.name, outlet: member.outlet }); });
     return { seen: seen, unseen: unseen, total: members.length };
@@ -16611,7 +16620,7 @@ function getChatAttachment(token, attachmentId) {
       roomId = task ? String(task[1]) : '';
     }
     if (!roomId) throw new Error('Pemilik lampiran tidak dapat diverifikasi.');
-    requireChatRoom_(employee, roomId);
+    requireChatRoom_(employee, roomId, true);
     const file = DriveApp.getFileById(String(row[3])), blob = file.getBlob();
     if (blob.getBytes().length > 6 * 1024 * 1024) throw new Error('Lampiran terlalu besar untuk dibuka dari aplikasi.');
     return { id: String(row[0]), name: String(row[4]), mimeType: String(row[5]), base64: Utilities.base64Encode(blob.getBytes()) };

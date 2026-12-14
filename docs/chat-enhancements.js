@@ -275,8 +275,9 @@
     create.style.display = 'none';
     var wrap = document.createElement('div');
     wrap.className = 'bi-group-search-row';
-    wrap.innerHTML = '<div class="bi-group-search"><input id="biGroupSearch" type="search" placeholder="Cari group..." autocomplete="off"></div><button type="button" class="bi-group-add" id="biCreateGroupButton" aria-label="Create Group" title="Create Group">+</button>';
+    wrap.innerHTML = '<div class="bi-group-search"><input id="biGroupSearch" type="search" placeholder="Cari group..." autocomplete="off"></div><button type="button" class="bi-group-add" id="biCreateGroupButton" aria-label="Create Group" title="Create Group">+</button><button type="button" class="bi-group-add bi-group-archive" id="biArchiveButton" aria-label="Archived Group" title="Archived Group" aria-pressed="false"><svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 4h18v4H3zM10 12h4"></path></svg></button>';
     create.parentNode.insertBefore(wrap, create.nextSibling);
+    q('biArchiveButton').onclick = function () { if (global.BI_CHAT_ARCHIVE) global.BI_CHAT_ARCHIVE.toggle(); };
     q('biGroupSearch').addEventListener('input', function () {
       var term = this.value.trim().toLowerCase();
       Array.prototype.forEach.call(document.querySelectorAll('#rooms .room'), function (room) { room.style.display = !term || room.textContent.toLowerCase().indexOf(term) >= 0 ? '' : 'none'; });

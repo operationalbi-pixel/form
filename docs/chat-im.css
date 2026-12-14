@@ -168,7 +168,27 @@ body{--line:#eeecea}
 #side .side-close{display:none;margin-left:auto;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#57534e;place-items:center;cursor:pointer;flex:0 0 auto}
 #side .side-close:hover{background:#f5f5f4;color:#c8102e}
 .side-close svg,.top .close svg{width:20px;height:20px}
-/* Menu titik tiga di daftar grup, hanya pada grup yang bisa dihapus pengguna. */
+/* Arsip grup */
+#side .bi-group-search-row{grid-template-columns:minmax(0,1fr) 40px 40px}
+#side .bi-group-archive{color:#57534e}
+#side .bi-group-archive svg{width:19px;height:19px}
+#side .bi-group-archive:hover{color:#c8102e}
+#side .bi-group-archive.active{background:#c8102e;color:#fff}
+.archive-head{display:flex;align-items:center;gap:6px;padding:4px 6px 8px;font-size:14px;animation:chat-fade .2s ease}
+.archive-head[hidden],.archive-note[hidden],.archive-note [hidden]{display:none}
+.archive-head button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#57534e;display:grid;place-items:center;padding:0;cursor:pointer}
+.archive-head button:hover{background:#f5f5f4;color:#c8102e}
+.archive-head svg{width:18px;height:18px}
+.rooms-empty{margin:32px 16px;text-align:center;font-size:13px;color:#6b6560}
+#rooms.opening{animation:chat-fade .24s ease}
+.archive-note{flex:0 0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid #f1efed;background:#fff;font-size:13px;color:#57534e;text-align:center}
+.archive-note button{min-height:36px;border:0;border-radius:18px;padding:0 18px;background:#fdecee;color:#a50d25;font-size:13px;font-weight:600;cursor:pointer}
+.archive-note button:hover{background:#c8102e;color:#fff}
+.archive-note button:disabled{opacity:.5}
+#main.archived #composer,#main.archived .reply-bar,#main.archived #roomCreateTask,#main.archived .reply-btn,#main.archived .group-title small{display:none!important}
+#main.archived #roomTitle{cursor:default;color:var(--ink);opacity:1}
+
+/* Menu titik tiga di daftar grup, hanya pada grup yang dikelola pengguna. */
 .room-item{position:relative}
 .room-item:has(>.room[style*="none"]){display:none}
 #rooms .room-item.has-menu .room{padding-right:40px}
@@ -177,8 +197,8 @@ body{--line:#eeecea}
 #rooms .room-menu-btn svg{width:18px;height:18px;stroke-width:3}
 .room-menu{position:fixed;z-index:30;display:none;min-width:168px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 2px 6px rgba(28,25,23,.06),0 14px 40px rgba(28,25,23,.16)}
 .room-menu.open{display:block;animation:chat-pop .18s cubic-bezier(.2,.8,.2,1)}
-.room-menu button{width:100%;min-height:42px;border:0;border-radius:12px;background:transparent;color:#a50d25;display:flex;align-items:center;gap:10px;padding:0 13px;font-size:13px;font-weight:600;cursor:pointer}
-.room-menu button:hover{background:#fdecee}
+.room-menu button{width:100%;min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:10px;padding:0 13px;font-size:13px;font-weight:600;cursor:pointer}
+.room-menu button:hover{background:#fdecee;color:#c8102e}
 .room-menu svg{width:17px;height:17px}
 /* Tiga tugas sejajar: tombol cukup ikon agar judulnya terbaca. */
 #pins:has(.pin:nth-child(3)) .task-done-btn{width:32px;padding:0;justify-content:center}

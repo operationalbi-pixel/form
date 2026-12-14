@@ -8,7 +8,7 @@ const pick = name => {
   assert.ok(start >= 0, name);
   return backend.slice(start, backend.indexOf('\n}', start) + 2);
 };
-const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','deleteChatRoom','completeChatTask'].map(pick).join('\n');
+const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','setChatRoomArchived_','completeChatTask','chatRoomRow_','chatRoomMemberNiks_','requireChatRoom_'].map(pick).join('\n');
 
 const sheets = {
   CHAT_ROOMS: [['h'],['GENERAL','GENERAL','','General',true,'',0],['OUTLET:A','OUTLET','A','A',true,'',0]],
@@ -33,7 +33,6 @@ const ctx = vm.createContext({
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },
   findEmployee_: nik => ({ nik, name: nik, outlet: nik === 'Z' ? 'B' : nik === 'HQ' ? 'BIHQ' : 'A' }), assertEmployeeActive_() {},
-  requireChatRoom_: (employee, roomId) => { if (roomId.startsWith('OUTLET:') && employee.outlet !== 'BIHQ' && roomId.slice(7) !== employee.outlet) throw new Error('Tidak ada akses'); return roomId; },
   normalizeNik_: value => String(value || '').trim().toUpperCase(),
   chatIso_: value => String(value), chatNow_: () => '2026-12-14T03:00:00.000Z',
   chatSpreadsheet_: () => book, ensureChatDatabase_: () => book, ensureChatRoomRow_() {}, notifyChatRoom_() {},
@@ -103,21 +102,34 @@ assert.equal(state.total,3);
 assert.equal(state.reads.join(','),'3,4');
 assert.equal(ctx.getChatReadState('Z','OUTLET:A').ok,false);
 
-// Only the creator deletes a custom group; it is deactivated and audited, never removed.
+// Only the creator archives or restores a custom group; members keep reading it, nobody can write.
 sheets.CHAT_AUDIT = [['h']];
 sheets.CHAT_MEMBERS = [['h'],['CUSTOM:1','ME','','','','ME'],['CUSTOM:1','P1','','','','ME']];
-sheets.CHAT_ROOMS.push(['CUSTOM:1','CUSTOM','','Tim',true,'',3,'','ME','ME','']);
-assert.equal(ctx.deleteChatRoom('P1','CUSTOM:1').ok,false);
-assert.equal(ctx.deleteChatRoom('ME','OUTLET:A').ok,false);
-assert.equal(ctx.deleteChatRoom('ME','GENERAL').ok,false);
-assert.equal(sheets.CHAT_ROOMS.filter(row => row[4] === false).length,0);
-assert.equal(ctx.deleteChatRoom('ME','CUSTOM:1').ok,true);
-const gone = sheets.CHAT_ROOMS.find(row => row[0] === 'CUSTOM:1');
-assert.equal(gone[4],false);
-assert.equal(gone[3] + gone[6],'Tim3');
-assert.equal(sheets.CHAT_AUDIT.length,2);
-assert.equal(sheets.CHAT_AUDIT[1][1],'DELETE_ROOM');
-assert.ok(backend.includes('chatDeleteRoom: deleteChatRoom,') && backend.includes('!rooms[String(row[1])].active) return;'));
+sheets.CHAT_ROOMS.push(['CUSTOM:1','CUSTOM','','Tim',true,'',0,'','ME','ME','']);
+add('CUSTOM:1','pesan lama');
+const archive = (nik, room) => ctx.setChatRoomArchived_(nik, room, true).ok, restore = (nik, room) => ctx.setChatRoomArchived_(nik, room, false).ok;
+const row = () => sheets.CHAT_ROOMS.find(item => item[0] === 'CUSTOM:1');
+const canWrite = nik => { try { return ctx.requireChatRoom_({ nik, outlet: 'A' },'CUSTOM:1') === 'CUSTOM:1'; } catch { return false; } };
+assert.equal(archive('P1','CUSTOM:1'),false);
+assert.equal(archive('P2','CUSTOM:1'),false);
+assert.equal(archive('ME','OUTLET:A'),false);
+assert.equal(archive('ME','GENERAL'),false);
+assert.equal(sheets.CHAT_ROOMS.filter(item => item[4] === false).length,0);
+assert.ok(canWrite('P1'));
+assert.equal(archive('ME','CUSTOM:1'),true);
+assert.equal(row()[4],false);
+assert.equal(row()[3] + row()[6],'Tim1');
+assert.equal(canWrite('ME'),false);
+assert.equal(ctx.getChatMessages('P1','CUSTOM:1',0).data.messages[0].body,'pesan lama');
+assert.equal(ctx.getChatMessages('P2','CUSTOM:1',0).ok,false);
+assert.equal(archive('ME','CUSTOM:1'),true);
+assert.equal(restore('P1','CUSTOM:1'),false);
+assert.equal(restore('ME','CUSTOM:1'),true);
+assert.equal(row()[4],true);
+assert.ok(canWrite('P1'));
+assert.equal(sheets.CHAT_AUDIT.slice(1).map(item => item[1]).join(','),'ARCHIVE_ROOM,RESTORE_ROOM');
+assert.ok(backend.includes('chatArchiveRoom: archiveChatRoom,') && backend.includes('chatRestoreRoom: restoreChatRoom,') && backend.includes('!rooms[String(row[1])].active) return;'));
+assert.equal(backend.split('requireChatRoom_(employee, roomId, true)').length,8);
 
 // BIHQ can finish any task for every recipient; other accounts only finish their own part.
 const task = (id, status = 'OPEN') => [id,'OUTLET:A','Tugas ' + id,'','','PERSON',status,'P1','P1','2026-12-01',''];
