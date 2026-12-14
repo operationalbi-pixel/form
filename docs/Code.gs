@@ -16579,9 +16579,10 @@ function completeChatTask(token, taskId) {
     if (taskIndex < 0 || String(taskValues[taskIndex][6]) !== 'OPEN') throw new Error('Tugas tidak ditemukan atau sudah selesai.');
     const roomId = requireChatRoom_(employee, taskValues[taskIndex][1]), title = String(taskValues[taskIndex][2]);
     const values = assignmentSheet.getLastRow() > 1 ? assignmentSheet.getRange(2, 1, assignmentSheet.getLastRow() - 1, 10).getValues() : [];
-    const targets = [];
-    values.forEach(function (row, index) { if (String(row[1]) !== taskId || String(row[6]) !== 'OPEN') return; if ((String(row[2]) === 'OUTLET' && String(row[3]).toUpperCase() === employee.outlet) || (String(row[2]) === 'PERSON' && normalizeNik_(row[4]) === employee.nik)) targets.push(index); });
-    if (!targets.length) throw new Error('Tugas ini bukan untuk akun Anda atau sudah diselesaikan.');
+    // Akun BIHQ dapat menutup tugas apa pun: semua penerima yang belum selesai ikut ditandai selesai.
+    const targets = [], isHeadOffice = employee.outlet === 'BIHQ';
+    values.forEach(function (row, index) { if (String(row[1]) !== taskId || String(row[6]) !== 'OPEN') return; if (isHeadOffice || (String(row[2]) === 'OUTLET' && String(row[3]).toUpperCase() === employee.outlet) || (String(row[2]) === 'PERSON' && normalizeNik_(row[4]) === employee.nik)) targets.push(index); });
+    if (!targets.length && !isHeadOffice) throw new Error('Tugas ini bukan untuk akun Anda atau sudah diselesaikan.');
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
     try {
       targets.forEach(function (index) { assignmentSheet.getRange(index + 2, 7, 1, 4).setValues([['DONE', employee.nik, employee.name, chatNow_()]]); values[index][6] = 'DONE'; });
