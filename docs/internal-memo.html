@@ -321,8 +321,35 @@
       .search-input:focus { outline: none; border-color: var(--primary); }
       .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #9CA3AF; }
 
+      /* --- Menu ☰ di samping judul --- */
+      .top-bar { position: relative; }
+      .app-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+      .app-logo { white-space: nowrap; }
+      @media (max-width: 430px) { #userInfo { display: none; } }
+      .memo-menu-toggle {
+        display: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0;
+        border: 1px solid var(--border) !important; border-radius: 10px; background: #fff; color: var(--text); cursor: pointer;
+        transition: background .2s, color .2s, border-color .2s;
+      }
+      .memo-menu-toggle:hover, .memo-menu-toggle.active { background: var(--primary-light); color: var(--primary); border-color: transparent !important; }
+      .app-body { position: relative; }
+      #sidebar.sidebar {
+        display: flex; position: absolute; top: 8px; left: 24px; z-index: 900; width: 240px; padding: 10px;
+        border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg); background: #fff;
+        opacity: 0; visibility: hidden; transform: translateY(-6px);
+        transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+      }
+      #sidebar.sidebar.menu-open { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .18s ease; }
+      #sidebar .nav-btn { width: 100%; }
 
-      /* --- HP: menu jadi tab di atas, tabel bisa digeser, editor selebar layar --- */
+      /* workspace.css dimuat setelah gaya ini dan menimpa padding/warna kontrol; !important menjaga ruang ikon cari dan warna status. */
+      .search-wrapper input.search-input { padding: 8px 12px 8px 38px !important; min-height: 38px; }
+      .search-wrapper .search-icon { left: 12px; pointer-events: none; line-height: 1; }
+      select.styled-select { padding: 6px 30px 6px 12px !important; min-height: 32px; min-width: 112px; background-repeat: no-repeat; background-position: right 10px center; background-size: 8px; }
+      select.styled-select.sel-hold { background-color: #FFFBEB !important; color: #B45309 !important; border-color: #FDE68A !important; }
+      select.styled-select.sel-release { background-color: #ECFDF5 !important; color: #047857 !important; border-color: #A7F3D0 !important; }
+
+      /* --- HP: daftar memo jadi kartu, editor selebar layar --- */
       @media (max-width: 760px) {
         body { height: 100dvh; }
         .top-bar { height: auto; min-height: 56px; padding: 10px 16px; gap: 12px; }
@@ -330,15 +357,12 @@
         #userInfo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px !important; }
         .top-bar a { white-space: nowrap; }
         .app-body { flex-direction: column; }
-        .sidebar { width: auto; flex-direction: row; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
-        .sidebar > div:first-child { display: none; }
-        .nav-btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 13px; }
+        #sidebar.sidebar { left: 12px; right: 12px; width: auto; }
         .content-area { padding: 16px; }
         .view-section { padding-bottom: 120px; }
         .grid-container { grid-template-columns: 1fr; }
         #sec-read > div:first-child { flex-wrap: wrap; gap: 12px; }
         .search-wrapper { width: 100%; }
-        .search-input { width: 100%; padding-left: 40px !important; box-sizing: border-box; }
         /* Daftar memo menjadi kartu: tanpa geser samping, menu ⋮ tidak terpotong. */
         .table-container { overflow: visible; }
         .memo-table thead { display: none; }
@@ -428,7 +452,12 @@
     <!-- APP -->
     <div class="main-app" id="mainApp">
       <div class="top-bar">
-        <div class="app-logo"><span>INTERNAL</span>MEMO</div>
+        <div class="app-brand">
+          <button type="button" id="memoMenuToggle" class="memo-menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar" onclick="toggleMemoMenu()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="app-logo"><span>INTERNAL</span>MEMO</div>
+        </div>
         <div style="display:flex; align-items:center; gap:16px;">
           <span id="userInfo" style="font-size:13px; font-weight:500; color:var(--text-muted);">User</span>
           <a href="index.html" onclick="location.href = 'index.html'; return false;" style="color:var(--primary); font-size:13px; cursor:pointer; font-weight:600; text-decoration:none;">← Dashboard</a>
@@ -911,7 +940,7 @@
           document.getElementById('mainApp').style.display='flex';
           document.getElementById('userInfo').innerText = `${res.nama} · ${res.outlet}`;
           if(res.role === 'PUBLISHER') {
-             document.getElementById('sidebar').style.display='flex';
+             document.getElementById('memoMenuToggle').style.display='inline-flex';
              switchView('create');
           } else {
              switchView('list');
@@ -919,7 +948,23 @@
         }).memoBootstrap();
       }
 
+      // Menu Buat/Arsip disembunyikan di balik tombol ☰ di samping judul.
+      function toggleMemoMenu(force) {
+        const menu = document.getElementById('sidebar'), toggle = document.getElementById('memoMenuToggle');
+        const open = typeof force === 'boolean' ? force : !menu.classList.contains('menu-open');
+        menu.classList.toggle('menu-open', open);
+        toggle.classList.toggle('active', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+      }
+      document.addEventListener('click', event => {
+        const menu = document.getElementById('sidebar');
+        if (menu && menu.classList.contains('menu-open') && !event.target.closest('#sidebar, #memoMenuToggle')) toggleMemoMenu(false);
+      });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleMemoMenu(false); });
+
       function switchView(v) {
+        toggleMemoMenu(false);
         document.querySelectorAll('.view-section').forEach(s => s.style.display='none');
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         if(v === 'create') {
