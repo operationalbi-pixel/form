@@ -111,12 +111,26 @@
   .hp-icon-btn{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:11px!important;border:1px solid #e7e5e4!important;background:#fff!important;color:#8e0c22!important;padding:0!important;cursor:pointer;transition:background .15s,border-color .15s}
   .hp-icon-btn .material-icons{font-size:19px;color:#8e0c22}
   button.hp-icon-btn:hover{background:#fcebeb!important;border-color:#f7c1c1!important}
-  #view-history .hp-outlet{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 30px 0 10px;border:1px solid #e7e5e4;border-radius:11px;background:#fff;max-width:46%}
-  #view-history .hp-outlet>.material-icons{font-size:18px;color:#8e0c22}
-  #view-history .hp-outlet select{appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;padding:0!important;font-size:12px;font-weight:700;color:#1c1917;cursor:pointer;min-width:0;width:100%;box-shadow:none!important;outline:none}
-  #view-history .hp-outlet select:focus,#view-history .hp-outlet select:focus-visible{outline:none!important;box-shadow:none!important}
-  #view-history .hp-outlet:focus-within{border-color:#8e0c22;box-shadow:0 0 0 3px rgba(142,12,34,.12)}
-  #view-history .hp-outlet .hp-outlet-caret{position:absolute;right:8px;color:#78716c;pointer-events:none}
+  #view-history .hp-outlet{position:relative;width:250px;max-width:46%}
+  #view-history button.hp-outlet-trig{width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:0 10px!important;border:1px solid #e7e5e4!important;border-radius:11px!important;background:#fff!important;color:#1c1917!important;font-size:13px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none!important;outline:none!important;transform:none!important}
+  #view-history button.hp-outlet-trig:hover{border-color:#d6d3d1!important}
+  #view-history button.hp-outlet-trig[aria-expanded="true"],#view-history button.hp-outlet-trig:focus-visible{border-color:#8e0c22!important;box-shadow:0 0 0 3px rgba(142,12,34,.12)!important}
+  #view-history .hp-outlet-trig .material-icons{font-size:18px;color:#8e0c22}
+  #view-history .hp-outlet-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #view-history .hp-outlet-trig .hp-outlet-caret{color:#78716c;transition:transform .15s}
+  #view-history .hp-outlet-trig[aria-expanded="true"] .hp-outlet-caret{transform:rotate(180deg)}
+  #view-history .hp-outlet-pop{position:absolute;right:0;top:46px;z-index:40;width:280px;max-width:calc(100vw - 32px);background:#fff;border:1px solid #e7e5e4;border-radius:14px;box-shadow:0 12px 32px rgba(28,25,23,.14);padding:0 8px 8px}
+  #view-history .hp-outlet-pop[hidden]{display:none}
+  #view-history .hp-outlet-search{display:flex;align-items:center;gap:6px;height:42px;margin:0 -8px 6px;padding:0 18px;border-bottom:1px solid #f0efed}
+  #view-history .hp-outlet-search .material-icons{font-size:17px;color:#a8a29e}
+  #view-history .hp-outlet-search input{flex:1;min-width:0;height:100%;border:0!important;outline:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;font-size:13px;color:#1c1917}
+  #view-history .hp-outlet-list{max-height:280px;overflow-y:auto}
+  #view-history button.hp-outlet-opt{display:flex;align-items:center;gap:10px;width:100%;height:auto;margin:0;padding:9px 10px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;outline:none!important;color:#292524!important;font-size:13px;font-weight:400;text-align:left;cursor:pointer;transform:none!important}
+  #view-history button.hp-outlet-opt:hover,#view-history button.hp-outlet-opt:focus-visible{background:#f5f5f4!important}
+  #view-history button.hp-outlet-opt.is-sel{background:#fcebeb!important;color:#8e0c22!important;font-weight:700}
+  #view-history .hp-outlet-opt .material-icons{margin-left:auto;font-size:17px;color:#8e0c22;visibility:hidden}
+  #view-history .hp-outlet-opt.is-sel .material-icons{visibility:visible}
+  #view-history .hp-outlet-none{padding:14px;text-align:center;font-size:12px;color:#a8a29e}
   #view-history .hp-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px;scrollbar-width:none}
   #view-history .hp-chips::-webkit-scrollbar{display:none}
   .hp-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:7px 13px!important;border-radius:999px!important;border:1px solid #e7e5e4!important;background:#fff!important;color:#57534e!important;font-size:12px;font-weight:700;cursor:pointer}
@@ -166,6 +180,7 @@
     #view-history .hp-top{flex-wrap:wrap}
     #view-history .hp-top-title h2{font-size:21px}
     #view-history .hp-outlet{max-width:none;width:100%;order:3}
+    #view-history .hp-outlet-pop{left:0;right:0;width:auto;max-width:none}
     .hp-card{grid-template-columns:1fr}
     .hp-card-side{flex-direction:row;align-items:center;justify-content:space-between}
     .hp-doc{width:26px;height:26px;font-size:8px}
@@ -618,13 +633,20 @@
             <div class="hp-top-title">
                 <h2>Riwayat pesanan</h2>
             </div>
-            <label class="hp-outlet">
-                <span class="material-icons" aria-hidden="true">storefront</span>
-                <select id="history-filter-outlet" onchange="renderHistory()" aria-label="Filter outlet">
+            <div class="hp-outlet" id="hp-outlet">
+                <select id="history-filter-outlet" onchange="renderHistory()" hidden tabindex="-1" aria-hidden="true">
                     <option value="">Semua outlet</option>
                 </select>
-                <span class="material-icons hp-outlet-caret" aria-hidden="true">expand_more</span>
-            </label>
+                <button type="button" class="hp-outlet-trig" id="hp-outlet-trig" aria-haspopup="listbox" aria-expanded="false" aria-controls="hp-outlet-pop" onclick="hpOutletToggle()">
+                    <span class="material-icons" aria-hidden="true">storefront</span>
+                    <span class="hp-outlet-lbl" id="hp-outlet-lbl">Semua outlet</span>
+                    <span class="material-icons hp-outlet-caret" aria-hidden="true">expand_more</span>
+                </button>
+                <div class="hp-outlet-pop" id="hp-outlet-pop" hidden>
+                    <label class="hp-outlet-search"><span class="material-icons" aria-hidden="true">search</span><input id="hp-outlet-q" type="text" placeholder="Cari outlet" aria-label="Cari outlet" autocomplete="off" oninput="hpOutletRender()" onkeydown="hpOutletKey(event)"></label>
+                    <div class="hp-outlet-list" id="hp-outlet-list" role="listbox" aria-label="Pilih outlet" onkeydown="hpOutletKey(event)"></div>
+                </div>
+            </div>
         </div>
 
         <div class="space-y-4 mb-8 pb-20" id="history-list">
@@ -1591,10 +1613,62 @@
             const diff = Math.round((today - day) / 86400000);
             return diff === 0 ? 'Hari ini · ' + full : diff === 1 ? 'Kemarin · ' + full : full;
         }
+        // Dropdown outlet buatan sendiri; nilai tetap disimpan di select#history-filter-outlet.
+        function hpOutletSync() {
+            const sel = document.getElementById('history-filter-outlet'), lbl = document.getElementById('hp-outlet-lbl');
+            if (sel && lbl) lbl.textContent = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : 'Semua outlet';
+        }
+        function hpOutletRender() {
+            const sel = document.getElementById('history-filter-outlet'), list = document.getElementById('hp-outlet-list');
+            const q = document.getElementById('hp-outlet-q').value.toLowerCase().trim();
+            list.innerHTML = '';
+            const opts = [...sel.options].filter(o => !q || (o.value && o.text.toLowerCase().includes(q)));
+            opts.forEach(o => {
+                const b = document.createElement('button');
+                const on = o.value === sel.value;
+                b.type = 'button'; b.className = 'hp-outlet-opt' + (on ? ' is-sel' : '');
+                b.setAttribute('role', 'option'); b.setAttribute('aria-selected', on);
+                b.innerHTML = '<span></span><span class="material-icons" aria-hidden="true">check</span>';
+                b.firstChild.textContent = o.text;
+                b.onclick = () => hpOutletPick(o.value);
+                list.appendChild(b);
+            });
+            if (!opts.length) list.innerHTML = '<div class="hp-outlet-none">Outlet tidak ditemukan</div>';
+        }
+        function hpOutletOpen() {
+            document.getElementById('hp-outlet-pop').hidden = false;
+            document.getElementById('hp-outlet-trig').setAttribute('aria-expanded', 'true');
+            const q = document.getElementById('hp-outlet-q'); q.value = ''; hpOutletRender(); q.focus();
+            const cur = document.querySelector('#hp-outlet-list .is-sel'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+        }
+        function hpOutletClose(focusTrigger) {
+            const pop = document.getElementById('hp-outlet-pop');
+            if (!pop || pop.hidden) return;
+            pop.hidden = true;
+            const trig = document.getElementById('hp-outlet-trig');
+            trig.setAttribute('aria-expanded', 'false');
+            if (focusTrigger) trig.focus();
+        }
+        function hpOutletToggle() { document.getElementById('hp-outlet-pop').hidden ? hpOutletOpen() : hpOutletClose(true); }
+        function hpOutletPick(value) {
+            const sel = document.getElementById('history-filter-outlet');
+            sel.value = value; hpOutletClose(true); renderHistory();
+        }
+        function hpOutletKey(e) {
+            const items = [...document.querySelectorAll('#hp-outlet-list .hp-outlet-opt')];
+            const idx = items.indexOf(document.activeElement);
+            if (e.key === 'Escape') { e.preventDefault(); hpOutletClose(true); }
+            else if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); items[Math.min(idx + 1, items.length - 1)].focus(); }
+            else if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); idx <= 0 ? document.getElementById('hp-outlet-q').focus() : items[idx - 1].focus(); }
+            else if (e.key === 'Enter' && e.target.id === 'hp-outlet-q' && items.length === 1) { e.preventDefault(); items[0].click(); }
+        }
+        document.addEventListener('click', e => { const box = document.getElementById('hp-outlet'); if (box && !box.contains(e.target)) hpOutletClose(false); });
+
         function renderHistory() {
             const container = document.getElementById('history-list');
             const filterVal = document.getElementById('history-filter-outlet') ? document.getElementById('history-filter-outlet').value : '';
             const byOutlet = filterVal ? orders.filter(o => o.outlet === filterVal) : orders;
+            hpOutletSync();
             const list = byOutlet;
             if(!list.length) { container.innerHTML = '<div class="hp-empty"><span class="material-icons" aria-hidden="true">inventory_2</span><p>Belum ada pesanan di sini.</p></div>'; return; }
             const e = escapeOrderText;
