@@ -2221,7 +2221,7 @@ let upRequestId=0;let upActiveOrder=null;
 function closeUserDeliveryProgress(){upRequestId++;const modal=document.getElementById("user-delivery-progress-modal");modal.classList.add("hidden");modal.classList.remove("flex");}
 function openUserDeliveryProgress(orderId){
  const request=++upRequestId;upActiveOrder={id:String(orderId)};window.upRows=[];
- const modal=document.getElementById("user-delivery-progress-modal");modal.classList.remove("hidden");modal.classList.add("flex");document.getElementById("up-order-id").textContent=orderId;document.getElementById("up-summary").innerHTML="";document.getElementById("up-tools").hidden=true;document.getElementById("up-content").innerHTML='<p class="up-none">Memuat rincian pengiriman...</p>';
+ const modal=document.getElementById("user-delivery-progress-modal");modal.classList.remove("hidden");modal.classList.add("flex");document.getElementById("up-order-id").textContent=orderId;upSetTypeColor(orderId);document.getElementById("up-summary").innerHTML="";document.getElementById("up-tools").hidden=true;document.getElementById("up-content").innerHTML='<p class="up-none">Memuat rincian pengiriman...</p>';
  google.script.run.withSuccessHandler(data=>{if(request!==upRequestId)return;window.upRows=(data||[]).map(r=>({indukOrderId:String(r["No Order"]||""),idOrder:String(r["ID Order"]||""),senderName:r["Nama Pengirim"],senderComp:r["Company Pengirim"],senderPhone:r["Telp Pengirim"],item:r["Item"],qty:r["QTY"],penerima:r["Nama Penerima"],recvComp:r["Company Penerima"],telp:r["Telp Penerima"],addrType:r["Jenis Alamat"],alamat:r["Alamat Penerima"],cardType:r["Jenis Kartu Ucapan"],cardText:r["Tulisan Pada Kartu Ucapan"],delivDate:r["Tanggal Kirim"],status:r["Status"],tglDiantar:r["Tanggal Terkirim"],jamDiantar:r["Jam Terkirim"],diterimaOleh:r["Diterima Oleh"],bukti:r["Foto Validasi"]}));renderUserDeliveryProgress(request);
  }).withFailureHandler(e=>{if(request===upRequestId)document.getElementById("up-content").textContent="Gagal memuat progres: "+e.message;}).getDeliveryReport(orderId);
 }
@@ -2233,10 +2233,10 @@ function upApplyFilter(){
  document.querySelectorAll('#up-content .up-card').forEach(card=>{const ok=(!upFilter||card.dataset.status===upFilter)&&terms.every(t=>card.textContent.toLowerCase().includes(t));card.hidden=!ok;if(ok)shown++;});
  const empty=document.getElementById('up-empty');if(empty)empty.hidden=shown>0||!(window.upRows||[]).length;
 }
+function upSetTypeColor(orderId){const order=(typeof orders!=='undefined'?orders:[]).find(o=>String(o.id)===String(orderId));document.querySelector('#user-delivery-progress-modal .up-panel').style.setProperty('--hp-type',hpType(order&&order.type).color);}
 function renderUserDeliveryProgress(request){
  const rows=window.upRows||[],done=rows.filter(r=>r.status==="Selesai").length,pending=rows.length-done,pct=rows.length?Math.floor(done/rows.length*100):0,e=escapeOrderText;
- const order=(typeof orders!=='undefined'?orders:[]).find(o=>String(o.id)===String(upActiveOrder&&upActiveOrder.id));
- document.querySelector('#user-delivery-progress-modal .up-panel').style.setProperty('--hp-type',hpType(order&&order.type).color);
+ upSetTypeColor(upActiveOrder&&upActiveOrder.id);
  document.getElementById('up-summary').innerHTML=rows.length?'<div class="up-stats"><div><b>'+done+'</b><span>Selesai</span></div><div><b>'+pending+'</b><span>Pending</span></div><div><b>'+pct+'%</b><span>dari '+rows.length+' alamat</span></div></div><div class="up-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progres pengiriman"><i style="width:'+pct+'%"></i></div>':'';
  document.getElementById('up-tools').hidden=!rows.length;upFilter='';
  document.getElementById('up-search').value='';
