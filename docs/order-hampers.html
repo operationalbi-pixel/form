@@ -114,7 +114,8 @@
   #view-history .hp-outlet{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 30px 0 10px;border:1px solid #e7e5e4;border-radius:11px;background:#fff;max-width:46%}
   #view-history .hp-outlet>.material-icons{font-size:18px;color:#8e0c22}
   #view-history .hp-outlet select{appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;padding:0!important;font-size:12px;font-weight:700;color:#1c1917;cursor:pointer;min-width:0;width:100%;box-shadow:none!important;outline:none}
-  #view-history .hp-outlet:focus-within{border-color:#8e0c22}
+  #view-history .hp-outlet select:focus,#view-history .hp-outlet select:focus-visible{outline:none!important;box-shadow:none!important}
+  #view-history .hp-outlet:focus-within{border-color:#8e0c22;box-shadow:0 0 0 3px rgba(142,12,34,.12)}
   #view-history .hp-outlet .hp-outlet-caret{position:absolute;right:8px;color:#78716c;pointer-events:none}
   #view-history .hp-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px;scrollbar-width:none}
   #view-history .hp-chips::-webkit-scrollbar{display:none}
