@@ -211,7 +211,17 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 </style><style>
 #mf-pending-count{background:var(--delivery-active-green);color:white;border-radius:999px;padding:1px 5px;font:700 9px/1.35 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #manifest-tab.active #mf-pending-count{background:white;color:var(--delivery-active-green)}
-</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=8"></head>
+</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=8"><style id="od-search-style">
+  #order-delivery-modal .od-head{position:sticky;top:-20px;z-index:5;background:#fff;margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:1px solid #f1f5f9}
+  @media(min-width:768px){#order-delivery-modal .od-head{top:-28px;margin:-28px -28px 16px;padding:28px 28px 14px}}
+  #order-delivery-modal .od-search{display:flex;align-items:center;gap:8px;width:260px;height:38px;padding:0 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#94a3b8;transition:border-color .15s,background .15s}
+  #order-delivery-modal .od-search.hidden{display:none}
+  #order-delivery-modal .od-search:focus-within{border-color:#c8102e;background:#fff;color:#c8102e}
+  #order-delivery-modal .od-search input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:transparent!important;font-size:13px;color:#1e293b;padding:0!important;min-height:0!important;box-shadow:none!important}
+  #order-delivery-modal .od-search-count{font-size:11px;font-weight:700;color:#64748b;white-space:nowrap}
+  @media(max-width:640px){#order-delivery-modal .od-head{flex-wrap:wrap}#order-delivery-modal .od-head>div:first-child{flex:1 1 calc(100% - 48px)}#order-delivery-modal .od-head-actions{display:contents}#order-delivery-modal .od-head-actions>button{order:2}#order-delivery-modal .od-search{order:3;width:100%}}
+</style>
+</head>
   <body class="flex h-screen overflow-hidden text-sm" onclick="closeAllMenus(event)">
 
     <!-- LOGIN MODAL -->
@@ -803,7 +813,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 <!-- Integrated Delivery Set: per-order administration -->
 <div id="order-delivery-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-3 bg-slate-900/60">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 md:p-7">
-    <div class="flex items-center justify-between gap-3 mb-4"><div><h2 class="text-lg font-extrabold text-slate-800" id="od-title">Delivery Set</h2><p id="od-subtitle" class="text-xs text-slate-500 mt-1"></p></div><button onclick="closeOrderDelivery()" class="text-slate-500 text-2xl" aria-label="Tutup">&times;</button></div>
+    <div class="od-head flex items-center justify-between gap-3 mb-4"><div class="min-w-0"><h2 class="text-lg font-extrabold text-slate-800" id="od-title">Delivery Set</h2><p id="od-subtitle" class="text-xs text-slate-500 mt-1"></p></div><div class="od-head-actions flex items-center gap-2"><div id="od-search-wrap" class="od-search hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="od-search" type="search" placeholder="Cari nama, alamat, telp, item..." aria-label="Cari di Delivery Set" autocomplete="off" oninput="odApplySearch()" onkeydown="if(event.key==='Escape'&&this.value){event.stopPropagation();this.value='';odApplySearch();}"><span id="od-search-count" class="od-search-count" aria-live="polite"></span></div><button onclick="closeOrderDelivery()" class="text-slate-500 text-2xl" aria-label="Tutup">&times;</button></div></div>
     <div id="od-content" class="text-sm text-slate-600">Memuat...</div>
   </div>
 </div>
@@ -3006,6 +3016,30 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
       function odEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
       let odActiveOrder = null;
       function closeOrderDelivery(){ document.getElementById('order-delivery-modal').classList.add('hidden'); }
+      // Cari di semua tujuan Delivery Set tanpa harus scroll: kartu yang tidak cocok disembunyikan.
+      function odApplySearch(){
+        const input = document.getElementById('od-search'), count = document.getElementById('od-search-count');
+        const root = document.getElementById('od-content'); if (!input || !root) return;
+        const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const cards = Array.from(root.querySelectorAll('[id^="od-address-"]'));
+        let shown = 0;
+        cards.forEach(card => {
+          const match = terms.every(term => card.textContent.toLowerCase().includes(term));
+          card.classList.toggle('hidden', !match); if (match) shown++;
+        });
+        count.textContent = terms.length && cards.length ? shown + '/' + cards.length : '';
+        let empty = document.getElementById('od-search-empty');
+        if (terms.length && cards.length && !shown) {
+          if (!empty) { empty = document.createElement('p'); empty.id = 'od-search-empty'; empty.className = 'text-xs text-slate-500 bg-slate-50 rounded-lg p-3'; root.appendChild(empty); }
+          empty.textContent = 'Tidak ada tujuan yang cocok dengan "' + input.value.trim() + '".';
+        } else if (empty) empty.remove();
+      }
+      function odResetSearch(show){
+        const wrap = document.getElementById('od-search-wrap'), input = document.getElementById('od-search');
+        if (input) input.value = '';
+        if (wrap) wrap.classList.toggle('hidden', !show);
+        odApplySearch();
+      }
       function odError(e){ document.getElementById('od-content').innerHTML = `<p class="text-rose-600">${odEsc(e.message || e)}</p>`; }
       function openOrderDelivery(orderId) {
         const o = orders.find(x => x.id === orderId);
@@ -3013,7 +3047,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
         odActiveOrder = o; document.getElementById("od-title").textContent = ["pickup_store","pickup_outlet","stock_outlet"].includes(o.type) ? "Konfirmasi Serah Terima" : "Delivery Set";
         const modal = document.getElementById('order-delivery-modal');
         modal.classList.remove('hidden'); modal.classList.add('flex');
-        document.getElementById('od-subtitle').textContent = `${o.id} • ${o.outlet} • ${o.type}`;
+        document.getElementById('od-subtitle').textContent = `${o.id} • ${o.outlet} • ${o.type}`; odResetSearch(o.type === 'delivery_customer' || o.type === 'delivery_many');
         const content = document.getElementById('od-content');
         if (['pickup_store','pickup_outlet','stock_outlet'].includes(o.type)) {
           let det = {}; try {det = JSON.parse(o.details || '{}');} catch(e){}
@@ -3055,6 +3089,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           });
           document.getElementById('od-content').innerHTML = html;
           window.odRows = rows;
+          odApplySearch();
           if (odAddressMenuOrderId === o.id && odActiveOrder === o) {
             odAddressMenuOrderId = null;
             if (rows.length && (o.type === 'delivery_customer' || rows.length === 1)) odOpenAddressEditor(0);
