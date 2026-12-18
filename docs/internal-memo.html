@@ -338,9 +338,35 @@
         .grid-container { grid-template-columns: 1fr; }
         #sec-read > div:first-child { flex-wrap: wrap; gap: 12px; }
         .search-wrapper { width: 100%; }
-        .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .memo-table { min-width: 560px; }
+        .search-input { width: 100%; padding-left: 40px !important; box-sizing: border-box; }
+        /* Daftar memo menjadi kartu: tanpa geser samping, menu ⋮ tidak terpotong. */
+        .table-container { overflow: visible; }
+        .memo-table thead { display: none; }
+        .table-container > .memo-table, .table-container > .memo-table > tbody { display: block; width: 100%; }
         .memo-table td { padding: 12px; font-size: 13px; }
+        .memo-table tr.memo-row { display: grid; align-items: center; column-gap: 10px; row-gap: 6px; padding: 14px 14px 14px 12px; border-bottom: 1px solid var(--border); }
+        .memo-table tr.memo-row:last-child { border-bottom: 0; }
+        .memo-table tr.memo-row td { padding: 0; border: 0; min-width: 0; }
+        .memo-row-pub { grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-areas: "lamp no act" "lamp subj subj" "lamp date stat"; }
+        .memo-row-pub td:nth-child(1) { grid-area: lamp; width: auto; align-self: start; padding-top: 4px !important; }
+        .memo-row-pub td:nth-child(2) { grid-area: no; }
+        .memo-row-pub td:nth-child(3) { grid-area: date; color: var(--text-muted); font-size: 12px; }
+        .memo-row-pub td:nth-child(4) { grid-area: subj; }
+        .memo-row-pub td:nth-child(5) { grid-area: stat; justify-self: end; }
+        .memo-row-pub td:nth-child(6) { grid-area: act; justify-self: end; }
+        .memo-row-read { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "no btn" "subj subj" "date date"; }
+        .memo-row-read td:nth-child(1) { grid-area: no; }
+        .memo-row-read td:nth-child(2) { grid-area: date; color: var(--text-muted); font-size: 12px; }
+        .memo-row-read td:nth-child(3) { grid-area: subj; }
+        .memo-row-read td:nth-child(4) { grid-area: btn; width: auto; }
+        .memo-row td b { overflow-wrap: anywhere; }
+        .table-container tr:has(> th) { display: none; }
+        .memo-row .styled-select { min-width: 112px; }
+        .memo-row .col-subject { font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+        .action-trigger { min-width: 40px; min-height: 40px; }
+        .modal-card .memo-table thead { display: table-header-group; }
+        .modal-card .memo-table td, .modal-card .memo-table th { padding: 8px 6px; font-size: 12px; }
+        #tableReaders { display: block; overflow-x: auto; }
         #editor { min-height: 0; }
         #editor .ql-editor { width: auto; min-height: 520px; padding: 20px 16px; }
         .modal-card { width: calc(100% - 32px) !important; max-width: none !important; }
@@ -954,7 +980,7 @@
                   </div>
                 `;
                 
-                html = `<tr>
+                html = `<tr class="memo-row memo-row-pub">
                           <td class="lamp-cell"><span id="lamp-${rowKey}" class="status-lamp ${lampClass}"></span></td>
                           <td><b>${displayNoIM}</b></td>
                           <td>${row.date}</td>
@@ -966,7 +992,7 @@
 
              } else {
                 let btn = `<button class="btn-sm btn-open" onclick="trackRead('${rowKey}','${row.link}')">Buka PDF</button>`;
-                html = `<tr><td><b>${displayNoIM}</b></td><td>${row.date}</td><td class="col-subject">${escapeMemoText(row.subject)}</td><td width="100" style="text-align:right;">${btn}</td></tr>`;
+                html = `<tr class="memo-row memo-row-read"><td><b>${displayNoIM}</b></td><td>${row.date}</td><td class="col-subject">${escapeMemoText(row.subject)}</td><td width="100" style="text-align:right;">${btn}</td></tr>`;
                 if(row.isRead) tbRead.innerHTML += html;
                 else tbUnread.innerHTML += html;
              }
