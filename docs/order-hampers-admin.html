@@ -294,6 +294,80 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
     #manifest-detail .mf-fields{grid-template-columns:1fr}
   }
 </style>
+<style id="summary-modal-style">
+  /* Rincian Pesanan: header merah tema, progres pengiriman menempel di bawahnya, isi di-scroll. */
+  #summary-modal .sm-panel{background:#fff;border-radius:20px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(28,25,23,.28)}
+  #summary-modal .sm-head{flex-shrink:0;display:flex;gap:12px;align-items:flex-start;background:#8e0c22;color:#fff;padding:18px 22px 16px}
+  #summary-modal .sm-head-main{flex:1;min-width:0}
+  #summary-modal .sm-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f7c1c1}
+  #summary-modal #sum-title{margin:2px 0 0;font-size:20px;font-weight:800;color:#fff;letter-spacing:.01em}
+  #summary-modal .sm-head-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:#f7c1c1}
+  #summary-modal .sm-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  #summary-modal .sm-pill.is-new{background:#b5d4f4;color:#042c53}
+  #summary-modal .sm-pill.is-ready{background:#fac775;color:#412402}
+  #summary-modal .sm-pill.is-done{background:#9fe1cb;color:#04342c}
+  #summary-modal .sm-pill.is-rejected{background:#e7e5e4;color:#292524}
+  #summary-modal .sm-close{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:10px!important;border:0!important;background:transparent!important;color:#fff!important;cursor:pointer;padding:0!important}
+  #summary-modal .sm-close .material-icons{color:#fff!important;font-size:20px}
+  #summary-modal .sm-close:hover{background:rgba(255,255,255,.14)!important}
+  #summary-modal .sm-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #summary-modal .sm-progress{flex-shrink:0;display:flex;gap:14px;align-items:center;background:#fcebeb;border-bottom:1px solid #f7c1c1;padding:12px 22px}
+  #summary-modal .sm-progress.hidden{display:none}
+  #summary-modal .sm-progress-icon{color:#8e0c22;font-size:24px}
+  #summary-modal .sm-progress-main{flex:1;min-width:0}
+  #summary-modal .sm-progress-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#501313}
+  #summary-modal #sum-progress-text{font-weight:600;color:#791f1f}
+  #summary-modal .sm-bar{height:6px;border-radius:99px;background:#f7c1c1;margin-top:7px;overflow:hidden}
+  #summary-modal #sum-progress-bar{height:100%;background:#8e0c22;border-radius:99px;transition:width .5s}
+  #summary-modal .sm-btn-outline{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px!important;border-radius:10px!important;border:1px solid #8e0c22!important;background:#fff!important;color:#8e0c22!important;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+  #summary-modal .sm-btn-outline .material-icons{font-size:17px;color:inherit}
+  #summary-modal .sm-btn-outline:hover{background:#fcebeb!important}
+  #summary-modal .sm-btn-outline:disabled{opacity:.6;cursor:wait}
+  #summary-modal .sm-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+  #summary-modal .sm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  #summary-modal .sm-card{border:1px solid #e7e5e4;border-radius:14px;padding:14px 16px}
+  #summary-modal .sm-card.hidden,#summary-modal .sm-notes.hidden,#summary-modal .sm-attach.hidden{display:none}
+  #summary-modal .sm-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#78716c}
+  #summary-modal .sm-name{margin:0;font-size:15px;font-weight:700;color:#1c1917}
+  #summary-modal .sm-sub{margin:2px 0 10px;font-size:13px;color:#78716c}
+  #summary-modal .sm-type{display:inline-block;padding:3px 9px;border-radius:7px;background:#fcebeb;color:#791f1f;font-size:11px;font-weight:700}
+  #summary-modal .sm-docs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+  #summary-modal .sm-docs dt{font-size:11px;color:#a8a29e}
+  #summary-modal .sm-docs dd{margin:2px 0 0;font-size:14px;font-weight:700;color:#292524;overflow-wrap:anywhere}
+  #summary-modal .sm-docs dd.is-empty{font-weight:500;color:#a8a29e}
+  #summary-modal .sm-delivery{font-size:13px;color:#44403c;line-height:1.55}
+  #summary-modal .sm-delivery .italic{font-style:normal;margin-top:10px!important;padding:9px 11px!important;border:0!important;border-radius:10px;background:#f5f5f4;color:#57534e!important}
+  #summary-modal .sm-delivery a{display:inline-flex!important;align-items:center;gap:6px;margin-top:10px;padding:8px 12px!important;border-radius:10px!important;border:1px solid #8e0c22;background:#fff!important;color:#8e0c22!important;font-size:12px!important;font-weight:700;text-decoration:none!important}
+  #summary-modal .sm-delivery a:hover{background:#fcebeb!important}
+  #summary-modal .sm-delivery a .material-icons{font-size:16px!important}
+  #summary-modal .sm-attach{margin-top:10px}
+  #summary-modal .sm-items{border:1px solid #e7e5e4;border-radius:14px;overflow:hidden}
+  #summary-modal .sm-items table{width:100%;border-collapse:collapse;font-size:14px}
+  #summary-modal .sm-items th{padding:9px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.04em;color:#78716c;background:#fafaf9;border-bottom:1px solid #e7e5e4}
+  #summary-modal .sm-items td{padding:10px 16px!important;border-top:1px solid #f5f5f4;color:#292524}
+  #summary-modal .sm-items .sm-num,#summary-modal .sm-items td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  #summary-modal .sm-items tfoot td{background:#8e0c22;color:#fff;font-weight:800;border-top:0}
+  #summary-modal .sm-notes{border-left:3px solid #ef9f27;background:#faeeda;padding:9px 14px}
+  #summary-modal .sm-notes-title{margin:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#633806}
+  #summary-modal #sum-change-notes{margin-top:3px;font-size:12px;color:#412402;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+  #summary-modal .sm-foot{flex-shrink:0;display:flex;justify-content:flex-end;padding:12px 22px;border-top:1px solid #e7e5e4;background:#fff}
+  #summary-modal .sm-btn-primary{display:inline-flex;align-items:center;gap:8px;padding:10px 18px!important;border-radius:10px!important;border:0!important;background:#8e0c22!important;color:#fff!important;font-size:13px;font-weight:700;cursor:pointer}
+  #summary-modal .sm-btn-primary .material-icons{font-size:18px;color:#fff}
+  #summary-modal .sm-btn-primary:hover{background:#6f0819!important}
+  #summary-modal .sm-btn-primary:disabled{opacity:.7;cursor:wait}
+  @media (max-width:560px){
+    #summary-modal{padding:10px!important}
+    #summary-modal .sm-panel{max-height:94vh}
+    #summary-modal .sm-head{padding:16px 16px 14px}
+    #summary-modal .sm-progress{padding:10px 16px;gap:10px;flex-wrap:wrap}
+    #summary-modal .sm-progress-icon{display:none}
+    #summary-modal .sm-progress .sm-btn-outline{width:100%;justify-content:center}
+    #summary-modal .sm-body{padding:14px 16px}
+    #summary-modal .sm-grid{grid-template-columns:1fr}
+    #summary-modal .sm-foot{padding:10px 16px}
+    #summary-modal .sm-btn-primary{width:100%;justify-content:center}
+  }
+</style>
 </head>
   <body class="flex h-screen overflow-hidden text-sm" onclick="closeAllMenus(event)">
 
@@ -653,65 +727,59 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 
     <!-- MODAL: SUMMARY ORDER -->
     <div id="summary-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh] modal-content" id="invoice-content">
-            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 rounded-t-2xl">
-                <div><h3 class="font-bold text-lg text-slate-800 flex items-center gap-2"><span class="material-icons text-blue-600">receipt_long</span> Rincian Pesanan</h3><p class="text-xs text-slate-400 mt-0.5" id="sum-id-date">ID: - • Date: -</p></div>
-                <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 flex items-center justify-center transition-all"><span class="material-icons text-lg">close</span></button>
+        <div class="sm-panel modal-content" id="invoice-content" role="dialog" aria-modal="true" aria-labelledby="sum-title">
+            <header class="sm-head">
+                <div class="sm-head-main">
+                    <p class="sm-eyebrow">Rincian pesanan</p>
+                    <h3 id="sum-title">-</h3>
+                    <div class="sm-head-meta"><span id="sum-status-badge" class="sm-pill"></span><span id="sum-id-date"></span></div>
+                </div>
+                <button type="button" onclick="closeSummaryModal()" class="sm-close" aria-label="Tutup rincian pesanan" title="Tutup"><span class="material-icons" aria-hidden="true">close</span></button>
+            </header>
+            <div id="sum-progress-section" class="sm-progress hidden" data-html2canvas-ignore="true">
+                <span class="material-icons sm-progress-icon" aria-hidden="true">local_shipping</span>
+                <div class="sm-progress-main">
+                    <div class="sm-progress-top"><span>Progres pengiriman</span><span id="sum-progress-text">-</span></div>
+                    <div class="sm-bar"><div id="sum-progress-bar" style="width:0%"></div></div>
+                </div>
+                <button id="sum-btn-download-report" type="button" class="sm-btn-outline" title="Unduh laporan pengiriman (Excel)"><span class="material-icons" aria-hidden="true">table_view</span><span>Laporan Excel</span></button>
             </div>
-            <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 bg-white">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                        <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Informasi Pemesan</p>
-                        <div class="space-y-1"><p class="text-sm font-bold text-slate-700" id="sum-name">-</p><p class="text-xs text-slate-500" id="sum-outlet">-</p><span class="inline-block px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600 mt-1" id="sum-type">-</span></div>
-                    </div>
-                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                        <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Status & Dokumen</p>
-                        <div class="space-y-1">
-                            <div id="sum-status-badge"></div>
-                            <p class="text-xs text-slate-500 mt-2">No PO:</p><p class="text-sm font-mono font-bold text-slate-700" id="sum-po">-</p>
-                            <p class="text-xs text-slate-500 mt-1">Tgl Kirim:</p><p class="text-sm font-mono font-bold text-slate-700" id="sum-del-date">-</p>
-                            <p class="text-xs text-slate-500 mt-1">No GR:</p><p class="text-sm font-mono font-bold text-slate-700" id="sum-gr">-</p>
-                            <p class="text-xs text-slate-500 mt-1">No Bill:</p><p class="text-sm font-mono font-bold text-slate-700" id="sum-bill">-</p>
-                        </div>
-                    </div>
+            <div class="sm-body custom-scrollbar">
+                <div class="sm-grid">
+                    <section class="sm-card">
+                        <p class="sm-label">Pemesan</p>
+                        <p id="sum-name" class="sm-name">-</p>
+                        <p id="sum-outlet" class="sm-sub">-</p>
+                        <span id="sum-type" class="sm-type">-</span>
+                    </section>
+                    <section class="sm-card">
+                        <p class="sm-label">Dokumen</p>
+                        <dl class="sm-docs">
+                            <div><dt>No PO</dt><dd id="sum-po">-</dd></div>
+                            <div><dt>Tgl kirim</dt><dd id="sum-del-date">-</dd></div>
+                            <div><dt>No GR</dt><dd id="sum-gr">-</dd></div>
+                            <div><dt>No Bill</dt><dd id="sum-bill">-</dd></div>
+                        </dl>
+                    </section>
                 </div>
-                <div class="border border-slate-100 rounded-xl p-4 hidden" id="sum-delivery-container">
-                    <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Detail Pengiriman</p>
-                    <div class="text-sm text-slate-600 space-y-1 leading-relaxed" id="sum-delivery"></div>
-                    <div id="sum-attachment-area" class="mt-3 hidden" data-html2canvas-ignore="true">
-                        <a href="#" target="_blank" id="sum-download-btn" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-lg text-xs font-bold hover:bg-emerald-100 transition"><span class="material-icons text-sm">link</span> Buka Lampiran / Link</a>
+                <section class="sm-card hidden" id="sum-delivery-container">
+                    <p class="sm-label">Pengiriman</p>
+                    <div class="sm-delivery" id="sum-delivery"></div>
+                    <div id="sum-attachment-area" class="sm-attach hidden" data-html2canvas-ignore="true">
+                        <a href="#" target="_blank" id="sum-download-btn" class="sm-btn-outline"><span class="material-icons" aria-hidden="true">link</span> Buka lampiran</a>
                     </div>
-                </div>
-                <div>
-                    <p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Item Dipesan</p>
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-xs font-bold text-left"><tr><th class="px-4 py-2">Produk</th><th class="px-4 py-2 text-right">Qty</th></tr></thead><tbody class="divide-y divide-slate-100" id="sum-items-tbody"></tbody><tfoot class="bg-slate-50 font-bold text-slate-700"><tr><td class="px-4 py-2 text-right">Total</td><td class="px-4 py-2 text-right" id="sum-total-qty">0</td></tr></tfoot></table>
+                </section>
+                <section>
+                    <p class="sm-label">Item dipesan</p>
+                    <div class="sm-items">
+                        <table><thead><tr><th>Produk</th><th class="sm-num">Qty</th></tr></thead><tbody id="sum-items-tbody"></tbody><tfoot><tr><td>Total</td><td class="sm-num"><span id="sum-total-qty">0</span> pcs</td></tr></tfoot></table>
                     </div>
-                </div>
-<div id="sum-change-notes-section" class="hidden border border-slate-100 rounded-xl p-4"><p class="text-[10px] font-bold uppercase text-slate-400 mb-2">Catatan Perubahan</p><div id="sum-change-notes" class="whitespace-pre-wrap break-words text-xs text-slate-600 leading-relaxed"></div></div>
-                <!-- PROGRESS PENGIRIMAN -->
-                <div id="sum-progress-section" class="hidden" data-html2canvas-ignore="true">
-                    <div class="flex items-center justify-between bg-blue-50 p-4 rounded-xl border border-blue-100">
-                        <div>
-                            <p class="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider mb-1 flex items-center gap-1">
-                                <span class="material-icons text-[14px]">local_shipping</span> Progress Pengiriman
-                            </p>
-                            <p class="text-sm font-bold text-slate-800" id="sum-progress-text">-</p>
-                            <div class="mt-2 w-48 bg-blue-100 rounded-full h-1.5 overflow-hidden">
-                                <div id="sum-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width:0%"></div>
-                            </div>
-                        </div>
-                        <button id="sum-btn-download-report"
-                            class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-lg flex items-center justify-center transition-colors shadow-md" title="Download Excel Laporan Pengiriman">
-                            <span class="material-icons text-lg">download</span>
-                        </button>
-                    </div>
-                </div>
+                </section>
+                <section id="sum-change-notes-section" class="sm-notes hidden"><p class="sm-notes-title">Catatan perubahan</p><div id="sum-change-notes"></div></section>
             </div>
-            <div class="px-6 py-4 border-t border-slate-100 bg-white rounded-b-2xl flex justify-between items-center" data-html2canvas-ignore="true">
-                <button onclick="exportCustomPDF()" class="text-slate-500 hover:text-blue-600 text-xs font-bold flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 transition"><span class="material-icons text-lg">picture_as_pdf</span> Export PDF</button>
-                <button onclick="closeSummaryModal()" class="px-6 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">Tutup</button>
-            </div>
+            <footer class="sm-foot" data-html2canvas-ignore="true">
+                <button type="button" onclick="exportCustomPDF()" class="sm-btn-primary"><span class="material-icons" aria-hidden="true">picture_as_pdf</span> Export PDF</button>
+            </footer>
         </div>
     </div>
 
@@ -2044,22 +2112,26 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           if(!o) return;
           document.getElementById("sum-change-notes").textContent=ohFormatChangeNotes(o.changeNotes);document.getElementById("sum-change-notes-section").classList.toggle("hidden",!String(o.changeNotes||"").trim());
 
-          document.getElementById('sum-id-date').innerText = `ID: ${o.id} • ${o.dateInput || '-'}`;
+          document.getElementById('sum-title').textContent = o.id;
+          const sumStatus = {'New Order':['Baru','is-new'],'Terkirim':['Sudah disiapkan','is-ready'],'Selesai':['Selesai','is-done'],'Rejected':['Ditolak','is-rejected']}[o.status] || [o.status || '-','is-rejected'];
+          const sumPill = document.getElementById('sum-status-badge');
+          sumPill.textContent = sumStatus[0]; sumPill.className = 'sm-pill ' + sumStatus[1];
           document.getElementById('sum-name').innerText = o.name;
           document.getElementById('sum-outlet').innerText = o.outlet;
           
-          let typeDisplaySum = o.type ? o.type.replace(/_/g, ' ').toUpperCase() : '-';
-          if(o.type === 'pickup_store') typeDisplaySum = 'AMBIL DIGUDANG';
-          if(o.type === 'delivery_customer') typeDisplaySum = 'DELIVERY KE SATU ALAMAT';
-          if(o.type === 'delivery_many') typeDisplaySum = 'DELIVERY KE BANYAK ALAMAT';
+          let typeDisplaySum = o.type ? o.type.replace(/_/g, ' ') : '-';
+          typeDisplaySum = typeDisplaySum.charAt(0).toUpperCase() + typeDisplaySum.slice(1);
+          if(o.type === 'pickup_store') typeDisplaySum = 'Ambil di gudang';
+          if(o.type === 'delivery_customer') typeDisplaySum = 'Delivery ke satu alamat';
+          if(o.type === 'delivery_many') typeDisplaySum = 'Delivery ke banyak alamat';
           document.getElementById('sum-type').innerText = typeDisplaySum;
           
-          document.getElementById('sum-po').innerText = o.po || '-';
-          document.getElementById('sum-gr').innerText = o.grNumber || '-';
-          document.getElementById('sum-bill').innerText = o.billNumber || '-';
+          const sumDoc = (docId, value) => { const el = document.getElementById(docId), v = String(value || '').trim(); el.textContent = v && v !== '-' ? v : 'Belum ada'; el.classList.toggle('is-empty', !v || v === '-'); };
+          sumDoc('sum-po', o.po); sumDoc('sum-gr', o.grNumber); sumDoc('sum-bill', o.billNumber);
           
           let delDateClean = (o.deliveryDate && o.deliveryDate !== '-') ? o.deliveryDate.replace(/'/g, "") : '-';
-          document.getElementById('sum-del-date').innerText = delDateClean;
+          sumDoc('sum-del-date', delDateClean);
+          document.getElementById('sum-id-date').textContent = ['Dipesan ' + (o.dateInput || '-'), delDateClean !== '-' ? 'Kirim ' + delDateClean : ''].filter(Boolean).join(' · ');
 
           let delHtml = '', hasDetail = false;
           
@@ -2179,7 +2251,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
                   const total = parseInt(parts[1]);
                   const pct   = total > 0 ? Math.round((done / total) * 100) : 0;
                   document.getElementById('sum-progress-text').innerText =
-                      done + ' dari ' + total + ' Item Terkirim (' + pct + '%)';
+                      done + ' dari ' + total + ' terkirim · ' + pct + '%';
                   document.getElementById('sum-progress-bar').style.width = pct + '%';
                   document.getElementById('sum-btn-download-report').onclick =
                       () => downloadDeliveryReport(o.id);
@@ -2192,6 +2264,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           }
 
           document.getElementById('summary-modal').classList.remove('hidden');
+          document.querySelector('#summary-modal .sm-body').scrollTop = 0;
       }
 
       function closeSummaryModal() { document.getElementById('summary-modal').classList.add('hidden'); }
