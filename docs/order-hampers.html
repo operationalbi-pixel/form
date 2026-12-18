@@ -96,7 +96,234 @@
     </style>
     <style>.up-print-tools{display:flex;gap:8px;align-items:center}.up-print-icon{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d6d3d1;border-radius:8px;background:#f5f5f4;color:#78716c;cursor:pointer}.up-print-icon:hover{background:#f5f5f4}.up-print-icon:disabled{opacity:.5}.up-print-icon .material-icons{font-size:18px}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
-<link rel="stylesheet" href="orderhub-bento.css?v=2" media="screen"></head>
+<link rel="stylesheet" href="orderhub-bento.css?v=2" media="screen"><style id="pemesan-retouch-style">
+  /* Halaman pemesan: Riwayat, Detail pesanan, Progres pengiriman.
+     Aksen merah gelap #8e0c22; warna jenis pesanan mengikuti label di admin (--hp-type). */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* ---------- Riwayat ---------- */
+  #view-history .hp-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  #view-history .hp-top-title{flex:1;min-width:0}
+  #view-history .hp-top-title h2{margin:0;font-size:24px;font-weight:800;color:#1c1917;line-height:1.2}
+  #view-history .hp-top-title p{margin:2px 0 0;font-size:12px;color:#78716c}
+  .hp-icon-btn{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:11px!important;border:1px solid #e7e5e4!important;background:#fff!important;color:#8e0c22!important;padding:0!important;cursor:pointer;transition:background .15s,border-color .15s}
+  .hp-icon-btn .material-icons{font-size:19px;color:#8e0c22}
+  button.hp-icon-btn:hover{background:#fcebeb!important;border-color:#f7c1c1!important}
+  #view-history .hp-outlet{position:relative;display:flex;align-items:center;gap:6px;height:38px;padding:0 30px 0 10px;border:1px solid #e7e5e4;border-radius:11px;background:#fff;max-width:46%}
+  #view-history .hp-outlet>.material-icons{font-size:18px;color:#8e0c22}
+  #view-history .hp-outlet select{appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;padding:0!important;font-size:12px;font-weight:700;color:#1c1917;cursor:pointer;min-width:0;width:100%;box-shadow:none!important;outline:none}
+  #view-history .hp-outlet:focus-within{border-color:#8e0c22}
+  #view-history .hp-outlet .hp-outlet-caret{position:absolute;right:8px;color:#78716c;pointer-events:none}
+  #view-history .hp-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px;scrollbar-width:none}
+  #view-history .hp-chips::-webkit-scrollbar{display:none}
+  .hp-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:7px 13px!important;border-radius:999px!important;border:1px solid #e7e5e4!important;background:#fff!important;color:#57534e!important;font-size:12px;font-weight:700;cursor:pointer}
+  .hp-chip b{font-weight:600;color:#a8a29e}
+  .hp-chip:hover{border-color:#d6d3d1!important}
+  .hp-chip.is-on{background:#8e0c22!important;border-color:#8e0c22!important;color:#fff!important}
+  .hp-chip.is-on b{color:#f7c1c1}
+  #history-list{display:flex;flex-direction:column;gap:10px}
+  #history-list>*{margin:0!important}
+  .hp-day{margin:10px 2px 0!important;font-size:12px;font-weight:700;color:#78716c}
+  .hp-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:start;padding:14px 16px;background:#fff;border:1.5px solid var(--hp-type,#e7e5e4);border-radius:16px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+  .hp-card:hover{box-shadow:0 8px 22px rgba(28,25,23,.08)}
+  .hp-card:active{transform:scale(.995)}
+  .hp-card:focus-visible{outline:2px solid #8e0c22;outline-offset:3px}
+  .hp-card-main{min-width:0}
+  .hp-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hp-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:#292524;background:#f5f5f4;padding:3px 8px;border-radius:7px}
+  .hp-status,.ud-status,.up-status{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 8px;border-radius:999px;border:1px solid #e7e5e4;font-size:11px;font-weight:700;color:#292524;background:#fff}
+  .hp-status i,.ud-status i,.up-status i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .hp-type{display:inline-flex;align-items:center;gap:5px;margin:8px 0 6px;padding:3px 9px 3px 7px;border-radius:7px;background:var(--hp-type,#57534e);color:#fff;font-size:11px;font-weight:700}
+  .hp-type .material-icons{font-size:14px;color:#fff}
+  .hp-meta{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#78716c;line-height:1.4}
+  .hp-meta .material-icons{font-size:15px;color:#8e0c22;margin-top:1px}
+  .hp-card-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .hp-docs{display:flex;align-items:center}
+  .hp-doc{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;color:#a8a29e;border:1.5px dashed #d6d3d1;background:#fff}
+  .hp-doc.is-ok{border:1.5px solid #8e0c22;background:#fcebeb;color:#8e0c22}
+  .hp-doc.is-ok .material-icons{font-size:15px;color:#8e0c22}
+  .hp-doc-line{width:8px;height:1.5px;background:#e7e5e4}
+  .hp-doc-line.is-ok{background:#8e0c22}
+  .hp-actions{display:flex;gap:6px}
+  .hp-go{pointer-events:none}
+  .hp-card:hover .hp-go{background:#8e0c22!important;border-color:#8e0c22!important}
+  .hp-card:hover .hp-go .material-icons{color:#fff}
+  .hp-prog,.hp-done-note{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:12px;color:#44403c}
+  .hp-prog .material-icons,.hp-done-note .material-icons{font-size:18px;color:#8e0c22}
+  .hp-prog-text{white-space:nowrap}
+  .hp-bar{flex:1;height:5px;border-radius:9px;background:#f2e3e5;overflow:hidden;min-width:40px}
+  .hp-bar i{display:block;height:100%;background:#8e0c22;border-radius:9px}
+  .hp-prog b{color:#8e0c22;font-weight:800}
+  .hp-done-note{font-weight:700;color:#0f6e56}
+  .hp-done-note .material-icons{color:#0f6e56}
+  .hp-bill-stamp{position:absolute;top:-8px;right:14px;z-index:1;transform:rotate(6deg);padding:2px 9px;border:2px solid #1d9e75;border-radius:8px;background:#e1f5ee;color:#085041;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .hp-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:48px 0;color:#a8a29e;font-size:13px}
+  .hp-empty .material-icons{font-size:32px;color:#d6d3d1}
+  @media (max-width:560px){
+    #view-history .hp-top{flex-wrap:wrap}
+    #view-history .hp-top-title h2{font-size:21px}
+    #view-history .hp-outlet{max-width:none;width:100%;order:3}
+    .hp-card{grid-template-columns:1fr}
+    .hp-card-side{flex-direction:row;align-items:center;justify-content:space-between}
+    .hp-doc{width:26px;height:26px;font-size:8px}
+    .hp-prog-text{white-space:normal}
+  }
+
+  /* ---------- Detail pesanan ---------- */
+  #user-order-modal .ud-panel{background:#fff;width:100%;max-width:540px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border-radius:20px 20px 0 0;box-shadow:0 24px 60px rgba(28,25,23,.3)}
+  @media (min-width:768px){#user-order-modal .ud-panel{border-radius:20px}}
+  #user-order-modal .ud-head{flex-shrink:0;background:var(--hp-type,#57534e);color:#fff;padding:16px 20px}
+  #user-order-modal .ud-head-top{display:flex;gap:12px;align-items:flex-start}
+  #user-order-modal .ud-head-main{flex:1;min-width:0}
+  #user-order-modal .ud-type{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:7px;background:rgba(255,255,255,.18);font-size:11px;font-weight:700;color:#fff}
+  #user-order-modal .ud-type .material-icons{font-size:14px;color:#fff}
+  #user-order-modal #u-modal-id{margin:8px 0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:800;color:#fff;letter-spacing:.01em}
+  #user-order-modal .ud-head-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.85)}
+  #user-order-modal .ud-status{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+  #user-order-modal .ud-head-tools{display:flex;gap:6px;flex-shrink:0}
+  #user-order-modal .ud-wbtn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 11px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.5)!important;background:rgba(255,255,255,.1)!important;color:#fff!important;font-size:12px;font-weight:700;cursor:pointer}
+  #user-order-modal .ud-wbtn .material-icons{color:#fff}
+  #user-order-modal .ud-wbtn:hover{background:rgba(255,255,255,.2)!important}
+  #user-order-modal .ud-wbtn:disabled{opacity:.6;cursor:wait}
+  #user-order-modal .ud-close{width:34px;padding:0!important;border-color:transparent!important;background:transparent!important}
+  #user-order-modal .ud-square{width:34px;padding:0!important}
+  #user-order-modal .ud-prog{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.13)}
+  #user-order-modal .ud-prog.hidden{display:none}
+  #user-order-modal .ud-prog-icon{font-size:22px;color:#fff}
+  #user-order-modal .ud-prog-main{flex:1;min-width:0}
+  #user-order-modal .ud-prog-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#fff}
+  #user-order-modal .ud-prog-top span:first-child{font-weight:700}
+  #user-order-modal .ud-bar{height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin-top:7px;overflow:hidden}
+  #user-order-modal .ud-bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+  #user-order-modal .ud-prog-actions{display:flex;gap:6px;flex-shrink:0}
+  #user-order-modal .ud-prog-btn{height:34px;padding:0 13px!important;border-radius:10px!important;border:0!important;background:#fff!important;color:var(--hp-type,#1c1917)!important;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+  #user-order-modal .ud-prog-btn:hover{background:#f5f5f4!important}
+  #user-order-modal .ud-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px}
+  #user-order-modal .ud-body>.hidden{display:none}
+  #user-order-modal .ud-label{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#78716c}
+  #user-order-modal .ud-action{border:1.5px solid #8e0c22;border-radius:16px;padding:14px 16px;background:#fffafa}
+  #user-order-modal .ud-action-head{display:flex;align-items:center;gap:8px}
+  #user-order-modal .ud-action-head .material-icons{font-size:20px;color:#8e0c22}
+  #user-order-modal .ud-action-head h4{margin:0;font-size:15px;font-weight:800;color:#1c1917}
+  #user-order-modal .ud-need{margin-left:auto;padding:2px 9px;border-radius:999px;background:#fcebeb;color:#8e0c22;font-size:11px;font-weight:700;white-space:nowrap}
+  #user-order-modal .ud-action>p{margin:4px 0 12px;font-size:12px;color:#78716c;line-height:1.5}
+  #user-order-modal .ud-action-row{display:flex;gap:8px}
+  #user-order-modal .ud-action-row input{flex:1;min-width:0;height:42px;padding:0 12px!important;border:1px solid #d6d3d1!important;border-radius:11px!important;background:#fff!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  #user-order-modal .ud-action-row input:focus{border-color:#8e0c22!important;outline:none;box-shadow:0 0 0 3px rgba(142,12,34,.12)!important}
+  #user-order-modal .ud-primary{height:42px;padding:0 18px!important;border-radius:11px!important;border:0!important;background:#8e0c22!important;color:#fff!important;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+  #user-order-modal .ud-primary:hover{background:#6f0819!important}
+  #user-order-modal .ud-primary:disabled{opacity:.7;cursor:wait}
+  #user-order-modal .ud-docs{display:flex;gap:8px;flex-wrap:wrap}
+  #user-order-modal .ud-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;border:1px solid #8e0c22;background:#fff;color:#8e0c22;font-size:12px;font-weight:700;text-decoration:none}
+  #user-order-modal .ud-outline.hidden{display:none}
+  #user-order-modal .ud-outline .material-icons{font-size:17px;color:#8e0c22}
+  #user-order-modal .ud-outline:hover{background:#fcebeb}
+  #user-order-modal .ud-info{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:0;padding:14px 16px;border:1px solid #e7e5e4;border-radius:16px}
+  #user-order-modal .ud-info .ud-wide{grid-column:1/-1}
+  #user-order-modal .ud-info dt{display:flex;align-items:center;gap:5px;font-size:11px;color:#a8a29e}
+  #user-order-modal .ud-info dt .material-icons{font-size:15px;color:#8e0c22}
+  #user-order-modal .ud-info dd{margin:3px 0 0;font-size:14px;font-weight:700;color:#1c1917;overflow-wrap:anywhere}
+  #user-order-modal .ud-info dd.is-empty{font-weight:500;color:#a8a29e}
+  #user-order-modal .ud-items{border:1px solid #e7e5e4;border-radius:16px;overflow:hidden}
+  #user-order-modal .ud-items table{width:100%;border-collapse:collapse;font-size:14px}
+  #user-order-modal .ud-items th{padding:9px 16px;text-align:left;font-size:11px;font-weight:700;color:#78716c;background:#fafaf9;border-bottom:1px solid #e7e5e4}
+  #user-order-modal .ud-items td{padding:10px 16px;border-top:1px solid #f5f5f4;color:#292524}
+  #user-order-modal .ud-items .ud-num{text-align:right;font-variant-numeric:tabular-nums}
+  #user-order-modal .ud-items tfoot td{background:#f5f5f4;font-weight:800;color:#1c1917;border-top:1px solid #e7e5e4}
+  #user-order-modal .ud-delivery{font-size:13px;color:#44403c;line-height:1.55}
+  #user-order-modal .ud-delivery .bg-blue-50{background:#fafaf9!important;border-color:#e7e5e4!important}
+  #user-order-modal .ud-delivery .text-blue-800,#user-order-modal .ud-delivery .text-blue-700{color:#57534e!important}
+  #user-order-modal .ud-delivery a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px!important;border-radius:10px!important;border:1px solid #8e0c22!important;background:#fff!important;color:#8e0c22!important;font-size:12px!important;font-weight:700;box-shadow:none!important;text-decoration:none}
+  #user-order-modal .ud-delivery a .material-icons{color:#8e0c22!important}
+  #user-order-modal .ud-delivery a:hover{background:#fcebeb!important}
+  #user-order-modal .ud-attach{margin-top:10px}
+  #user-order-modal .ud-attach.hidden,#user-order-modal .ud-note.hidden,#user-order-modal .ud-change.hidden{display:none}
+  #user-order-modal .ud-note{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f5f5f4}
+  #user-order-modal .ud-note-title,#user-order-modal .ud-change-title{margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#78716c}
+  #user-order-modal #u-modal-note{margin:0;font-size:13px;color:#44403c;white-space:pre-wrap;overflow-wrap:anywhere}
+  #user-order-modal .ud-change{margin-top:12px;padding:9px 14px;border-left:3px solid #ef9f27;background:#faeeda}
+  #user-order-modal .ud-change-title{color:#633806}
+  #user-order-modal #u-change-notes{font-size:12px;color:#412402;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+  @media (max-width:560px){
+    #user-order-modal .ud-head{padding:16px}
+    #user-order-modal .ud-prog{flex-wrap:wrap}
+    #user-order-modal .ud-prog-icon{display:none}
+    #user-order-modal .ud-prog-main{flex-basis:100%}
+    #user-order-modal .ud-prog-actions{width:100%}
+    #user-order-modal .ud-prog-btn{flex:1}
+    #user-order-modal .ud-body{padding:16px}
+    #user-order-modal .ud-action-row{flex-direction:column}
+  }
+
+  /* ---------- Progres pengiriman ---------- */
+  #user-delivery-progress-modal .up-panel{background:#fff;width:100%;max-width:720px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;box-shadow:0 24px 60px rgba(28,25,23,.3)}
+  #user-delivery-progress-modal .up-head{flex-shrink:0;background:var(--hp-type,#57534e);color:#fff;padding:16px 20px}
+  #user-delivery-progress-modal .up-head-top{display:flex;align-items:flex-start;gap:10px}
+  #user-delivery-progress-modal .up-head-top>div{flex:1;min-width:0}
+  #user-delivery-progress-modal .up-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  #user-delivery-progress-modal .up-order{margin:2px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;font-weight:800;color:#fff}
+  #user-delivery-progress-modal .up-close{width:34px;height:34px;display:grid;place-items:center;border-radius:10px!important;border:0!important;background:transparent!important;color:#fff!important;padding:0!important;cursor:pointer}
+  #user-delivery-progress-modal .up-close .material-icons{color:#fff}
+  #user-delivery-progress-modal .up-close:hover{background:rgba(255,255,255,.16)!important}
+  #user-delivery-progress-modal .up-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  #user-delivery-progress-modal .up-stats div{padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.13)}
+  #user-delivery-progress-modal .up-stats b{display:block;font-size:20px;font-weight:800;color:#fff;line-height:1.2}
+  #user-delivery-progress-modal .up-stats span{font-size:11px;color:rgba(255,255,255,.85)}
+  #user-delivery-progress-modal .up-bar{height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}
+  #user-delivery-progress-modal .up-bar i{display:block;height:100%;background:#fff;border-radius:9px}
+  #user-delivery-progress-modal .up-tools{flex-shrink:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #e7e5e4}
+  #user-delivery-progress-modal .up-tools[hidden]{display:none}
+  #user-delivery-progress-modal .up-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .up-chip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px!important;border-radius:999px!important;border:1px solid #e7e5e4!important;background:#fff!important;color:#57534e!important;font-size:12px;font-weight:700;cursor:pointer}
+  .up-chip b{font-weight:600;color:#a8a29e}
+  .up-chip.is-on{background:#8e0c22!important;border-color:#8e0c22!important;color:#fff!important}
+  .up-chip.is-on b{color:#f7c1c1}
+  #user-delivery-progress-modal .up-search{flex:1;min-width:160px;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid #e7e5e4;border-radius:10px;background:#fff}
+  #user-delivery-progress-modal .up-search:focus-within{border-color:#8e0c22}
+  #user-delivery-progress-modal .up-search .material-icons{font-size:18px;color:#8e0c22}
+  #user-delivery-progress-modal .up-search input{flex:1;min-width:0;height:100%;border:0!important;background:transparent!important;padding:0!important;font-size:13px;box-shadow:none!important;outline:none!important}
+  #user-delivery-progress-modal .up-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 20px 20px;display:flex;flex-direction:column;gap:10px}
+  #user-delivery-progress-modal .up-none{margin:0;padding:16px;border-radius:12px;background:#f5f5f4;font-size:13px;color:#78716c;text-align:center}
+  #user-delivery-progress-modal .up-none[hidden]{display:none}
+  .up-print-tools{gap:6px!important}
+  .up-print-icon{border-color:#e7e5e4!important;background:#fff!important;border-radius:10px!important}
+  .up-print-icon .material-icons{color:#8e0c22!important}
+  .up-print-icon:hover{background:#fcebeb!important;border-color:#f7c1c1!important}
+  #user-delivery-progress-modal .up-card{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #e7e5e4;border-left:4px solid #ef9f27;border-radius:4px 16px 16px 4px;background:#fff}
+  #user-delivery-progress-modal .up-card[hidden]{display:none}
+  #user-delivery-progress-modal .up-card.is-done{border-left-color:#1d9e75}
+  #user-delivery-progress-modal .up-no{width:26px;height:26px;flex-shrink:0;display:grid;place-items:center;border-radius:8px;background:#f5f5f4;font-size:12px;font-weight:700;color:#57534e}
+  #user-delivery-progress-modal .up-main{flex:1;min-width:0}
+  #user-delivery-progress-modal .up-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #user-delivery-progress-modal .up-name-row h3{margin:0;font-size:15px;font-weight:800;color:#1c1917;overflow-wrap:anywhere}
+  #user-delivery-progress-modal .up-status i{background:#ef9f27}
+  #user-delivery-progress-modal .up-card.is-done .up-status i{background:#1d9e75}
+  #user-delivery-progress-modal .up-comp{margin:1px 0 0;font-size:12px;color:#78716c}
+  #user-delivery-progress-modal .up-line{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;font-size:13px;color:#44403c;line-height:1.45;overflow-wrap:anywhere}
+  #user-delivery-progress-modal .up-line .material-icons{font-size:16px;color:#8e0c22;margin-top:1px}
+  #user-delivery-progress-modal .up-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  #user-delivery-progress-modal .up-tags span{padding:2px 8px;border-radius:7px;background:#f5f5f4;font-size:11px;color:#57534e}
+  #user-delivery-progress-modal .up-quote{margin:8px 0 0;padding:7px 10px;border-radius:9px;background:#f5f5f4;font-size:12px;color:#57534e;white-space:pre-wrap;overflow-wrap:anywhere}
+  #user-delivery-progress-modal .up-received{display:flex;gap:6px;align-items:flex-start;margin:10px 0 0;font-size:12px;color:#0f6e56}
+  #user-delivery-progress-modal .up-received .material-icons{font-size:16px;color:#1d9e75}
+  #user-delivery-progress-modal .up-received b{color:#04342c}
+  #user-delivery-progress-modal .up-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+  #user-delivery-progress-modal .up-photo{position:relative;display:block;width:92px;height:116px;border:3px solid #fff;border-radius:12px;outline:1px solid #e7e5e4;overflow:hidden;background:#f5f5f4;box-shadow:0 4px 12px rgba(28,25,23,.12)}
+  #user-delivery-progress-modal .up-photo img{width:100%;height:100%;object-fit:cover;display:block;font-size:10px;color:#a8a29e}
+  #user-delivery-progress-modal .up-zoom{position:absolute;right:5px;bottom:5px;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:rgba(0,0,0,.55)}
+  #user-delivery-progress-modal .up-zoom .material-icons{font-size:15px;color:#fff}
+  #user-delivery-progress-modal .up-photo:hover{outline-color:#8e0c22}
+  @media (max-width:560px){
+    #user-delivery-progress-modal{padding:0!important;align-items:flex-end!important}
+    #user-delivery-progress-modal .up-panel{max-height:94vh;border-radius:20px 20px 0 0}
+    #user-delivery-progress-modal .up-head,#user-delivery-progress-modal .up-tools{padding-left:16px;padding-right:16px}
+    #user-delivery-progress-modal .up-body{padding:12px 16px 16px}
+    #user-delivery-progress-modal .up-card{padding:12px}
+    #user-delivery-progress-modal .up-photo{width:76px;height:96px}
+    #user-delivery-progress-modal .up-search{flex-basis:100%;order:3}
+  }
+</style>
+</head>
     <body class="flex flex-col h-screen overflow-hidden">
 
     <!-- HEADER -->
@@ -383,22 +610,22 @@
 
         <!-- HISTORY VIEW -->
         <div id="view-history" class="hidden max-w-2xl mx-auto animate-enter">
-        <div class="flex items-center justify-between mb-8 gap-4">
-            <div class="flex items-center gap-4">
-                <button onclick="showPage('dashboard')" class="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:shadow-md transition-all">
-                    <span class="material-icons">arrow_back</span>
-                </button>
-                <h2 class="font-extrabold text-2xl text-slate-800">Riwayat</h2>
+        <div class="hp-top">
+            <button onclick="showPage('dashboard')" class="hp-icon-btn" aria-label="Kembali ke dashboard" title="Kembali"><span class="material-icons" aria-hidden="true">arrow_back</span></button>
+            <div class="hp-top-title">
+                <h2>Riwayat pesanan</h2>
+                <p id="history-subtitle"></p>
             </div>
-            <!-- Filter -->
-            <div class="relative w-40 md:w-48">
-                <select id="history-filter-outlet" onchange="renderHistory()" class="w-full appearance-none bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-xl py-3 pl-4 pr-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer">
-                    <option value="">Semua Outlet</option>
+            <label class="hp-outlet">
+                <span class="material-icons" aria-hidden="true">storefront</span>
+                <select id="history-filter-outlet" onchange="renderHistory()" aria-label="Filter outlet">
+                    <option value="">Semua outlet</option>
                 </select>
-                <span class="material-icons absolute right-3 top-2.5 text-slate-400 pointer-events-none">filter_list</span>
-            </div>
+                <span class="material-icons hp-outlet-caret" aria-hidden="true">expand_more</span>
+            </label>
         </div>
-        
+        <div id="history-status-chips" class="hp-chips" role="group" aria-label="Filter status"></div>
+
         <div class="space-y-4 mb-8 pb-20" id="history-list">
             <p class="text-slate-400 text-sm text-center py-20 italic">Memuat riwayat...</p>
         </div>
@@ -449,163 +676,104 @@
 
     <!-- User Order Detail Modal -->
     <div id="user-order-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-end md:items-center justify-center hidden p-0 md:p-4 transition-all">
-        <div class="bg-white w-full md:max-w-lg rounded-t-[20px] md:rounded-[20px] shadow-2xl flex flex-col max-h-[90vh] animate-enter overflow-hidden">
-        <div class="p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50/50">
-            <div>
-                <div class="flex items-center gap-3 mb-1">
-                    <h3 class="font-extrabold text-xl text-slate-800 tracking-tight font-mono" id="u-modal-id">ORD-XXX</h3>
-                    <div id="u-modal-status-badge"></div>
+        <div class="ud-panel animate-enter" role="dialog" aria-modal="true" aria-labelledby="u-modal-id">
+        <header class="ud-head">
+            <div class="ud-head-top">
+                <div class="ud-head-main">
+                    <span class="ud-type" id="u-modal-type-pill"></span>
+                    <h3 id="u-modal-id">ORD-XXX</h3>
+                    <div class="ud-head-meta"><span id="u-modal-status-badge"></span><span id="u-modal-date">Date</span></div>
                 </div>
-                <p class="text-xs text-slate-400 font-bold" id="u-modal-date">Date</p>
+                <div class="ud-head-tools">
+                    <button id="btn-modal-export-pdf" type="button" onclick="exportOrderPDF(currentDetailId)" class="ud-wbtn" title="Export PDF pesanan"><span class="material-icons text-[16px]">picture_as_pdf</span><span class="hidden sm:inline ml-1">Export PDF</span></button>
+                    <button type="button" onclick="closeUserOrderModal()" class="ud-wbtn ud-close" aria-label="Tutup detail pesanan" title="Tutup"><span class="material-icons" aria-hidden="true">close</span></button>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button id="btn-modal-export-pdf" onclick="exportOrderPDF(currentDetailId)" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-bold transition shadow-sm" title="Export PDF">
-                    <span class="material-icons text-[16px]">picture_as_pdf</span>
-                    <span class="hidden sm:inline">Export PDF</span>
-                </button>
-                <button onclick="closeUserOrderModal()" class="w-10 h-10 rounded-full bg-stone-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition">
-                    <span class="material-icons text-xl">close</span>
-                </button>
+            <div id="u-modal-progress-section" class="ud-prog hidden">
+                <span class="material-icons ud-prog-icon" aria-hidden="true">local_shipping</span>
+                <div class="ud-prog-main">
+                    <div class="ud-prog-top"><span>Progres pengiriman</span><span id="u-modal-progress-text">-</span></div>
+                    <div class="ud-bar"><i id="u-modal-progress-bar" style="width:0%"></i></div>
+                </div>
+                <div class="ud-prog-actions">
+                    <button type="button" onclick="openUserDeliveryProgress(currentDetailId)" class="ud-prog-btn" title="Lihat rincian progres pengiriman">Cek progres</button>
+                    <button id="btn-download-report" type="button" class="ud-wbtn ud-square" title="Unduh laporan progres (Excel)" aria-label="Unduh laporan progres (Excel)"><span class="material-icons text-lg">download</span></button>
+                </div>
             </div>
-        </div>
-        <div class="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-6">
-            
-            <div id="u-modal-docs-section" class="hidden">
-                    <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-2 tracking-wider">Dokumen Tersedia</p>
-                    <div class="flex gap-2">
-                        <a href="#" target="_blank" id="u-modal-btn-invoice" class="hidden flex-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-2.5 rounded-xl text-xs font-bold justify-center items-center gap-1.5 hover:bg-emerald-100 transition shadow-sm">
-                            <span class="material-icons text-[16px]">receipt_long</span> Lihat Invoice
-                        </a>
-                        <a href="#" target="_blank" id="u-modal-btn-payment" class="hidden flex-1 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-2.5 rounded-xl text-xs font-bold justify-center items-center gap-1.5 hover:bg-blue-100 transition shadow-sm">
-                            <span class="material-icons text-[16px]">payments</span> Bukti Bayar
-                        </a>
-                    </div>
-            </div>
+        </header>
+        <div class="ud-body custom-scrollbar">
 
             <!-- GR Input -->
             <div id="gr-input-section" class="hidden">
-                <div class="bg-blue-50/80 border border-blue-100 rounded-2xl p-5">
-                    <h4 class="font-bold text-blue-900 text-sm mb-2 flex items-center gap-2">
-                        <span class="material-icons text-blue-600">local_shipping</span> Konfirmasi Penerimaan
-                    </h4>
-                    <p class="text-xs text-slate-600 mb-4 leading-relaxed font-medium">
-                        Nomor PO telah diterbitkan. Silakan masukkan Nomor GR jika barang sudah diterima. Status pesanan akan otomatis selesai jika sudah Terkirim.
-                    </p>
-                    <div class="flex gap-2">
-                        <input type="text" id="input-gr-number" class="flex-1 border border-blue-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-mono placeholder-slate-400 bg-white" placeholder="Input No. GR">
-                        <button onclick="submitGR()" class="bg-emerald-600 text-white px-5 py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 transition">
-                            SIMPAN GR
-                        </button>
+                <div class="ud-action">
+                    <div class="ud-action-head"><span class="material-icons" aria-hidden="true">inventory</span><h4>Konfirmasi penerimaan</h4><span class="ud-need">Perlu tindakan</span></div>
+                    <p>Nomor PO sudah terbit. Masukkan nomor GR jika barang sudah diterima. Status pesanan otomatis selesai jika sudah terkirim.</p>
+                    <div class="ud-action-row">
+                        <input type="text" id="input-gr-number" placeholder="Contoh: GR-2026-0123" aria-label="Nomor GR">
+                        <button type="button" onclick="submitGR()" class="ud-primary">Simpan GR</button>
                     </div>
-                </div>
-            </div>
-            
-            <!-- GR Display -->
-            <div id="gr-display-section" class="hidden">
-                <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider">No. GR (Goods Receipt)</p>
-                        <p class="text-base font-mono font-bold text-emerald-900 mt-1" id="u-modal-gr-display">-</p>
-                    </div>
-                    <span class="material-icons text-emerald-500 text-3xl">verified</span>
                 </div>
             </div>
 
             <!-- Bill Input Section -->
             <div id="bill-input-section" class="hidden">
-                <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-5 mt-2">
-                    <h4 class="font-bold text-indigo-900 text-sm mb-2 flex items-center gap-2">
-                        <span class="material-icons text-indigo-600">receipt</span> Input No. Bill
-                    </h4>
-                    <p class="text-xs text-slate-600 mb-4 leading-relaxed font-medium">
-                        Silakan masukkan Nomor Bill / Nota terkait pesanan ini untuk penyelesaian dokumen.
-                    </p>
-                    <div class="flex gap-2">
-                        <input type="text" id="input-bill-number" class="flex-1 border border-indigo-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono placeholder-slate-400 bg-white" placeholder="Input No. Bill">
-                        <button onclick="submitBill()" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition whitespace-nowrap">
-                            SIMPAN BILL
-                        </button>
+                <div class="ud-action">
+                    <div class="ud-action-head"><span class="material-icons" aria-hidden="true">receipt</span><h4>Input No. Bill</h4><span class="ud-need">Perlu tindakan</span></div>
+                    <p>Masukkan nomor bill atau nota untuk menyelesaikan dokumen pesanan ini.</p>
+                    <div class="ud-action-row">
+                        <input type="text" id="input-bill-number" placeholder="Contoh: BILL-2026-0123" aria-label="Nomor bill">
+                        <button type="button" onclick="submitBill()" class="ud-primary">Simpan bill</button>
                     </div>
                 </div>
             </div>
-            
-            <!-- Bill Display Section -->
-            <div id="bill-display-section" class="hidden">
-                <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 flex items-center justify-between mt-2">
-                    <div>
-                        <p class="text-[10px] font-extrabold text-indigo-600 uppercase tracking-wider">No. Bill</p>
-                        <p class="text-base font-mono font-bold text-indigo-900 mt-1" id="u-modal-bill-display">-</p>
-                    </div>
-                    <span class="material-icons text-indigo-500 text-3xl">receipt_long</span>
+
+            <div id="u-modal-docs-section" class="hidden">
+                <p class="ud-label">Dokumen tersedia</p>
+                <div class="ud-docs">
+                    <a href="#" target="_blank" rel="noopener" id="u-modal-btn-invoice" class="hidden ud-outline"><span class="material-icons" aria-hidden="true">receipt_long</span> Lihat invoice</a>
+                    <a href="#" target="_blank" rel="noopener" id="u-modal-btn-payment" class="hidden ud-outline"><span class="material-icons" aria-hidden="true">payments</span> Bukti bayar</a>
                 </div>
             </div>
 
-            <!-- Info Grid -->
-            <div class="grid grid-cols-2 gap-3">
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-[10px] text-slate-400 font-extrabold uppercase mb-1 tracking-wider">Outlet</p>
-                    <p class="text-xs font-bold text-slate-800 truncate" id="u-modal-outlet">-</p>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                    <p class="text-[10px] text-slate-400 font-extrabold uppercase mb-1 tracking-wider">Tipe</p>
-                    <p class="text-xs font-bold text-slate-800 truncate" id="u-modal-type">-</p>
-                </div>
-                <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
-                    <p class="text-[10px] text-indigo-400 font-extrabold uppercase mb-1 tracking-wider">No. PO</p>
-                    <p class="text-xs font-bold text-indigo-900 truncate font-mono" id="u-modal-po">-</p>
-                </div>
-                <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
-                    <p class="text-[10px] text-blue-400 font-extrabold uppercase mb-1 tracking-wider">Tgl Kirim</p>
-                    <p class="text-xs font-bold text-blue-900 truncate" id="u-modal-deldate">-</p>
-                </div>
-            </div>
+            <!-- No. GR dan No. Bill yang tersimpan tampil di Informasi pesanan. -->
+            <div id="gr-display-section" class="hidden" aria-hidden="true"><span id="u-modal-gr-display">-</span></div>
+            <div id="bill-display-section" class="hidden" aria-hidden="true"><span id="u-modal-bill-display">-</span></div>
 
-            <!-- Items -->
-            <div>
-                <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-3 tracking-widest ml-1">Items</p>
-                <div class="border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
-                    <table class="w-full text-sm">
-                        <thead class="bg-slate-50 text-slate-500 text-[10px] font-bold uppercase">
-                            <tr><th class="px-5 py-3 text-left">Produk</th><th class="px-5 py-3 text-right">Qty</th></tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-5 bg-white" id="u-modal-items"></tbody>
-                        <tfoot class="bg-slate-50 font-bold text-slate-700 text-xs border-t border-slate-100">
-                            <tr><td class="px-5 py-3 text-right">Total Unit</td><td class="px-5 py-3 text-right" id="u-modal-total">0</td></tr>
-                        </tfoot>
+            <section>
+                <p class="ud-label">Informasi pesanan</p>
+                <dl class="ud-info">
+                    <div class="ud-wide"><dt><span class="material-icons" aria-hidden="true">storefront</span>Outlet</dt><dd id="u-modal-outlet">-</dd></div>
+                    <div><dt><span class="material-icons" aria-hidden="true">event</span>Tgl kirim</dt><dd id="u-modal-deldate">-</dd></div>
+                    <div><dt><span class="material-icons" aria-hidden="true">description</span>No. PO</dt><dd id="u-modal-po">-</dd></div>
+                    <div><dt><span class="material-icons" aria-hidden="true">fact_check</span>No. GR</dt><dd id="u-modal-gr">-</dd></div>
+                    <div><dt><span class="material-icons" aria-hidden="true">receipt</span>No. Bill</dt><dd id="u-modal-bill">-</dd></div>
+                </dl>
+                <span id="u-modal-type" hidden></span>
+            </section>
+
+            <section>
+                <p class="ud-label">Item</p>
+                <div class="ud-items">
+                    <table>
+                        <thead><tr><th>Produk</th><th class="ud-num">Qty</th></tr></thead>
+                        <tbody id="u-modal-items"></tbody>
+                        <tfoot><tr><td>Total</td><td class="ud-num"><span id="u-modal-total">0</span> pcs</td></tr></tfoot>
                     </table>
                 </div>
-            </div>
-            
-            <!-- Delivery -->
-            <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <p class="text-[10px] text-slate-400 font-extrabold uppercase mb-2 tracking-wider">Detail Pengiriman</p>
-                <div class="text-sm text-slate-600 space-y-1 font-medium leading-relaxed" id="u-modal-delivery"></div>
-                <div id="u-modal-attachment" class="mt-4 pt-3 border-t border-slate-100 hidden">
-                    <a href="#" target="_blank" id="u-modal-link" class="flex items-center gap-2 text-blue-600 hover:text-blue-800 text-xs font-bold transition p-2 bg-blue-50 rounded-lg w-fit">
-                        <span class="material-icons text-sm">attachment</span> LIHAT LAMPIRAN / LINK
-                    </a>
-                </div>
-                
-                <!-- Note Order Display -->
-                <div id="u-modal-note-section" class="mt-4 pt-3 border-t border-slate-100 hidden">
-                    <p class="text-[10px] text-slate-400 font-extrabold uppercase mb-1 tracking-wider">Catatan</p>
-                    <p class="text-xs text-slate-600 italic bg-slate-50 p-2 rounded-lg border border-slate-100" id="u-modal-note"></p>
-                </div>
+            </section>
 
-<div id="u-change-notes-section" class="hidden mt-4 p-3 border border-slate-100 rounded-xl"><p class="text-[10px] uppercase font-bold text-slate-400 mb-2">Catatan Perubahan</p><div id="u-change-notes" class="whitespace-pre-wrap break-words text-xs text-slate-600 leading-relaxed"></div></div>
-                <!-- PROGRESS PENGIRIMAN (NEW) -->
-                <div id="u-modal-progress-section" class="hidden mt-5 pt-5 border-t border-slate-100">
-                    <div class="flex items-center justify-between bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-inner">
-                        <div>
-                            <p class="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider mb-1 flex items-center gap-1"><span class="material-icons text-[14px]">local_shipping</span> Progress Pengiriman</p>
-                            <p class="text-sm font-bold text-slate-800" id="u-modal-progress-text">-</p>
-                        </div>
-                        <div class="flex items-center gap-2"><button type="button" onclick="openUserDeliveryProgress(currentDetailId)" class="bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 px-3 h-10 rounded-lg text-[10px] font-bold whitespace-nowrap" title="Lihat rincian progres pengiriman">CEK PROGRES</button><button id="btn-download-report" class="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-lg flex items-center justify-center transition-colors shadow-md" title="Download Excel Laporan Pengiriman">
-                            <span class="material-icons text-lg">download</span>
-                        </button></div>
-                    </div>
+            <section>
+                <p class="ud-label">Detail pengiriman</p>
+                <div class="ud-delivery" id="u-modal-delivery"></div>
+                <div id="u-modal-attachment" class="hidden ud-attach">
+                    <a href="#" target="_blank" rel="noopener" id="u-modal-link" class="ud-outline"><span class="material-icons" aria-hidden="true">attachment</span> Lihat lampiran</a>
                 </div>
-            </div>
+                <div id="u-modal-note-section" class="hidden ud-note">
+                    <p class="ud-note-title">Catatan</p>
+                    <p id="u-modal-note"></p>
+                </div>
+                <div id="u-change-notes-section" class="hidden ud-change"><p class="ud-change-title">Catatan perubahan</p><div id="u-change-notes"></div></div>
+            </section>
         </div>
         </div>
     </div>
@@ -722,7 +890,7 @@
             const sel = document.getElementById('input-outlet'); 
             if(sel) sel.innerHTML = '<option value="" disabled selected>-- Pilih Outlet --</option>' + d.map(o => `<option value="${o.name}">${o.name}</option>`).join(''); 
             const filterSel = document.getElementById('history-filter-outlet');
-            if(filterSel) filterSel.innerHTML = '<option value="">Semua Outlet</option>' + d.map(o => `<option value="${o.name}">${o.name}</option>`).join('');
+            if(filterSel) filterSel.innerHTML = '<option value="">Semua outlet</option>' + d.map(o => `<option value="${o.name}">${o.name}</option>`).join('');
         }).getOutlets();
         
         google.script.run.withSuccessHandler(d => { orders = d || []; renderHistory(); tryUpdateStats(); }).getAllOrders();
@@ -1382,89 +1550,110 @@
         function closeOutletModal() { document.getElementById('modal-outlet-detail').classList.add('hidden'); }
 
         function escapeOrderText(v) {return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-        function renderHistory() { 
-            const container = document.getElementById('history-list'); 
+        // Warna dan ikon jenis pesanan, sama dengan label jenis pesanan di halaman admin.
+        const HP_TYPES = {
+            delivery_many: ['#3730a3', 'alt_route', 'Delivery ke banyak alamat'],
+            delivery_customer: ['#b45309', 'local_shipping', 'Delivery ke satu alamat'],
+            pickup_outlet: ['#0f766e', 'storefront', 'Ambil di outlet'],
+            pickup_store: ['#374151', 'warehouse', 'Ambil di gudang'],
+            stock_outlet: ['#86198f', 'inventory_2', 'Stok outlet']
+        };
+        function hpType(type) {
+            const t = HP_TYPES[type];
+            if (t) return { color: t[0], icon: t[1], label: t[2] };
+            const label = String(type || '-').replace(/_/g, ' ');
+            return { color: '#57534e', icon: 'receipt_long', label: label.charAt(0).toUpperCase() + label.slice(1) };
+        }
+        function hpStatus(status) {
+            const s = String(status || '');
+            if (s === 'New Order') return { key: 'baru', label: 'Baru', dot: '#378add' };
+            if (s === 'Proses Pesanan') return { key: 'diproses', label: 'Diproses', dot: '#ef9f27' };
+            if (s === 'Terkirim' || s.includes('Siap')) return { key: 'disiapkan', label: 'Disiapkan', dot: '#ef9f27' };
+            if (s === 'Selesai') return { key: 'selesai', label: 'Selesai', dot: '#1d9e75' };
+            if (s === 'Rejected') return { key: 'ditolak', label: 'Ditolak', dot: '#e24b4a' };
+            return { key: 'lain', label: s || '-', dot: '#a8a29e' };
+        }
+        function hpFilled(v) { return v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '-' && String(v).trim() !== "'undefined"; }
+        function hpProgress(text) {
+            const parts = String(text || '').split(' dari ');
+            if (parts.length !== 2) return null;
+            const done = parseInt(parts[0]), total = parseInt(parts[1]);
+            if (isNaN(done) || isNaN(total)) return null;
+            return { done, total, pct: total > 0 ? Math.round(done / total * 100) : 0 };
+        }
+        function hpDayLabel(value) {
+            const d = new Date(value);
+            if (isNaN(d)) return 'Tanggal tidak diketahui';
+            const full = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const day = new Date(d); day.setHours(0, 0, 0, 0);
+            const diff = Math.round((today - day) / 86400000);
+            return diff === 0 ? 'Hari ini · ' + full : diff === 1 ? 'Kemarin · ' + full : full;
+        }
+        let historyStatusFilter = '';
+        function setHistoryStatus(key) { historyStatusFilter = key; renderHistory(); }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
             const filterVal = document.getElementById('history-filter-outlet') ? document.getElementById('history-filter-outlet').value : '';
-            let list = filterVal ? orders.filter(o => o.outlet === filterVal) : orders;
-            if(!list.length) { container.innerHTML = '<div class="text-center py-10 text-slate-400 text-sm italic">Tidak ada riwayat.</div>'; return; } 
-            
-            container.innerHTML = list.map(o => { 
-                let badge = 'bg-slate-100 text-slate-500 border-slate-200'; 
-                if(o.status === 'New Order') badge = 'bg-blue-50 text-blue-600 border-blue-100'; 
-                if(o.status === 'Proses Pesanan') badge = 'bg-amber-50 text-amber-600 border-amber-100'; 
-                if(o.status.includes('Siap')) badge = 'bg-indigo-50 text-indigo-600 border-indigo-100'; 
-                if(o.status === 'Terkirim') badge = 'bg-purple-50 text-purple-600 border-purple-100'; 
-                if(o.status === 'Selesai') badge = 'bg-emerald-50 text-emerald-600 border-emerald-100'; 
-                if(o.status === 'Rejected') badge = 'bg-rose-50 text-rose-600 border-rose-100'; 
-                
-                const date = new Date(o.dateInput).toLocaleDateString('id-ID', {day:'numeric', month:'short'}); 
-                const typeLabel = getTypeLabel(o.type); 
-
-                const hasPO = (o.po && o.po !== '-' && String(o.po).trim() !== '');
-                const poClass = hasPO ? 'border-emerald-500 text-emerald-600' : 'border-rose-400 text-rose-500';
-                const poTitle = hasPO ? 'PO tersedia' : 'PO belum tersedia';
-
-                const hasGR = (o.grNumber && o.grNumber !== '-' && String(o.grNumber).trim() !== '');
-                const grClass = hasGR ? 'border-emerald-500 text-emerald-600' : 'border-rose-400 text-rose-500';
-                const grTitle = hasGR ? 'GR tersedia' : 'GR belum tersedia';
-
-                let hasInvoice = false;
-                let hasPayment = false;
-                try {
-                    const det = JSON.parse(o.details);
-                    if (det.invoiceUrl && det.invoiceUrl.length > 5) hasInvoice = true;
-                    if (det.paymentUrl && det.paymentUrl.length > 5) hasPayment = true;
-                } catch(e) {}
-                
-                const invClass = hasInvoice ? 'border-emerald-500 text-emerald-600' : 'border-rose-400 text-rose-500';
-                const invTitle = hasInvoice ? 'Invoice tersedia' : 'Invoice belum tersedia';
-                
-                const payClass = hasPayment ? 'border-emerald-500 text-emerald-600' : 'border-rose-400 text-rose-500';
-                const payTitle = hasPayment ? 'Bukti Bayar tersedia' : 'Bukti Bayar belum tersedia';
-
-                const hasBill = (o.billNumber && o.billNumber !== '-' && String(o.billNumber).trim() !== '');
-                const billStamp = hasBill ? `<div class="absolute -top-1 -right-1 border-[3px] border-emerald-500 text-emerald-600 font-extrabold text-[9px] px-2 py-0.5 rounded-lg shadow-sm uppercase tracking-widest bg-emerald-50/90 backdrop-blur-sm z-10 transform rotate-12">BILL CLOSED</div>` : '';
-
-                // Tampilkan ikon Delivery Progress jika ada
-                let progressIcon = '';
-                if (o.pickupDoneBy) {
-                    progressIcon = `<div class="mt-2 text-[10px] text-emerald-700 font-bold">Pickup selesai oleh: ${escapeOrderText(o.pickupDoneBy)}</div>`;
-                } else if (o.deliveryProgress) {
-                    progressIcon = `<div class="mt-2 flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-1 rounded text-[10px] font-bold w-fit"><span class="material-icons text-[12px]">local_shipping</span> Progress: ${o.deliveryProgress}</div>`;
-                }
-
-                return `
-                <div onclick="openUserOrderDetail('${o.id}')" class="relative overflow-visible glass-panel p-4 mb-3 flex justify-between items-center hover:border-blue-300 transition-all group cursor-pointer active:scale-95">
+            const byOutlet = filterVal ? orders.filter(o => o.outlet === filterVal) : orders;
+            const counts = {};
+            byOutlet.forEach(o => { const k = hpStatus(o.status).key; counts[k] = (counts[k] || 0) + 1; });
+            if (historyStatusFilter && !counts[historyStatusFilter]) historyStatusFilter = '';
+            const chipDefs = [['', 'Semua'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['disiapkan', 'Disiapkan'], ['selesai', 'Selesai'], ['ditolak', 'Ditolak']];
+            const chips = document.getElementById('history-status-chips');
+            if (chips) chips.innerHTML = byOutlet.length ? chipDefs.filter(c => c[0] === '' || counts[c[0]]).map(c => {
+                const n = c[0] === '' ? byOutlet.length : counts[c[0]];
+                const on = historyStatusFilter === c[0];
+                return `<button type="button" class="hp-chip${on ? ' is-on' : ''}" aria-pressed="${on}" onclick="setHistoryStatus('${c[0]}')">${c[1]}<b>${n}</b></button>`;
+            }).join('') : '';
+            const subtitle = document.getElementById('history-subtitle');
+            if (subtitle) subtitle.textContent = byOutlet.length + ' pesanan · ' + (filterVal || 'Semua outlet');
+            const list = historyStatusFilter ? byOutlet.filter(o => hpStatus(o.status).key === historyStatusFilter) : byOutlet;
+            if(!list.length) { container.innerHTML = '<div class="hp-empty"><span class="material-icons" aria-hidden="true">inventory_2</span><p>Belum ada pesanan di sini.</p></div>'; return; }
+            const e = escapeOrderText;
+            let lastDay = null;
+            container.innerHTML = list.map(o => {
+                const type = hpType(o.type), st = hpStatus(o.status);
+                const dayLabel = hpDayLabel(o.dateInput);
+                const dayHead = dayLabel !== lastDay ? `<p class="hp-day">${e(dayLabel)}</p>` : '';
+                lastDay = dayLabel;
+                let det = {};
+                try { det = JSON.parse(o.details) || {}; } catch(err) {}
+                const docs = [
+                    ['PO', hpFilled(o.po), 'PO'],
+                    ['GR', hpFilled(o.grNumber), 'GR'],
+                    ['INV', !!(det.invoiceUrl && det.invoiceUrl.length > 5), 'Invoice'],
+                    ['PAY', !!(det.paymentUrl && det.paymentUrl.length > 5), 'Bukti bayar']
+                ];
+                const tracker = docs.map((d, i) => (i ? `<span class="hp-doc-line${d[1] && docs[i-1][1] ? ' is-ok' : ''}"></span>` : '') +
+                    `<span class="hp-doc${d[1] ? ' is-ok' : ''}" title="${d[2]} ${d[1] ? 'tersedia' : 'belum tersedia'}">${d[1] ? '<span class="material-icons" aria-hidden="true">check</span><span class="sr-only">' + d[0] + '</span>' : d[0]}</span>`).join('');
+                const delivDate = hpFilled(o.deliveryDate) ? String(o.deliveryDate).replace(/'/g, '') : '';
+                const meta = [delivDate ? 'Kirim ' + delivDate : '', o.totalQty ? o.totalQty + ' pcs' : '', !filterVal ? o.outlet : ''].filter(Boolean).map(v => e(v)).join(' · ');
+                const prog = hpProgress(o.deliveryProgress);
+                let extra = '';
+                if (o.pickupDoneBy) extra = `<div class="hp-done-note"><span class="material-icons" aria-hidden="true">task_alt</span>Pickup selesai oleh ${e(o.pickupDoneBy)}</div>`;
+                else if (prog) extra = `<div class="hp-prog"><span class="material-icons" aria-hidden="true">local_shipping</span><span class="hp-prog-text">${prog.done} dari ${prog.total} alamat terkirim</span><span class="hp-bar"><i style="width:${prog.pct}%"></i></span><b>${prog.pct}%</b></div>`;
+                const billStamp = hpFilled(o.billNumber) ? '<div class="hp-bill-stamp">Bill closed</div>' : '';
+                const idArg = e(o.id);
+                return dayHead + `
+                <div onclick="openUserOrderDetail('${idArg}')" onkeydown="if(event.key==='Enter'&&event.target===this)openUserOrderDetail('${idArg}')" class="hp-card" style="--hp-type:${type.color}" role="button" tabindex="0" aria-label="Lihat detail pesanan ${e(o.id)}">
                     ${billStamp}
-                    <div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="font-mono font-bold text-slate-800 text-[10px] bg-white border border-slate-200 px-2 py-1 rounded-lg">${o.id}</span>
-                            <span class="text-[9px] px-2 py-1 rounded-lg font-extrabold uppercase border ${badge}">${o.status}</span>
-                        </div>
-                        <div class="flex flex-col gap-0.5">
-                            <span class="text-xs font-bold uppercase tracking-wide ${o.type==='stock_outlet'?'text-emerald-700':o.type==='pickup_store'?'text-amber-700':'text-slate-700'} group-hover:text-blue-600 transition-colors">${o.type==='stock_outlet'?'▣ ':o.type==='pickup_store'?'⌂ ':''}${typeLabel}</span>
-                            <div class="text-[10px] text-slate-400 font-medium mt-0.5 flex items-center gap-1"><span class="material-icons text-[10px]">event</span> ${date} • ${o.outlet}</div>
-                            ${progressIcon}
+                    <div class="hp-card-main">
+                        <div class="hp-card-top"><span class="hp-id">${e(o.id)}</span><span class="hp-status"><i style="background:${st.dot}"></i>${e(st.label)}</span></div>
+                        <span class="hp-type"><span class="material-icons" aria-hidden="true">${type.icon}</span>${e(type.label)}</span>
+                        <div class="hp-meta"><span class="material-icons" aria-hidden="true">event</span><span>${meta || '-'}</span></div>
+                    </div>
+                    <div class="hp-card-side">
+                        <div class="hp-docs" role="group" aria-label="Kelengkapan dokumen">${tracker}</div>
+                        <div class="hp-actions">
+                            <button type="button" onclick="event.stopPropagation(); exportOrderPDF('${idArg}')" class="hp-icon-btn" title="Export PDF pesanan" aria-label="Export PDF pesanan ${e(o.id)}"><span class="material-icons" aria-hidden="true">picture_as_pdf</span></button>
+                            <span class="hp-icon-btn hp-go" aria-hidden="true"><span class="material-icons">chevron_right</span></span>
                         </div>
                     </div>
-                    
-                    <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-1.5 hidden md:flex">
-                            <div class="w-8 h-8 rounded-full bg-transparent border-2 ${poClass} flex items-center justify-center text-[9px] font-extrabold shadow-sm cursor-help transition-all" title="${poTitle}">PO</div>
-                            <div class="w-8 h-8 rounded-full bg-transparent border-2 ${grClass} flex items-center justify-center text-[9px] font-extrabold shadow-sm cursor-help transition-all" title="${grTitle}">GR</div>
-                            <div class="w-8 h-8 rounded-full bg-transparent border-2 ${invClass} flex items-center justify-center text-[9px] font-extrabold shadow-sm cursor-help transition-all" title="${invTitle}">INV</div>
-                            <div class="w-8 h-8 rounded-full bg-transparent border-2 ${payClass} flex items-center justify-center text-[9px] font-extrabold shadow-sm cursor-help transition-all" title="${payTitle}">PAY</div>
-                        </div>
-
-                        <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm group-hover:bg-blue-50 group-hover:text-blue-600 transition-all">
-                            <span class="material-icons text-lg text-slate-300 group-hover:text-blue-500">chevron_right</span>
-                        </div>
-                        <button onclick="event.stopPropagation(); exportOrderPDF('${o.id}')" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm hover:bg-red-50 hover:border-red-300 transition-all" title="Export PDF Pesanan">
-                            <span class="material-icons text-[16px] text-slate-400 hover:text-red-500">picture_as_pdf</span>
-                        </button>
-                    </div>
-                </div>`; 
-            }).join(''); 
+                    ${extra}
+                </div>`;
+            }).join('');
         }
 
         function openUserOrderDetail(id) {
@@ -1473,18 +1662,24 @@
             document.getElementById("u-change-notes").textContent=ohFormatChangeNotes(o.changeNotes);document.getElementById("u-change-notes-section").classList.toggle("hidden",!String(o.changeNotes||"").trim());
             currentDetailId = id;
             document.getElementById('u-modal-id').innerText = o.id;
-            document.getElementById('u-modal-date').innerText = o.dateInput;
+            const udType = hpType(o.type);
+            document.querySelector('#user-order-modal .ud-panel').style.setProperty('--hp-type', udType.color);
+            document.getElementById('u-modal-type-pill').innerHTML = `<span class="material-icons" aria-hidden="true">${udType.icon}</span>${escapeOrderText(udType.label)}`;
             document.getElementById('u-modal-outlet').innerText = o.outlet;
             document.getElementById('u-modal-type').innerText = getTypeLabel(o.type); 
 
             const hasPO = (o.po && o.po !== '-' && o.po !== '');
-            document.getElementById('u-modal-po').innerText = hasPO ? o.po : '-';
+            const udSet = (elId, value) => { const el = document.getElementById(elId), ok = hpFilled(value); el.textContent = ok ? String(value).replace(/'/g, '') : 'Belum ada'; el.classList.toggle('is-empty', !ok); };
+            udSet('u-modal-po', hasPO ? o.po : '');
+            udSet('u-modal-gr', o.grNumber);
+            udSet('u-modal-bill', o.billNumber);
             
             let delDateClean = '-';
             if(o.deliveryDate && o.deliveryDate !== '-' && o.deliveryDate !== "'undefined") {
                 delDateClean = o.deliveryDate.replace(/'/g, "");
             }
-            document.getElementById('u-modal-deldate').innerText = delDateClean;
+            udSet('u-modal-deldate', delDateClean);
+            document.getElementById('u-modal-date').textContent = ['Dipesan ' + (o.dateInput || '-'), delDateClean !== '-' ? 'Kirim ' + delDateClean : ''].filter(Boolean).join(' · ');
 
             let badgeClass = 'bg-slate-100 text-slate-600';
             if(o.status === 'New Order') badgeClass = 'bg-blue-100 text-blue-700';
@@ -1492,7 +1687,8 @@
             if(o.status === 'Terkirim') badgeClass = 'bg-purple-100 text-purple-700';
             if(o.status === 'Selesai') badgeClass = 'bg-emerald-100 text-emerald-700';
             if(o.status === 'Rejected') badgeClass = 'bg-rose-100 text-rose-700';
-            document.getElementById('u-modal-status-badge').innerHTML = `<span class="px-3 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider ${badgeClass}">${o.status}</span>`;
+            const udStatus = hpStatus(o.status);
+            document.getElementById('u-modal-status-badge').innerHTML = `<span class="ud-status"><i style="background:${udStatus.dot}"></i>${escapeOrderText(udStatus.label)}</span>`;
 
             const grInputDiv = document.getElementById('gr-input-section');
             const grDisplayDiv = document.getElementById('gr-display-section');
@@ -1560,7 +1756,7 @@
             Object.entries(items).forEach(([pid, qty]) => {
                 const p = products.find(x => x.id === pid); 
                 const pName = p ? p.name : `Item ${pid}`; 
-                itemsHtml += `<tr class="group hover:bg-slate-50 transition"><td class="px-5 py-3 text-slate-700 font-medium text-xs group-hover:text-blue-600">${pName}</td><td class="px-5 py-3 text-right font-mono font-bold text-xs">${qty}</td></tr>`;
+                itemsHtml += `<tr><td>${escapeOrderText(pName)}</td><td class="ud-num">${escapeOrderText(qty)}</td></tr>`;
             });
             document.getElementById('u-modal-items').innerHTML = itemsHtml;
             document.getElementById('u-modal-total').innerText = o.totalQty;
@@ -1595,7 +1791,7 @@
                             <p class="text-[10px] font-bold text-blue-800 uppercase tracking-wider mb-0.5">Tujuan Multi-Drop</p>
                             <p class="text-xs text-blue-700 font-medium">Alamat telah terhubung ke Sistem.</p>
                             </div>
-                            <a href="${del.multiDropLink}" target="_blank" class="bg-blue-600 text-white text-[10px] px-3 py-2 rounded-lg font-bold shadow-sm hover:bg-blue-700 hover:shadow-md transition-all flex items-center gap-1.5"><span class="material-icons text-[14px]">table_view</span> Rekap Sheet</a>
+                            <a href="${del.multiDropLink}" target="_blank" class="bg-blue-600 text-white text-[10px] px-3 py-2 rounded-lg font-bold shadow-sm hover:bg-blue-700 hover:shadow-md transition-all flex items-center gap-1.5"><span class="material-icons text-[14px]">table_view</span> Buka sheet alamat</a>
                         </div>`;
                     } else {
                         delText = 'Multiple Destinations (Terekam dalam sistem)';
@@ -1633,7 +1829,8 @@
                     const total = parseInt(parts[1]);
                     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
                     
-                    document.getElementById('u-modal-progress-text').innerText = `${done} dari ${total} Item Terkirim (${pct}%)`;
+                    document.getElementById('u-modal-progress-text').innerText = `${done} dari ${total} terkirim · ${pct}%`;
+                    document.getElementById('u-modal-progress-bar').style.width = pct + '%';
                     document.getElementById('btn-download-report').onclick = () => downloadDeliveryReport(o.id);
                     progressSec.classList.remove('hidden');
                 } else {
@@ -1644,6 +1841,7 @@
             }
 
             document.getElementById('user-order-modal').classList.remove('hidden');
+            document.querySelector('#user-order-modal .ud-body').scrollTop = 0;
         }
 
         function closeUserOrderModal() { document.getElementById('user-order-modal').classList.add('hidden'); }
@@ -1939,22 +2137,73 @@
             }).updateOrderBill(currentDetailId, bill);
         }
     </script>
-    <div id="user-delivery-progress-modal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 md:p-5" style="z-index:90"><div role="dialog" aria-modal="true" aria-labelledby="up-title" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col overflow-hidden" style="max-height:88vh"><div class="flex items-center justify-between px-5 py-4 border-b border-slate-100"><div><h2 id="up-title" class="font-bold text-lg text-slate-800">Progres Pengiriman</h2><p id="up-order-id" class="text-xs text-slate-500 mt-1"></p></div><button type="button" onclick="closeUserDeliveryProgress()" aria-label="Tutup progres pengiriman" class="text-slate-400 hover:text-slate-700 p-2"><span class="material-icons">close</span></button></div><div id="up-content" class="overflow-y-auto p-5 text-sm text-slate-600"></div></div></div>
+    <div id="user-delivery-progress-modal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 md:p-5" style="z-index:90"><div role="dialog" aria-modal="true" aria-labelledby="up-title" class="up-panel">
+      <header class="up-head">
+        <div class="up-head-top">
+          <div><p id="up-title" class="up-eyebrow">Progres pengiriman</p><p id="up-order-id" class="up-order"></p></div>
+          <button type="button" onclick="closeUserDeliveryProgress()" aria-label="Tutup progres pengiriman" class="up-close" title="Tutup"><span class="material-icons" aria-hidden="true">close</span></button>
+        </div>
+        <div id="up-summary"></div>
+      </header>
+      <div id="up-tools" class="up-tools" hidden>
+        <div class="up-chips" id="up-chips" role="group" aria-label="Filter status"></div>
+        <label class="up-search"><span class="material-icons" aria-hidden="true">search</span><input id="up-search" type="search" placeholder="Cari nama atau alamat" aria-label="Cari nama atau alamat" oninput="upApplyFilter()"></label>
+        <div id="up-print-all" class="up-print-all"></div>
+      </div>
+      <div id="up-content" class="up-body"></div>
+    </div></div>
 <script>
 let upRequestId=0;let upActiveOrder=null;
 function closeUserDeliveryProgress(){upRequestId++;const modal=document.getElementById("user-delivery-progress-modal");modal.classList.add("hidden");modal.classList.remove("flex");}
 function openUserDeliveryProgress(orderId){
  const request=++upRequestId;upActiveOrder={id:String(orderId)};window.upRows=[];
- const modal=document.getElementById("user-delivery-progress-modal");modal.classList.remove("hidden");modal.classList.add("flex");document.getElementById("up-order-id").textContent=orderId;document.getElementById("up-content").textContent="Memuat rincian pengiriman...";
+ const modal=document.getElementById("user-delivery-progress-modal");modal.classList.remove("hidden");modal.classList.add("flex");document.getElementById("up-order-id").textContent=orderId;document.getElementById("up-summary").innerHTML="";document.getElementById("up-tools").hidden=true;document.getElementById("up-content").innerHTML='<p class="up-none">Memuat rincian pengiriman...</p>';
  google.script.run.withSuccessHandler(data=>{if(request!==upRequestId)return;window.upRows=(data||[]).map(r=>({indukOrderId:String(r["No Order"]||""),idOrder:String(r["ID Order"]||""),senderName:r["Nama Pengirim"],senderComp:r["Company Pengirim"],senderPhone:r["Telp Pengirim"],item:r["Item"],qty:r["QTY"],penerima:r["Nama Penerima"],recvComp:r["Company Penerima"],telp:r["Telp Penerima"],addrType:r["Jenis Alamat"],alamat:r["Alamat Penerima"],cardType:r["Jenis Kartu Ucapan"],cardText:r["Tulisan Pada Kartu Ucapan"],delivDate:r["Tanggal Kirim"],status:r["Status"],tglDiantar:r["Tanggal Terkirim"],jamDiantar:r["Jam Terkirim"],diterimaOleh:r["Diterima Oleh"],bukti:r["Foto Validasi"]}));renderUserDeliveryProgress(request);
  }).withFailureHandler(e=>{if(request===upRequestId)document.getElementById("up-content").textContent="Gagal memuat progres: "+e.message;}).getDeliveryReport(orderId);
 }
+let upFilter='';
+function upSetFilter(key){upFilter=key;document.querySelectorAll('#up-chips .up-chip').forEach(c=>{const on=c.dataset.key===key;c.classList.toggle('is-on',on);c.setAttribute('aria-pressed',on);});upApplyFilter();}
+function upApplyFilter(){
+ const input=document.getElementById('up-search'),terms=(input?input.value:'').toLowerCase().split(/\s+/).filter(Boolean);
+ let shown=0;
+ document.querySelectorAll('#up-content .up-card').forEach(card=>{const ok=(!upFilter||card.dataset.status===upFilter)&&terms.every(t=>card.textContent.toLowerCase().includes(t));card.hidden=!ok;if(ok)shown++;});
+ const empty=document.getElementById('up-empty');if(empty)empty.hidden=shown>0||!(window.upRows||[]).length;
+}
 function renderUserDeliveryProgress(request){
- const rows=window.upRows||[],done=rows.filter(r=>r.status==="Selesai").length,pct=rows.length?Math.floor(done/rows.length*100):0,e=escapeOrderText;
- let html=rows.length?upPrintButtons(null):"";
- html+='<div class="my-4"><div class="flex justify-between text-xs font-bold mb-2"><span>Progres Penyelesaian</span><span>'+pct+'% ('+done+'/'+rows.length+')</span></div><div class="h-3 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="h-full bg-emerald-500" style="width:'+pct+'%"></div></div></div>';
- if(!rows.length)html+='<p class="p-4 bg-slate-50 rounded-xl text-xs">Rincian pengiriman belum tersedia.</p>';
- rows.forEach((r,i)=>{html+='<div class="border border-slate-200 rounded-xl p-4 mb-3"><div class="flex justify-between items-start gap-3 mb-2"><b class="text-sm text-slate-800">'+(i+1)+'. '+e(r.penerima||"Penerima belum diisi")+'</b><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-bold '+(r.status==="Selesai"?"text-emerald-700":"text-amber-700")+'">'+e(r.status||"Pending")+'</span>'+upPrintButtons(i)+'</div></div><p class="text-xs">'+e(r.alamat||"Alamat belum diisi")+' · '+e(r.telp||"-")+'</p><p class="text-xs text-slate-500 mt-1">'+e(r.item)+' × '+e(r.qty)+' · '+e(r.delivDate)+'</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-lg p-3 mt-3 text-xs"><div><span class="text-slate-500">Jenis Alamat</span><p class="font-semibold mt-1">'+e(r.addrType||"-")+'</p></div><div><span class="text-slate-500">Jenis Kartu Ucapan</span><p class="font-semibold mt-1">'+e(r.cardType||"-")+'</p></div><div class="sm:col-span-2"><span class="text-slate-500">Tulisan Pada Kartu Ucapan</span><p class="mt-1 whitespace-pre-wrap break-words">'+e(r.cardText||"-")+'</p></div></div>'+(r.diterimaOleh||r.bukti?'<div class="flex justify-between items-start gap-3 mt-3"><div class="text-xs text-emerald-700">'+(r.diterimaOleh?'Diterima: '+e(r.diterimaOleh)+'<p class="mt-1">'+e(r.tglDiantar||"")+' '+e(r.jamDiantar||"")+'</p>':"")+(r.bukti?'<a href="'+e(r.bukti)+'" target="_blank" rel="noopener" class="underline text-blue-600 block mt-1">Foto bukti</a>':"")+'</div>'+(r.bukti?'<a href="'+e(r.bukti)+'" target="_blank" rel="noopener" class="shrink-0 border rounded-lg overflow-hidden bg-slate-50" style="width:3cm;height:3cm"><img id="up-proof-'+i+'" width="500" height="500" alt="Memuat foto bukti..." style="width:100%;height:100%;object-fit:contain"></a>':"")+'</div>':"")+'</div>';});
+ const rows=window.upRows||[],done=rows.filter(r=>r.status==="Selesai").length,pending=rows.length-done,pct=rows.length?Math.floor(done/rows.length*100):0,e=escapeOrderText;
+ const order=(typeof orders!=='undefined'?orders:[]).find(o=>String(o.id)===String(upActiveOrder&&upActiveOrder.id));
+ document.querySelector('#user-delivery-progress-modal .up-panel').style.setProperty('--hp-type',hpType(order&&order.type).color);
+ document.getElementById('up-summary').innerHTML=rows.length?'<div class="up-stats"><div><b>'+done+'</b><span>Selesai</span></div><div><b>'+pending+'</b><span>Pending</span></div><div><b>'+pct+'%</b><span>dari '+rows.length+' alamat</span></div></div><div class="up-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progres pengiriman"><i style="width:'+pct+'%"></i></div>':'';
+ document.getElementById('up-tools').hidden=!rows.length;upFilter='';
+ document.getElementById('up-search').value='';
+ document.getElementById('up-chips').innerHTML=[['','Semua',rows.length],['Pending','Pending',pending],['Selesai','Selesai',done]].map(c=>'<button type="button" class="up-chip'+(c[0]===''?' is-on':'')+'" data-key="'+c[0]+'" aria-pressed="'+(c[0]==='')+'" onclick="upSetFilter(\''+c[0]+'\')">'+c[1]+' <b>'+c[2]+'</b></button>').join('');
+ document.getElementById('up-print-all').innerHTML=rows.length?upPrintButtons(null):'';
+ let html='';
+ if(!rows.length)html+='<p class="up-none">Rincian pengiriman belum tersedia.</p>';
+ rows.forEach((r,i)=>{
+  const isDone=r.status==="Selesai",tags=[];
+  if(r.item)tags.push(e(r.item)+(r.qty?' × '+e(r.qty):''));
+  if(r.addrType)tags.push(e(r.addrType));
+  if(r.cardType)tags.push('Kartu: '+e(r.cardType));
+  if(r.delivDate)tags.push('Kirim '+e(r.delivDate));
+  const when=[r.tglDiantar,r.jamDiantar].filter(Boolean).join(', ');
+  const received=r.diterimaOleh?'<p class="up-received"><span class="material-icons" aria-hidden="true">check_circle</span><span>Diterima <b>'+e(r.diterimaOleh)+'</b>'+(when?' · '+e(when):'')+'</span></p>':'';
+  const photo=r.bukti?'<a href="'+e(r.bukti)+'" target="_blank" rel="noopener" class="up-photo" title="Buka foto bukti" aria-label="Buka foto bukti penerimaan"><img id="up-proof-'+i+'" width="92" height="116" alt="Memuat foto bukti..."><span class="up-zoom" aria-hidden="true"><span class="material-icons">zoom_in</span></span></a>':'';
+  html+='<article class="up-card'+(isDone?' is-done':'')+'" data-status="'+(isDone?'Selesai':'Pending')+'">'
+   +'<span class="up-no">'+(i+1)+'</span>'
+   +'<div class="up-main">'
+   +'<div class="up-name-row"><h3>'+e(r.penerima||"Penerima belum diisi")+'</h3><span class="up-status"><i></i>'+e(isDone?'Selesai':(r.status||'Pending'))+'</span></div>'
+   +(r.recvComp?'<p class="up-comp">'+e(r.recvComp)+'</p>':'')
+   +'<p class="up-line"><span class="material-icons" aria-hidden="true">place</span><span>'+e(r.alamat||"Alamat belum diisi")+'</span></p>'
+   +(r.telp?'<p class="up-line"><span class="material-icons" aria-hidden="true">call</span><span>'+e(r.telp)+'</span></p>':'')
+   +(tags.length?'<div class="up-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div>':'')
+   +(r.cardText?'<p class="up-quote">'+e(r.cardText)+'</p>':'')
+   +received
+   +'</div>'
+   +'<div class="up-side">'+photo+upPrintButtons(i)+'</div>'
+   +'</article>';
+ });
+ html+='<p id="up-empty" class="up-none" hidden>Tidak ada alamat yang cocok.</p>';
  document.getElementById("up-content").innerHTML=html;
  rows.forEach((r,i)=>{if(!r.bukti)return;const match=String(r.bukti).match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);if(!match)return;google.script.run.withSuccessHandler(b64=>{if(request!==upRequestId)return;const img=document.getElementById("up-proof-"+i);if(img){img.alt=b64?"Foto bukti penerimaan":"Klik untuk membuka foto";if(b64)img.src="data:image/jpeg;base64,"+b64;}}).withFailureHandler(()=>{}).getImageAsBase64(match[1]);});
 }
