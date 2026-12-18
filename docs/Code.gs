@@ -199,6 +199,18 @@ function apiActions_() {
     socializationSubmitQuiz: submitSocializationQuiz,
     socializationMaterialReport: getSocializationMaterialReport,
     socializationUserReport: getSocializationUserReport,
+    memoBootstrap: getMemoBootstrap,
+    memoList: getMemoList,
+    memoMarkRead: markMemoRead,
+    memoReaders: getMemoReaderAnalytics,
+    memoReportPdf: generateMemoReportPdf,
+    memoSubmit: submitInternalMemo,
+    memoPreview: previewInternalMemo,
+    memoUpdateStatus: updateInternalMemoStatus,
+    memoDetail: getInternalMemoDetail,
+    memoUpdate: updateInternalMemo,
+    memoDelete: deleteInternalMemo,
+    memoReplaceFile: replaceInternalMemoFile,
     mppBootstrap: getMppBootstrap,
     mppGetEmployees: getMppEmployees,
     mppAddEmployee: addMppEmployee,
@@ -21435,4 +21447,482 @@ function getLocalStockContext(token,requestedOutlet,requestedLocation){
     const items=master.map(function(item){return{code:item.code,category:item.category,name:item.name,unit:item.unit,qty:0,hidden:Boolean(hidden[item.code]),showcase:Boolean(item.showcase),productName:item.productName||'',productUnit:item.productUnit||'',productQty:Number(item.productQty||0)};});
     return{user:userView_(employee),outlets:outlets,selectedOutlet:outlet,outlet:outlet,selectedLocation:location,location:location,locations:locations,items:items,expiryAlerts:{missingExpiry:[],nearExpiry:[],fifoFefoIssues:[]},navigationTasks:readTasksForEmployee_(employee),navigationPages:readPagesForEmployee_(employee),completions:{},appUrl:ScriptApp.getService().getUrl(),taskId:'',taskCompleted:false,uploadProgress:null,supplementaryPending:true,inventoryUnavailable:false};
   });
+}
+
+/* =========================================================================
+ * INTERNAL MEMO
+ * Dulu Web App terpisah dengan login NIK dari sheet "Data Base". Sekarang memakai sesi
+ * BI-Space dan data karyawan EMP_LIST. Memo dan log baca tetap di spreadsheet memo lama
+ * (sheet "Memo Data" dan "Read Logs") agar arsip dan nomor IM tidak terputus.
+ * Spreadsheet itu bisa diganti lewat Script Property MEMO_SPREADSHEET_ID.
+ * ========================================================================= */
+const MEMO = Object.freeze({
+  DEFAULT_SPREADSHEET_ID: '1R1PmfB8TUIWsK8-yHMZvEiyMEhPyWrbIgw9loHGlOIs',
+  MEMO_SHEET: 'Memo Data',
+  READ_SHEET: 'Read Logs',
+  FOOTER_URL: 'https://operationalbi-pixel.github.io/form/assets/internal-memo-footer.png',
+  THEME: { PRIMARY: '#B91C1C', TEXT_MAIN: '#333333' },
+  MAX_PDF_BYTES: 15 * 1024 * 1024
+});
+
+function memoSpreadsheet_() {
+  const id = String(PropertiesService.getScriptProperties().getProperty('MEMO_SPREADSHEET_ID') || MEMO.DEFAULT_SPREADSHEET_ID).trim();
+  return SpreadsheetApp.openById(id);
+}
+
+function memoSheet_(ss) {
+  const sheet = ss.getSheetByName(MEMO.MEMO_SHEET);
+  if (!sheet) throw new Error('Sheet Memo Data tidak ditemukan.');
+  memoEnsureColumns_(sheet);
+  return sheet;
+}
+
+/** Pengguna memo diambil dari sesi BI-Space + EMP_LIST. BIHQ berperan sebagai PUBLISHER. */
+function memoContext_(token) {
+  const session = requireSession_(token), employee = findEmployee_(session.nik);
+  assertEmployeeActive_(employee);
+  const isPublisher = employee.outlet === 'BIHQ';
+  return {
+    employee: employee,
+    isPublisher: isPublisher,
+    user: { nik: employee.nik, nama: employee.name, outlet: employee.outlet, position: employee.position, role: isPublisher ? 'PUBLISHER' : 'READER' }
+  };
+}
+
+function memoPublisher_(token) {
+  const context = memoContext_(token);
+  if (!context.isPublisher) throw new Error('Hanya BIHQ yang dapat mengelola Internal Memo.');
+  return context;
+}
+
+function memoRun_(fn) {
+  return safe_(function () {
+    const result = fn();
+    // Pesan gagal yang terduga dikembalikan sebagai error agar tampil di modal halaman.
+    if (result && result.status === 'ERROR') throw new Error(result.message || 'Permintaan memo gagal.');
+    return result;
+  });
+}
+
+function memoWithLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function getMemoBootstrap(token) {
+  return memoRun_(function () { return memoContext_(token).user; });
+}
+
+function getMemoList(token) {
+  return memoRun_(function () {
+    const context = memoContext_(token), user = context.user;
+    const ss = memoSpreadsheet_(), sheet = memoSheet_(ss), lastRow = sheet.getLastRow();
+    if (lastRow < 2) return [];
+    const rawData = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    const readSet = new Set(), readLogSheet = ss.getSheetByName(MEMO.READ_SHEET);
+    if (readLogSheet && readLogSheet.getLastRow() > 1) {
+      readLogSheet.getRange(2, 1, readLogSheet.getLastRow() - 1, 2).getValues().forEach(function (row) {
+        if (normalizeNik_(row[1]) === user.nik) readSet.add(String(row[0]).trim());
+      });
+    }
+    const output = [];
+    for (let i = rawData.length - 1; i >= 0; i--) {
+      const row = rawData[i];
+      const status = row[5] ? row[5].toString().toUpperCase() : 'RELEASE';
+      if (!context.isPublisher && status !== 'RELEASE') continue;
+      const key = String(row[0]).trim();
+      output.push({
+        key: key,
+        noIM: memoDisplayNo_(row[0], status),
+        rawNoIM: key,
+        date: row[1] instanceof Date ? Utilities.formatDate(row[1], 'Asia/Jakarta', 'dd MMM yyyy') : String(row[1] || ''),
+        subject: String(row[2] || ''),
+        creator: String(row[3] || ''),
+        link: String(row[4] || ''),
+        status: status,
+        isRead: readSet.has(key),
+        hasSource: !!row[6]
+      });
+    }
+    return output;
+  });
+}
+
+function markMemoRead(token, noIM) {
+  return memoRun_(function () {
+    const user = memoContext_(token).user, target = String(noIM || '').trim();
+    const ss = memoSpreadsheet_(), memo = memoFindRow_(memoSheet_(ss), target);
+    if (!memo || String(memo.values[5] || '').toUpperCase() !== 'RELEASE') throw new Error('Memo tidak ditemukan.');
+    return memoWithLock_(function () {
+      let sheet = ss.getSheetByName(MEMO.READ_SHEET);
+      if (!sheet) {
+        sheet = ss.insertSheet(MEMO.READ_SHEET);
+        sheet.appendRow(['No IM', 'NIK', 'Nama', 'Waktu Baca', 'Outlet', 'Jabatan']);
+      }
+      const already = sheet.getLastRow() > 1 && sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues().some(function (row) {
+        return String(row[0]).trim() === target && normalizeNik_(row[1]) === user.nik;
+      });
+      if (!already) sheet.appendRow([target, user.nik, user.nama, new Date(), user.outlet, user.position]);
+      return { status: 'SUCCESS' };
+    });
+  });
+}
+
+function memoReaderAnalytics_(ss, noIM) {
+  const target = String(noIM || '').trim().toLowerCase(), memo = memoFindRow_(memoSheet_(ss), noIM);
+  const subject = memo ? String(memo.values[2] || '-') : '-';
+  const sheet = ss.getSheetByName(MEMO.READ_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return { labels: [], counts: [], details: [], subject: subject };
+  const details = [], outletCounts = {};
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 6).getValues().forEach(function (row) {
+    if (String(row[0]).trim().toLowerCase() !== target) return;
+    const outlet = String(row[4] || 'Unknown');
+    details.push({
+      nik: String(row[1] || ''), nama: String(row[2] || ''),
+      waktu: row[3] ? Utilities.formatDate(new Date(row[3]), 'Asia/Jakarta', 'dd MMM HH:mm') : '-',
+      outlet: outlet, jabatan: String(row[5] || '-')
+    });
+    outletCounts[outlet] = (outletCounts[outlet] || 0) + 1;
+  });
+  return { labels: Object.keys(outletCounts), counts: Object.keys(outletCounts).map(function (key) { return outletCounts[key]; }), details: details, subject: subject };
+}
+
+function getMemoReaderAnalytics(token, noIM) {
+  return memoRun_(function () { memoPublisher_(token); return memoReaderAnalytics_(memoSpreadsheet_(), noIM); });
+}
+
+function generateMemoReportPdf(token, noIM, chartBase64) {
+  return memoRun_(function () {
+    memoPublisher_(token);
+    const analytics = memoReaderAnalytics_(memoSpreadsheet_(), noIM);
+    const chart = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(String(chartBase64 || '')) ? String(chartBase64) : '';
+    const html = memoReportTemplate_(String(noIM || ''), chart, analytics.details, analytics.subject);
+    const file = memoCreatePdf_(html, 'Laporan_Sosialisasi_' + noIM + '.pdf');
+    return { status: 'SUCCESS', url: file.getUrl() };
+  });
+}
+
+function submitInternalMemo(token, htmlContent, memoSubject, approvers, ccList) {
+  return memoRun_(function () {
+    const user = memoPublisher_(token).user, ss = memoSpreadsheet_(), sheet = memoSheet_(ss);
+    const memo = memoCleanInput_(htmlContent, memoSubject, approvers, ccList);
+    // No IM resmi baru dibuat saat RELEASE; memo baru disimpan sebagai HOLD dengan ID draft.
+    const draftId = memoDraftId_();
+    const file = memoCreatePdf_(memoPdfTemplate_(draftId, memo.subject, memo.html, memo.approvers, memo.cc, user), draftId + '.pdf');
+    memoWithLock_(function () {
+      sheet.appendRow([draftId, new Date(), memo.subject, user.nama, file.getUrl(), 'HOLD', memo.html, JSON.stringify(memo.approvers), JSON.stringify(memo.cc), '', user.outlet || '', user.position || '']);
+    });
+    return { status: 'SUCCESS', url: file.getUrl(), noIM: 'Belum Release', key: draftId, message: 'Memo tersimpan sebagai HOLD. No IM resmi akan dibuat saat status diubah menjadi RELEASE.' };
+  });
+}
+
+function previewInternalMemo(token, htmlContent, memoSubject, approvers, ccList) {
+  return memoRun_(function () {
+    const user = memoPublisher_(token).user, memo = memoCleanInput_(htmlContent, memoSubject, approvers, ccList);
+    const blob = Utilities.newBlob(memoPdfTemplate_('', memo.subject, memo.html, memo.approvers, memo.cc, user), MimeType.HTML).setName('Preview_Internal_Memo.html').getAs(MimeType.PDF);
+    return { status: 'SUCCESS', base64: Utilities.base64Encode(blob.getBytes()), fileName: 'Preview_Internal_Memo.pdf' };
+  });
+}
+
+function updateInternalMemoStatus(token, noIM, newStatus) {
+  return memoRun_(function () {
+    const user = memoPublisher_(token).user, desired = String(newStatus || '').trim().toUpperCase();
+    if (['HOLD', 'RELEASE'].indexOf(desired) < 0) throw new Error('Status tidak valid.');
+    const ss = memoSpreadsheet_(), sheet = memoSheet_(ss);
+    return memoWithLock_(function () {
+      const target = String(noIM || '').trim(), memo = memoFindRow_(sheet, target);
+      if (!memo) throw new Error('Memo tidak ditemukan.');
+      const row = memo.values, oldStatus = String(row[5] || 'HOLD').toUpperCase(), oldUrl = String(row[4] || '');
+      const pdfUser = memoCreator_(row, user);
+      if (desired === 'RELEASE') {
+        let finalNoIM = target;
+        if (oldStatus !== 'RELEASE' || memoIsDraft_(target)) finalNoIM = memoNextReleaseNo_(sheet, pdfUser.outlet, pdfUser.position);
+        const file = memoCreatePdf_(memoPdfTemplate_(finalNoIM, row[2] || 'No Subject', row[6] || '', memoJson_(row[7]), memoJson_(row[8]), pdfUser), finalNoIM + '.pdf');
+        memoWriteRow_(sheet, memo.row, { 1: finalNoIM, 2: new Date(), 5: file.getUrl(), 6: 'RELEASE', 10: new Date(), 11: pdfUser.outlet, 12: pdfUser.position });
+        if (target !== finalNoIM) memoDeleteReadLogs_(ss, target);
+        memoTrashFile_(oldUrl);
+        return { status: 'SUCCESS', key: finalNoIM, noIM: finalNoIM, url: file.getUrl(), message: 'Memo berhasil RELEASE dan No IM resmi telah dibuat.' };
+      }
+      // HOLD: No IM resmi dilepas dan memo kembali menjadi draft.
+      const draftId = oldStatus === 'RELEASE' || !memoIsDraft_(target) ? memoDraftId_() : target;
+      const file = memoCreatePdf_(memoPdfTemplate_(draftId, row[2] || 'No Subject', row[6] || '', memoJson_(row[7]), memoJson_(row[8]), pdfUser), draftId + '.pdf');
+      memoWriteRow_(sheet, memo.row, { 1: draftId, 5: file.getUrl(), 6: 'HOLD', 10: new Date(), 11: pdfUser.outlet, 12: pdfUser.position });
+      memoDeleteReadLogs_(ss, target);
+      memoTrashFile_(oldUrl);
+      return { status: 'SUCCESS', key: draftId, noIM: 'Belum Release', url: file.getUrl(), message: 'Memo kembali HOLD. No IM resmi akan dibuat lagi saat RELEASE.' };
+    });
+  });
+}
+
+function getInternalMemoDetail(token, noIM) {
+  return memoRun_(function () {
+    memoPublisher_(token);
+    const memo = memoFindRow_(memoSheet_(memoSpreadsheet_()), noIM);
+    if (!memo) throw new Error('Memo tidak ditemukan.');
+    const row = memo.values;
+    return {
+      status: 'SUCCESS', noIM: String(row[0]),
+      date: row[1] instanceof Date ? Utilities.formatDate(row[1], 'Asia/Jakarta', 'dd MMM yyyy') : String(row[1] || ''),
+      subject: String(row[2] || ''), creator: String(row[3] || ''), link: String(row[4] || ''),
+      memoStatus: String(row[5] || 'HOLD'), bodyContent: String(row[6] || ''),
+      approvers: memoJson_(row[7]), ccList: memoJson_(row[8]), editable: !!row[6]
+    };
+  });
+}
+
+function updateInternalMemo(token, noIM, htmlContent, memoSubject, approvers, ccList) {
+  return memoRun_(function () {
+    const user = memoPublisher_(token).user, input = memoCleanInput_(htmlContent, memoSubject, approvers, ccList);
+    const ss = memoSpreadsheet_(), sheet = memoSheet_(ss);
+    return memoWithLock_(function () {
+      const target = String(noIM || '').trim(), memo = memoFindRow_(sheet, target);
+      if (!memo) throw new Error('Memo tidak ditemukan.');
+      const row = memo.values, oldStatus = String(row[5] || 'HOLD').toUpperCase();
+      // Setelah diedit memo wajib kembali HOLD; memo RELEASE mendapat ID draft baru.
+      const newKey = oldStatus === 'RELEASE' || !memoIsDraft_(target) ? memoDraftId_() : target;
+      const pdfUser = memoCreator_(row, user);
+      const file = memoCreatePdf_(memoPdfTemplate_(newKey, input.subject, input.html, input.approvers, input.cc, pdfUser), newKey + '_REVISION.pdf');
+      memoWriteRow_(sheet, memo.row, { 1: newKey, 3: input.subject, 5: file.getUrl(), 6: 'HOLD', 7: input.html, 8: JSON.stringify(input.approvers), 9: JSON.stringify(input.cc), 10: new Date(), 11: pdfUser.outlet, 12: pdfUser.position });
+      memoDeleteReadLogs_(ss, target);
+      if (newKey !== target) memoDeleteReadLogs_(ss, newKey);
+      memoTrashFile_(row[4]);
+      return { status: 'SUCCESS', url: file.getUrl(), noIM: 'Belum Release', key: newKey };
+    });
+  });
+}
+
+function deleteInternalMemo(token, noIM) {
+  return memoRun_(function () {
+    memoPublisher_(token);
+    const ss = memoSpreadsheet_(), sheet = memoSheet_(ss);
+    return memoWithLock_(function () {
+      const target = String(noIM || '').trim(), memo = memoFindRow_(sheet, target);
+      if (!memo) throw new Error('Memo tidak ditemukan.');
+      memoDeleteReadLogs_(ss, target);
+      memoTrashFile_(memo.values[4]);
+      sheet.deleteRow(memo.row);
+      return { status: 'SUCCESS', message: 'Memo berhasil dihapus.' };
+    });
+  });
+}
+
+function replaceInternalMemoFile(token, noIM, base64Data, fileName) {
+  return memoRun_(function () {
+    memoPublisher_(token);
+    const data = String(base64Data || ''), match = data.match(/^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) throw new Error('File pengganti harus berupa PDF.');
+    const bytes = Utilities.base64Decode(match[1]);
+    if (bytes.length > MEMO.MAX_PDF_BYTES) throw new Error('Ukuran PDF maksimal 15 MB.');
+    const sheet = memoSheet_(memoSpreadsheet_());
+    return memoWithLock_(function () {
+      const memo = memoFindRow_(sheet, noIM);
+      if (!memo) throw new Error('Memo tidak ditemukan.');
+      const name = String(fileName || '').replace(/[\\/:*?"<>|]/g, '').slice(0, 120) || String(noIM) + '_REVISION.pdf';
+      const file = DriveApp.createFile(Utilities.newBlob(bytes, 'application/pdf', name));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      sheet.getRange(memo.row, 5).setValue(file.getUrl());
+      memoTrashFile_(memo.values[4]);
+      return { status: 'SUCCESS', url: file.getUrl() };
+    });
+  });
+}
+
+/* ---------- Helper ---------- */
+function memoEnsureColumns_(sheet) {
+  const headers = ['No IM', 'Date', 'Subject', 'Creator', 'Link', 'Status', 'Content HTML', 'Approvers JSON', 'CC JSON', 'Last Edited', 'Creator Outlet', 'Creator Position'];
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < headers.length) sheet.insertColumnsAfter(Math.max(lastCol, 1), headers.length - Math.max(lastCol, 1));
+  const current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+  headers.forEach(function (header, index) { if (!current[index]) sheet.getRange(1, index + 1).setValue(header); });
+}
+
+function memoFindRow_(sheet, noIM) {
+  const target = String(noIM || '').trim().toLowerCase();
+  if (!target || sheet.getLastRow() < 2) return null;
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 12).getValues();
+  for (let i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim().toLowerCase() === target) return { row: i + 2, values: values[i] };
+  }
+  return null;
+}
+
+function memoWriteRow_(sheet, row, columns) {
+  Object.keys(columns).forEach(function (column) { sheet.getRange(row, Number(column)).setValue(columns[column]); });
+}
+
+function memoCreator_(row, user) {
+  return {
+    nama: String(row[3] || user.nama || ''),
+    outlet: String(row[10] || user.outlet || 'BIHQ'),
+    position: String(row[11] || user.position || '')
+  };
+}
+
+function memoCleanInput_(htmlContent, memoSubject, approvers, ccList) {
+  const subject = cleanText_(memoSubject, 300);
+  if (!subject) throw new Error('Isi Subject terlebih dahulu.');
+  const html = String(htmlContent || '');
+  if (html.length > 45000) throw new Error('Isi memo terlalu besar untuk disimpan. Perkecil atau kurangi gambar.');
+  const cleanApprovers = (Array.isArray(approvers) ? approvers : []).slice(0, 12).map(function (item) {
+    return { role: cleanText_(item && item.role, 80).toUpperCase(), name: cleanText_(item && item.name, 120) };
+  }).filter(function (item) { return item.role || item.name; });
+  const cleanCc = (Array.isArray(ccList) ? ccList : []).slice(0, 30).map(function (item) { return cleanText_(item, 160); }).filter(Boolean);
+  return { subject: subject, html: html, approvers: cleanApprovers, cc: cleanCc };
+}
+
+function memoJson_(value) {
+  if (!value) return [];
+  try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch (error) { return []; }
+}
+
+function memoDraftId_() {
+  return 'DRAFT-' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 6).toUpperCase();
+}
+
+function memoIsDraft_(value) { return String(value || '').trim().toUpperCase().indexOf('DRAFT-') === 0; }
+
+function memoIsOfficial_(value) { return /^IM-[A-Z0-9]+-[A-Z0-9]+-\d{8}-\d{3}$/i.test(String(value || '').trim()); }
+
+function memoDisplayNo_(value, status) {
+  const text = String(value || '').trim();
+  return String(status || '').toUpperCase() !== 'RELEASE' || memoIsDraft_(text) ? 'Belum Release' : text;
+}
+
+function memoPositionCode_(position) {
+  const pos = String(position || '').toUpperCase();
+  if (pos.indexOf('AREA MANAGER') >= 0) return 'AM';
+  if (pos.indexOf('FNB') >= 0 || pos.indexOf('F&B') >= 0) return 'FNB';
+  if (pos.indexOf('HR') >= 0) return 'HR';
+  if (pos.indexOf('CHEF') >= 0) return 'KIT';
+  return 'GEN';
+}
+
+/** Nomor urut melanjutkan nomor tertinggi yang sudah RELEASE; dipanggil di dalam lock. */
+function memoNextReleaseNo_(sheet, outlet, position) {
+  const date = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd');
+  const outletCode = String(outlet || 'BIHQ').trim().replace(/\s+/g, '').toUpperCase(), posCode = memoPositionCode_(position);
+  const values = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 6).getValues() : [];
+  const existing = new Set(values.map(function (row) { return String(row[0]).trim().toLowerCase(); }));
+  let maxSeq = 0;
+  values.forEach(function (row) {
+    const no = String(row[0] || '').trim();
+    if (String(row[5] || '').trim().toUpperCase() !== 'RELEASE' || !memoIsOfficial_(no)) return;
+    maxSeq = Math.max(maxSeq, parseInt(no.slice(-3), 10));
+  });
+  let next = maxSeq + 1, candidate;
+  do {
+    candidate = 'IM-' + outletCode + '-' + posCode + '-' + date + '-' + ('000' + next).slice(-3);
+    next++;
+  } while (existing.has(candidate.toLowerCase()));
+  return candidate;
+}
+
+function memoTrashFile_(url) {
+  try {
+    const match = String(url || '').match(/[-\w]{25,}/);
+    if (match) DriveApp.getFileById(match[0]).setTrashed(true);
+  } catch (error) {}
+}
+
+function memoDeleteReadLogs_(ss, noIM) {
+  const sheet = ss.getSheetByName(MEMO.READ_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return;
+  const target = String(noIM || '').trim().toLowerCase(), values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues();
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (String(values[i][0]).trim().toLowerCase() === target) sheet.deleteRow(i + 2);
+  }
+}
+
+function memoCreatePdf_(html, fileName) {
+  const file = DriveApp.createFile(Utilities.newBlob(html, MimeType.HTML).setName(fileName).getAs(MimeType.PDF).setName(fileName));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return file;
+}
+
+/** Gambar footer disimpan di docs/assets agar Code.gs tidak memuat base64 besar. */
+function memoFooterImage_() {
+  try {
+    const response = UrlFetchApp.fetch(MEMO.FOOTER_URL, { muteHttpExceptions: true });
+    if (response.getResponseCode() === 200) return 'data:image/png;base64,' + Utilities.base64Encode(response.getContent());
+  } catch (error) { console.error('Footer Internal Memo gagal dimuat: ' + error); }
+  return '';
+}
+
+function memoEscape_(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+
+function memoPdfTemplate_(noIM, subject, bodyContent, approvers, ccList, user) {
+  const THEME = MEMO.THEME, footer = memoFooterImage_();
+  const docNo = !String(noIM || '').trim() || memoIsDraft_(noIM) ? 'DRAFT / BELUM RELEASE' : memoEscape_(noIM);
+  const createdDate = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd MMM yyyy');
+  const signers = [{ role: 'Pembuat', name: user.nama, header: 'Dibuat Oleh:' }].concat((approvers || []).map(function (a) { return { role: a.role, name: a.name, header: 'Disetujui Oleh:' }; }));
+  let signatureRows = '', currentRow = '';
+  signers.forEach(function (signer, index) {
+    currentRow += '<td class="sig-cell"><div class="sig-header">' + signer.header + '</div><div class="sig-box"><div class="sig-content"></div><div class="sig-footer"><div class="sig-name">' + memoEscape_(signer.name) + '</div><div class="sig-role">' + memoEscape_(signer.role) + '</div></div></div></td>';
+    if ((index + 1) % 3 === 0 || index === signers.length - 1) {
+      if ((index + 1) % 3 !== 0) for (let k = 0; k < 3 - ((index + 1) % 3); k++) currentRow += '<td class="sig-cell"></td>';
+      signatureRows += '<tr>' + currentRow + '</tr>'; currentRow = '';
+    }
+  });
+  const ccHtml = ccList && ccList.length ? '<div class="cc-box"><span class="cc-label">Tembusan:</span><span class="cc-content">' + ccList.map(memoEscape_).join(', ') + '</span></div>' : '';
+  return '<html><head><style>' +
+    '@page { size: A4; margin: 0; }' +
+    'body { font-family: Helvetica, Arial, sans-serif; color: ' + THEME.TEXT_MAIN + '; margin: 0; padding: 0; background: #fff; }' +
+    '.header-fixed { position: fixed; top: 0; left: 0; right: 0; height: 90px; background-color: ' + THEME.PRIMARY + '; color: white; padding: 10mm 15mm 0 15mm; z-index: 2000; -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; justify-content: space-between; align-items: flex-start; }' +
+    '.header-left h1 { margin: 0; font-size: 44px; font-weight: bold; letter-spacing: 1px; line-height: 1; }' +
+    '.header-left p { margin: 5px 0 0 0; font-size: 11px; opacity: 0.9; }' +
+    '.header-right { text-align: right; padding-top: 5px; } .doc-label { font-size: 9px; opacity: 0.8; margin-bottom: 2px; }' +
+    '.doc-val { font-size: 12px; font-weight: bold; margin-bottom: 4px; } .doc-date { font-size: 10px; opacity: 0.9; }' +
+    '.footer-fixed { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; background-color: #7F0D0D; z-index: 2000; line-height: 0; }' +
+    '.footer-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.90; filter: brightness(0.78) saturate(1.12); }' +
+    '.header-spacer { height: 150px; } .footer-spacer { height: 130px; } .content-pad { padding: 0 15mm; }' +
+    '.subject-line { font-size: 14px; font-weight: bold; border-bottom: 2px solid ' + THEME.PRIMARY + '; padding-bottom: 8px; margin-bottom: 15px; color: #000; margin-top: 0; }' +
+    '.cc-box { margin-bottom: 20px; font-size: 11px; color: #444; } .cc-label { font-weight: bold; margin-right: 5px; color: ' + THEME.PRIMARY + '; } .cc-content { font-style: italic; }' +
+    '.content-body { font-size: 11px; line-height: 1.5; text-align: justify; min-height: 200px; margin-bottom: 30px; }' +
+    '.content-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10px; }' +
+    '.content-body th { background-color: ' + THEME.PRIMARY + '; color: white; padding: 5px; -webkit-print-color-adjust: exact; }' +
+    '.content-body td { border: 1px solid #ddd; padding: 5px; } .content-body img { max-width: 100%; height: auto; display: block; margin: 10px auto; }' +
+    '.sig-table { width: 100%; border-collapse: separate; border-spacing: 15px 15px; table-layout: fixed; margin-top: 30px; page-break-inside: avoid; }' +
+    '.sig-cell { vertical-align: top; } .sig-header { font-size: 9px; font-weight: bold; margin-bottom: 4px; color: #000; }' +
+    '.sig-box { border: 1px solid #aaa; background-color: #fff; height: 110px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 15px; }' +
+    '.sig-content { flex-grow: 1; } .sig-footer { text-align: center; padding-bottom: 10px; }' +
+    '.sig-name { font-size: 10px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #ddd; display: inline-block; padding-bottom: 2px; margin-bottom: 2px; min-width: 80%; }' +
+    '.sig-role { font-size: 8px; color: #555; text-transform: uppercase; }' +
+    '</style></head><body>' +
+    '<div class="header-fixed"><div class="header-left"><h1>INTERNAL MEMO</h1><p>' + memoEscape_(user.outlet) + '</p></div><div class="header-right"><div class="doc-label">No. Dokumen:</div><div class="doc-val">' + docNo + '</div><div class="doc-date">' + createdDate + '</div></div></div>' +
+    '<div class="footer-fixed">' + (footer ? '<img src="' + footer + '" class="footer-img" />' : '') + '</div>' +
+    '<table style="width:100%; border-collapse:collapse; border:none;"><thead><tr><td><div class="header-spacer"></div></td></tr></thead>' +
+    '<tbody><tr><td class="content-pad"><div class="subject-line">Subject: ' + memoEscape_(subject) + '</div>' + ccHtml + '<div class="content-body">' + bodyContent + '</div><table class="sig-table">' + signatureRows + '</table></td></tr></tbody>' +
+    '<tfoot><tr><td><div class="footer-spacer"></div></td></tr></tfoot></table></body></html>';
+}
+
+function memoReportTemplate_(noIM, chartImg, details, subject) {
+  const THEME = MEMO.THEME, footer = memoFooterImage_();
+  const createdDate = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd MMM yyyy HH:mm');
+  const rows = (details || []).map(function (d) {
+    return '<tr><td>' + memoEscape_(d.nik) + '</td><td>' + memoEscape_(d.nama) + '</td><td>' + memoEscape_(d.jabatan) + '</td><td>' + memoEscape_(d.outlet) + '</td><td>' + memoEscape_(d.waktu) + '</td></tr>';
+  }).join('');
+  return '<html><head><style>' +
+    '@page { size: A4; margin: 0; } body { font-family: Helvetica, Arial, sans-serif; color: #333; margin: 0; padding: 0; }' +
+    '.header-fixed { position: fixed; top: 0; left: 0; right: 0; height: 110px; background-color: ' + THEME.PRIMARY + '; color: white; padding: 10mm 15mm 0 15mm; z-index: 2000; -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; justify-content: space-between; align-items: flex-start; }' +
+    '.header-left h1 { margin: 0; font-size: 32px; font-weight: bold; letter-spacing: 1px; } .header-left p { margin: 5px 0 0 0; font-size: 12px; opacity: 0.9; }' +
+    '.header-right { text-align: right; padding-top: 5px; } .doc-val { font-size: 12px; font-weight: bold; }' +
+    '.footer-fixed { position: fixed; bottom: 0; left: 0; width: 100%; height: 118px; z-index: 2000; background-color: #7F0D0D; line-height: 0; }' +
+    '.footer-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.90; filter: brightness(0.78) saturate(1.12); }' +
+    '.header-spacer { height: 170px; } .footer-spacer { height: 140px; } .content-pad { padding: 0 15mm; }' +
+    'h3 { border-bottom: 2px solid ' + THEME.PRIMARY + '; padding-bottom: 5px; margin-top: 20px; font-size: 14px; text-transform: uppercase; color: #000; }' +
+    '.report-subject { background-color: #f9f9f9; border-left: 4px solid ' + THEME.PRIMARY + '; padding: 10px; margin-bottom: 20px; font-size: 12px; font-weight: bold; color: #333; }' +
+    '.chart-container { text-align: center; margin-bottom: 30px; } .chart-img { max-width: 100%; height: auto; border: 1px solid #eee; padding: 10px; }' +
+    'table { width: 100%; border-collapse: collapse; font-size: 10px; } th { background-color: #f2f2f2; padding: 8px; text-align: left; border-bottom: 1px solid #ccc; font-weight: bold; }' +
+    'td { padding: 8px; border-bottom: 1px solid #eee; } tr:nth-child(even) { background-color: #f9f9f9; }' +
+    '</style></head><body>' +
+    '<div class="header-fixed"><div class="header-left"><h1>INFO SOSIALISASI</h1><p>Laporan Pembaca Internal Memo</p></div><div class="header-right"><div class="doc-val">Ref: ' + memoEscape_(noIM) + '</div><div style="font-size:10px;">' + createdDate + '</div></div></div>' +
+    '<div class="footer-fixed">' + (footer ? '<img src="' + footer + '" class="footer-img" />' : '') + '</div>' +
+    '<table style="width:100%; border-collapse:collapse; border:none;"><thead><tr><td><div class="header-spacer"></div></td></tr></thead><tbody><tr><td class="content-pad">' +
+    '<div class="report-subject"><span style="color:#666;">PERIHAL:</span><br/><span style="font-size:14px;">' + memoEscape_(subject) + '</span></div>' +
+    '<h3>Grafik Pembaca (By Outlet)</h3><div class="chart-container">' + (chartImg ? '<img src="' + chartImg + '" class="chart-img" />' : '') + '</div>' +
+    '<h3>Detail Pembaca</h3><table><thead><tr><th>NIK</th><th>NAMA</th><th>JABATAN</th><th>OUTLET</th><th>WAKTU BACA</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '</td></tr></tbody><tfoot><tr><td><div class="footer-spacer"></div></td></tr></tfoot></table></body></html>';
 }
