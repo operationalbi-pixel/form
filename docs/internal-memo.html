@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <script src="workspace-entry.js?v=1"></script>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Internal Memo · BI-Space</title>
+    <script src="config.js"></script>
+    <script src="api-client.js?v=20261001-sopi12"></script>
+    <!-- Quill, Fonts, Chart.js -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+      :root {
+        --primary: #B91C1C; 
+        --primary-light: #FEE2E2;
+        --primary-dark: #991B1B;
+        --bg: #F9FAFB; 
+        --card-bg: #FFFFFF;
+        --text: #111827;
+        --text-muted: #6B7280;
+        --border: #E5E7EB;
+        --border-input: #9CA3AF; 
+        --success: #10B981; 
+        --error: #EF4444; 
+        --warning: #F59E0B;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      
+      body { 
+        background-color: var(--bg); 
+        font-family: 'Inter', sans-serif; 
+        margin: 0; height: 100vh; overflow: hidden; 
+        color: var(--text); 
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* --- COMPONENTS --- */
+      #loader { position:fixed; inset:0; background:rgba(255,255,255,0.8); backdrop-filter: blur(4px); z-index:30000; display:none; justify-content:center; align-items:center; flex-direction:column; }
+      .spinner { width:40px; height:40px; border:3px solid #E5E7EB; border-top:3px solid var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; }
+      @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+
+      /* --- LOGIN SCREEN --- */
+      
+      
+      .input-minimal {
+        width: 100%; padding: 15px 0; margin: 30px 0;
+        border: none; border-bottom: 2px solid #E5E7EB;
+        font-size: 18px; outline: none; transition: 0.3s;
+        background: transparent; color: var(--text); text-align: center;
+        border-radius: 0; font-weight: 500; letter-spacing: 1px;
+      }
+      .input-minimal::placeholder { color: #D1D5DB; letter-spacing: normal; font-weight: 400;}
+      .input-minimal:focus { border-bottom-color: var(--primary); }
+
+      .btn-main { 
+        width:100%; padding:14px; background:var(--primary); color:#fff; border:none; 
+        border-radius:12px; font-weight:600; cursor:pointer; transition:all 0.2s; 
+        font-size: 14px; letter-spacing: 0.5px; box-shadow: var(--shadow);
+      }
+      .btn-main:hover { background:var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+      .btn-main:active { transform: translateY(0); }
+
+      /* --- APP LAYOUT --- */
+      .main-app { display:none; width:100%; height:100%; flex-direction:column; }
+      
+      .top-bar { 
+        height: 64px; background: #fff; border-bottom: 1px solid var(--border); 
+        display: flex; justify-content: space-between; align-items: center; padding: 0 32px;
+        box-shadow: var(--shadow-sm); z-index: 10;
+      }
+      .app-logo { font-weight: 700; font-size: 18px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+      .app-logo span { color: var(--primary); }
+      
+      .app-body { display:flex; flex:1; overflow:hidden; }
+      
+      .sidebar { 
+        width:260px; background:#fff; border-right:1px solid var(--border); 
+        padding:24px 16px; display:none; flex-direction:column; gap:8px; 
+      }
+      .nav-btn { 
+        padding:12px 16px; border-radius:8px; border:none; background:transparent; 
+        text-align:left; font-size:14px; font-weight:500; color:var(--text-muted); 
+        cursor:pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+      }
+      .nav-btn:hover { background: var(--bg); color: var(--text); }
+      .nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+      
+      .content-area { flex:1; padding:32px; overflow-y:auto; background-color: var(--bg); }
+      .view-section { display:none; max-width:1100px; margin:0 auto; padding-bottom:100px; }
+
+      /* --- FORMS --- */
+      .form-card { 
+        background:#fff; border-radius:12px; box-shadow:var(--shadow-sm); 
+        border:1px solid var(--border); margin-bottom:24px; overflow:hidden; 
+      }
+      .form-header { 
+        padding:20px 24px; border-bottom:1px solid var(--border); background: #fff;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .form-title { font-size:16px; font-weight:700; color: var(--text); display: flex; align-items: center; gap: 8px;}
+      .form-title::before { content: ""; width: 4px; height: 16px; background: var(--primary); border-radius: 2px; display: block; }
+      
+      .form-body { padding:24px; }
+      .input-text { 
+        width:100%; padding:12px 16px; border:1px solid var(--border-input); 
+        border-radius:8px; box-sizing:border-box; font-size: 15px; transition: 0.2s;
+        background: #F9FAFB;
+      }
+      .input-text:focus { border-color: var(--primary); background: #fff; outline: none; box-shadow: 0 0 0 2px var(--primary-light); }
+      
+      /* --- WORD-LIKE EDITOR --- */
+      .word-editor-shell {
+        border:1px solid var(--border-input); border-radius:10px; background:#F3F4F6; overflow:visible;
+      }
+      .editor-top-note {
+        font-size:12px; color:var(--text-muted); padding:10px 14px; border-bottom:1px solid var(--border); background:#fff;
+        display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      }
+      #word-toolbar.ql-toolbar {
+        border:0 !important; border-bottom:1px solid var(--border-input) !important; border-radius:10px 10px 0 0;
+        background:#fff; position:sticky; top:0; z-index:50; box-shadow:var(--shadow-sm);
+        display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:10px 12px;
+      }
+      #word-toolbar .ql-formats { margin-right:8px; display:inline-flex; align-items:center; gap:2px; }
+      #word-toolbar button { border-radius:6px; }
+      #word-toolbar button:hover, #word-toolbar .ql-picker-label:hover { background:#F3F4F6; }
+      #word-toolbar .custom-tool-btn {
+        width:auto; padding:0 9px; font-size:12px; border:1px solid transparent; color:#374151;
+      }
+      #word-toolbar .custom-tool-btn svg { width:16px; height:16px; }
+      .word-canvas { padding:24px; overflow:auto; max-height:70vh; }
+      #editor {
+        border:0 !important; background:transparent; font-family:Arial, sans-serif; min-height:760px;
+      }
+      #editor .ql-editor {
+        width:794px; min-height:1123px; margin:0 auto; background:#fff; box-sizing:border-box; padding:25mm 20mm;
+        box-shadow:0 10px 30px rgba(17,24,39,0.18); color:#111827; font-family:Arial, sans-serif; font-size:11pt; line-height:1.5;
+      }
+      #editor.compact-preview .ql-editor { width:auto; min-height:520px; margin:0; box-shadow:none; padding:18px; }
+      #editor .ql-editor p { margin:0 0 8px 0; }
+      #editor .ql-editor table { width:100%; border-collapse:collapse; margin:12px 0; }
+      #editor .ql-editor td, #editor .ql-editor th { border:1px solid #D1D5DB; padding:6px 8px; }
+      #editor .ql-editor th { background:#F3F4F6; font-weight:700; }
+      #editor .ql-editor img { max-width:100%; height:auto; display:block; margin:10px auto; }
+      #editor .ql-editor a, #editor .ql-editor p, #editor .ql-editor div, #editor .ql-editor li { overflow-wrap:anywhere; word-break:break-word; }
+      #editor .ql-editor hr.memo-hr { border:0; border-top:2px solid var(--primary); margin:16px 0; }
+      #editor .ql-editor .page-break {
+        height:0; border-top:2px dashed #9CA3AF; margin:28px 0; page-break-after:always; break-after:page;
+        position:relative; overflow:visible;
+      }
+      #editor .ql-editor .page-break::after {
+        content:'Page Break'; position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+        font-size:10px; color:#6B7280; background:#fff; padding:0 8px;
+      }
+      .ql-font-arial { font-family:Arial, sans-serif; }
+      .ql-font-inter { font-family:'Inter', Arial, sans-serif; }
+      .ql-font-times-new-roman { font-family:'Times New Roman', serif; }
+      .ql-font-calibri { font-family:Calibri, Arial, sans-serif; }
+      .ql-font-courier-new { font-family:'Courier New', monospace; }
+      .ql-font-georgia { font-family:Georgia, serif; }
+      .ql-font-verdana { font-family:Verdana, sans-serif; }
+      .ql-picker.ql-font .ql-picker-label[data-value=arial]::before, .ql-picker.ql-font .ql-picker-item[data-value=arial]::before { content:'Arial'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=inter]::before, .ql-picker.ql-font .ql-picker-item[data-value=inter]::before { content:'Inter'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=times-new-roman]::before, .ql-picker.ql-font .ql-picker-item[data-value=times-new-roman]::before { content:'Times'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=calibri]::before, .ql-picker.ql-font .ql-picker-item[data-value=calibri]::before { content:'Calibri'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=courier-new]::before, .ql-picker.ql-font .ql-picker-item[data-value=courier-new]::before { content:'Courier'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=georgia]::before, .ql-picker.ql-font .ql-picker-item[data-value=georgia]::before { content:'Georgia'; }
+      .ql-picker.ql-font .ql-picker-label[data-value=verdana]::before, .ql-picker.ql-font .ql-picker-item[data-value=verdana]::before { content:'Verdana'; }
+      .ql-picker.ql-lineheight .ql-picker-label::before { content:'Line'; }
+      .ql-picker.ql-lineheight .ql-picker-item[data-value="1"]::before { content:'1.0'; }
+      .ql-picker.ql-lineheight .ql-picker-item[data-value="1.15"]::before { content:'1.15'; }
+      .ql-picker.ql-lineheight .ql-picker-item[data-value="1.5"]::before { content:'1.5'; }
+      .ql-picker.ql-lineheight .ql-picker-item[data-value="2"]::before { content:'2.0'; }
+
+      /* --- GRID CHECKBOXES --- */
+      .grid-container { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+      .check-card { 
+        padding:16px; border:1px solid var(--border-input); border-radius:8px; 
+        background:#fff; transition: 0.2s; cursor: pointer;
+      }
+      .check-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+      .check-card label { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; cursor: pointer;}
+      .check-card input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+      
+      .mini-input { 
+        width:100%; padding:8px 12px; border:1px solid var(--border-input); 
+        border-radius:6px; margin-top:10px; box-sizing:border-box; font-size: 13px;
+        background: #F9FAFB;
+      }
+      .mini-input:focus { border-color: var(--primary); background: #fff; outline: none;}
+
+      /* --- TABLES --- */
+      .section-header { font-size:18px; font-weight:700; color:var(--text); margin-bottom: 16px; }
+      .table-container { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: #fff;}
+      .memo-table { width:100%; border-collapse:collapse; }
+      .memo-table th { 
+        background:#F9FAFB; padding:14px 16px; text-align:left; 
+        font-size:12px; font-weight:600; color:var(--text-muted); 
+        text-transform:uppercase; letter-spacing: 0.5px; border-bottom:1px solid var(--border); 
+      }
+      .memo-table td { padding:14px 16px; border-bottom:1px solid var(--border); font-size:14px; color: var(--text); vertical-align: middle; }
+      .memo-table tr:last-child td { border-bottom: none; }
+      .memo-table tr:hover { background: #F9FAFB; }
+      
+      /* Status Elements */
+      .lamp-cell { width: 40px; text-align: center; }
+      .status-lamp { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+      .lamp-hold { background-color: var(--warning); box-shadow: 0 0 0 4px #FEF3C7; } 
+      .lamp-release { background-color: var(--success); box-shadow: 0 0 0 4px #D1FAE5; } 
+
+      .styled-select {
+        appearance: none; -webkit-appearance: none; padding: 6px 30px 6px 12px; 
+        font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid transparent;
+        cursor: pointer; transition: all 0.2s; outline: none;
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236B7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat; background-position: right 10px center; background-size: 8px;
+      }
+      .sel-hold { background-color: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+      .sel-release { background-color: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+      .styled-select:hover { filter: brightness(0.97); }
+
+      .action-menu-wrap { position:relative; display:inline-block; }
+      .action-trigger {
+        width:34px; height:34px; border-radius:10px; border:1px solid var(--border);
+        background:#fff; color:var(--text-muted); cursor:pointer; font-size:20px; line-height:1;
+        display:inline-flex; align-items:center; justify-content:center; transition:all 0.2s;
+      }
+      .action-trigger:hover { background:#F9FAFB; color:var(--text); box-shadow: var(--shadow-sm); }
+      .action-dropdown {
+        position:absolute; top:calc(100% + 8px); right:0; min-width:170px; background:#fff;
+        border:1px solid var(--border); border-radius:12px; box-shadow: var(--shadow-lg);
+        padding:8px; z-index:500; display:none;
+      }
+      .action-dropdown.show { display:block; }
+      .action-item {
+        width:100%; border:none; background:transparent; text-align:left; cursor:pointer;
+        font-size:13px; font-weight:500; color:var(--text); padding:10px 12px; border-radius:8px;
+        display:flex; align-items:center; gap:10px; transition:all 0.2s;
+      }
+      .action-item:hover { background:#F9FAFB; }
+      .action-item-danger { color:#B91C1C; }
+      .action-item-danger:hover { background:#FEF2F2; }
+      .action-dot { font-size:16px; width:16px; text-align:center; color:inherit; }
+      .btn-sm { 
+        padding:6px 12px; border-radius:6px; border:1px solid transparent; 
+        cursor:pointer; font-size:12px; font-weight:500; transition: 0.2s; 
+        text-decoration:none; display:inline-flex; align-items:center; justify-content:center;
+      }
+      /* UPDATED: Tombol Buka PDF jadi Merah Maroon */
+      .btn-open { background:var(--primary); color:#fff; border:none; }
+      .btn-open:hover { background:var(--primary-dark); transform: translateY(-1px); }
+      
+      .btn-replace { background:#fff; border-color: var(--border); color: var(--text); }
+      .btn-replace:hover { background: #F3F4F6; }
+
+      .btn-edit { background:#FFF7ED; border-color:#FED7AA; color:#C2410C; }
+      .btn-edit:hover { background:#FFEDD5; transform: translateY(-1px); }
+      
+      .btn-stats { background:#EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+      .btn-stats:hover { background: #DBEAFE; }
+
+      .btn-delete { background:#FEF2F2; border-color:#FECACA; color:#B91C1C; }
+      .btn-delete:hover { background:#FEE2E2; transform: translateY(-1px); }
+
+      /* --- MODAL (Clean & Center) --- */
+      .modal-overlay { 
+        position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:20000; 
+        display:none; justify-content:center; align-items:center; 
+        backdrop-filter:blur(4px); opacity: 0; transition: opacity 0.2s ease-in-out;
+      }
+      .modal-overlay.show { opacity: 1; }
+      
+      .modal-card { 
+        background:#fff; border-radius:16px; width:90%; max-width:480px; 
+        max-height:90vh; display:flex; flex-direction:column; 
+        box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform 0.2s ease-in-out;
+      }
+      .modal-overlay.show .modal-card { transform: scale(1); }
+
+      .modal-header { 
+        padding:20px 24px; border-bottom:1px solid var(--border); 
+        font-weight:700; font-size:18px; display:flex; justify-content:space-between; 
+        align-items:center; color: var(--text); 
+      }
+      .modal-body { padding:24px; overflow-y:auto; text-align: center; }
+      .modal-footer { padding:20px 24px; background:#F9FAFB; display:flex; justify-content: flex-end; gap: 12px; border-radius: 0 0 16px 16px;}
+      
+      .u-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+      .u-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+      .u-desc { font-size: 15px; color: var(--text-muted); line-height: 1.5; }
+
+      /* --- FAB --- */
+      .fab-bar { 
+        position:fixed; bottom:32px; left:50%; transform:translateX(-50%); 
+        background:#fff; padding:6px; border-radius:100px; 
+        box-shadow: var(--shadow-lg); display:flex; gap:10px; z-index:1000; 
+        border: 1px solid var(--border);
+      }
+      .btn-fab { 
+        background:var(--primary); color:white; border:none; padding:12px 32px; 
+        border-radius:100px; font-weight:600; cursor:pointer; transition: 0.2s;
+        font-size: 15px; display: flex; align-items: center; gap: 8px;
+      }
+      .btn-fab:hover { background: var(--primary-dark); transform: scale(1.02); }
+      .btn-fab-preview {
+        background:#fff; color:var(--primary); border:1px solid var(--primary); padding:12px 24px;
+        border-radius:100px; font-weight:600; cursor:pointer; transition:0.2s;
+        font-size:15px; display:flex; align-items:center; gap:8px;
+      }
+      .btn-fab-preview:hover { background:var(--primary-light); transform: scale(1.02); }
+
+      /* Search Box */
+      .search-wrapper { position: relative; width: 280px; }
+      .search-input { width: 100%; padding: 8px 12px 8px 36px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; box-sizing: border-box; }
+      .search-input:focus { outline: none; border-color: var(--primary); }
+      .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #9CA3AF; }
+
+    </style>
+  </head>
+  <body>
+
+    <!-- LOADER -->
+    <div id="loader"><div class="spinner"></div><p style="margin-top:16px;font-weight:600;color:var(--text);">Memproses...</p></div>
+
+    <!-- UNIVERSAL MODAL -->
+    <div id="universal-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-body">
+          <div id="u-icon" class="u-icon"></div>
+          <div id="u-title" class="u-title"></div>
+          <div id="u-desc" class="u-desc"></div>
+        </div>
+        <div id="u-actions" class="modal-footer" style="justify-content: center;"></div>
+      </div>
+    </div>
+
+    <!-- MODAL ANALYTICS -->
+    <div id="modal-analytics" class="modal-overlay">
+      <div class="modal-card" style="max-width:700px;">
+        <div class="modal-header">Statistik Pembaca <span onclick="closeModal('modal-analytics')" style="cursor:pointer; color:#9CA3AF;">✕</span></div>
+        <div class="modal-body" style="text-align:left;">
+          <canvas id="chartReaders" style="width:100%; height:250px;"></canvas>
+          <div style="margin-top:20px; max-height:200px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+            <table class="memo-table" id="tableReaders" style="box-shadow:none; border:none; border-radius:0;">
+              <thead><tr><th>NIK</th><th>Nama</th><th>Posisi</th><th>Outlet</th><th>Waktu</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button onclick="downloadReportPDF()" class="btn-main" style="width:auto; padding:10px 20px;">⬇ Download Laporan PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL REPLACE PDF -->
+    <div id="modal-replace" class="modal-overlay">
+      <div class="modal-card" style="max-width:400px;">
+        <div class="modal-header">Replace File PDF <span onclick="closeModal('modal-replace')" style="cursor:pointer; color:#9CA3AF;">✕</span></div>
+        <div class="modal-body" style="text-align:left;">
+          <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">Upload file PDF yang sudah ditandatangani.</p>
+          <input type="file" id="fileInput" accept="application/pdf" class="input-text">
+          <input type="hidden" id="replaceNoIM">
+        </div>
+        <div class="modal-footer">
+          <button onclick="executeReplace()" class="btn-main" style="width:auto;">Upload & Replace</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div class="main-app" id="mainApp">
+      <div class="top-bar">
+        <div class="app-logo"><span>INTERNAL</span>MEMO</div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <span id="userInfo" style="font-size:13px; font-weight:500; color:var(--text-muted);">User</span>
+          <a href="index.html" onclick="location.href = 'index.html'; return false;" style="color:var(--primary); font-size:13px; cursor:pointer; font-weight:600; text-decoration:none;">← Dashboard</a>
+        </div>
+      </div>
+      <div class="app-body">
+        <div id="sidebar" class="sidebar">
+          <div style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:1px; margin-bottom:8px;">MENU</div>
+          <button class="nav-btn active" id="btn-create" onclick="openCreateNewMemo()">📝 Buat Memo Baru</button>
+          <button class="nav-btn" id="btn-list" onclick="switchView('list')">📂 Arsip Memo</button>
+        </div>
+        
+        <div class="content-area">
+          
+          <!-- CREATE VIEW -->
+          <div id="view-create" class="view-section">
+            <div class="form-card">
+              <div class="form-header"><div class="form-title" id="memoFormTitle">Informasi Memo</div><div id="editNotice" style="display:none; font-size:12px; color:var(--warning); font-weight:600;">Mode Edit</div></div>
+              <div class="form-body">
+                <input type="hidden" id="editNoIM">
+                <div style="margin-bottom:20px;">
+                  <label style="font-weight:600; font-size:13px; color:var(--text); margin-bottom:8px; display:block;">PERIHAL / SUBJECT</label>
+                  <input type="text" id="subject" class="input-text" placeholder="Masukkan perihal memo...">
+                </div>
+                
+                <div style="background:#F9FAFB; padding:20px; border:1px solid var(--border-input); border-radius:8px; margin-bottom:24px;">
+                  <label style="font-weight:600; font-size:13px; color:var(--text-muted); margin-bottom:12px; display:block;">TEMBUSAN (CC) - Opsional</label>
+                  <div class="grid-container cc-container">
+                    <div class="check-card"><label><input type="checkbox" class="cc-check" value="FNB"> FNB</label></div>
+                    <div class="check-card"><label><input type="checkbox" class="cc-check" value="Area Chef"> Area Chef</label></div>
+                    <div class="check-card"><label><input type="checkbox" class="cc-check" value="Area Manager"> Area Manager</label></div>
+                    <div class="check-card"><label><input type="checkbox" class="cc-check" value="General Manager"> GM</label></div>
+                    <div class="check-card"><label><input type="checkbox" class="cc-check" value="Vice President"> VP</label></div>
+                    <div class="check-card" style="grid-column: span 2;">
+                      <label><input type="checkbox" onchange="toggleBox(this)" value="LAINNYA"> Lainnya</label>
+                      <div class="input-reveal" style="display:none; margin-top:8px;">
+                        <input type="text" class="input-text cc-custom" placeholder="Nama Jabatan..." style="font-size:13px; padding:8px;">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <label style="font-weight:600; font-size:13px; color:var(--text); margin-bottom:8px; display:block;">ISI MEMO</label>
+                <div class="word-editor-shell">
+                  <div id="word-toolbar">
+                    <span class="ql-formats">
+                      <select class="ql-font">
+                        <option value="arial" selected>Arial</option>
+                        <option value="calibri">Calibri</option>
+                        <option value="inter">Inter</option>
+                        <option value="times-new-roman">Times New Roman</option>
+                        <option value="georgia">Georgia</option>
+                        <option value="verdana">Verdana</option>
+                        <option value="courier-new">Courier New</option>
+                      </select>
+                      <select class="ql-size">
+                        <option value="8px">8</option>
+                        <option value="9px">9</option>
+                        <option value="10px">10</option>
+                        <option value="11px" selected>11</option>
+                        <option value="12px">12</option>
+                        <option value="14px">14</option>
+                        <option value="16px">16</option>
+                        <option value="18px">18</option>
+                        <option value="24px">24</option>
+                        <option value="32px">32</option>
+                      </select>
+                      <select class="ql-header">
+                        <option selected></option>
+                        <option value="1">Heading 1</option>
+                        <option value="2">Heading 2</option>
+                        <option value="3">Heading 3</option>
+                      </select>
+                    </span>
+                    <span class="ql-formats">
+                      <button class="ql-bold"></button>
+                      <button class="ql-italic"></button>
+                      <button class="ql-underline"></button>
+                      <button class="ql-strike"></button>
+                    </span>
+                    <span class="ql-formats">
+                      <select class="ql-color"></select>
+                      <select class="ql-background"></select>
+                    </span>
+                    <span class="ql-formats">
+                      <button class="ql-align" value=""></button>
+                      <button class="ql-align" value="center"></button>
+                      <button class="ql-align" value="right"></button>
+                      <button class="ql-align" value="justify"></button>
+                    </span>
+                    <span class="ql-formats">
+                      <button class="ql-list" value="ordered"></button>
+                      <button class="ql-list" value="bullet"></button>
+                      <button class="ql-indent" value="-1"></button>
+                      <button class="ql-indent" value="+1"></button>
+                      <select class="ql-lineheight">
+                        <option value="1">1.0</option>
+                        <option value="1.15">1.15</option>
+                        <option value="1.5" selected>1.5</option>
+                        <option value="2">2.0</option>
+                      </select>
+                    </span>
+                    <span class="ql-formats">
+                      <button class="ql-link"></button>
+                      <button class="ql-image"></button>
+                      <button class="ql-customtable custom-tool-btn" type="button">Table</button>
+                      <button class="ql-hr custom-tool-btn" type="button">HR</button>
+                      <button class="ql-pagebreak custom-tool-btn" type="button">Page Break</button>
+                    </span>
+                    <span class="ql-formats">
+                      <button class="ql-previewa4 custom-tool-btn" type="button">A4</button>
+                      <button class="ql-clean"></button>
+                    </span>
+                  </div>
+                  <div class="editor-top-note">
+                    <span>Editor memakai preview A4, margin simulasi, paste dari Word, gambar bisa di-resize.</span>
+                    <span id="previewModeLabel">Mode: Preview A4</span>
+                  </div>
+                  <div class="word-canvas">
+                    <div id="editor"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-header"><div class="form-title">Pihak Menyetujui (Approval)</div></div>
+              <div class="form-body">
+                <div class="grid-container" id="approval-list">
+                  <!-- List -->
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="FNB"> FNB</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="AREA CHEF"> AREA CHEF</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="ASST AREA CHEF"> ASST AREA CHEF</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="AREA MANAGER"> AREA MANAGER</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="ASST AREA MANAGER"> ASST AREA MANAGER</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="ASST GENERAL MANAGER"> ASST GENERAL MANAGER</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="GENERAL MANAGER"> GENERAL MANAGER</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="VICE PRESIDENT"> VICE PRESIDENT</label>
+                    <div class="input-reveal" style="display:none;"><input type="text" class="mini-input name-input" placeholder="Nama Pejabat..."></div>
+                  </div>
+                  <div class="check-card" style="grid-column:span 2;">
+                    <label><input type="checkbox" onchange="toggleBox(this)" value="LAINNYA"> LAINNYA (CUSTOM)</label>
+                    <div class="input-reveal" style="display:none;">
+                      <input type="text" class="mini-input role-input" placeholder="Nama Jabatan..." style="margin-bottom:8px;">
+                      <input type="text" class="mini-input name-input" placeholder="Nama Pejabat...">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="fab-bar">
+              <button class="btn-fab-preview" id="btnPreviewMemo" onclick="previewMemoPDF()">
+                <span style="font-size:18px;">👁️</span> <span>Preview PDF</span>
+              </button>
+              <button class="btn-fab" id="btnSubmitMemo" onclick="submitMemo()">
+                <span style="font-size:18px;">💾</span> <span id="btnSubmitMemoText">Simpan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- LIST VIEW -->
+          <div id="view-list" class="view-section">
+            
+            <div id="sec-unread" style="display:none; margin-bottom: 40px;">
+              <div class="section-header" style="color:var(--primary);">Belum Dibaca</div>
+              <div class="table-container">
+                <table class="memo-table"><tbody id="list-unread"></tbody></table>
+              </div>
+            </div>
+
+            <div id="sec-read">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <div class="section-header" id="header-read" style="margin:0;">Sudah Dibaca</div>
+                <div class="search-wrapper">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" id="searchInput" class="search-input" placeholder="Cari subject..." onkeyup="filterMemoList()">
+                </div>
+              </div>
+              <div class="table-container">
+                <table class="memo-table"><tbody id="list-read"></tbody></table>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script src="https://unpkg.com/quill-blot-formatter/dist/quill-blot-formatter.min.js"></script>
+    <script>
+      // Pengganti google.script.run: setiap fungsi lama diteruskan ke API BI-Space dengan token sesi.
+      const MEMO_ACTIONS = Object.freeze({
+        memoBootstrap: 'memoBootstrap', getMemoList: 'memoList', markAsRead: 'memoMarkRead',
+        updateMemoStatus: 'memoUpdateStatus', deleteMemo: 'memoDelete', getReaderAnalytics: 'memoReaders',
+        generateReportPDF: 'memoReportPdf', getMemoDetail: 'memoDetail', replaceMemoFile: 'memoReplaceFile',
+        previewMemoPDF: 'memoPreview', updateMemo: 'memoUpdate', submitMemo: 'memoSubmit'
+      });
+      function memoSessionToken() {
+        try { return localStorage.getItem('bakerzin_session') || ''; } catch (error) { return ''; }
+      }
+      function memoShowFailure(error) {
+        document.getElementById('loader').style.display='none';
+        showModal('error', 'Gagal', escapeMemoText(error && error.message || 'Server tidak dapat memproses permintaan.'));
+      }
+      function memoRunner(onSuccess, onFailure) {
+        return new Proxy({}, {
+          get(_, name) {
+            if (name === 'withSuccessHandler') return fn => memoRunner(fn, onFailure);
+            if (name === 'withFailureHandler') return fn => memoRunner(onSuccess, fn);
+            if (typeof name !== 'string' || !MEMO_ACTIONS[name]) return undefined;
+            return (...args) => {
+              const token = memoSessionToken(), fail = onFailure || memoShowFailure;
+              if (!token) { location.href = 'index.html'; return; }
+              window.BAKERZIN_API.call(MEMO_ACTIONS[name], [token].concat(args)).then(response => {
+                if (!response || !response.ok) throw new Error(response && response.error || 'Server tidak dapat memproses permintaan.');
+                if (onSuccess) onSuccess(response.data);
+              }).catch(error => fail(error instanceof Error ? error : new Error(String(error))));
+            };
+          }
+        });
+      }
+      window.google = { script: { run: memoRunner(null, null) } };
+      function escapeMemoText(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      let currentUser = null, quill = null;
+      let analyticsDataCache = [];
+      let currentAnalyticsNoIM = '', currentAnalyticsSubject = '';
+      let editMode = false, editingNoIM = '';
+
+      function toggleBox(cb) {
+        const reveal = cb.closest('.check-card') ? cb.closest('.check-card').querySelector('.input-reveal') : cb.parentElement.querySelector('.input-reveal');
+        if(reveal) reveal.style.display = cb.checked ? 'block' : 'none';
+      }
+
+      function showModal(type, title, msg, actionUrl) {
+        const overlay = document.getElementById('universal-modal');
+        const icon = document.getElementById('u-icon');
+        const act = document.getElementById('u-actions');
+        
+        document.getElementById('u-title').innerText = title;
+        document.getElementById('u-desc').innerHTML = msg;
+        
+        if(type==='success') {
+          icon.innerText = '✓'; icon.style.color = 'var(--success)';
+          if (actionUrl) {
+             act.innerHTML = `<a href="${actionUrl}" target="_blank" class="btn-main" style="text-decoration:none; padding:10px 20px; width:auto;">Buka PDF</a>
+                              <button onclick="closeModal(true)" class="btn-main" style="background:#F3F4F6; color:#374151; padding:10px 20px; width:auto; margin-left:8px;">Tutup</button>`;
+          } else {
+             act.innerHTML = `<button onclick="closeModal(false)" class="btn-main" style="width:120px;">OK</button>`;
+          }
+        } else if (type==='confirm') {
+          icon.innerText = '?'; icon.style.color = 'var(--warning)';
+          const btnYes = document.createElement('button'); btnYes.className='btn-main'; btnYes.style.width='auto'; btnYes.innerText='Ya, Lanjutkan';
+          btnYes.onclick = actionUrl; 
+          const btnNo = document.createElement('button'); btnNo.className='btn-main'; btnNo.innerText='Batal'; btnNo.style.background='#f0f0f0'; btnNo.style.color='#374151'; btnNo.style.width='auto'; btnNo.style.marginLeft='8px';
+          btnNo.onclick = () => closeModal(false);
+          act.innerHTML = ''; act.appendChild(btnYes); act.appendChild(btnNo);
+        } else {
+          icon.innerText = '!'; icon.style.color = 'var(--error)';
+          act.innerHTML = `<button onclick="closeModal(false)" class="btn-main" style="width:120px;">OK</button>`;
+        }
+        
+        overlay.style.display = 'flex';
+        setTimeout(() => overlay.classList.add('show'), 10);
+      }
+
+      function closeModal(shouldReset) {
+        const overlay = document.getElementById('universal-modal');
+        overlay.classList.remove('show');
+        setTimeout(() => { 
+          overlay.style.display = 'none'; 
+          if(shouldReset) resetForm();
+        }, 200);
+        
+        // Close specific modals
+        ['modal-analytics', 'modal-replace'].forEach(id => {
+           document.getElementById(id).classList.remove('show');
+           document.getElementById(id).style.display = 'none';
+        });
+      }
+
+      function openSpecificModal(id) {
+        const m = document.getElementById(id);
+        m.style.display = 'flex';
+        setTimeout(() => m.classList.add('show'), 10);
+      }
+
+      // --- FORM RESET / EDIT MODE ---
+      function initEditorIfNeeded() {
+        if(!quill) {
+          const Font = Quill.import('formats/font');
+          Font.whitelist = ['arial','calibri','inter','times-new-roman','georgia','verdana','courier-new'];
+          Quill.register(Font, true);
+
+          const SizeStyle = Quill.import('attributors/style/size');
+          SizeStyle.whitelist = ['8px','9px','10px','11px','12px','14px','16px','18px','24px','32px'];
+          Quill.register(SizeStyle, true);
+
+          const Parchment = Quill.import('parchment');
+          const LineHeightStyle = new Parchment.StyleAttributor('lineheight', 'line-height', {
+            scope: Parchment.Scope.BLOCK,
+            whitelist: ['1','1.15','1.5','2']
+          });
+          Quill.register(LineHeightStyle, true);
+
+          Quill.register('modules/blotFormatter', QuillBlotFormatter.default);
+          quill = new Quill('#editor', {
+            modules:{
+              toolbar:{
+                container:'#word-toolbar',
+                handlers:{
+                  image: insertMemoImage,
+                  customtable: insertMemoTable,
+                  hr: insertMemoHorizontalLine,
+                  pagebreak: insertMemoPageBreak,
+                  previewa4: toggleA4Preview
+                }
+              },
+              blotFormatter:{}
+            },
+            theme:'snow',
+            placeholder:'Ketik isi memo di sini...'
+          });
+
+          quill.format('font', 'arial');
+          quill.format('size', '11px');
+          quill.format('lineheight', '1.5');
+        }
+      }
+
+      function insertMemoImage() {
+        const input = document.createElement('input');
+        input.setAttribute('type', 'file');
+        input.setAttribute('accept', 'image/*');
+        input.onchange = () => {
+          const file = input.files && input.files[0];
+          if(!file) return;
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const maxWidth = 1400;
+              const scale = Math.min(1, maxWidth / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+              const range = quill.getSelection(true);
+              const index = range ? range.index : quill.getLength();
+              quill.insertEmbed(index, 'image', dataUrl, 'user');
+              quill.setSelection(index + 1, 0);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      }
+
+      function getEditorHtmlForExport() {
+        if(!quill) return '';
+        const clone = quill.root.cloneNode(true);
+        clone.querySelectorAll('.ql-ui, .ql-clipboard').forEach(el => el.remove());
+        clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        return clone.innerHTML;
+      }
+
+      function insertMemoHtml(html) {
+        const range = quill.getSelection(true);
+        const index = range ? range.index : quill.getLength();
+        quill.clipboard.dangerouslyPasteHTML(index, html, 'user');
+        quill.setSelection(index + 1, 0);
+      }
+
+      function insertMemoHorizontalLine() {
+        insertMemoHtml('<p><br></p><hr class="memo-hr"><p><br></p>');
+      }
+
+      function insertMemoPageBreak() {
+        insertMemoHtml('<p><br></p><div class="page-break"></div><p><br></p>');
+      }
+
+      function insertMemoTable() {
+        const rows = Math.max(1, parseInt(prompt('Jumlah baris tabel?', '3') || '3', 10));
+        const cols = Math.max(1, parseInt(prompt('Jumlah kolom tabel?', '3') || '3', 10));
+        let html = '<table><tbody>';
+        for(let r=0; r<rows; r++) {
+          html += '<tr>';
+          for(let c=0; c<cols; c++) {
+            html += r === 0 ? '<th>Header</th>' : '<td><br></td>';
+          }
+          html += '</tr>';
+        }
+        html += '</tbody></table><p><br></p>';
+        insertMemoHtml(html);
+      }
+
+      function toggleA4Preview() {
+        const editor = document.getElementById('editor');
+        editor.classList.toggle('compact-preview');
+        const isCompact = editor.classList.contains('compact-preview');
+        const label = document.getElementById('previewModeLabel');
+        if(label) label.innerText = isCompact ? 'Mode: Compact' : 'Mode: Preview A4';
+      }
+
+      function setFormMode(isEdit, noIM) {
+        editMode = isEdit;
+        editingNoIM = isEdit ? noIM : '';
+        document.getElementById('editNoIM').value = editingNoIM;
+        document.getElementById('memoFormTitle').innerText = isEdit ? `Edit Internal Memo ${noIM}` : 'Informasi Memo';
+        document.getElementById('editNotice').style.display = isEdit ? 'block' : 'none';
+        document.getElementById('btnSubmitMemoText').innerText = isEdit ? 'Update Memo PDF' : 'Simpan Memo PDF (HOLD)';
+      }
+
+      function clearMemoForm() {
+        document.getElementById('subject').value = '';
+        if(quill) {
+          quill.setText('');
+          quill.format('font', 'arial');
+          quill.format('size', '11px');
+          quill.format('lineheight', '1.5');
+        }
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+          toggleBox(cb);
+        });
+        document.querySelectorAll('.mini-input, .cc-custom').forEach(i => i.value = '');
+      }
+
+      function openCreateNewMemo() {
+        switchView('create');
+        clearMemoForm();
+        setFormMode(false, '');
+      }
+
+      function resetForm() {
+        clearMemoForm();
+        setFormMode(false, '');
+        switchView('list');
+      }
+
+      // Internal Memo memakai sesi BI-Space; data pengguna diambil dari EMP_LIST di server.
+      function startMemoApp() {
+        document.getElementById('loader').style.display='flex';
+        google.script.run.withSuccessHandler(res => {
+          document.getElementById('loader').style.display='none';
+          currentUser = res;
+          document.getElementById('mainApp').style.display='flex';
+          document.getElementById('userInfo').innerText = `${res.nama} · ${res.outlet}`;
+          if(res.role === 'PUBLISHER') {
+             document.getElementById('sidebar').style.display='flex';
+             switchView('create');
+          } else {
+             switchView('list');
+          }
+        }).memoBootstrap();
+      }
+
+      function switchView(v) {
+        document.querySelectorAll('.view-section').forEach(s => s.style.display='none');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        if(v === 'create') {
+          document.getElementById('view-create').style.display='block';
+          document.getElementById('btn-create').classList.add('active');
+          initEditorIfNeeded();
+        } else {
+          document.getElementById('view-list').style.display='block';
+          document.getElementById('btn-list').classList.add('active');
+          loadList();
+        }
+      }
+
+      function loadList() {
+        document.getElementById('loader').style.display='flex';
+        google.script.run.withSuccessHandler(data => {
+          document.getElementById('loader').style.display='none';
+          
+          const tbUnread = document.getElementById('list-unread');
+          const tbRead = document.getElementById('list-read');
+          tbUnread.innerHTML = ''; tbRead.innerHTML = '';
+
+          if(currentUser.role === 'PUBLISHER') {
+             document.getElementById('sec-unread').style.display = 'none';
+             document.getElementById('header-read').innerText = 'ARSIP INTERNAL MEMO';
+             tbRead.innerHTML = `<thead><tr><th class="lamp-cell"></th><th>No IM</th><th>Tanggal</th><th>Subject</th><th>Status</th><th>Aksi</th></tr></thead>`;
+          } else {
+             document.getElementById('sec-unread').style.display = 'block';
+             document.getElementById('header-read').innerText = 'Sudah Dibaca';
+          }
+
+          data.forEach(row => {
+             let html = '';
+             const rowKey = row.key || row.rawNoIM || row.noIM;
+             const displayNoIM = row.noIM || row.rawNoIM || '-';
+             let lampClass = row.status === 'RELEASE' ? 'lamp-release' : 'lamp-hold';
+             
+             if(currentUser.role === 'PUBLISHER') {
+                let statusSelect = `
+                  <select id="sel-${rowKey}" onchange="changeStatus('${rowKey}', this.value)" class="styled-select ${row.status==='RELEASE'?'sel-release':'sel-hold'}">
+                    <option value="HOLD" ${row.status==='HOLD'?'selected':''}>HOLD</option>
+                    <option value="RELEASE" ${row.status==='RELEASE'?'selected':''}>RELEASE</option>
+                  </select>`;
+                
+                const statsBtn = row.status === 'RELEASE'
+                  ? `<button class="action-item" onclick="openAnalytics('${rowKey}'); closeActionMenus();"><span class="action-dot">📊</span><span>Statistik</span></button>`
+                  : '';
+                let actions = `
+                  <div class="action-menu-wrap">
+                    <button class="action-trigger" type="button" onclick="toggleActionMenu(event, 'menu-${rowKey}')" title="Aksi">⋮</button>
+                    <div class="action-dropdown" id="menu-${rowKey}">
+                      <button class="action-item" onclick="window.open('${row.link}','_blank'); closeActionMenus();"><span class="action-dot">📄</span><span>Buka</span></button>
+                      <button class="action-item" onclick="openEdit('${rowKey}'); closeActionMenus();"><span class="action-dot">✏️</span><span>Edit</span></button>
+                      <button class="action-item" onclick="openReplace('${rowKey}'); closeActionMenus();"><span class="action-dot">🔁</span><span>Ganti PDF</span></button>
+                      ${statsBtn}
+                      <button class="action-item action-item-danger" onclick="confirmDeleteMemo('${rowKey}', '${String(displayNoIM).replace(/'/g, "\'")}'); closeActionMenus();"><span class="action-dot">🗑️</span><span>Hapus</span></button>
+                    </div>
+                  </div>
+                `;
+                
+                html = `<tr>
+                          <td class="lamp-cell"><span id="lamp-${rowKey}" class="status-lamp ${lampClass}"></span></td>
+                          <td><b>${displayNoIM}</b></td>
+                          <td>${row.date}</td>
+                          <td class="col-subject">${escapeMemoText(row.subject)}</td>
+                          <td>${statusSelect}</td>
+                          <td>${actions}</td>
+                        </tr>`;
+                tbRead.innerHTML += html;
+
+             } else {
+                let btn = `<button class="btn-sm btn-open" onclick="trackRead('${rowKey}','${row.link}')">Buka PDF</button>`;
+                html = `<tr><td><b>${displayNoIM}</b></td><td>${row.date}</td><td class="col-subject">${escapeMemoText(row.subject)}</td><td width="100" style="text-align:right;">${btn}</td></tr>`;
+                if(row.isRead) tbRead.innerHTML += html;
+                else tbUnread.innerHTML += html;
+             }
+          });
+
+          if(tbUnread.innerHTML === '') tbUnread.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#9CA3AF;padding:24px;">Tidak ada memo baru.</td></tr>';
+
+        }).getMemoList(currentUser);
+      }
+
+      function filterMemoList() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toUpperCase();
+        const tables = [document.getElementById("list-unread"), document.getElementById("list-read")];
+        
+        tables.forEach(tbody => {
+          if (!tbody) return;
+          const tr = tbody.getElementsByTagName("tr");
+          for (let i = 0; i < tr.length; i++) {
+            if (tr[i].getElementsByTagName("th").length > 0) continue;
+            let tdSubject;
+            if (currentUser.role === 'PUBLISHER') {
+               tdSubject = tr[i].getElementsByTagName("td")[3];
+            } else {
+               tdSubject = tr[i].getElementsByTagName("td")[2];
+            }
+            if (tdSubject) {
+              const txtValue = tdSubject.textContent || tdSubject.innerText;
+              tr[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+            }
+          }
+        });
+      }
+
+      function trackRead(noIM, url) {
+        window.open(url, '_blank');
+        google.script.run.withSuccessHandler(() => loadList()).markAsRead(noIM, currentUser);
+      }
+
+      function changeStatus(noIM, newStat) {
+        const confirmText = newStat === 'RELEASE'
+          ? 'Release memo ini? No IM resmi akan dibuat berdasarkan nomor terakhir yang sudah RELEASE.'
+          : 'Ubah memo ini menjadi HOLD? No IM resmi akan dilepas dan memo kembali menjadi draft.';
+
+        showModal('confirm', 'Konfirmasi Status', confirmText, () => {
+          document.getElementById('universal-modal').style.display='none';
+          document.getElementById('loader').style.display='flex';
+          google.script.run.withSuccessHandler(res => {
+            document.getElementById('loader').style.display='none';
+            if(res && res.status === 'SUCCESS') {
+              showModal('success', 'Berhasil', res.message || 'Status berhasil diperbarui.');
+              loadList();
+            } else {
+              showModal('error', 'Gagal', (res && res.message) || 'Status gagal diperbarui.');
+              loadList();
+            }
+          }).updateMemoStatus(noIM, newStat, currentUser);
+        });
+      }
+
+      function confirmDeleteMemo(noIM, displayNoIM) {
+        const label = displayNoIM && displayNoIM !== 'Belum Release' ? displayNoIM : 'memo HOLD ini';
+        showModal('confirm', 'Hapus Memo', `Yakin ingin menghapus ${label}? Data memo, PDF, dan log pembaca akan dihapus.`, () => {
+          document.getElementById('universal-modal').style.display='none';
+          document.getElementById('loader').style.display='flex';
+          google.script.run.withSuccessHandler(res => {
+            document.getElementById('loader').style.display='none';
+            if(res && res.status === 'SUCCESS') {
+              showModal('success', 'Berhasil', res.message || 'Memo berhasil dihapus.');
+              loadList();
+            } else {
+              showModal('error', 'Gagal', (res && res.message) || 'Memo gagal dihapus.');
+            }
+          }).deleteMemo(noIM);
+        });
+      }
+
+      function openAnalytics(noIM) {
+        currentAnalyticsNoIM = noIM;
+        document.getElementById('loader').style.display='flex';
+        google.script.run.withSuccessHandler(res => {
+           document.getElementById('loader').style.display='none';
+           openSpecificModal('modal-analytics');
+           analyticsDataCache = res.details; 
+           currentAnalyticsSubject = res.subject; 
+
+           const tbody = document.querySelector('#tableReaders tbody');
+           tbody.innerHTML = '';
+           
+           if (res.details.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#999; padding:20px;">Belum ada data pembaca.</td></tr>';
+           } else {
+              res.details.forEach(d => {
+                tbody.innerHTML += `<tr><td>${escapeMemoText(d.nik)}</td><td>${escapeMemoText(d.nama)}</td><td>${escapeMemoText(d.jabatan)}</td><td>${escapeMemoText(d.outlet)}</td><td>${escapeMemoText(d.waktu)}</td></tr>`;
+              });
+           }
+
+           const ctx = document.getElementById('chartReaders').getContext('2d');
+           if(window.myChart) window.myChart.destroy();
+           window.myChart = new Chart(ctx, {
+             type: 'bar',
+             data: {
+               labels: res.labels,
+               datasets: [{
+                 label: 'Jumlah Pembaca',
+                 data: res.counts,
+                 backgroundColor: '#B91C1C',
+                 borderRadius: 4
+               }]
+             },
+             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display:false} } }
+           });
+
+        }).getReaderAnalytics(noIM);
+      }
+
+      function downloadReportPDF() {
+        const canvas = document.getElementById('chartReaders');
+        const chartImg = canvas.toDataURL('image/png');
+        if(analyticsDataCache.length === 0) return showModal('error', 'Kosong', 'Tidak ada data untuk diunduh.');
+        document.getElementById('loader').style.display='flex';
+        google.script.run.withSuccessHandler(res => {
+           document.getElementById('loader').style.display='none';
+           if(res.status === 'SUCCESS') window.open(res.url, '_blank');
+           else showModal('error', 'Gagal', res.message);
+        }).generateReportPDF(currentAnalyticsNoIM, chartImg, analyticsDataCache, currentAnalyticsSubject);
+      }
+
+      function fillCcList(ccList) {
+        const known = new Set();
+        document.querySelectorAll('.cc-container input[type="checkbox"]').forEach(cb => {
+          if(cb.value !== 'LAINNYA') known.add(cb.value);
+        });
+
+        const custom = [];
+        (ccList || []).forEach(cc => {
+          const exact = Array.from(document.querySelectorAll('.cc-container input[type="checkbox"]')).find(cb => cb.value === cc);
+          if(exact) {
+            exact.checked = true;
+          } else if(cc) {
+            custom.push(cc);
+          }
+        });
+
+        if(custom.length > 0) {
+          const other = Array.from(document.querySelectorAll('.cc-container input[type="checkbox"]')).find(cb => cb.value === 'LAINNYA');
+          if(other) {
+            other.checked = true;
+            toggleBox(other);
+            const input = other.closest('.check-card').querySelector('.cc-custom');
+            if(input) input.value = custom.join(', ');
+          }
+        }
+      }
+
+      function fillApprovers(approvers) {
+        (approvers || []).forEach((appr, idx) => {
+          const role = (appr.role || '').toUpperCase();
+          const name = appr.name || '';
+          let cb = Array.from(document.querySelectorAll('#approval-list input[type="checkbox"]')).find(item => item.value === role);
+
+          if(!cb) {
+            cb = Array.from(document.querySelectorAll('#approval-list input[type="checkbox"]')).find(item => item.value === 'LAINNYA');
+            if(cb && idx === 0) {
+              cb.checked = true;
+              toggleBox(cb);
+              const wrap = cb.closest('.check-card');
+              const roleInput = wrap.querySelector('.role-input');
+              const nameInput = wrap.querySelector('.name-input');
+              if(roleInput) roleInput.value = role;
+              if(nameInput) nameInput.value = name;
+            }
+            return;
+          }
+
+          cb.checked = true;
+          toggleBox(cb);
+          const nameInput = cb.closest('.check-card').querySelector('.name-input');
+          if(nameInput) nameInput.value = name;
+        });
+      }
+
+      function toggleActionMenu(event, menuId) {
+        event.stopPropagation();
+        const menu = document.getElementById(menuId);
+        const isOpen = menu && menu.classList.contains('show');
+        closeActionMenus();
+        if(menu && !isOpen) menu.classList.add('show');
+      }
+
+      function closeActionMenus() {
+        document.querySelectorAll('.action-dropdown.show').forEach(menu => menu.classList.remove('show'));
+      }
+
+      document.addEventListener('click', function(e) {
+        if(!e.target.closest('.action-menu-wrap')) closeActionMenus();
+      });
+
+      function openEdit(noIM) {
+        switchView('create');
+        clearMemoForm();
+        setFormMode(true, noIM);
+        document.getElementById('loader').style.display='flex';
+
+        google.script.run.withSuccessHandler(res => {
+          document.getElementById('loader').style.display='none';
+          if(res.status !== 'SUCCESS') return showModal('error', 'Gagal', res.message || 'Memo tidak ditemukan.');
+
+          document.getElementById('subject').value = res.subject || '';
+          if(res.bodyContent) {
+            quill.clipboard.dangerouslyPasteHTML(res.bodyContent);
+          } else {
+            quill.setText('');
+            showModal('error', 'Source Edit Belum Ada', 'Memo lama ini belum menyimpan source editable. Subject tetap dimuat, isi memo perlu diketik/di-copy ulang sebelum update.');
+          }
+          fillCcList(res.ccList || []);
+          fillApprovers(res.approvers || []);
+        }).getMemoDetail(noIM);
+      }
+
+      function openReplace(noIM) {
+        document.getElementById('replaceNoIM').value = noIM;
+        openSpecificModal('modal-replace');
+      }
+
+      function executeReplace() {
+        const file = document.getElementById('fileInput').files[0];
+        const noIM = document.getElementById('replaceNoIM').value;
+        if(!file) return showModal('error', 'File Kurang', 'Silakan pilih file PDF terlebih dahulu.');
+        
+        document.getElementById('loader').style.display='flex';
+        const reader = new FileReader();
+        reader.onload = function(e) {
+           const base64 = e.target.result;
+           google.script.run.withSuccessHandler(res => {
+              document.getElementById('loader').style.display='none';
+              closeModal(false); // Close replace modal
+              if(res.status==='SUCCESS') { 
+                 showModal('success', 'Berhasil', 'File PDF telah berhasil diganti.'); 
+                 loadList(); 
+              }
+              else showModal('error', 'Gagal', res.message);
+           }).replaceMemoFile(noIM, base64, file.name);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function collectMemoPayload() {
+        const subj = document.getElementById('subject').value;
+        const html = getEditorHtmlForExport();
+        
+        let approvers = [];
+        document.querySelectorAll('#approval-list input:checked').forEach(cb => {
+           const wrap = cb.closest('.check-card');
+           const val = cb.value;
+           if(val === 'LAINNYA') {
+              approvers.push({role: wrap.querySelector('.role-input').value.toUpperCase(), name: wrap.querySelector('.name-input').value});
+           } else {
+              approvers.push({role: val, name: wrap.querySelector('.name-input').value});
+           }
+        });
+
+        let cc = [];
+        document.querySelectorAll('.cc-container input:checked').forEach(cb => {
+           if(cb.value==='LAINNYA') {
+              const v = cb.closest('.check-card').querySelector('.cc-custom').value;
+              if(v) cc.push(v);
+           } else cc.push(cb.value);
+        });
+
+        return { subj, html, approvers, cc };
+      }
+
+      function openPdfBase64(base64Data, fileName, targetWindow) {
+        const byteCharacters = atob(base64Data);
+        const byteArrays = [];
+        for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+          const slice = byteCharacters.slice(offset, offset + 512);
+          const byteNumbers = new Array(slice.length);
+          for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
+          byteArrays.push(new Uint8Array(byteNumbers));
+        }
+        const blob = new Blob(byteArrays, {type: 'application/pdf'});
+        const url = URL.createObjectURL(blob);
+        if(targetWindow && !targetWindow.closed) {
+          targetWindow.location.href = url;
+        } else {
+          window.open(url, '_blank');
+        }
+      }
+
+      function previewMemoPDF() {
+        const payload = collectMemoPayload();
+        if(!payload.subj) return showModal('error', 'Validasi', 'Isi Subject terlebih dahulu sebelum preview.');
+
+        const previewWindow = window.open('', '_blank');
+        if(previewWindow) {
+          previewWindow.document.write('<div style="font-family:Arial;padding:24px;">Sedang membuat preview PDF...</div>');
+        }
+
+        document.getElementById('loader').style.display='flex';
+        google.script.run.withSuccessHandler(res => {
+          document.getElementById('loader').style.display='none';
+          if(res.status === 'SUCCESS') {
+            openPdfBase64(res.base64, res.fileName || 'Preview_Internal_Memo.pdf', previewWindow);
+          } else {
+            if(previewWindow && !previewWindow.closed) previewWindow.close();
+            showModal('error', 'Gagal Preview', res.message || 'Preview PDF gagal dibuat.');
+          }
+        }).withFailureHandler(err => {
+          document.getElementById('loader').style.display='none';
+          if(previewWindow && !previewWindow.closed) previewWindow.close();
+          showModal('error', 'Gagal Preview', err.message || err.toString());
+        }).previewMemoPDF(payload.html, payload.subj, payload.approvers, payload.cc, currentUser);
+      }
+
+      function submitMemo() {
+        const payload = collectMemoPayload();
+        if(!payload.subj) return showModal('error', 'Validasi', 'Isi Subject!');
+
+        const confirmText = editMode ? `Update memo ${editingNoIM}? Status memo akan kembali HOLD, No IM dilepas, dan log pembaca akan direset.` : 'Simpan memo ini sebagai HOLD? No IM resmi akan dibuat saat status diubah menjadi RELEASE.';
+        showModal('confirm', 'Konfirmasi', confirmText, () => {
+           document.getElementById('universal-modal').style.display='none'; // Close confirm modal
+           document.getElementById('loader').style.display='flex';
+           
+           const handler = google.script.run.withSuccessHandler(res => {
+              document.getElementById('loader').style.display='none';
+              if(res.status==='SUCCESS') { 
+                 const msg = res.message || (editMode ? `Memo berhasil diperbarui dan kembali HOLD.` : `Memo tersimpan sebagai HOLD.`);
+                 showModal('success', 'Sukses', msg, res.url);
+                 setFormMode(false, '');
+                 loadList();
+              }
+              else showModal('error', 'Gagal', res.message);
+           });
+
+           if(editMode) {
+              handler.updateMemo(editingNoIM, payload.html, payload.subj, payload.approvers, payload.cc, currentUser);
+           } else {
+              handler.submitMemo(payload.html, payload.subj, payload.approvers, payload.cc, currentUser);
+           }
+        });
+      }
+
+      startMemoApp();
+    </script>
+  </body>
+</html>
