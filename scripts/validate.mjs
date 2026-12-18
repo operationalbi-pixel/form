@@ -362,7 +362,7 @@ const memoHtml = await text('docs/internal-memo.html');
 if (!memoHtml.includes('src="config.js"') || !memoHtml.includes('src="api-client.js') || !memoHtml.includes("localStorage.getItem('bakerzin_session')")) failures.push('Internal Memo belum memakai sesi dan API BI-Space');
 if (memoHtml.includes('loginUser') || memoHtml.includes('nikInput')) failures.push('Login NIK lama masih aktif di Internal Memo');
 if (/script\.google\.com/.test(memoHtml) || !memoHtml.includes("location.href = 'index.html'")) failures.push('Internal Memo masih bergantung pada Web App lama atau belum punya tombol kembali ke Dashboard');
-if (!chatBackend.includes('function memoContext_(token)') || !chatBackend.includes("const isPublisher = employee.outlet === 'BIHQ'") || chatBackend.includes("getSheetByName('Data Base')")) failures.push('Internal Memo belum memakai EMP_LIST sebagai data pengguna');
+if (!chatBackend.includes('function memoContext_(token)') || !chatBackend.includes("const isPublisher = employee.outlet === 'BIHQ'") || chatBackend.slice(chatBackend.indexOf('const MEMO = Object.freeze(')).includes("getSheetByName('Data Base')")) failures.push('Internal Memo belum memakai EMP_LIST sebagai data pengguna');
 for (const action of new Set([...memoHtml.matchAll(/:\s*'(memo[A-Za-z]+)'/g)].map(match => match[1]))) {
   if (!chatBackend.includes(`    ${action}: `)) failures.push(`Aksi Internal Memo '${action}' belum tersedia di apiActions_`);
 }

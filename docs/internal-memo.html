@@ -321,7 +321,32 @@
       .search-input:focus { outline: none; border-color: var(--primary); }
       .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #9CA3AF; }
 
+
+      /* --- HP: menu jadi tab di atas, tabel bisa digeser, editor selebar layar --- */
+      @media (max-width: 760px) {
+        body { height: 100dvh; }
+        .top-bar { height: auto; min-height: 56px; padding: 10px 16px; gap: 12px; }
+        .top-bar > div:last-child { gap: 12px !important; min-width: 0; }
+        #userInfo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px !important; }
+        .top-bar a { white-space: nowrap; }
+        .app-body { flex-direction: column; }
+        .sidebar { width: auto; flex-direction: row; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); }
+        .sidebar > div:first-child { display: none; }
+        .nav-btn { flex: 1; justify-content: center; padding: 10px 8px; font-size: 13px; }
+        .content-area { padding: 16px; }
+        .view-section { padding-bottom: 120px; }
+        .grid-container { grid-template-columns: 1fr; }
+        #sec-read > div:first-child { flex-wrap: wrap; gap: 12px; }
+        .search-wrapper { width: 100%; }
+        .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .memo-table { min-width: 560px; }
+        .memo-table td { padding: 12px; font-size: 13px; }
+        #editor { min-height: 0; }
+        #editor .ql-editor { width: auto; min-height: 520px; padding: 20px 16px; }
+        .modal-card { width: calc(100% - 32px) !important; max-width: none !important; }
+      }
     </style>
+    <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
   </head>
   <body>
 
