@@ -247,6 +247,14 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #manifest-detail .mf-pill.is-done{background:#9fe1cb;color:#04342c}
   #manifest-detail .mf-pill.is-rejected{background:#e7e5e4;color:#292524}
   #manifest-detail #mf-content{padding:4px 20px 20px}
+  /* Desktop: header diam, hanya isi yang di-scroll, supaya scrollbar tidak menimpa header merah. */
+  @media (min-width:521px){
+    #manifest-detail[open]{display:flex;flex-direction:column;overflow:hidden}
+    #manifest-detail .mf-dhead{position:static;flex-shrink:0}
+    #manifest-detail #mf-content{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d6d3d1 transparent}
+    #manifest-detail #mf-content::-webkit-scrollbar{width:8px}
+    #manifest-detail #mf-content::-webkit-scrollbar-thumb{background:#d6d3d1;border-radius:8px;border:2px solid #fff}
+  }
   #manifest-detail .mf-sec{padding:14px 0;border-top:1px solid #e7e5e4}
   #manifest-detail .mf-sec:first-child{border-top:0}
   #manifest-detail .mf-sec-title{margin:0 0 8px;font-size:12px;font-weight:700;color:#78716c}
@@ -3902,6 +3910,7 @@ function openManifestDetail(index) {
   document.getElementById('mf-content').innerHTML = recipient + order + handover;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
+  document.getElementById('mf-content').scrollTop = 0;
 }
 function editManifestDetail() {
   const row = mfSelected;
