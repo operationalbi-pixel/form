@@ -103,6 +103,8 @@
 
   /* ---------- Riwayat ---------- */
   #view-history .hp-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  #main-container:has(> #view-history:not(.hidden)){padding-top:8px!important}
+  #main-container:has(> #view-history:not(.hidden)) > footer{padding:4px 0 10px!important}
   #view-history .hp-top-title{flex:1;min-width:0}
   #view-history .hp-top-title h2{margin:0;font-size:24px;font-weight:800;color:#1c1917;line-height:1.2}
   #view-history .hp-top-title p{margin:2px 0 0;font-size:12px;color:#78716c}
@@ -614,7 +616,6 @@
             <button onclick="showPage('dashboard')" class="hp-icon-btn" aria-label="Kembali ke dashboard" title="Kembali"><span class="material-icons" aria-hidden="true">arrow_back</span></button>
             <div class="hp-top-title">
                 <h2>Riwayat pesanan</h2>
-                <p id="history-subtitle"></p>
             </div>
             <label class="hp-outlet">
                 <span class="material-icons" aria-hidden="true">storefront</span>
@@ -624,7 +625,6 @@
                 <span class="material-icons hp-outlet-caret" aria-hidden="true">expand_more</span>
             </label>
         </div>
-        <div id="history-status-chips" class="hp-chips" role="group" aria-label="Filter status"></div>
 
         <div class="space-y-4 mb-8 pb-20" id="history-list">
             <p class="text-slate-400 text-sm text-center py-20 italic">Memuat riwayat...</p>
@@ -1590,26 +1590,11 @@
             const diff = Math.round((today - day) / 86400000);
             return diff === 0 ? 'Hari ini · ' + full : diff === 1 ? 'Kemarin · ' + full : full;
         }
-        let historyStatusFilter = '';
-        function setHistoryStatus(key) { historyStatusFilter = key; renderHistory(); }
-
         function renderHistory() {
             const container = document.getElementById('history-list');
             const filterVal = document.getElementById('history-filter-outlet') ? document.getElementById('history-filter-outlet').value : '';
             const byOutlet = filterVal ? orders.filter(o => o.outlet === filterVal) : orders;
-            const counts = {};
-            byOutlet.forEach(o => { const k = hpStatus(o.status).key; counts[k] = (counts[k] || 0) + 1; });
-            if (historyStatusFilter && !counts[historyStatusFilter]) historyStatusFilter = '';
-            const chipDefs = [['', 'Semua'], ['baru', 'Baru'], ['diproses', 'Diproses'], ['disiapkan', 'Disiapkan'], ['selesai', 'Selesai'], ['ditolak', 'Ditolak']];
-            const chips = document.getElementById('history-status-chips');
-            if (chips) chips.innerHTML = byOutlet.length ? chipDefs.filter(c => c[0] === '' || counts[c[0]]).map(c => {
-                const n = c[0] === '' ? byOutlet.length : counts[c[0]];
-                const on = historyStatusFilter === c[0];
-                return `<button type="button" class="hp-chip${on ? ' is-on' : ''}" aria-pressed="${on}" onclick="setHistoryStatus('${c[0]}')">${c[1]}<b>${n}</b></button>`;
-            }).join('') : '';
-            const subtitle = document.getElementById('history-subtitle');
-            if (subtitle) subtitle.textContent = byOutlet.length + ' pesanan · ' + (filterVal || 'Semua outlet');
-            const list = historyStatusFilter ? byOutlet.filter(o => hpStatus(o.status).key === historyStatusFilter) : byOutlet;
+            const list = byOutlet;
             if(!list.length) { container.innerHTML = '<div class="hp-empty"><span class="material-icons" aria-hidden="true">inventory_2</span><p>Belum ada pesanan di sini.</p></div>'; return; }
             const e = escapeOrderText;
             let lastDay = null;
