@@ -3481,7 +3481,7 @@ async function completeOdRow(i){
  google.script.run.withSuccessHandler(res=>{if(!res.success){restore(res.message);return;}if(!odActiveOrder||odActiveOrder!==order)return;odUpdateCompletion([i],receiver,received,res.url);odShowCompletion(form,receiver,received,photo?"data:"+photo.mimeType+";base64,"+photo.data:"");}).withFailureHandler(restore).completeAdminDeliveryRow(row.idOrder,receiver,photo,adminSessionToken,received.date,received.time);
  }catch(e){restore(e);}
 }
-      function syncOdAddresses(){google.script.run.withSuccessHandler(res=>{if(!res.success)alert(res.message);refreshOrderDelivery();}).withFailureHandler(odError).syncAdminOrderDelivery(odActiveOrder.id,adminSessionToken);}
+      function syncOdAddresses(){google.script.run.withSuccessHandler(res=>{if(!res.success||res.deleted||(res.kept&&res.kept.length))alert(res.message);refreshOrderDelivery();}).withFailureHandler(odError).syncAdminOrderDelivery(odActiveOrder.id,adminSessionToken);}
 
 
 function markOrderPrepared(id,checkbox){
