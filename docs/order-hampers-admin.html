@@ -218,6 +218,8 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #order-delivery-modal .od-search.hidden{display:none}
   #order-delivery-modal .od-search:focus-within{border-color:#c8102e;background:#fff;color:#c8102e}
   #order-delivery-modal .od-search input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:transparent!important;font-size:13px;color:#1e293b;padding:0!important;min-height:0!important;box-shadow:none!important}
+  /* workspace.css memberi garis fokus pada input; kotak cari sudah menyorot dirinya sendiri, jadi garis kedua dimatikan. */
+  #order-delivery-modal .od-search input:focus,#order-delivery-modal .od-search input:focus-visible{outline:none!important;box-shadow:none!important}
   #order-delivery-modal .od-search-count{font-size:11px;font-weight:700;color:#64748b;white-space:nowrap}
   @media(max-width:640px){#order-delivery-modal .od-head{flex-wrap:wrap}#order-delivery-modal .od-head>div:first-child{flex:1 1 calc(100% - 48px)}#order-delivery-modal .od-head-actions{display:contents}#order-delivery-modal .od-head-actions>button{order:2}#order-delivery-modal .od-search{order:3;width:100%}}
 </style>
