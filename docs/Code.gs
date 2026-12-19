@@ -657,7 +657,7 @@ function projectTimelineBootstrap(token) {
 // Simpan kegiatan tidak memakai ScriptLock bersama: kunci itu juga dipegang proses lain di backend ini
 // dan sering habis waktu ("Batas waktu penguncian habis"). Sebagai gantinya baris ditulis per ID:
 // sebelum menulis, sel ID di baris tujuan dicek ulang (Arsip bisa menggeser baris), dan kegiatan baru
-// memakai appendRow yang atomik. Arsip, Copy, dan Rename tetap memakai ScriptLock.
+// memakai appendRow yang atomik. Arsip, Copy, dan Rename saling mengunci lewat projectTimelineLock_.
 function projectTimelineFindRow_(sheet, id) {
   const ids = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
   const found = [];
@@ -717,14 +717,22 @@ function projectTimelineSave(token, form) {
   });
 }
 
+// Arsip, Copy, dan Rename harus bergantian, tetapi tidak boleh ikut antre di ScriptLock: sinkron SOPi bisa
+// memegang kunci itu beberapa menit. Web app berjalan sebagai USER_DEPLOYING, jadi UserLock berlaku untuk
+// semua pengguna, dan pemakai lainnya (penerimaan upload) hanya memegangnya sebentar.
+function projectTimelineLock_() {
+  const lock = LockService.getUserLock();
+  if (!lock.tryLock(30000)) throw new Error('Project lain sedang diproses. Data belum diubah, coba lagi sebentar.');
+  return lock;
+}
+
 function projectTimelineArchive(token, name, outlet) {
   return safe_(function () {
     const context = projectTimelineContext_(token);
     name = String(name || '');
     outlet = String(outlet || '');
     if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Project atau akses outlet tidak valid.');
-    const lock = LockService.getScriptLock();
-    lock.waitLock(30000);
+    const lock = projectTimelineLock_();
     try {
       const source = context.spreadsheet.getSheetByName('Projects');
       if (!source) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
@@ -792,8 +800,7 @@ function projectTimelineManage_(token, name, outlet, newName, fromArchive, opera
   if (!name || !outlet || !projectTimelineCanAccess_(context, outlet)) throw new Error('Project atau akses outlet tidak valid.');
   if (!newName || newName.length > 200 || /^[=+\-@]/.test(newName)) throw new Error('Nama Project baru tidak valid.');
   if (typeof fromArchive !== 'boolean' || (operation === 'rename' && fromArchive)) throw new Error('Sumber Project tidak valid.');
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+  const lock = projectTimelineLock_();
   try {
     const active = context.spreadsheet.getSheetByName('Projects');
     const source = fromArchive ? context.spreadsheet.getSheetByName('Archives') : active;
