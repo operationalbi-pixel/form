@@ -136,6 +136,11 @@ function apiActions_() {
     chatUpdateTask: updateChatTask,
     chatDeleteTask: deleteChatTask,
     chatCompleteTask: completeChatTask,
+    homeTasks: getHomeTasks,
+    homeTaskCreate: createHomeTask,
+    homeTaskUpdate: updateHomeTask,
+    homeTaskAttach: attachHomeTaskFiles,
+    homeTaskDetach: detachHomeTaskFile,
     chatTaskProgress: getChatTaskProgress,
     chatSearch: searchChatMessages,
     chatRoomDetails: getChatRoomDetails,
@@ -15947,7 +15952,7 @@ const CHAT_DB = Object.freeze({
   MEMBERS: ['ROOM_ID', 'NIK', 'NAME', 'OUTLET', 'ADDED_AT', 'ADDED_BY_NIK'],
   MESSAGES: ['MESSAGE_ID', 'ROOM_ID', 'SEQUENCE', 'SENDER_NIK', 'SENDER_NAME', 'SENDER_OUTLET', 'MESSAGE_TYPE', 'BODY', 'REPLY_TO_ID', 'ATTACHMENT_IDS_JSON', 'TASK_ID', 'CREATED_AT', 'DELETED_AT'],
   READS: ['ROOM_ID', 'NIK', 'LAST_READ_SEQUENCE', 'LAST_READ_AT'],
-  TASKS: ['TASK_ID', 'ROOM_ID', 'TITLE', 'DESCRIPTION', 'DUE_AT', 'PIC_TYPE', 'STATUS', 'CREATED_BY_NIK', 'CREATED_BY_NAME', 'CREATED_AT', 'COMPLETED_AT'],
+  TASKS: ['TASK_ID', 'ROOM_ID', 'TITLE', 'DESCRIPTION', 'DUE_AT', 'PIC_TYPE', 'STATUS', 'CREATED_BY_NIK', 'CREATED_BY_NAME', 'CREATED_AT', 'COMPLETED_AT', 'EXTRA_JSON'],
   ASSIGNMENTS: ['ASSIGNMENT_ID', 'TASK_ID', 'ASSIGNMENT_TYPE', 'OUTLET', 'NIK', 'NAME', 'STATUS', 'COMPLETED_BY_NIK', 'COMPLETED_BY_NAME', 'COMPLETED_AT'],
   ATTACHMENTS: ['ATTACHMENT_ID', 'MESSAGE_ID', 'TASK_ID', 'FILE_ID', 'FILE_NAME', 'MIME_TYPE', 'FILE_SIZE', 'UPLOADED_BY', 'UPLOADED_AT'],
   AUDIT: ['AUDIT_ID', 'ACTION', 'ENTITY_ID', 'ROOM_ID', 'NIK', 'NAME', 'DETAIL_JSON', 'CREATED_AT']
@@ -15989,12 +15994,12 @@ function ensureChatAttachmentFolder_() {
 
 function ensureChatDatabase_() {
   const ss = chatSpreadsheet_();
-  if (CacheService.getScriptCache().get('chat-schema-v4') === 'ready') return ss;
+  if (CacheService.getScriptCache().get('chat-schema-v4-home') === 'ready') return ss;
   Object.keys(CHAT_DB).forEach(function (name) { ensureChatSheet_(ss, 'CHAT_' + name, CHAT_DB[name]); });
   const roomSheet = ss.getSheetByName('CHAT_ROOMS');
   if (roomSheet.getLastRow() < 2) roomSheet.appendRow(['GENERAL', 'GENERAL', '', 'General', true, chatNow_(), 0]);
   ensureChatAttachmentFolder_();
-  CacheService.getScriptCache().put('chat-schema-v4', 'ready', 21600);
+  CacheService.getScriptCache().put('chat-schema-v4-home', 'ready', 21600);
   return ss;
 }
 
@@ -16165,13 +16170,47 @@ function chatTaskAttachmentMap_() {
   return map;
 }
 
+/** Task Beranda untuk beberapa outlet, dan task yang hanya untuk BIHQ. Keduanya bukan grup chat. */
+const CHAT_MULTI_ROOM = 'MULTI', CHAT_HQ_ROOM = 'HQ';
+
+/** Grup chat tempat sebuah task tampil. */
+function chatTaskRooms_(roomId, taskId, assignments) {
+  if (roomId === CHAT_HQ_ROOM) return [];
+  if (roomId !== CHAT_MULTI_ROOM) return [roomId];
+  return (assignments || []).filter(function (row) { return String(row[1]) === String(taskId); }).map(function (row) { return 'OUTLET:' + String(row[3]).toUpperCase(); });
+}
+
+/** Grup task yang boleh diakses akun ini. Menolak akun yang bukan penerima. */
+function requireChatTaskRooms_(employee, taskRow, assignments) {
+  const roomId = String(taskRow[1]);
+  if (roomId !== CHAT_HQ_ROOM && roomId !== CHAT_MULTI_ROOM) return [requireChatRoom_(employee, roomId)];
+  const rooms = chatTaskRooms_(roomId, taskRow[0], assignments);
+  if (employee.outlet === 'BIHQ') return rooms;
+  if (rooms.indexOf('OUTLET:' + employee.outlet) < 0) throw new Error('Anda tidak memiliki akses ke tugas ini.');
+  return ['OUTLET:' + employee.outlet];
+}
+
+/** Kirim kartu atau catatan task ke tiap grupnya. Akun BIHQ cukup menerima satu notifikasi. */
+function announceChatTask_(rooms, employee, type, body, attachmentIds, taskId, title, detail, entityId) {
+  let first = '';
+  rooms.forEach(function (roomId, index) {
+    let message = { id: '' };
+    try { message = appendChatMessage_(roomId, employee, type, body, '', attachmentIds || [], taskId); }
+    catch (error) { console.warn('Task saved but timeline message failed: ' + error); }
+    first = first || message.id;
+    notifyChatRoom_(roomId, employee, title, detail, entityId || message.id, index > 0);
+  });
+  return first;
+}
+
 function chatPendingTasks_(employee) {
   const tasks = {}, assignments = chatSheetRows_('CHAT_ASSIGNMENTS'), rooms = chatRoomMetaMap_();
   chatSheetRows_('CHAT_TASKS').forEach(function (row) {
-    if (String(row[6]) !== 'OPEN') return;
+    // Task khusus BIHQ hanya tampil di Beranda, tidak punya grup chat.
+    if (String(row[6]) !== 'OPEN' || String(row[1]) === CHAT_HQ_ROOM) return;
     if (rooms[String(row[1])] && !rooms[String(row[1])].active) return;
     const creatorNik = normalizeNik_(row[7]);
-    tasks[String(row[0])] = { id: String(row[0]), roomId: String(row[1]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', picType: String(row[5]), createdByNik: creatorNik, createdByName: String(row[8]), createdAt: chatIso_(row[9]), canManage: employee.outlet === 'BIHQ' || creatorNik === employee.nik };
+    tasks[String(row[0])] = { id: String(row[0]), roomId: String(row[1]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', start: homeTaskExtra_(row[11]).start, time: homeTaskExtra_(row[11]).time, picType: String(row[5]), createdByNik: creatorNik, createdByName: String(row[8]), createdAt: chatIso_(row[9]), canManage: employee.outlet === 'BIHQ' || creatorNik === employee.nik };
   });
   const visible = {};
   if (employee.outlet === 'BIHQ') Object.keys(tasks).forEach(function (id) { if (!chatIsCustomRoom_(tasks[id].roomId) || chatRoomMemberNiks_(tasks[id].roomId)[employee.nik]) visible[id] = tasks[id]; });
@@ -16182,7 +16221,16 @@ function chatPendingTasks_(employee) {
     const type = String(row[2]), outlet = String(row[3] || '').toUpperCase(), nik = normalizeNik_(row[4]);
     if ((type === 'OUTLET' && outlet === employee.outlet) || (type === 'PERSON' && nik === employee.nik) || (employee.outlet === 'BIHQ' && type === 'OUTLET')) visible[task.id] = task;
   });
-  return Object.keys(visible).map(function (id) { return visible[id]; }).sort(function (a, b) { return String(a.dueAt || '9999').localeCompare(String(b.dueAt || '9999')); });
+  // Task untuk beberapa outlet muncul di grup tiap outlet penerimanya.
+  const list = [];
+  Object.keys(visible).forEach(function (id) {
+    const task = visible[id];
+    if (task.roomId !== CHAT_MULTI_ROOM) { list.push(task); return; }
+    chatTaskRooms_(task.roomId, id, assignments).forEach(function (roomId) {
+      if (employee.outlet === 'BIHQ' || chatRoomOutlet_(roomId) === employee.outlet) list.push(Object.assign({}, task, { roomId: roomId }));
+    });
+  });
+  return list.sort(function (a, b) { return String(a.dueAt || '9999').localeCompare(String(b.dueAt || '9999')); });
 }
 
 function getChatBootstrap(token) {
@@ -16256,7 +16304,7 @@ function chatAttachmentViews_(ids) {
 
 function chatTaskById_(taskId) {
   const row = chatSheetRows_('CHAT_TASKS').filter(function (item) { return String(item[0]) === String(taskId); })[0];
-  return row ? { id: String(row[0]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', status: String(row[6]) } : null;
+  return row ? { id: String(row[0]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', start: homeTaskExtra_(row[11]).start, time: homeTaskExtra_(row[11]).time, status: String(row[6]) } : null;
 }
 
 function chatTaskProgressView_(taskRow, assignmentRows, attachmentMap) {
@@ -16266,7 +16314,7 @@ function chatTaskProgressView_(taskRow, assignmentRows, attachmentMap) {
     return { type: String(row[2]), outlet: String(row[3] || '').toUpperCase(), nik: normalizeNik_(row[4]), name: String(row[5] || ''), label: picType === 'OUTLET' ? String(row[3] || '').toUpperCase() : String(row[5] || row[4] || ''), completed: done, completedByNik: normalizeNik_(row[7]), completedByName: String(row[8] || ''), completedAt: done && row[9] ? chatIso_(row[9]) : '' };
   });
   const completed = entries.filter(function (entry) { return entry.completed; }).length, total = entries.length;
-  return { id: taskId, roomId: String(taskRow[1]), title: String(taskRow[2]), description: String(taskRow[3] || ''), dueAt: taskRow[4] ? chatIso_(taskRow[4]) : '', picType: picType, status: String(taskRow[6]), createdByNik: normalizeNik_(taskRow[7]), createdByName: String(taskRow[8] || ''), createdAt: taskRow[9] ? chatIso_(taskRow[9]) : '', completedAt: taskRow[10] ? chatIso_(taskRow[10]) : '', completed: completed, total: total, percent: total ? Math.round(completed * 100 / total) : 0, entries: entries, attachments: attachmentMap ? attachmentMap[taskId] || [] : [] };
+  return { id: taskId, roomId: String(taskRow[1]), title: String(taskRow[2]), description: String(taskRow[3] || ''), dueAt: taskRow[4] ? chatIso_(taskRow[4]) : '', start: homeTaskExtra_(taskRow[11]).start, time: homeTaskExtra_(taskRow[11]).time, picType: picType, status: String(taskRow[6]), createdByNik: normalizeNik_(taskRow[7]), createdByName: String(taskRow[8] || ''), createdAt: taskRow[9] ? chatIso_(taskRow[9]) : '', completedAt: taskRow[10] ? chatIso_(taskRow[10]) : '', completed: completed, total: total, percent: total ? Math.round(completed * 100 / total) : 0, entries: entries, attachments: attachmentMap ? attachmentMap[taskId] || [] : [] };
 }
 
 function getChatTaskProgress(token, taskId) {
@@ -16274,8 +16322,9 @@ function getChatTaskProgress(token, taskId) {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
     const taskRow = chatSheetRows_('CHAT_TASKS').filter(function (row) { return String(row[0]) === String(taskId || ''); })[0];
     if (!taskRow) throw new Error('Tugas tidak ditemukan.');
-    requireChatRoom_(employee, taskRow[1]);
-    return chatTaskProgressView_(taskRow, chatSheetRows_('CHAT_ASSIGNMENTS'), chatTaskAttachmentMap_());
+    const assignments = chatSheetRows_('CHAT_ASSIGNMENTS');
+    requireChatTaskRooms_(employee, taskRow, assignments);
+    return chatTaskProgressView_(taskRow, assignments, chatTaskAttachmentMap_());
   });
 }
 
@@ -16329,7 +16378,7 @@ function getChatRoomDetails(token, roomId) {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
     roomId = requireChatRoom_(employee, roomId, true); ensureChatRoomRow_(roomId);
     const meta = chatRoomMetaMap_()[roomId] || {}, assignments = chatSheetRows_('CHAT_ASSIGNMENTS');
-    const history = chatSheetRows_('CHAT_TASKS').filter(function (row) { return String(row[1]) === roomId; }).sort(function (a, b) { return new Date(b[9] || 0).getTime() - new Date(a[9] || 0).getTime(); }).slice(0, 50).map(function (row) { const view = chatTaskProgressView_(row, assignments); delete view.entries; return view; });
+    const history = chatSheetRows_('CHAT_TASKS').filter(function (row) { return chatTaskRooms_(String(row[1]), row[0], assignments).indexOf(roomId) >= 0; }).sort(function (a, b) { return new Date(b[9] || 0).getTime() - new Date(a[9] || 0).getTime(); }).slice(0, 50).map(function (row) { const view = chatTaskProgressView_(row, assignments); delete view.entries; return view; });
     return { id: roomId, title: meta.title || (roomId === 'GENERAL' ? 'General' : chatRoomOutlet_(roomId)), description: String(meta.description || ''), updatedByName: String(meta.updatedByName || ''), updatedAt: String(meta.updatedAt || ''), history: history };
   });
 }
@@ -16359,7 +16408,7 @@ function getChatMessages(token, roomId, beforeSequence, afterSequence) {
     if (after && !rows.length) return { messages: [], hasMore: false, oldestSequence: 0, latestSequence: after };
     const attachmentMap = {}, taskMap = {};
     chatSheetRows_('CHAT_ATTACHMENTS').forEach(function (row) { attachmentMap[String(row[0])] = { id: String(row[0]), name: String(row[4]), mimeType: String(row[5]), size: Number(row[6] || 0) }; });
-    chatSheetRows_('CHAT_TASKS').forEach(function (row) { taskMap[String(row[0])] = { id: String(row[0]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', status: String(row[6]) }; });
+    chatSheetRows_('CHAT_TASKS').forEach(function (row) { taskMap[String(row[0])] = { id: String(row[0]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', start: homeTaskExtra_(row[11]).start, time: homeTaskExtra_(row[11]).time, status: String(row[6]) }; });
     const messages = rows.map(function (row) {
       let attachmentIds = []; try { attachmentIds = JSON.parse(String(row[9] || '[]')); } catch (error) {}
       return { id: String(row[0]), roomId: roomId, sequence: Number(row[2]), senderNik: String(row[3]), senderName: String(row[4]), senderOutlet: String(row[5]), type: String(row[6]), body: String(row[7] || ''), replyToId: String(row[8] || ''), attachments: attachmentIds.map(function (id) { return attachmentMap[id]; }).filter(Boolean), task: row[10] ? taskMap[String(row[10])] || null : null, createdAt: chatIso_(row[11]) };
@@ -16476,18 +16525,18 @@ function getChatReadState(token, roomId) {
   });
 }
 
-function notifyChatRoom_(roomId, employee, title, body, entityId) {
+function notifyChatRoom_(roomId, employee, title, body, entityId, skipHeadOffice) {
   const notification = { id: 'CHAT:' + entityId, type: 'CHAT', title: title, body: body, url: 'https://operationalbi-pixel.github.io/form/chat.html?room=' + encodeURIComponent(roomId) };
   // Penyimpanan chat/task sudah selesai sebelum notifikasi dikirim. Gangguan FCM
   // atau sheet notifikasi tidak boleh membuat transaksi utama dilaporkan gagal.
   let members = [];
-  try { members = chatMembers_(roomId).filter(function (member) { return member.nik !== employee.nik; }); } catch (error) { console.warn('Resolve chat notification members failed: ' + error); }
+  try { members = chatMembers_(roomId).filter(function (member) { return member.nik !== employee.nik && !(skipHeadOffice && member.outlet === 'BIHQ'); }); } catch (error) { console.warn('Resolve chat notification members failed: ' + error); }
   try { persistMobileNotifications_(members.map(function (member) { return member.nik; }), notification); } catch (error) { console.warn('Persist chat notification failed: ' + error); }
   try {
     if (roomId === 'GENERAL') sendRealtimeMobilePush_({}, notification);
     else {
       sendRealtimeMobilePush_({ outlet: chatRoomOutlet_(roomId) }, notification);
-      if (chatRoomOutlet_(roomId) !== 'BIHQ') sendRealtimeMobilePush_({ outlet: 'BIHQ' }, notification);
+      if (!skipHeadOffice && chatRoomOutlet_(roomId) !== 'BIHQ') sendRealtimeMobilePush_({ outlet: 'BIHQ' }, notification);
     }
   } catch (error) { console.warn('Realtime chat notification failed: ' + error); }
 }
@@ -16572,23 +16621,22 @@ function updateChatTask(token, taskId, payload) {
     if (rawTitle.length > 50) throw new Error('Judul Task maksimal 50 karakter.');
     if (payload.dueAt && !dueAt) throw new Error('Batas waktu tugas tidak valid.');
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
-    let roomId = '';
+    let rooms = [];
     try {
       const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), messageSheet = ss.getSheetByName('CHAT_MESSAGES');
       const tasks = taskSheet.getLastRow() > 1 ? taskSheet.getRange(2, 1, taskSheet.getLastRow() - 1, 11).getValues() : [];
       const taskIndex = tasks.findIndex(function (row) { return String(row[0]) === taskId; });
       if (taskIndex < 0 || String(tasks[taskIndex][6]) !== 'OPEN') throw new Error('Tugas tidak ditemukan atau sudah selesai.');
       requireChatTaskManager_(employee, tasks[taskIndex]);
-      roomId = requireChatRoom_(employee, tasks[taskIndex][1]);
+      rooms = requireChatTaskRooms_(employee, tasks[taskIndex], chatSheetRows_('CHAT_ASSIGNMENTS'));
       taskSheet.getRange(taskIndex + 2, 3, 1, 3).setValues([[title, description, dueAt || '']]);
       if (messageSheet.getLastRow() > 1) {
         const messages = messageSheet.getRange(2, 1, messageSheet.getLastRow() - 1, 13).getValues();
         messages.forEach(function (row, index) { if (String(row[10]) === taskId && String(row[6]) === 'TASK' && !row[12]) messageSheet.getRange(index + 2, 8).setValue(title); });
       }
-      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'UPDATE_TASK', taskId, roomId, employee.nik, employee.name, JSON.stringify({ title: title, description: description, dueAt: dueAt }), chatNow_()]);
+      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'UPDATE_TASK', taskId, String(tasks[taskIndex][1]), employee.nik, employee.name, JSON.stringify({ title: title, description: description, dueAt: dueAt }), chatNow_()]);
     } finally { lock.releaseLock(); }
-    appendChatMessage_(roomId, employee, 'SYSTEM', employee.name + ' memperbarui tugas ' + title, '', [], '');
-    notifyChatRoom_(roomId, employee, 'Tugas diperbarui · ' + title, description || ('Diperbarui oleh ' + employee.name), taskId);
+    announceChatTask_(rooms, employee, 'SYSTEM', employee.name + ' memperbarui tugas ' + title, [], '', 'Tugas diperbarui · ' + title, description || ('Diperbarui oleh ' + employee.name), taskId);
     return { updated: true, taskId: taskId, title: title, description: description, dueAt: dueAt };
   });
 }
@@ -16598,14 +16646,14 @@ function deleteChatTask(token, taskId) {
     taskId = String(taskId || '');
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
-    let roomId = '', title = '';
+    let rooms = [], title = '';
     try {
       const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), assignmentSheet = ss.getSheetByName('CHAT_ASSIGNMENTS'), messageSheet = ss.getSheetByName('CHAT_MESSAGES');
       const tasks = taskSheet.getLastRow() > 1 ? taskSheet.getRange(2, 1, taskSheet.getLastRow() - 1, 11).getValues() : [];
       const taskIndex = tasks.findIndex(function (row) { return String(row[0]) === taskId; });
       if (taskIndex < 0 || String(tasks[taskIndex][6]) !== 'OPEN') throw new Error('Tugas tidak ditemukan atau sudah selesai.');
       requireChatTaskManager_(employee, tasks[taskIndex]);
-      roomId = requireChatRoom_(employee, tasks[taskIndex][1]); title = String(tasks[taskIndex][2]);
+      rooms = requireChatTaskRooms_(employee, tasks[taskIndex], chatSheetRows_('CHAT_ASSIGNMENTS')); title = String(tasks[taskIndex][2]);
       taskSheet.getRange(taskIndex + 2, 7).setValue('DELETED');
       taskSheet.getRange(taskIndex + 2, 11).setValue(chatNow_());
       if (assignmentSheet.getLastRow() > 1) {
@@ -16616,35 +16664,241 @@ function deleteChatTask(token, taskId) {
         const messages = messageSheet.getRange(2, 1, messageSheet.getLastRow() - 1, 13).getValues();
         messages.forEach(function (row, index) { if (String(row[10]) === taskId && String(row[6]) === 'TASK' && !row[12]) messageSheet.getRange(index + 2, 13).setValue(chatNow_()); });
       }
-      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'DELETE_TASK', taskId, roomId, employee.nik, employee.name, JSON.stringify({ title: title }), chatNow_()]);
+      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'DELETE_TASK', taskId, String(tasks[taskIndex][1]), employee.nik, employee.name, JSON.stringify({ title: title }), chatNow_()]);
     } finally { lock.releaseLock(); }
-    appendChatMessage_(roomId, employee, 'SYSTEM', employee.name + ' menghapus tugas ' + title, '', [], '');
-    notifyChatRoom_(roomId, employee, 'Tugas dihapus · ' + title, 'Dihapus oleh ' + employee.name, taskId);
+    announceChatTask_(rooms, employee, 'SYSTEM', employee.name + ' menghapus tugas ' + title, [], '', 'Tugas dihapus · ' + title, 'Dihapus oleh ' + employee.name, taskId);
     return { deleted: true, taskId: taskId };
   });
 }
 
-function completeChatTask(token, taskId) {
+/** outlet hanya dipakai akun BIHQ untuk menutup task bagi satu outlet saja. */
+function completeChatTask(token, taskId, outlet) {
   return safe_(function () {
     const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee); taskId = String(taskId || '');
-    const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), assignmentSheet = ss.getSheetByName('CHAT_ASSIGNMENTS');
-    const taskValues = taskSheet.getLastRow() > 1 ? taskSheet.getRange(2, 1, taskSheet.getLastRow() - 1, 11).getValues() : [], taskIndex = taskValues.findIndex(function (row) { return String(row[0]) === taskId; });
-    if (taskIndex < 0 || String(taskValues[taskIndex][6]) !== 'OPEN') throw new Error('Tugas tidak ditemukan atau sudah selesai.');
-    const roomId = requireChatRoom_(employee, taskValues[taskIndex][1]), title = String(taskValues[taskIndex][2]);
-    const values = assignmentSheet.getLastRow() > 1 ? assignmentSheet.getRange(2, 1, assignmentSheet.getLastRow() - 1, 10).getValues() : [];
-    // Akun BIHQ dapat menutup tugas apa pun: semua penerima yang belum selesai ikut ditandai selesai.
-    const targets = [], isHeadOffice = employee.outlet === 'BIHQ';
-    values.forEach(function (row, index) { if (String(row[1]) !== taskId || String(row[6]) !== 'OPEN') return; if (isHeadOffice || (String(row[2]) === 'OUTLET' && String(row[3]).toUpperCase() === employee.outlet) || (String(row[2]) === 'PERSON' && normalizeNik_(row[4]) === employee.nik)) targets.push(index); });
-    if (!targets.length && !isHeadOffice) throw new Error('Tugas ini bukan untuk akun Anda atau sudah diselesaikan.');
+    const isHeadOffice = employee.outlet === 'BIHQ', only = isHeadOffice ? String(outlet || '').trim().toUpperCase() : '';
+    let rooms = [], title = '';
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
     try {
+      const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), assignmentSheet = ss.getSheetByName('CHAT_ASSIGNMENTS');
+      const taskValues = taskSheet.getLastRow() > 1 ? taskSheet.getRange(2, 1, taskSheet.getLastRow() - 1, 11).getValues() : [], taskIndex = taskValues.findIndex(function (row) { return String(row[0]) === taskId; });
+      if (taskIndex < 0 || String(taskValues[taskIndex][6]) !== 'OPEN') throw new Error('Tugas tidak ditemukan atau sudah selesai.');
+      const values = assignmentSheet.getLastRow() > 1 ? assignmentSheet.getRange(2, 1, assignmentSheet.getLastRow() - 1, 10).getValues() : [];
+      const access = requireChatTaskRooms_(employee, taskValues[taskIndex], values); title = String(taskValues[taskIndex][2]);
+      // Akun BIHQ dapat menutup tugas apa pun: semua penerima yang belum selesai ikut ditandai selesai.
+      const targets = [];
+      values.forEach(function (row, index) {
+        if (String(row[1]) !== taskId || String(row[6]) !== 'OPEN') return;
+        if (only) { if (String(row[2]) === 'OUTLET' && String(row[3]).toUpperCase() === only) targets.push(index); return; }
+        if (isHeadOffice || (String(row[2]) === 'OUTLET' && String(row[3]).toUpperCase() === employee.outlet) || (String(row[2]) === 'PERSON' && normalizeNik_(row[4]) === employee.nik)) targets.push(index);
+      });
+      if (!targets.length && (only || !isHeadOffice)) throw new Error('Tugas ini bukan untuk akun Anda atau sudah diselesaikan.');
+      rooms = String(taskValues[taskIndex][1]) === CHAT_MULTI_ROOM ? targets.map(function (index) { return 'OUTLET:' + String(values[index][3]).toUpperCase(); }) : access;
       targets.forEach(function (index) { assignmentSheet.getRange(index + 2, 7, 1, 4).setValues([['DONE', employee.nik, employee.name, chatNow_()]]); values[index][6] = 'DONE'; });
       const remaining = values.some(function (row) { return String(row[1]) === taskId && String(row[6]) === 'OPEN'; });
       if (!remaining) taskSheet.getRange(taskIndex + 2, 7, 1, 5).setValues([['DONE', taskValues[taskIndex][7], taskValues[taskIndex][8], taskValues[taskIndex][9], chatNow_()]]);
     } finally { lock.releaseLock(); }
-    const message = appendChatMessage_(roomId, employee, 'SYSTEM', employee.name + ' telah menyelesaikan tugas ' + title, '', [], taskId);
-    notifyChatRoom_(roomId, employee, 'Tugas selesai · ' + title, employee.name + ' telah menyelesaikan tugas.', message.id);
+    announceChatTask_(rooms, employee, 'SYSTEM', employee.name + ' telah menyelesaikan tugas ' + title + (only && rooms[0] === 'GENERAL' ? ' untuk ' + only : ''), [], taskId, 'Tugas selesai · ' + title, employee.name + ' telah menyelesaikan tugas.', '');
     return { completed: true, taskId: taskId };
+  });
+}
+
+// ---------- Task di Beranda ----------
+// Memakai tabel yang sama dengan tugas chat. EXTRA_JSON menyimpan yang tidak ada di chat:
+// { start, time, subs: [{ id, name, done: { penerima: true } }], pins: { nik: waktu } }.
+
+const HOME_TASK_DONE_DAYS = 7, HOME_TASK_MAX_SUBS = 30, HOME_TASK_MAX_FILES = 10;
+
+function homeTaskExtra_(value) {
+  let extra = {};
+  try { extra = JSON.parse(String(value || '{}')) || {}; } catch (error) {}
+  return { start: String(extra.start || ''), time: String(extra.time || ''), subs: Array.isArray(extra.subs) ? extra.subs : [], pins: extra.pins || {} };
+}
+
+function homeTaskDate_(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(text + 'T00:00:00Z') : null;
+  if (!date || isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) throw new Error('Tanggal task tidak valid.');
+  return text;
+}
+
+function homeTaskTime_(value) {
+  const text = String(value || '').trim();
+  if (text && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) throw new Error('Jam task tidak valid.');
+  return text;
+}
+
+function homeTaskTitle_(value, label) {
+  const raw = String(value || '').replace(/\s+/g, ' ').trim(), title = cleanText_(raw, 50);
+  if (!title) throw new Error(label + ' wajib diisi.');
+  if (raw.length > 50) throw new Error(label + ' maksimal 50 karakter.');
+  return title;
+}
+
+function homeTaskWibDate_(iso) {
+  const time = iso ? new Date(iso).getTime() : NaN;
+  return isNaN(time) ? '' : new Date(time + CHAT_TIMEZONE_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** Kunci penerima: kode outlet, atau NIK untuk tugas per orang. */
+function homeTaskTarget_(row) { return String(row[2]) === 'PERSON' ? normalizeNik_(row[4]) : String(row[3] || '').toUpperCase(); }
+
+function getHomeTasks(token) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee); ensureChatDatabase_();
+    const isHeadOffice = employee.outlet === 'BIHQ', rooms = chatRoomMetaMap_(), files = chatTaskAttachmentMap_(), byTask = {}, joined = {}, outletOf = {};
+    chatSheetRows_('CHAT_MEMBERS').forEach(function (row) { if (normalizeNik_(row[1]) === employee.nik) joined[String(row[0])] = true; });
+    chatSheetRows_('CHAT_ASSIGNMENTS').forEach(function (row) { const id = String(row[1]); if (String(row[6]) !== 'CANCELLED') (byTask[id] = byTask[id] || []).push(row); });
+    chatEmployees_().forEach(function (person) { outletOf[person.nik] = person.outlet; });
+    const oldest = Date.now() - HOME_TASK_DONE_DAYS * 86400000, tasks = [];
+    chatSheetRows_('CHAT_TASKS').forEach(function (row, index) {
+      const id = String(row[0]), roomId = String(row[1]), status = String(row[6]), creatorNik = normalizeNik_(row[7]), assigned = byTask[id] || [];
+      if (status !== 'OPEN' && !(status === 'DONE' && row[10] && new Date(chatIso_(row[10])).getTime() >= oldest)) return;
+      if (rooms[roomId] && !rooms[roomId].active || chatIsCustomRoom_(roomId) && !joined[roomId]) return;
+      const mine = assigned.filter(function (item) { return String(item[2]) === 'PERSON' ? normalizeNik_(item[4]) === employee.nik : String(item[3]).toUpperCase() === employee.outlet; });
+      if (!isHeadOffice && !mine.length) return;
+      const extra = homeTaskExtra_(row[11]), dueAt = row[4] ? chatIso_(row[4]) : '', person = String(row[5]) === 'PERSON';
+      // Outlet hanya menerima status miliknya sendiri.
+      const shown = isHeadOffice ? assigned : mine, keys = {};
+      shown.forEach(function (item) { keys[homeTaskTarget_(item)] = true; });
+      tasks.push({
+        id: id, order: index, roomId: roomId, title: String(row[2]), description: String(row[3] || ''), start: extra.start, time: extra.time,
+        dueAt: dueAt, due: homeTaskWibDate_(dueAt), person: person, everyone: roomId === 'GENERAL' && !person,
+        createdByNik: creatorNik, createdByName: String(row[8] || ''), createdByOutlet: outletOf[creatorNik] || '',
+        canManage: isHeadOffice || creatorNik === employee.nik, pinned: Number(extra.pins[employee.nik] || 0),
+        targets: shown.map(function (item) { const done = String(item[6]) === 'DONE'; return { key: homeTaskTarget_(item), label: person ? String(item[5] || item[4]) : String(item[3]).toUpperCase(), done: done, by: done ? String(item[8] || '') : '', at: done && item[9] ? chatIso_(item[9]) : '' }; }),
+        subs: extra.subs.map(function (sub) { const done = {}; Object.keys(sub.done || {}).forEach(function (key) { if (keys[key]) done[key] = true; }); return { id: String(sub.id), name: String(sub.name), done: done }; }),
+        files: (files[id] || []).map(function (file) { return { id: file.id, name: file.name, mimeType: file.mimeType }; })
+      });
+    });
+    return { user: userView_(employee), outlets: isHeadOffice ? readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; }) : [employee.outlet], tasks: tasks };
+  });
+}
+
+/** taskId dibuat di perangkat, sehingga pengiriman ulang karena koneksi putus tidak menggandakan task. */
+function createHomeTask(token, payload) {
+  return safe_(function () {
+    payload = payload || {};
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const taskId = String(payload.id || '').toLowerCase(), title = homeTaskTitle_(payload.title, 'Nama task'), description = cleanText_(payload.description, 2000);
+    const start = homeTaskDate_(payload.start), time = start ? homeTaskTime_(payload.time) : '', isHeadOffice = employee.outlet === 'BIHQ';
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(taskId)) throw new Error('Kode task tidak valid.');
+    let outlets = [employee.outlet], roomId = 'OUTLET:' + employee.outlet;
+    if (isHeadOffice) {
+      const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; }), wanted = (payload.outlets || []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
+      outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
+      if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
+      if (!outlets.length) { outlets = ['BIHQ']; roomId = CHAT_HQ_ROOM; }
+      else if (outlets.length === active.length && active.length > 1) roomId = 'GENERAL';
+      else roomId = outlets.length === 1 ? 'OUTLET:' + outlets[0] : CHAT_MULTI_ROOM;
+    }
+    const assignments = outlets.map(function (outlet) { return [Utilities.getUuid(), taskId, 'OUTLET', outlet, '', 'Tim ' + outlet, 'OPEN', '', '', '']; });
+    const lock = LockService.getScriptLock(); lock.waitLock(15000);
+    try {
+      const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), assignmentSheet = ss.getSheetByName('CHAT_ASSIGNMENTS');
+      if (chatSheetRows_('CHAT_TASKS').some(function (row) { return String(row[0]) === taskId; })) return { taskId: taskId, existing: true };
+      // Penerima ditulis lebih dulu: bila terputus di tengah, tidak ada task tanpa penerima.
+      assignmentSheet.getRange(assignmentSheet.getLastRow() + 1, 1, assignments.length, assignments[0].length).setValues(assignments);
+      taskSheet.appendRow([taskId, roomId, title, description, '', 'OUTLET', 'OPEN', employee.nik, employee.name, chatNow_(), '', JSON.stringify({ start: start, time: time })]);
+      SpreadsheetApp.flush();
+    } finally { lock.releaseLock(); }
+    announceChatTask_(chatTaskRooms_(roomId, taskId, assignments), employee, 'TASK', title, [], taskId, 'Tugas baru · ' + title, description || ('Ditambahkan oleh ' + employee.name), taskId);
+    return { taskId: taskId };
+  });
+}
+
+/**
+ * Ubah sebagian isi task. Hanya kunci yang dikirim yang diubah:
+ * title, description, start + time, due, addSub, renameSub, removeSub (pembuat atau BIHQ),
+ * toggleSub dan pin (semua penerima).
+ */
+function updateHomeTask(token, taskId, patch) {
+  return safe_(function () {
+    patch = patch || {}; taskId = String(taskId || '');
+    const has = function (key) { return Object.prototype.hasOwnProperty.call(patch, key); };
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const lock = LockService.getScriptLock(); lock.waitLock(15000);
+    try {
+      const ss = ensureChatDatabase_(), sheet = ss.getSheetByName('CHAT_TASKS'), rows = chatSheetRows_('CHAT_TASKS'), index = rows.findIndex(function (row) { return String(row[0]) === taskId; });
+      if (index < 0 || String(rows[index][6]) !== 'OPEN') throw new Error('Task tidak ditemukan atau sudah selesai.');
+      const row = rows[index], assignments = chatSheetRows_('CHAT_ASSIGNMENTS').filter(function (item) { return String(item[1]) === taskId; }), extra = homeTaskExtra_(row[11]);
+      requireChatTaskRooms_(employee, row, assignments);
+      const own = assignments.filter(function (item) { return String(item[2]) === 'PERSON' ? normalizeNik_(item[4]) === employee.nik : String(item[3]).toUpperCase() === employee.outlet; }).map(homeTaskTarget_);
+      if (['title', 'description', 'start', 'due', 'addSub', 'renameSub', 'removeSub'].some(has)) requireChatTaskManager_(employee, row);
+      let title = String(row[2]), description = String(row[3] || ''), dueAt = row[4] ? chatIso_(row[4]) : '';
+      if (has('title')) title = homeTaskTitle_(patch.title, 'Nama task');
+      if (has('description')) description = cleanText_(patch.description, 2000);
+      if (has('start')) { extra.start = homeTaskDate_(patch.start); extra.time = extra.start ? homeTaskTime_(patch.time) : ''; }
+      if (has('due')) { const due = homeTaskDate_(patch.due); dueAt = due ? chatDueValue_(due + 'T23:59') : ''; }
+      if ((has('start') || has('due')) && extra.start && dueAt && homeTaskWibDate_(dueAt) < extra.start) throw new Error('Deadline tidak bisa sebelum tanggal dikerjakan.');
+      const findSub = function (id) { const sub = extra.subs.filter(function (item) { return String(item.id) === String(id); })[0]; if (!sub) throw new Error('Subtask tidak ditemukan.'); return sub; };
+      if (has('addSub')) {
+        const id = String(patch.addSub && patch.addSub.id || '').slice(0, 40), name = homeTaskTitle_(patch.addSub && patch.addSub.name, 'Nama subtask');
+        if (!id) throw new Error('Kode subtask tidak valid.');
+        if (!extra.subs.some(function (item) { return String(item.id) === id; })) {
+          if (extra.subs.length >= HOME_TASK_MAX_SUBS) throw new Error('Maksimal ' + HOME_TASK_MAX_SUBS + ' subtask dalam satu task.');
+          extra.subs.push({ id: id, name: name, done: {} });
+        }
+      }
+      if (has('renameSub')) findSub(patch.renameSub && patch.renameSub.id).name = homeTaskTitle_(patch.renameSub && patch.renameSub.name, 'Nama subtask');
+      if (has('removeSub')) extra.subs = extra.subs.filter(function (item) { return String(item.id) !== String(patch.removeSub); });
+      if (has('toggleSub')) {
+        const toggle = patch.toggleSub || {}, target = String(toggle.target || '').toUpperCase(), sub = findSub(toggle.id);
+        if ((employee.outlet === 'BIHQ' ? assignments.map(homeTaskTarget_) : own).indexOf(target) < 0) throw new Error('Subtask ini bukan untuk akun Anda.');
+        sub.done = sub.done || {};
+        if (toggle.done) sub.done[target] = true; else delete sub.done[target];
+      }
+      if (has('pin')) {
+        if (employee.outlet !== 'BIHQ' && !own.length) throw new Error('Task ini bukan untuk akun Anda.');
+        if (patch.pin) extra.pins[employee.nik] = Date.now(); else delete extra.pins[employee.nik];
+      }
+      const text = JSON.stringify(extra);
+      if (text.length > 45000) throw new Error('Isi task terlalu besar.');
+      if (has('title') || has('description') || has('due')) sheet.getRange(index + 2, 3, 1, 3).setValues([[title, description, dueAt]]);
+      sheet.getRange(index + 2, 12).setValue(text);
+      if (has('title') && title !== String(row[2])) {
+        const messageSheet = ss.getSheetByName('CHAT_MESSAGES');
+        chatSheetRows_('CHAT_MESSAGES').forEach(function (message, at) { if (String(message[10]) === taskId && String(message[6]) === 'TASK' && !message[12]) messageSheet.getRange(at + 2, 8).setValue(title); });
+      }
+      if (['title', 'description', 'start', 'due', 'removeSub'].some(has)) ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'UPDATE_TASK', taskId, String(row[1]), employee.nik, employee.name, JSON.stringify(patch).slice(0, 4000), chatNow_()]);
+    } finally { lock.releaseLock(); }
+    return { updated: true, taskId: taskId };
+  });
+}
+
+/** Task yang masih berjalan dan boleh diubah akun ini. */
+function homeTaskForManager_(employee, taskId) {
+  const row = chatSheetRows_('CHAT_TASKS').filter(function (item) { return String(item[0]) === String(taskId || ''); })[0];
+  if (!row || String(row[6]) !== 'OPEN') throw new Error('Task tidak ditemukan atau sudah selesai.');
+  requireChatTaskManager_(employee, row);
+  requireChatTaskRooms_(employee, row, chatSheetRows_('CHAT_ASSIGNMENTS'));
+  return row;
+}
+
+function attachHomeTaskFiles(token, taskId, uploads) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee); ensureChatDatabase_();
+    taskId = String(homeTaskForManager_(employee, taskId)[0]);
+    if (!Array.isArray(uploads) || !uploads.length) throw new Error('Pilih file terlebih dahulu.');
+    if ((chatTaskAttachmentMap_()[taskId] || []).length + uploads.length > HOME_TASK_MAX_FILES) throw new Error('Maksimal ' + HOME_TASK_MAX_FILES + ' lampiran dalam satu task.');
+    const ids = saveChatAttachments_(uploads, employee, '', taskId);
+    return { files: (chatTaskAttachmentMap_()[taskId] || []).filter(function (file) { return ids.indexOf(file.id) >= 0; }) };
+  });
+}
+
+/** Melepas lampiran dari task. File aslinya tetap ada di Google Drive. */
+function detachHomeTaskFile(token, taskId, fileId) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const lock = LockService.getScriptLock(); lock.waitLock(15000);
+    try {
+      const ss = ensureChatDatabase_(), task = homeTaskForManager_(employee, taskId), rows = chatSheetRows_('CHAT_ATTACHMENTS');
+      const index = rows.findIndex(function (row) { return String(row[0]) === String(fileId) && String(row[2]) === String(task[0]); });
+      if (index < 0) return { removed: true };
+      ss.getSheetByName('CHAT_AUDIT').appendRow([Utilities.getUuid(), 'DETACH_TASK_FILE', String(task[0]), String(task[1]), employee.nik, employee.name, JSON.stringify({ fileId: String(rows[index][3]), name: String(rows[index][4]) }), chatNow_()]);
+      ss.getSheetByName('CHAT_ATTACHMENTS').deleteRow(index + 2);
+    } finally { lock.releaseLock(); }
+    return { removed: true };
   });
 }
 
@@ -16654,17 +16908,18 @@ function getChatAttachment(token, attachmentId) {
     ensureChatDatabase_();
     const row = chatSheetRows_('CHAT_ATTACHMENTS').filter(function (item) { return String(item[0]) === String(attachmentId); })[0];
     if (!row) throw new Error('Lampiran tidak ditemukan.');
-    let roomId = '';
+    let roomId = '', task = null;
     if (row[1]) {
       const message = chatSheetRows_('CHAT_MESSAGES').filter(function (item) { return String(item[0]) === String(row[1]); })[0];
       roomId = message ? String(message[1]) : '';
     }
     if (!roomId && row[2]) {
-      const task = chatSheetRows_('CHAT_TASKS').filter(function (item) { return String(item[0]) === String(row[2]); })[0];
+      task = chatSheetRows_('CHAT_TASKS').filter(function (item) { return String(item[0]) === String(row[2]); })[0];
       roomId = task ? String(task[1]) : '';
     }
     if (!roomId) throw new Error('Pemilik lampiran tidak dapat diverifikasi.');
-    requireChatRoom_(employee, roomId, true);
+    if (roomId === CHAT_HQ_ROOM || roomId === CHAT_MULTI_ROOM) requireChatTaskRooms_(employee, task, chatSheetRows_('CHAT_ASSIGNMENTS'));
+    else requireChatRoom_(employee, roomId, true);
     const file = DriveApp.getFileById(String(row[3])), blob = file.getBlob();
     if (blob.getBytes().length > 6 * 1024 * 1024) throw new Error('Lampiran terlalu besar untuk dibuka dari aplikasi.');
     return { id: String(row[0]), name: String(row[4]), mimeType: String(row[5]), base64: Utilities.base64Encode(blob.getBytes()) };
