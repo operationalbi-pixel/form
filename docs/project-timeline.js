@@ -112,7 +112,7 @@
       if (archived) { const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge); }
       else status.appendChild(statusSelect(row));
       const actions = make('td','activity-actions');
-      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.setAttribute('aria-label','Edit ' + row.todo); edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit); }
+      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.setAttribute('aria-label','Edit ' + row.todo); edit.addEventListener('click',() => openTable(row.id)); actions.appendChild(edit); }
       tr.append(date,details,status,actions); list.appendChild(tr);
     });
   }
@@ -230,6 +230,10 @@
     $('copy-project-button').disabled = !state.user || !rows.length || state.busy;
     $('edit-project-button').disabled = archived || !state.user || !rows.length || state.busy;
     const late = rows.filter(isLate).length;
+    $('activity-percent').textContent = (rows.length ? Math.round(done / rows.length * 100) : 0) + '%';
+    $('edit-table-button').hidden = archived;
+    $('edit-table-button').disabled = !state.user || !rows.length || state.busy;
+    $('pdf-button').disabled = $('excel-button').disabled = !rows.length;
     $('activity-summary').textContent = done + ' dari ' + rows.length + ' selesai';
     $('activity-late').textContent = late ? late + ' terlambat' : '';
     $('activity-progress-fill').replaceChildren(statusBar(rows));
@@ -289,6 +293,94 @@
     } catch (error) { message(error.message,true); }
     finally { state.busy = false; if (state.user) render(); }
   });
+  function exportModel() {
+    const rows = selectedRows(), dated = rows.filter(row => validDay(row.start)), done = rows.filter(row => row.status === 'Done').length, today = dateKey(new Date());
+    const from = dated.length ? dated.map(row => row.start).sort()[0] : '', until = dated.length ? dated.map(endOf).sort().pop() : '';
+    return { name:rows[0].name + ($('archive-toggle').checked ? ' (arsip)' : ''), outlet:rows[0].outlet, from:from, until:until, range:from ? rangeLabel({start:from,end:until},true) : '',
+      today:today, todayLabel:rangeLabel({start:today}), todayFull:rangeLabel({start:today},true), done:done, late:rows.filter(isLate).length, percent:Math.round(done / rows.length * 100),
+      rows:rows.map(row => ({ todo:row.todo, pic:row.pic, start:validDay(row.start) ? row.start : '', end:validDay(row.start) ? endOf(row) : '', date:validDay(row.start) ? rangeLabel(row) : '–', tone:tone(row), statusText:isLate(row) ? 'Terlambat' : statusLabel(row.status) })) };
+  }
+  [['pdf-button','pdf'],['excel-button','excel']].forEach(([id,kind]) => $(id).addEventListener('click',async () => {
+    const button = $(id); if (button.classList.contains('working') || !selectedRows().length) return;
+    button.classList.add('working'); button.setAttribute('aria-busy','true');
+    try { await TimelineExport[kind](exportModel()); }
+    catch (error) { message('File belum dapat diunduh: ' + error.message,true); }
+    finally { button.classList.remove('working'); button.removeAttribute('aria-busy'); }
+  }));
+  // Edit banyak kegiatan sekaligus dalam satu tabel. Hanya baris yang berubah yang disimpan.
+  const tableDialog = $('table-dialog'), FIELDS = ['todo','pic','start','end','status','note'];
+  let editing = [], tableSaving = false;
+  const isChanged = item => FIELDS.some(name => item.inputs[name].value !== item.saved[name]);
+  function tableInfo(text, error) { $('table-info').textContent = text; $('table-info').classList.toggle('form-error',!!error); }
+  function refreshTable() {
+    const changed = editing.filter(isChanged);
+    editing.forEach(item => item.tr.classList.toggle('changed',isChanged(item)));
+    $('save-table').disabled = tableSaving || !changed.length;
+    if (!tableSaving) tableInfo(changed.length ? changed.length + ' kegiatan diubah' : '');
+  }
+  function openTable(focusId) {
+    const rows = selectedRows(); if (!rows.length || state.busy || $('archive-toggle').checked) return;
+    $('table-project').textContent = rows[0].name;
+    const labels = {todo:'Kegiatan',pic:'PIC',start:'Mulai',end:'Selesai',status:'Status',note:'Catatan'}, limits = {todo:1000,pic:200,note:2000};
+    editing = rows.map(row => {
+      const item = {row:row,inputs:{},saved:{},tr:make('tr','')};
+      FIELDS.forEach(name => {
+        const td = make('td','cell-' + name), input = make(name === 'status' ? 'select' : name === 'start' || name === 'end' ? 'input' : 'textarea','');
+        if (input.tagName === 'INPUT') input.type = 'date';
+        if (input.tagName === 'TEXTAREA') { input.rows = 1; input.maxLength = limits[name]; }
+        if (name === 'status') STATUSES.forEach(([value,label]) => { const option = make('option','',label); option.value = value; input.appendChild(option); });
+        input.value = name === 'status' ? row.status || 'Pending' : name === 'end' ? row.end || row.start : row[name] || '';
+        item.saved[name] = input.value; item.inputs[name] = input;
+        input.setAttribute('aria-label',labels[name] + (name === 'todo' ? '' : ' ' + row.todo)); td.dataset.label = labels[name];
+        if (name === 'status') { const paint = () => { input.className = 'status-select ' + statusClass(input.value); }; paint(); input.addEventListener('change',paint); }
+        if (name === 'start') input.addEventListener('change',() => { if (input.value && (!item.inputs.end.value || item.inputs.end.value < input.value)) item.inputs.end.value = input.value; });
+        ['input','change'].forEach(type => input.addEventListener(type,() => { input.removeAttribute('aria-invalid'); refreshTable(); }));
+        td.appendChild(input); item.tr.appendChild(td);
+      });
+      return item;
+    });
+    $('edit-rows').replaceChildren(...editing.map(item => item.tr));
+    refreshTable(); tableDialog.showModal();
+    const target = editing.find(item => item.row.id === focusId);
+    if (target) { target.tr.scrollIntoView({block:'center'}); target.inputs.todo.focus(); } else tableDialog.focus();
+  }
+  function closeTable() {
+    if (tableSaving || (editing.some(isChanged) && !window.confirm('Perubahan belum disimpan. Tutup tanpa menyimpan?'))) return;
+    tableDialog.close();
+  }
+  function invalidField(item) {
+    const v = item.inputs;
+    if (!v.todo.value.trim()) return ['todo','Nama kegiatan wajib diisi.'];
+    if (!validDay(v.start.value)) return ['start','Tanggal mulai wajib diisi.'];
+    if (!validDay(v.end.value) || v.end.value < v.start.value) return ['end','Tanggal selesai tidak boleh sebelum tanggal mulai.'];
+    const formula = ['todo','pic','note'].find(name => /^[=+\-@]/.test(v[name].value.trim()));
+    return formula ? [formula,'Teks tidak boleh diawali =, +, -, atau @.'] : null;
+  }
+  $('edit-table-button').addEventListener('click',() => openTable());
+  $('close-table').addEventListener('click',closeTable);
+  $('cancel-table').addEventListener('click',closeTable);
+  tableDialog.addEventListener('cancel',event => { event.preventDefault(); closeTable(); });
+  $('table-form').addEventListener('submit',async event => {
+    event.preventDefault(); if (tableSaving || state.busy) return;
+    const changed = editing.filter(isChanged); if (!changed.length) return;
+    for (const item of changed) {
+      const problem = invalidField(item);
+      if (problem) { const input = item.inputs[problem[0]]; input.setAttribute('aria-invalid','true'); input.focus(); tableInfo(problem[1],true); return; }
+    }
+    tableSaving = state.busy = true; $('table-form').classList.add('saving'); $('save-table').disabled = true;
+    let count = 0, failure = null;
+    for (const item of changed) {
+      tableInfo('Menyimpan ' + (count+1) + ' dari ' + changed.length + '…');
+      const values = {}; FIELDS.forEach(name => { values[name] = item.inputs[name].value; });
+      try {
+        await call('projectTimelineSave',[Object.assign({id:item.row.id,name:item.row.name,outlet:item.row.outlet},values)]);
+        item.saved = values; Object.assign(item.row,values); count++;
+      } catch (error) { failure = error; break; }
+    }
+    tableSaving = state.busy = false; $('table-form').classList.remove('saving'); render();
+    if (failure) { refreshTable(); tableInfo((count ? count + ' tersimpan, sisanya belum: ' : 'Belum tersimpan: ') + failure.message,true); return; }
+    tableDialog.close(); message(count + ' kegiatan berhasil disimpan.');
+  });
   let projectAction = null;
   const projectForm = $('project-form');
   function openProjectDialog(operation) {
@@ -330,7 +422,6 @@
   $('calendar-today').addEventListener('click',() => { const today = new Date(); state.month = new Date(today.getFullYear(),today.getMonth(),1); state.highlighted = dateKey(today); render(); });
   $('new-button').addEventListener('click',() => openDialog(null));
   $('new-project-button').addEventListener('click',() => openDialog(null,true));
-  $('print-button').addEventListener('click',() => window.print());
   $('close-dialog').addEventListener('click',() => $('activity-dialog').close());
   $('cancel-dialog').addEventListener('click',() => $('activity-dialog').close());
   form.addEventListener('submit',async event => {
