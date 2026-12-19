@@ -295,3 +295,22 @@
 @media(max-width:800px){#toast-container{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.toast{max-width:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media print{#toast-container{display:none}}
+
+/* Kalender dan kegiatan: header sejajar, dipisah jarak kosong, dan bar status menjadi garis header Kegiatan. */
+@media screen and (min-width:901px){
+  .timeline-layout{column-gap:28px}
+  .calendar-panel{border-right:0}
+  .timeline-layout .calendar-head{box-sizing:border-box;height:58px;padding:4px 4px 0 20px}
+  .timeline-layout .calendar-weekdays{box-sizing:border-box;height:40px;padding:0 0 4px;align-items:center}
+  .cal-week{background:linear-gradient(#fff,#fff) right/2px 100% no-repeat,repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),#f0efee calc(100%/7 - 1px) calc(100%/7))}
+  .timeline-layout .activity-head{grid-template-rows:58px 39px;gap:0;padding:0;align-items:center}
+  .activity-head h3{padding:4px 0 0 10px}
+  .activity-head>.activity-tools{margin:4px 12px 0 0}
+  .activity-head .activity-sum{padding:0 20px 4px 10px}
+  .activity-sum strong{font-size:20px}
+  #activity-progress-fill{height:0}
+  #activity-progress-fill .status-bar{position:relative;z-index:2;height:4px;margin-top:-2px;border-radius:0}
+  .activity-head .archive-info{padding:8px 20px 8px 10px}
+  .activity-table-scroll{scrollbar-width:thin;scrollbar-color:#d6d3d1 transparent}
+  .activity-table td:first-child{padding-left:10px;width:108px}
+}
