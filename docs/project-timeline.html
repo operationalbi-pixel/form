@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
-  <link rel="stylesheet" href="project-timeline.css?v=12">
+  <link rel="stylesheet" href="project-timeline.css?v=13">
 </head>
 <body>
   <main class="timeline-app">
@@ -28,7 +28,6 @@
           <button type="button" id="copy-project-button" disabled><span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></span><span>Copy Project</span></button>
           <button type="button" id="edit-project-button" disabled><span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></span><span>Edit Project</span></button>
           <button type="button" id="archive-button" disabled><span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg></span><span>Arsipkan Project</span></button>
-          <button type="button" id="print-button"><span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg></span><span>Cetak / PDF</span></button>
         </div>
       </details>
       <h1>Project Timeline</h1>
@@ -45,7 +44,7 @@
           <div class="calendar-head"><h3 id="calendar-month"></h3><div class="calendar-controls no-print"><button type="button" id="calendar-today">Hari ini</button><button type="button" id="calendar-prev" aria-label="Bulan sebelumnya">‹</button><button type="button" id="calendar-next" aria-label="Bulan berikutnya">›</button></div></div>
           <div class="calendar-body"><div class="calendar-weekdays" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div id="calendar-grid" class="calendar-grid"></div></div>
         </section>
-        <section class="activity-panel" aria-label="Rincian kegiatan"><div class="activity-head"><h3>Kegiatan</h3><p class="activity-sum"><span id="activity-summary"></span><span id="activity-late"></span></p><div id="activity-progress-fill"></div><p id="archive-info" class="archive-info" hidden></p></div><div class="activity-table-scroll" tabindex="0" role="region" aria-label="Daftar kegiatan, gulir untuk melihat kegiatan lainnya"><table class="activity-table"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="activity-list"></tbody></table><p id="empty-activities" class="empty" hidden>Belum ada kegiatan dalam Project ini.</p></div></section>
+        <section class="activity-panel" aria-label="Rincian kegiatan"><div class="activity-head"><h3>Kegiatan</h3><div class="activity-tools"><button type="button" id="edit-table-button" title="Edit kegiatan" aria-label="Edit kegiatan" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button><button type="button" id="pdf-button" title="Unduh PDF" aria-label="Unduh PDF" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10V4a1.5 1.5 0 0 1 1.5-1.5H14l5 5V10M14 2.5v5h5M6 19.5v.5a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 19 20v-.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="10.5" width="20" height="8.5" rx="1.8" fill="#c8102e"/><text x="12" y="17" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="800" fill="#fff">PDF</text></svg></button><button type="button" id="excel-button" title="Unduh Excel" aria-label="Unduh Excel" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10V4a1.5 1.5 0 0 1 1.5-1.5H14l5 5V10M14 2.5v5h5M6 19.5v.5a1.5 1.5 0 0 0 1.5 1.5h10A1.5 1.5 0 0 0 19 20v-.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="10.5" width="20" height="8.5" rx="1.8" fill="#15803d"/><text x="12" y="17" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="800" fill="#fff">XLS</text></svg></button></div><p class="activity-sum"><strong id="activity-percent"></strong><span id="activity-summary"></span><span id="activity-late"></span></p><div id="activity-progress-fill"></div><p id="archive-info" class="archive-info" hidden></p></div><div class="activity-table-scroll" tabindex="0" role="region" aria-label="Daftar kegiatan, gulir untuk melihat kegiatan lainnya"><table class="activity-table"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="activity-list"></tbody></table><p id="empty-activities" class="empty" hidden>Belum ada kegiatan dalam Project ini.</p></div></section>
       </div>
     </section>
   </main>
@@ -59,6 +58,13 @@
       <p id="form-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
     </form>
   </dialog>
+  <dialog id="table-dialog" class="activity-dialog table-dialog" tabindex="-1" aria-labelledby="table-title">
+    <form id="table-form" novalidate>
+      <div class="dialog-head"><div><h2 id="table-title">Edit kegiatan</h2><p id="table-project" class="subheading"></p></div><button type="button" class="close-button" id="close-table" aria-label="Tutup">×</button></div>
+      <div class="edit-scroll"><table class="edit-table"><thead><tr><th>Kegiatan</th><th>PIC</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Catatan</th></tr></thead><tbody id="edit-rows"></tbody></table></div>
+      <div class="dialog-actions"><p id="table-info" role="status"></p><button type="button" class="button secondary" id="cancel-table">Batal</button><button type="submit" class="button primary" id="save-table" disabled>Simpan</button></div>
+    </form>
+  </dialog>
   <dialog id="project-dialog" class="activity-dialog">
     <form id="project-form"><div class="dialog-head"><h2 id="project-dialog-title">Copy Project</h2><button type="button" class="close-button" id="close-project-dialog" aria-label="Tutup">×</button></div>
       <p id="project-dialog-help" class="subheading"></p>
@@ -67,6 +73,7 @@
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-project-dialog">Batal</button><button type="submit" class="button primary">Simpan</button></div>
     </form>
   </dialog>
-  <script src="project-timeline.js?v=12"></script>
+  <script src="project-timeline-export.js?v=1"></script>
+  <script src="project-timeline.js?v=13"></script>
 </body>
 </html>
