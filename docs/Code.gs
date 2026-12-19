@@ -7822,9 +7822,12 @@ function sopiExistingDocumentIds_(documentIds) {
   return existing;
 }
 
+// Sinkron ini bisa berjalan sekitar 4 menit, jadi tidak boleh menahan ScriptLock yang dipakai seluruh backend.
+// Lease bernama cukup untuk mencegah dua sinkron berjalan bersamaan dan kedaluwarsa sendiri bila proses terhenti.
 function runSopiAutoSync() {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
+  let lock;
+  try { lock = acquireStockScopeLock_('sopi-auto-sync', 3000); }
+  catch (error) { return; } // Sinkron lain masih berjalan; trigger berikutnya mencoba lagi.
   const properties = PropertiesService.getScriptProperties();
   const startedAt = new Date();
   const deadlineMs = Date.now() + 4 * 60 * 1000;
