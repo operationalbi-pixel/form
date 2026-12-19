@@ -147,9 +147,11 @@
       layer.style.width = width + 'px';
       layer.style.height = height + 'px';
     }
-    function close() { layer.classList.remove('open'); document.documentElement.style.overflow = ''; }
+    function close() { layer.classList.remove('open'); document.documentElement.style.overflow = ''; global.dispatchEvent(new CustomEvent('bi:chat-closed')); }
     closeButton.addEventListener('click', close);
-    button.addEventListener('click', function () { var sopiPanel = document.getElementById('biSopiPanel'); if (sopiPanel) sopiPanel.classList.remove('open'); if (!frame.src) frame.src = 'chat.html?v=' + encodeURIComponent(CHAT_ASSET_VERSION); syncChatLayerViewport(); layer.classList.add('open'); document.documentElement.style.overflow = 'hidden'; global.setTimeout(syncChatLayerViewport, 40); });
+    function openChat(roomId) { var sopiPanel = document.getElementById('biSopiPanel'); if (sopiPanel) sopiPanel.classList.remove('open'); if (!frame.src) frame.src = 'chat.html?v=' + encodeURIComponent(CHAT_ASSET_VERSION) + (roomId ? '&room=' + encodeURIComponent(roomId) : ''); else if (roomId && frame.contentWindow) frame.contentWindow.postMessage({ biChatOpenRoom: roomId }, global.location.origin === 'null' ? '*' : global.location.origin); syncChatLayerViewport(); layer.classList.add('open'); document.documentElement.style.overflow = 'hidden'; global.setTimeout(syncChatLayerViewport, 40); }
+    button.addEventListener('click', function () { openChat(''); });
+    global.addEventListener('bi:open-chat', function (event) { openChat(String(event.detail && event.detail.roomId || '')); });
     global.addEventListener('resize', syncChatLayerViewport);
     if (global.visualViewport) {
       global.visualViewport.addEventListener('resize', syncChatLayerViewport);
@@ -392,7 +394,7 @@
 // Dashboard quick menu grid
 try {
   var s = document.createElement('script');
-  s.src = 'quick-menu.js?v=20261206-qm6';
+  s.src = 'quick-menu.js?v=20261219-home1';
   s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 } catch (e) {}

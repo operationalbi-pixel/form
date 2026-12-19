@@ -8,7 +8,7 @@ const pick = name => {
   assert.ok(start >= 0, name);
   return backend.slice(start, backend.indexOf('\n}', start) + 2);
 };
-const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','setChatRoomArchived_','completeChatTask','chatRoomRow_','chatRoomMemberNiks_','requireChatRoom_'].map(pick).join('\n');
+const source = ['chatRoomId_','chatIsCustomRoom_','chatRoomOutlet_','chatSheetRows_','chatLatestSequenceMap_','getChatMessages','appendChatMessage_','chatRememberLatestSequence_','chatKnownLatestSequence_','chatPreview_','chatPreviewMap_','getChatReadState','setChatRoomArchived_','completeChatTask','homeTaskExtra_','chatTaskRooms_','requireChatTaskRooms_','announceChatTask_','chatRoomRow_','chatRoomMemberNiks_','requireChatRoom_'].map(pick).join('\n');
 
 const sheets = {
   CHAT_ROOMS: [['h'],['GENERAL','GENERAL','','General',true,'',0],['OUTLET:A','OUTLET','A','A',true,'',0]],
@@ -28,7 +28,7 @@ const sheet = name => ({
 });
 const book = { getSheetByName: name => sheet(name) };
 const ctx = vm.createContext({
-  console: { warn() {} },
+  console: { warn() {} }, CHAT_MULTI_ROOM: 'MULTI', CHAT_HQ_ROOM: 'HQ',
   CHAT_DB: { MESSAGES: new Array(13).fill('x'), ROOMS: new Array(11).fill('x') },
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },

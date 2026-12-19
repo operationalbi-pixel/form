@@ -2,6 +2,7 @@
   'use strict';
   var STORAGE_KEY = 'bakerzin_dashboard_quick_menus_v4';
   var DEFAULT_MENUS = [];
+  var MAX_MENUS = 3;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
@@ -86,7 +87,7 @@
       if (!raw) return defaultMenus();
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return defaultMenus();
-      return parsed.map(function (item) { return enrichMenuIcon(item); });
+      return parsed.slice(0, MAX_MENUS).map(function (item) { return enrichMenuIcon(item); });
     } catch (e) {
       return defaultMenus();
     }
@@ -185,22 +186,15 @@
 
   function renderGrid() {
     var menus = loadSaved();
-    var html = '<section class="qm-section" aria-label="Menu cepat dashboard">';
-    html += '<div class="qm-head"><div class="qm-kicker"><span class="material-symbols-rounded" aria-hidden="true">apps</span>Menu Cepat</div>';
-    html += '<button type="button" class="qm-reset" id="qmReset" title="Kembalikan menu bawaan">Atur ulang</button></div>';
-    html += '<div class="qm-grid">';
+    var html = '<section class="qm-section"><div class="qm-head"><h2>Menu cepat</h2>';
+    html += '<button type="button" class="qm-edit" id="qmEdit" aria-label="Ubah menu cepat" title="Ubah menu cepat"><span class="material-symbols-rounded" aria-hidden="true">edit</span></button></div>';
+    html += menus.length ? '<div class="qm-grid">' : '<p class="qm-empty">Belum ada menu yang dipilih.</p>';
     menus.forEach(function (item, index) {
       html += '<button type="button" class="qm-item" data-qm-index="' + index + '">';
       html += '<span class="material-symbols-rounded qm-icon" aria-hidden="true">' + esc(item.icon || 'link') + '</span>';
-      html += '<span class="qm-label">' + esc(item.title) + '</span>';
-      html += '<span class="qm-remove" data-qm-remove="' + index + '" title="Hapus">×</span>';
-      html += '</button>';
+      html += '<span class="qm-label">' + esc(item.title) + '</span></button>';
     });
-    html += '<button type="button" class="qm-add" id="qmAdd" aria-label="Tambah menu">';
-    html += '<span class="material-symbols-rounded" aria-hidden="true">add</span>';
-    html += '<span>Tambah menu</span></button>';
-    html += '</div></section>';
-    return html;
+    return html + (menus.length ? '</div>' : '') + '</section>';
   }
 
   function ensureStyles() {
@@ -217,110 +211,82 @@
     style.id = 'qm-styles';
     style.textContent = [
       '.qm-section{margin:0 0 20px}',
-      '.qm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}',
-      '.qm-kicker{display:flex;align-items:center;gap:8px;color:var(--red,#c8102e);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}',
-      '.qm-kicker .material-symbols-rounded{font-size:18px}',
-      '.qm-reset{border:0;background:transparent;color:#78716c;font-size:11px;font-weight:700;cursor:pointer;padding:4px 8px;border-radius:8px}',
-      '.qm-reset:hover{background:#f5f5f4;color:var(--red,#c8102e)}',
-      '.qm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
-      '.qm-item,.qm-add{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:12px 6px;border-radius:14px;cursor:pointer;font:inherit;text-align:center;transition:transform .15s,box-shadow .15s,border-color .15s}',
-      '.qm-item{border:1px solid #e7e5e4;background:#fff;box-shadow:0 6px 18px rgba(41,37,36,.04)}',
-      '.qm-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(41,37,36,.08);border-color:#d6d3d1}',
-      '.qm-icon.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:28px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased;color:var(--red,#c8102e);font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}',
-      '.qm-label{font-size:11px;font-weight:700;color:#292524;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}',
-      '.qm-remove{position:absolute;top:4px;right:6px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#a8a29e;opacity:0;transition:opacity .15s}',
-      '.qm-item:hover .qm-remove{opacity:1}',
-      '.qm-remove:hover{background:#fdecee;color:#c8102e}',
-      '.qm-add{border:1.5px dashed #d6d3d1;background:#fafaf9;color:#78716c}',
-      '.qm-add:hover{border-color:var(--red,#c8102e);color:var(--red,#c8102e);background:#fafaf9}',
-      '.qm-add .material-symbols-rounded{font-family:"Material Symbols Rounded";font-size:24px;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}',
-      '.qm-add span:last-child{font-size:10px;font-weight:700}',
-      '.qm-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(41,37,36,.45)}',
-      '.qm-modal.open{display:flex}',
-      '.qm-dialog{width:min(520px,100%);max-height:min(70vh,560px);display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(41,37,36,.22)}',
-      '.qm-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e7e5e4}',
-      '.qm-dialog-head strong{font-size:15px}',
-      '.qm-dialog-head button{border:0;background:transparent;font-size:20px;cursor:pointer;color:#78716c}',
-      '.qm-dialog-body{padding:12px 14px;overflow:auto;display:grid;gap:6px}',
-      '.qm-pick{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #e7e5e4;border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;text-align:left;font:inherit}',
-      '.qm-pick:hover{border-color:#d6d3d1;background:#fafaf9}',
-      '.qm-pick .material-symbols-rounded{font-family:"Material Symbols Rounded";color:var(--red,#c8102e);font-size:22px;font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}',
-      '.qm-pick span:last-child{font-size:13px;font-weight:600;color:#292524}',
-      '.qm-pick.disabled{opacity:.45;pointer-events:none}',
-      '@media (max-width:640px){.qm-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.qm-item,.qm-add{min-height:84px;padding:10px 4px;border-radius:12px}.qm-icon.material-symbols-rounded{font-size:24px}.qm-label{font-size:10px}}'
+      '.qm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}',
+      '.qm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
+      '.qm-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border:0;border-radius:14px;background:#fff;cursor:pointer;font:inherit;text-align:center}',
+      '.qm-icon.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:"liga";-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased;color:var(--red,#c8102e);font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}',
+      '.qm-label{font-size:12px;font-weight:600;color:#1c1917;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}',
+      '#qmModal{box-sizing:border-box;width:min(400px,calc(100% - 32px));margin:auto;padding:22px;border:0;border-radius:16px;background:#fff;color:#1c1917;box-shadow:0 20px 48px rgba(28,25,23,.24)}',
+      '#qmModal::backdrop{background:rgba(28,25,23,.48)}',
+      '#qmModal h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}',
+      '#qmModal p{margin:6px 0 12px;font-size:13.5px;color:#57534e}',
+      '#qmModalBody{max-height:min(380px,50vh);margin:0 -8px;overflow-y:auto;outline:0!important;scrollbar-width:thin}',
+      '#qmModal label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0 8px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer}',
+      '#qmModal label:hover{background:#f5f5f4}',
+      '#qmModal label .material-symbols-rounded{flex:none;font-size:21px;color:#c8102e}',
+      '#qmModal label input{flex:none;width:18px;height:18px;min-height:0!important;margin:0 0 0 auto;accent-color:#c8102e}',
+      '#qmModal label.off{opacity:.45;cursor:default}',
+      '#qmModal .qm-ok{display:block;height:40px;margin:16px 0 0 auto;padding:0 22px;border:0;border-radius:20px;background:#c8102e;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}'
     ].join('');
     document.head.appendChild(style);
   }
 
   function ensureModal() {
     if (document.getElementById('qmModal')) return;
-    var modal = document.createElement('div');
+    var modal = document.createElement('dialog');
     modal.id = 'qmModal';
-    modal.className = 'qm-modal';
-    modal.innerHTML = '<div class="qm-dialog" role="dialog" aria-modal="true" aria-label="Tambah menu cepat"><div class="qm-dialog-head"><strong>Tambah Menu</strong><button type="button" id="qmModalClose" aria-label="Tutup">✕</button></div><div class="qm-dialog-body" id="qmModalBody"></div></div>';
+    modal.setAttribute('aria-labelledby', 'qmModalTitle');
+    modal.innerHTML = '<h2 id="qmModalTitle">Menu cepat</h2><p id="qmModalCount" role="status"></p><div id="qmModalBody"></div><button type="button" class="qm-ok" id="qmModalClose" autofocus>Selesai</button>';
     document.body.appendChild(modal);
     modal.addEventListener('click', function (e) {
-      if (e.target === modal) modal.classList.remove('open');
+      if (e.target === modal) modal.close();
     });
-    document.getElementById('qmModalClose').onclick = function () {
-      modal.classList.remove('open');
-    };
+    document.getElementById('qmModalClose').onclick = function () { modal.close(); };
   }
 
+  // Centang langsung tersimpan dan terlihat. Pilihan keempat terkunci sampai salah satu dilepas.
   function openPicker() {
     ensureModal();
     var body = document.getElementById('qmModalBody');
-    var saved = loadSaved();
-    var savedIds = {};
-    saved.forEach(function (m) { savedIds[m.id] = true; });
     var items = catalog();
-    body.innerHTML = items.map(function (item) {
-      var disabled = savedIds[item.id] ? ' disabled' : '';
-      return '<button type="button" class="qm-pick' + disabled + '" data-qm-add-id="' + esc(item.id) + '"><span class="material-symbols-rounded" aria-hidden="true">' + esc(item.icon || 'link') + '</span><span>' + esc(item.title) + '</span></button>';
-    }).join('') || '<div style="padding:16px;color:#78716c;font-size:13px">Tidak ada menu tersedia.</div>';
-    body.querySelectorAll('[data-qm-add-id]').forEach(function (btn) {
-      btn.onclick = function () {
-        var id = btn.getAttribute('data-qm-add-id');
-        var item = catalog().filter(function (x) { return x.id === id; })[0];
-        if (!item) return;
-        var menus = loadSaved();
-        if (menus.some(function (m) { return m.id === id; })) return;
-        menus.push(item);
-        saveMenus(menus);
-        document.getElementById('qmModal').classList.remove('open');
-        injectGrid(true);
-      };
+    loadSaved().forEach(function (menu) {
+      if (!items.some(function (item) { return item.id === menu.id; })) items.unshift(menu);
     });
-    document.getElementById('qmModal').classList.add('open');
+    body.innerHTML = items.map(function (item, index) {
+      return '<label><span class="material-symbols-rounded" aria-hidden="true">' + esc(item.icon || 'link') + '</span><span>' + esc(item.title) + '</span><input type="checkbox" data-qm-pick="' + index + '"></label>';
+    }).join('') || '<p>Tidak ada menu tersedia.</p>';
+    function sync() {
+      var ids = loadSaved().map(function (menu) { return menu.id; });
+      body.querySelectorAll('[data-qm-pick]').forEach(function (box) {
+        box.checked = ids.indexOf(items[Number(box.getAttribute('data-qm-pick'))].id) >= 0;
+        box.disabled = !box.checked && ids.length >= MAX_MENUS;
+        box.parentNode.classList.toggle('off', box.disabled);
+      });
+      document.getElementById('qmModalCount').textContent = ids.length + ' dari ' + MAX_MENUS + ' dipilih';
+    }
+    body.onchange = function (e) {
+      var item = items[Number(e.target.getAttribute('data-qm-pick'))];
+      if (!item) return;
+      var menus = loadSaved().filter(function (menu) { return menu.id !== item.id; });
+      if (e.target.checked) menus.push(item);
+      saveMenus(menus.slice(0, MAX_MENUS));
+      injectGrid(true);
+      sync();
+    };
+    sync();
+    document.getElementById('qmModal').showModal();
   }
 
   function wireGrid(root) {
     if (!root) return;
     root.querySelectorAll('.qm-item').forEach(function (btn) {
-      btn.onclick = function (e) {
-        if (e.target && e.target.getAttribute && e.target.getAttribute('data-qm-remove') != null) return;
-        var index = Number(btn.getAttribute('data-qm-index'));
-        var menus = loadSaved();
-        if (menus[index]) openItem(menus[index]);
+      btn.onclick = function () {
+        var item = loadSaved()[Number(btn.getAttribute('data-qm-index'))];
+        if (item) openItem(item);
       };
     });
-    root.querySelectorAll('[data-qm-remove]').forEach(function (btn) {
-      btn.onclick = function (e) {
-        e.stopPropagation();
-        var index = Number(btn.getAttribute('data-qm-remove'));
-        var menus = loadSaved();
-        menus.splice(index, 1);
-        saveMenus(menus);
-        injectGrid(true);
-      };
-    });
-    var add = root.querySelector('#qmAdd');
-    if (add) add.onclick = openPicker;
-    var reset = root.querySelector('#qmReset');
-    if (reset) reset.onclick = function () {
-      saveMenus(defaultMenus());
-      injectGrid(true);
-    };
+    var edit = root.querySelector('#qmEdit');
+    if (edit) edit.onclick = openPicker;
   }
 
   function injectGrid(force) {
