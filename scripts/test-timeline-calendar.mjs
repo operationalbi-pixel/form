@@ -44,7 +44,7 @@ assert.match(page,/id="project-tabs" role="tablist"/);
 assert.match(page,/class="activity-table-scroll" tabindex="0" role="region"/);
 assert.match(page,/<section id="print-sheet"/);
 assert.match(page,/<details class="project-menu"/);
-for (const id of ['copy-project-button','edit-project-button','archive-button','archive-toggle','edit-table-button','pdf-button','excel-button']) assert.match(page,new RegExp('id="' + id + '"'));
+for (const id of ['copy-project-button','tab-new-project','add-row','archive-button','archive-toggle','edit-table-button','pdf-button','excel-button']) assert.match(page,new RegExp('id="' + id + '"'));
 assert.match(source,/setAttribute\('role','tab'\)/);
 assert.match(source,/first\.archiveStatus,first\.archiveNote/);
 const css = await readFile('docs/project-timeline.css','utf8');
