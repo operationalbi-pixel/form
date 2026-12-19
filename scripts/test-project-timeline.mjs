@@ -10,6 +10,7 @@ const users = [['NIK','Name','Outlet','','Role'],['123','User','A','','STORE'],[
 const rows = [['ID','Project Name','Outlet','Date Start','Date End','To Do','PIC','Status','Note','Timestamp','Archive Status','Archive Note'],['one','Launch','A','2026-12-01','2026-12-02','Activity A','Ayu','Pending','memo','','',''],['two','Launch','B','2026-12-01','2026-12-02','Activity B','Budi','Pending','','','','']];
 let flushes=0, failDeleteAfter = -1, deletes = 0, uuid = 0;
 let archivedRows = null;
+let lockBusy = false, held = 0;
 const sheet = data => ({
   getDataRange:() => ({getValues:() => data.map(row => row.slice())}),
   getRange:(r,c,nr=1,nc=1) => ({ getValues:() => Array.from({length:nr},(_,i) => Array.from({length:nc},(_,j) => (data[r-1+i] || [])[c-1+j] ?? '')), setValue(value) { data[r-1][c-1]=value; }, setValues(value) { value.forEach((row,index) => { data[r-1+index] = row.slice(); }); } }),
@@ -30,7 +31,8 @@ const ctx = vm.createContext({
   PropertiesService:{getScriptProperties:()=>({getProperty:()=>''})},
   SpreadsheetApp:{openById:()=>spreadsheet,flush:()=>flushes++},
   Utilities:{getUuid:()=>String(++uuid),formatDate:date=>new Date(date.getTime()+7*60*60*1000).toISOString().slice(0,10)},
-  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+  // ScriptLock bersama selalu dianggap sibuk: Project Timeline tidak boleh bergantung padanya.
+  LockService:{getScriptLock:()=>({waitLock(){throw new Error('ScriptLock sibuk');},tryLock:()=>false,releaseLock(){}}),getUserLock:()=>({tryLock(){ if (lockBusy) return false; held++; return true; },releaseLock(){ held--; }})},
   safe_:fn=>{try{return {ok:true,data:fn()}}catch(error){return {ok:false,error:error.message}}},
 });
 vm.runInContext(backend.slice(start,end),ctx);
@@ -103,4 +105,16 @@ assert.equal(ctx.projectTimelineRename('123','Launch Copy','A','Renamed').ok,tru
 assert.equal(rows.filter(row => row[1] === 'Renamed' && row[2] === 'A').length,2);
 assert.equal(rows.some(row => row[0] === 'two' && row[1] === 'Launch'),true);
 assert.equal(archivedRows.filter(row => row[1] === 'Launch' && row[2] === 'A').length,2);
+// Kunci sedang dipakai: ditolak tanpa mengubah data, dan kunci selalu dilepas setelah setiap operasi.
+assert.equal(held,0);
+lockBusy = true;
+const beforeBusy = JSON.stringify([rows,archivedRows]);
+for (const result of [ctx.projectTimelineArchive('123','Renamed','A'),ctx.projectTimelineCopy('123','Renamed','A','Busy Copy',false),ctx.projectTimelineRename('123','Renamed','A','Busy Name')]) {
+  assert.equal(result.ok,false);
+  assert.match(result.error,/sedang diproses/);
+}
+assert.equal(JSON.stringify([rows,archivedRows]),beforeBusy);
+assert.equal(held,0);
+lockBusy = false;
+assert.equal(ctx.projectTimelineArchive('123','Renamed','A').ok,true);
 console.log('Project Timeline preserves outlet access across archive, copy and rename operations.');
