@@ -31,26 +31,47 @@
     const [year,month] = value.split('-').map(Number);
     state.month = new Date(year,month-1,1);
   }
+  function parseDay(value) { const p = value.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+  function dayDiff(a,b) { return Math.round((parseDay(b) - parseDay(a)) / 864e5); }
+  function validDay(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value || ''); }
+  function endOf(row) { return validDay(row.end) && row.end >= row.start ? row.end : row.start; }
+  function isLate(row) { return !$('archive-toggle').checked && validDay(row.start) && endOf(row) < dateKey(new Date()) && row.status !== 'Done' && row.status !== 'Cancel'; }
+  function tone(row) { return row.status === 'Done' ? 'done' : row.status === 'Cancel' ? 'cancel' : isLate(row) ? 'late' : row.status === 'On Progress' ? 'progress' : 'pending'; }
+  function rangeLabel(row, withYear) {
+    if (!validDay(row.start)) return 'Belum ada tanggal';
+    const a = parseDay(row.start), b = parseDay(endOf(row)), year = withYear || b.getFullYear() !== new Date().getFullYear() ? ' ' + b.getFullYear() : '';
+    const month = d => d.toLocaleDateString('id-ID',{month:'short'});
+    if (+a === +b) return a.getDate() + ' ' + month(a) + year;
+    if (a.getFullYear() !== b.getFullYear()) return a.getDate() + ' ' + month(a) + ' ' + a.getFullYear() + ' – ' + b.getDate() + ' ' + month(b) + ' ' + b.getFullYear();
+    return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + month(a)) + '–' + b.getDate() + ' ' + month(b) + year;
+  }
+  // Satu kegiatan digambar sebagai satu batang per minggu, jadi kegiatan beberapa hari terlihat menyambung.
   function renderCalendar(rows) {
     $('calendar-month').textContent = state.month.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
     const grid = $('calendar-grid'); grid.replaceChildren();
-    const today = dateKey(new Date());
-    calendarDays(state.month).forEach(date => {
-      const day = dateKey(date), cell = make('div','calendar-cell');
-      if (date.getMonth() !== state.month.getMonth()) cell.classList.add('outside');
-      if (day === state.highlighted) cell.classList.add('highlighted');
-      const label = make('span','calendar-day',String(date.getDate()));
-      if (day === today) label.classList.add('today');
-      cell.appendChild(label);
-      rows.forEach((row,index) => {
-        if (!row.start || day < row.start || day > (row.end || row.start)) return;
-        const bar = make('button','calendar-task', (row.status === 'Done' ? '✓ ' : '') + row.todo);
-        bar.type = 'button'; bar.title = row.todo; bar.style.setProperty('--bar-color',row.status === 'Done' ? '#15803d' : '#44403c');
-        bar.addEventListener('click',() => { state.highlighted = row.start; setMonth(row.start); render(); const target = document.getElementById('activity-row-'+index); if (target) target.scrollIntoView({block:'nearest'}); });
-        cell.appendChild(bar);
+    const today = dateKey(new Date()), days = calendarDays(state.month).map(dateKey);
+    for (let w = 0; w < days.length; w += 7) {
+      const week = days.slice(w,w+7), node = make('div','cal-week'), lanes = [];
+      week.forEach((day,i) => {
+        const cell = make('div','cal-day'); cell.style.gridColumn = i+1;
+        if (Number(day.slice(5,7)) !== state.month.getMonth()+1) cell.classList.add('outside');
+        if (day === state.highlighted) cell.classList.add('highlighted');
+        const number = make('span','',String(Number(day.slice(8)))); if (day === today) number.className = 'today';
+        cell.appendChild(number); node.appendChild(cell);
       });
-      grid.appendChild(cell);
-    });
+      rows.map((row,index) => ({row,index})).filter(x => validDay(x.row.start) && x.row.start <= week[6] && endOf(x.row) >= week[0])
+        .sort((a,b) => a.row.start.localeCompare(b.row.start) || endOf(b.row).localeCompare(endOf(a.row))).forEach(({row,index}) => {
+          const from = Math.max(0,dayDiff(week[0],row.start)), to = Math.min(6,dayDiff(week[0],endOf(row)));
+          let lane = lanes.findIndex(last => last < from); if (lane < 0) lane = lanes.length; lanes[lane] = to;
+          const bar = make('button','cal-bar tone-' + tone(row),row.todo); bar.type = 'button';
+          bar.title = row.todo + ', ' + rangeLabel(row) + (row.pic ? ', ' + row.pic : '');
+          if (row.start < week[0]) bar.classList.add('from-before'); if (endOf(row) > week[6]) bar.classList.add('goes-on');
+          bar.style.gridColumn = (from+1) + ' / ' + (to+2); bar.style.gridRow = lane+2;
+          bar.addEventListener('click',() => { state.highlighted = row.start; setMonth(row.start); render(); const target = $('activity-row-'+index); if (target) target.scrollIntoView({block:'nearest'}); });
+          node.appendChild(bar);
+        });
+      node.style.setProperty('--lanes',lanes.length); grid.appendChild(node);
+    }
   }
   const STATUSES = [['Pending','Pending'],['On Progress','In Progress'],['Done','Done'],['Cancel','Cancel']];
   function statusLabel(value) { const found = STATUSES.find(item => item[0] === value); return found ? found[1] : 'Pending'; }
@@ -79,23 +100,77 @@
     const list = $('activity-list'); list.replaceChildren();
     $('empty-activities').hidden = !!rows.length;
     rows.forEach((row,index) => {
-      const tr = make('tr','activity-row'); tr.id = 'activity-row-'+index;
+      const tr = make('tr','activity-row tone-' + tone(row)); tr.id = 'activity-row-'+index;
       if (row.start === state.highlighted) tr.classList.add('highlighted');
       tr.addEventListener('click',event => { if (event.target.closest('button, input, select')) return; state.highlighted = row.start; setMonth(row.start); render(); });
-      const number = make('td','',''); number.appendChild(make('span','activity-number',String(index+1)));
-      const date = make('td','activity-date',dateLabel(row.start));
-      if (row.end && row.end !== row.start) date.appendChild(make('div','activity-end','→ ' + dateLabel(row.end)));
+      const date = make('td','activity-date',rangeLabel(row));
+      if (isLate(row)) date.appendChild(make('span','late-note','Terlambat ' + dayDiff(endOf(row),dateKey(new Date())) + ' hari'));
       const details = make('td','activity-details'); details.appendChild(make('strong','',row.todo));
       if (row.pic) details.appendChild(make('span','activity-pic',row.pic));
       if (row.note) details.appendChild(make('p','activity-note',row.note));
-      const status = make('td','');
-      if (archived) {
-        const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge);
-      } else status.appendChild(statusSelect(row));
+      const status = make('td','activity-status');
+      if (archived) { const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge); }
+      else status.appendChild(statusSelect(row));
       const actions = make('td','activity-actions');
-      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit); }
-      tr.append(number,date,details,status,actions); list.appendChild(tr);
+      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.setAttribute('aria-label','Edit ' + row.todo); edit.addEventListener('click',() => openDialog(row)); actions.appendChild(edit); }
+      tr.append(date,details,status,actions); list.appendChild(tr);
     });
+  }
+  const TONES = [['done','Done'],['progress','In Progress'],['late','Terlambat'],['pending','Pending'],['cancel','Cancel']];
+  function statusBar(rows) {
+    const bar = make('span','status-bar'); bar.setAttribute('aria-hidden','true');
+    TONES.forEach(([name]) => { const n = rows.filter(row => tone(row) === name).length; if (n) { const part = make('i','tone-' + name); part.style.flexGrow = n; bar.appendChild(part); } });
+    return bar;
+  }
+  // Lembar cetak: seluruh rentang Project dalam satu garis waktu mingguan, bukan kalender satu bulan.
+  function renderPrint(rows, archived) {
+    const sheet = $('print-sheet'); sheet.replaceChildren(); if (!rows.length) return;
+    const dated = rows.filter(row => validDay(row.start)), first = rows[0];
+    const head = make('header','ps-head'), title = make('div',''), sum = make('div','ps-sum');
+    title.appendChild(make('h1','',first.name + (archived ? ' (arsip)' : '')));
+    const from = dated.map(row => row.start).sort()[0], until = dated.map(endOf).sort().pop();
+    title.appendChild(make('p','',first.outlet + (from ? ', ' + rangeLabel({start:from,end:until},true) : '')));
+    const late = rows.filter(isLate).length;
+    const line = make('p','',rows.filter(row => row.status === 'Done').length + ' dari ' + rows.length + ' kegiatan selesai');
+    if (late) line.appendChild(make('b','',', ' + late + ' terlambat'));
+    sum.append(line,statusBar(rows)); head.append(title,sum);
+    const table = make('table','ps-table'), thead = make('thead',''), tr = make('tr',''), body = make('tbody','');
+    [['','No'],['','Kegiatan'],['','PIC'],['','Tanggal'],['','Status']].forEach(([c,t]) => tr.appendChild(make('th',c,t)));
+    const scale = make('th','ps-scale'); tr.appendChild(scale); thead.appendChild(tr);
+    let begin = null, total = 1;
+    if (from) {
+      begin = parseDay(from); begin.setDate(begin.getDate() - (begin.getDay()+6)%7);
+      total = (Math.floor(dayDiff(dateKey(begin),until)/7)+1)*7;
+    }
+    const at = value => dayDiff(dateKey(begin),value)/total*100, weeks = total/7, step = Math.max(1,Math.ceil(weeks/14));
+    const ticks = make('div','ps-ticks');
+    if (begin) for (let d = new Date(begin), last = -1, w = 0; w < weeks; w++, d.setDate(d.getDate()+7)) {
+      if (w % step) continue;
+      const tick = make('span','',String(d.getDate())); tick.style.left = w/weeks*100 + '%';
+      if (d.getMonth() !== last) { tick.prepend(make('b','',d.toLocaleDateString('id-ID',{month:'short'}))); last = d.getMonth(); }
+      ticks.appendChild(tick);
+    }
+    scale.appendChild(ticks);
+    const today = dateKey(new Date()), showToday = begin && at(today) >= 0 && at(today) < 100;
+    if (showToday) {
+      const x = at(today) + 50/total, flag = make('span','ps-today','Hari ini, ' + rangeLabel({start:today}));
+      flag.style.left = x + '%'; flag.style.transform = 'translateX(' + (x > 90 ? '-100%' : x < 10 ? '0' : '-50%') + ')';
+      const stem = make('i','ps-now'); stem.style.left = x + '%'; ticks.append(stem,flag);
+    }
+    rows.forEach((row,index) => {
+      const line = make('tr','tone-' + tone(row)), track = make('td','ps-track'), box = make('div','');
+      box.style.setProperty('--week',100/weeks*step + '%');
+      if (showToday) { const now = make('i','ps-now'); now.style.left = at(today) + 50/total + '%'; box.appendChild(now); }
+      if (validDay(row.start)) { const bar = make('i','ps-bar'); bar.style.left = at(row.start) + '%'; bar.style.width = (dayDiff(row.start,endOf(row))+1)/total*100 + '%'; box.appendChild(bar); }
+      track.appendChild(box);
+      line.append(make('td','',String(index+1)),make('td','ps-name',row.todo),make('td','',row.pic),make('td','ps-date',validDay(row.start) ? rangeLabel(row) : '–'),make('td','ps-status',isLate(row) ? 'Terlambat' : statusLabel(row.status)),track);
+      body.appendChild(line);
+    });
+    table.append(thead,body);
+    const foot = make('footer','ps-foot'), key = make('span','');
+    TONES.filter(([name]) => rows.some(row => tone(row) === name)).forEach(([name,label]) => { const item = make('span','ps-key tone-' + name,label); item.prepend(make('i','')); key.appendChild(item); });
+    foot.append(key,make('span','','Dicetak ' + rangeLabel({start:today},true)));
+    sheet.append(head,table,foot);
   }
   function getRows() { return $('archive-toggle').checked ? state.archives : state.projects; }
   // Pilihan Project berupa tab. Tab hanya dibuat ulang bila daftarnya berubah agar fokus dan posisi geser tidak hilang.
@@ -148,16 +223,17 @@
   function render() {
     renderTabs();
     const rows = selectedRows(); const first = rows[0]; const archived = $('archive-toggle').checked;
-    $('print-project-title').textContent = first ? first.name + (archived ? ' · Arsip' : '') : 'Belum ada Project';
     const done = rows.filter(row => row.status === 'Done').length;
-    const percentage = rows.length ? Math.round(done / rows.length * 100) : 0;
     $('new-button').disabled = archived || !state.user;
     $('new-project-button').disabled = $('tab-new-project').disabled = !state.user;
     $('archive-button').disabled = archived || !state.user || !rows.length || state.busy;
     $('copy-project-button').disabled = !state.user || !rows.length || state.busy;
     $('edit-project-button').disabled = archived || !state.user || !rows.length || state.busy;
-    $('activity-summary').textContent = done + ' / ' + rows.length + ' selesai (' + percentage + '%)';
-    $('activity-progress-fill').style.width = percentage + '%';
+    const late = rows.filter(isLate).length;
+    $('activity-summary').textContent = done + ' dari ' + rows.length + ' selesai';
+    $('activity-late').textContent = late ? late + ' terlambat' : '';
+    $('activity-progress-fill').replaceChildren(statusBar(rows));
+    renderPrint(rows,archived);
     $('archive-info').textContent = archived && first ? [first.archiveStatus,first.archiveNote].filter(Boolean).join(' · ') : '';
     $('archive-info').hidden = !$('archive-info').textContent;
     renderCalendar(rows); renderActivities(rows,archived);
