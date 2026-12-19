@@ -98,27 +98,61 @@
     });
   }
   function getRows() { return $('archive-toggle').checked ? state.archives : state.projects; }
-  function renderSelect() {
-    const rows = getRows(); const keys = new Map();
-    rows.forEach(row => { const k = key(row); if (!keys.has(k)) keys.set(k, row); });
-    const select = $('project-select'); select.replaceChildren();
-    if (!keys.size) { const option = make('option', '', 'Belum ada Project'); option.value = ''; select.appendChild(option); select.disabled = true; state.selected = ''; return; }
-    select.disabled = false;
-    Array.from(keys.entries()).sort((a,b) => a[1].name.localeCompare(b[1].name, 'id')).forEach(([value,row]) => {
-      const option = make('option', '', row.name); option.value = value; option.title = row.outlet || ''; select.appendChild(option);
+  // Pilihan Project berupa tab. Tab hanya dibuat ulang bila daftarnya berubah agar fokus dan posisi geser tidak hilang.
+  let tabsSignature = null, centeredTab = '';
+  function updateTabArrows() {
+    const tabs = $('project-tabs'), overflow = tabs.scrollWidth > tabs.clientWidth + 2;
+    $('tabs-prev').hidden = $('tabs-next').hidden = !overflow;
+    $('tabs-prev').disabled = tabs.scrollLeft < 2;
+    $('tabs-next').disabled = tabs.scrollLeft + tabs.clientWidth > tabs.scrollWidth - 2;
+  }
+  function centerActiveTab() {
+    const tabs = $('project-tabs'), tab = tabs.querySelector('[aria-selected="true"]');
+    if (tab) tabs.scrollLeft += tab.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - tab.offsetWidth) / 2;
+  }
+  function selectProject(value, focus) {
+    state.selected = value; state.highlighted = '';
+    const first = selectedRows()[0]; if (first) setMonth(first.start);
+    render();
+    if (focus) { const tab = $('project-tabs').querySelector('[aria-selected="true"]'); if (tab) tab.focus(); }
+  }
+  function renderTabs() {
+    const keys = new Map(), names = new Map(), tabs = $('project-tabs');
+    getRows().forEach(row => { const k = key(row); if (!keys.has(k)) { keys.set(k,row); names.set(row.name,(names.get(row.name) || 0) + 1); } });
+    const entries = Array.from(keys.entries()).sort((a,b) => a[1].name.localeCompare(b[1].name,'id') || a[1].outlet.localeCompare(b[1].outlet,'id'));
+    if (!keys.has(state.selected)) state.selected = entries.length ? entries[0][0] : '';
+    const signature = JSON.stringify(entries.map(entry => entry[0]));
+    if (signature !== tabsSignature) {
+      tabsSignature = signature; centeredTab = '';
+      tabs.replaceChildren(...entries.map(([value,row]) => {
+        const label = names.get(row.name) > 1 ? row.name + ' · ' + row.outlet : row.name;
+        const tab = make('button','project-tab'); tab.type = 'button'; tab.dataset.project = value;
+        tab.title = [row.name,row.outlet].filter(Boolean).join(' · ');
+        tab.setAttribute('role','tab'); tab.setAttribute('aria-controls','timeline');
+        tab.appendChild(make('span','',label));
+        tab.addEventListener('click',() => selectProject(value));
+        return tab;
+      }));
+      if (!entries.length) tabs.appendChild(make('span','tabs-empty','Belum ada Project'));
+    }
+    const all = Array.from(tabs.querySelectorAll('.project-tab'));
+    all.forEach((tab,index) => {
+      const active = tab.dataset.project === state.selected, next = all[index+1];
+      tab.setAttribute('aria-selected',String(active)); tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('before-active',!!next && next.dataset.project === state.selected);
     });
-    if (!keys.has(state.selected)) state.selected = keys.keys().next().value;
-    select.value = state.selected;
+    updateTabArrows();
+    if (centeredTab !== state.selected) { centeredTab = state.selected; centerActiveTab(); }
   }
   function selectedRows() { return getRows().filter(row => key(row) === state.selected).slice().sort((a,b) => (a.start || '').localeCompare(b.start || '') || a.todo.localeCompare(b.todo, 'id')); }
   function render() {
-    renderSelect();
+    renderTabs();
     const rows = selectedRows(); const first = rows[0]; const archived = $('archive-toggle').checked;
     $('print-project-title').textContent = first ? first.name + (archived ? ' · Arsip' : '') : 'Belum ada Project';
     const done = rows.filter(row => row.status === 'Done').length;
     const percentage = rows.length ? Math.round(done / rows.length * 100) : 0;
     $('new-button').disabled = archived || !state.user;
-    $('new-project-button').disabled = !state.user;
+    $('new-project-button').disabled = $('tab-new-project').disabled = !state.user;
     $('archive-button').disabled = archived || !state.user || !rows.length || state.busy;
     $('copy-project-button').disabled = !state.user || !rows.length || state.busy;
     $('edit-project-button').disabled = archived || !state.user || !rows.length || state.busy;
@@ -147,7 +181,23 @@
     try { await call('projectTimelineSave',[{id:row.id,markDone:true}]); await load(); message('Kegiatan ditandai selesai.'); }
     catch (error) { button.disabled = false; message(error.message,true); }
   }
-  $('project-select').addEventListener('change',event => { state.selected = event.target.value; state.highlighted = ''; const first = selectedRows()[0]; if (first) setMonth(first.start); render(); });
+  $('project-tabs').addEventListener('keydown',event => {
+    const all = Array.from($('project-tabs').querySelectorAll('.project-tab'));
+    const current = all.findIndex(tab => tab.dataset.project === state.selected);
+    const target = all[{ArrowRight:current+1,ArrowLeft:current-1,Home:0,End:all.length-1}[event.key]];
+    if (!target) return;
+    event.preventDefault(); selectProject(target.dataset.project,true);
+  });
+  $('project-tabs').addEventListener('wheel',event => {
+    const tabs = $('project-tabs');
+    if (!event.deltaY || event.ctrlKey || tabs.scrollWidth <= tabs.clientWidth) return;
+    event.preventDefault(); tabs.scrollBy({left:event.deltaY,behavior:'auto'});
+  },{passive:false});
+  $('project-tabs').addEventListener('scroll',updateTabArrows);
+  window.addEventListener('resize',() => { updateTabArrows(); centerActiveTab(); });
+  $('tabs-prev').addEventListener('click',() => $('project-tabs').scrollBy({left:-$('project-tabs').clientWidth*.7}));
+  $('tabs-next').addEventListener('click',() => $('project-tabs').scrollBy({left:$('project-tabs').clientWidth*.7}));
+  $('tab-new-project').addEventListener('click',() => openDialog(null,true));
   $('archive-toggle').addEventListener('change',() => { state.selected = ''; render(); });
   $('archive-button').addEventListener('click',async () => {
     const row = selectedRows()[0];
