@@ -117,4 +117,16 @@ assert.equal(JSON.stringify([rows,archivedRows]),beforeBusy);
 assert.equal(held,0);
 lockBusy = false;
 assert.equal(ctx.projectTimelineArchive('123','Renamed','A').ok,true);
-console.log('Project Timeline preserves outlet access across archive, copy and rename operations.');
+// Hapus: hanya baris dengan ID itu, hanya untuk outlet yang berhak, dan tidak berjalan saat kunci dipakai.
+rows.push(['gone','Delete Me','A','2026-12-01','2026-12-01','Wrong','Ayu','Pending','','','',''],['stay','Delete Me','A','2026-12-02','2026-12-02','Right','Ayu','Pending','','','',''],['twin','Delete Me','A','2026-12-02','2026-12-02','Twin','Ayu','Pending','','','',''],['twin','Delete Me','A','2026-12-02','2026-12-02','Twin','Ayu','Pending','','','','']);
+const beforeDelete = JSON.stringify(rows);
+for (const result of [ctx.projectTimelineDelete('123','two'),ctx.projectTimelineDelete('','gone'),ctx.projectTimelineDelete('123',''),ctx.projectTimelineDelete('123','missing'),ctx.projectTimelineDelete('123','twin')]) assert.equal(result.ok,false);
+lockBusy = true;
+assert.match(ctx.projectTimelineDelete('123','gone').error,/sedang diproses/);
+lockBusy = false;
+assert.equal(JSON.stringify(rows),beforeDelete);
+assert.equal(ctx.projectTimelineDelete('123','gone').ok,true);
+assert.equal(JSON.stringify(rows),JSON.stringify(JSON.parse(beforeDelete).filter(row => row[0] !== 'gone')));
+assert.equal(held,0);
+assert.match(backend,/projectTimelineDelete: projectTimelineDelete/);
+console.log('Project Timeline preserves outlet access across archive, copy, rename and delete operations.');

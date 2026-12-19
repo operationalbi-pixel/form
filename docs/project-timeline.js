@@ -8,7 +8,18 @@
     if (!response || !response.ok) throw new Error(response && response.error || 'Server tidak merespons.');
     return response.data;
   }
-  function message(text, error) { const node = $('message'); node.textContent = text; node.hidden = !text; node.classList.toggle('error', !!error); }
+  function icon(paths) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',paths); svg.appendChild(path); return svg;
+  }
+  // Notifikasi kecil di kanan bawah, sama seperti di halaman Approval Berita Acara.
+  function message(text, error) {
+    const toast = make('div','toast' + (error ? ' toast-error' : ''));
+    toast.append(icon(error ? 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 5h2.4v7h-2.4zM12 15.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z' : 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.5L6 12l1.700-1.700 2.8 2.8 5.800-5.800L18 9z'),make('span','',text));
+    $('toast-container').appendChild(toast);
+    setTimeout(() => toast.classList.add('show'),10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(),300); },error ? 6000 : 3000);
+  }
   function key(row) { return JSON.stringify([row.name, row.outlet]); }
   function dateLabel(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return 'Tanggal belum tersedia';
@@ -293,15 +304,22 @@
   // Edit Project: nama Project dan semua kegiatannya dalam satu tabel. Hanya yang berubah yang disimpan.
   const tableDialog = $('table-dialog'), FIELDS = ['todo','pic','start','end','status','note'];
   let editing = [], tableProject = null, tableSaving = false;
-  const isChanged = item => FIELDS.some(name => item.inputs[name].value !== item.saved[name]);
+  const TRASH = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', UNDO = 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3';
+  const isChanged = item => !item.deleted && FIELDS.some(name => item.inputs[name].value !== item.saved[name]);
   const newName = () => $('table-name').value.trim();
   const isRenamed = () => !!tableProject && newName() !== tableProject.name.trim();
   function tableInfo(text, error) { $('table-info').textContent = text; $('table-info').classList.toggle('form-error',!!error); }
   function refreshTable() {
-    const changed = editing.filter(isChanged), added = changed.filter(item => !item.row).length, edited = changed.length - added;
+    const changed = editing.filter(isChanged), added = changed.filter(item => !item.row).length, edited = changed.length - added, deleted = editing.filter(item => item.deleted).length;
     editing.forEach(item => item.tr.classList.toggle('changed',isChanged(item)));
-    $('save-table').disabled = tableSaving || !(changed.length || isRenamed());
-    if (!tableSaving) tableInfo([isRenamed() ? 'nama Project diubah' : '',added ? added + ' kegiatan baru' : '',edited ? edited + ' kegiatan diubah' : ''].filter(Boolean).join(', '));
+    $('save-table').disabled = tableSaving || !(changed.length || deleted || isRenamed());
+    if (!tableSaving) tableInfo([isRenamed() ? 'nama Project diubah' : '',added ? added + ' kegiatan baru' : '',edited ? edited + ' kegiatan diubah' : '',deleted ? deleted + ' kegiatan akan dihapus' : ''].filter(Boolean).join(', '));
+  }
+  function markDeleted(item, deleted) {
+    item.deleted = deleted; item.tr.classList.toggle('deleted',deleted);
+    FIELDS.forEach(name => { item.inputs[name].disabled = deleted; });
+    const label = deleted ? 'Batal hapus' : 'Hapus'; item.remove.title = label;
+    item.remove.setAttribute('aria-label',label + ' ' + (item.inputs.todo.value || 'kegiatan baru')); item.remove.replaceChildren(icon(deleted ? UNDO : TRASH));
   }
   function tableRow(row) {
     const labels = {todo:'Kegiatan',pic:'PIC',start:'Mulai',end:'Selesai',status:'Status',note:'Catatan'}, limits = {todo:1000,pic:200,note:2000};
@@ -319,12 +337,14 @@
       ['input','change'].forEach(type => input.addEventListener(type,() => { input.removeAttribute('aria-invalid'); refreshTable(); }));
       td.appendChild(input); item.tr.appendChild(td);
     });
-    if (!row) {
-      item.inputs.todo.placeholder = 'Nama kegiatan';
-      item.remove = make('button','remove-row','×'); item.remove.type = 'button'; item.remove.title = 'Hapus baris ini'; item.remove.setAttribute('aria-label','Hapus baris kegiatan baru');
-      item.remove.addEventListener('click',() => { editing = editing.filter(other => other !== item); item.tr.remove(); refreshTable(); $('add-row').focus(); });
-      item.tr.lastChild.appendChild(item.remove); item.tr.classList.add('new-row');
-    }
+    if (!row) item.inputs.todo.placeholder = 'Nama kegiatan';
+    const cell = make('td','cell-remove'); item.remove = make('button','remove-row'); item.remove.type = 'button';
+    // Baris baru langsung hilang. Kegiatan yang sudah tersimpan hanya ditandai, dan baru dihapus saat Simpan.
+    item.remove.addEventListener('click',() => {
+      if (!item.row) { editing = editing.filter(other => other !== item); item.tr.remove(); refreshTable(); $('add-row').focus(); return; }
+      markDeleted(item,!item.deleted); refreshTable();
+    });
+    cell.appendChild(item.remove); item.tr.appendChild(cell); markDeleted(item,false);
     editing.push(item); $('edit-rows').appendChild(item.tr);
     return item;
   }
@@ -341,7 +361,7 @@
     if (rows.length) { refreshTable(); tableDialog.focus(); } else addRow();
   }
   function closeTable() {
-    if (tableSaving || ((isRenamed() || editing.some(isChanged)) && !window.confirm('Perubahan belum disimpan. Tutup tanpa menyimpan?'))) return;
+    if (tableSaving || ((isRenamed() || editing.some(item => item.deleted || isChanged(item))) && !window.confirm('Perubahan belum disimpan. Tutup tanpa menyimpan?'))) return;
     tableDialog.close();
     if (draftSelected()) message('Project "' + state.draft.name + '" belum tersimpan. Klik ikon edit untuk mengisi kegiatan pertamanya.');
   }
@@ -378,15 +398,18 @@
   }
   $('table-form').addEventListener('submit',async event => {
     event.preventDefault(); if (tableSaving || state.busy) return;
-    const changed = editing.filter(isChanged), renamed = isRenamed(); if (!changed.length && !renamed) return;
+    const changed = editing.filter(isChanged), deleted = editing.filter(item => item.deleted);
+    const emptied = deleted.length > 0 && !changed.length && deleted.length === editing.filter(item => item.row).length, renamed = isRenamed() && !emptied;
+    if (!changed.length && !deleted.length && !renamed) return;
     const badName = renamed && nameProblem(newName(),tableProject.outlet,tableProject.name);
     if (badName) { $('table-name').setAttribute('aria-invalid','true'); $('table-name').focus(); tableInfo(badName,true); return; }
     for (const item of changed) {
       const problem = invalidField(item);
       if (problem) { const input = item.inputs[problem[0]]; input.setAttribute('aria-invalid','true'); input.focus(); tableInfo(problem[1],true); return; }
     }
+    if (emptied && !window.confirm('Semua kegiatan akan dihapus, jadi Project "' + tableProject.name + '" ikut hilang. Lanjutkan?')) return;
     tableSaving = state.busy = true; $('table-form').classList.add('saving'); $('table-name').readOnly = true; $('add-row').disabled = $('save-table').disabled = true;
-    let count = 0, failure = null;
+    let count = 0, removed = 0, failure = null;
     try {
       if (renamed) { tableInfo('Menyimpan nama Project…'); await renameTableProject(); }
       for (const item of changed) {
@@ -396,16 +419,22 @@
         if (item.row) Object.assign(item.row,values);
         else {
           item.row = Object.assign({id:result.id,archiveStatus:'',archiveNote:''},tableProject,values);
-          state.projects.push(item.row); state.draft = draftSelected() ? null : state.draft; item.remove.remove(); item.tr.classList.remove('new-row');
+          state.projects.push(item.row); state.draft = draftSelected() ? null : state.draft;
         }
         item.saved = values; count++;
       }
+      for (const item of deleted) {
+        tableInfo('Menghapus ' + (removed+1) + ' dari ' + deleted.length + '…');
+        await call('projectTimelineDelete',[item.row.id]);
+        state.projects = state.projects.filter(row => row !== item.row); editing = editing.filter(other => other !== item); item.tr.remove(); removed++;
+      }
     } catch (error) { failure = error; }
     tableSaving = state.busy = false; $('table-form').classList.remove('saving'); $('table-name').readOnly = false; $('add-row').disabled = false; render();
-    if (failure) { refreshTable(); tableInfo((count ? count + ' kegiatan tersimpan, sisanya belum: ' : 'Belum tersimpan: ') + failure.message,true); return; }
+    const result = [count ? count + ' kegiatan tersimpan' : '',removed ? removed + ' kegiatan dihapus' : ''].filter(Boolean).join(', ');
+    if (failure) { refreshTable(); tableInfo((count || removed ? result + ', sisanya belum: ' : 'Belum tersimpan: ') + failure.message,true); return; }
     const stillDraft = draftSelected();
     tableDialog.close();
-    message(stillDraft ? 'Project "' + state.draft.name + '" belum tersimpan. Klik ikon edit untuk mengisi kegiatan pertamanya.' : count ? count + ' kegiatan berhasil disimpan.' : 'Nama Project berhasil diubah.');
+    message(stillDraft ? 'Project "' + state.draft.name + '" belum tersimpan. Klik ikon edit untuk mengisi kegiatan pertamanya.' : removed ? result + '.' : count ? count + ' kegiatan berhasil disimpan.' : 'Nama Project berhasil diubah.');
   });
   let projectAction = null;
   const projectForm = $('project-form');
@@ -434,7 +463,7 @@
       const problem = action.outlet ? nameProblem(newName,action.outlet,'') : 'Outlet akun ini belum diatur.';
       if (problem) { $('project-form-error').textContent = problem; $('project-form-error').hidden = false; return; }
       state.draft = {name:newName,outlet:action.outlet}; state.selected = key(state.draft); state.highlighted = ''; $('archive-toggle').checked = false;
-      message(''); $('project-dialog').close(); render(); openTable(); return;
+      $('project-dialog').close(); render(); openTable(); return;
     }
     state.busy = true; const button = projectForm.querySelector('[type=submit]'); button.disabled = true; $('project-form-error').hidden = true;
     try {
