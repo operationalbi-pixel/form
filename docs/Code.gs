@@ -119,6 +119,7 @@ function apiActions_() {
     projectTimelineArchive: projectTimelineArchive,
     projectTimelineCopy: projectTimelineCopy,
     projectTimelineRename: projectTimelineRename,
+    projectTimelineDelete: projectTimelineDelete,
     mobileNotifications: getMobileNotifications,
     registerPushToken: registerMobilePushToken,
     chatSetup: setupChatDatabase,
@@ -837,6 +838,27 @@ function projectTimelineCopy(token, name, outlet, newName, fromArchive) {
 
 function projectTimelineRename(token, name, outlet, newName) {
   return safe_(function () { return projectTimelineManage_(token,name,outlet,newName,false,'rename'); });
+}
+
+// Menghapus satu kegiatan. Memakai kunci yang sama dengan Arsip karena nomor baris bergeser saat baris dihapus.
+function projectTimelineDelete(token, id) {
+  return safe_(function () {
+    const context = projectTimelineContext_(token);
+    id = String(id || '').trim();
+    if (!id) throw new Error('Kegiatan tidak ditemukan.');
+    const lock = projectTimelineLock_();
+    try {
+      const sheet = context.spreadsheet.getSheetByName('Projects');
+      if (!sheet) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
+      const rowNumber = projectTimelineFindRow_(sheet, id);
+      const row = sheet.getRange(rowNumber, 1, 1, 12).getValues()[0];
+      if (String(row[0]) !== id) throw new Error('Data kegiatan sedang berubah. Coba lagi.');
+      if (!projectTimelineCanAccess_(context, row[2])) throw new Error('Anda tidak berhak menghapus kegiatan ini.');
+      sheet.deleteRow(rowNumber);
+      SpreadsheetApp.flush();
+      return { id:id };
+    } finally { lock.releaseLock(); }
+  });
 }
 
 function markTaskComplete(token, taskId, requestedOutlet) {

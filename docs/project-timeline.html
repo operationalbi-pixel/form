@@ -12,11 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
-  <link rel="stylesheet" href="project-timeline.css?v=14">
+  <link rel="stylesheet" href="project-timeline.css?v=15">
 </head>
 <body>
   <main class="timeline-app">
-    <div id="message" role="status" class="notice no-print" hidden></div>
     <div class="toolbar no-print">
       <details class="project-menu" id="project-menu">
         <summary aria-label="Menu Project" title="Menu Project"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
@@ -45,12 +44,13 @@
       </div>
     </section>
   </main>
+  <div id="toast-container" class="no-print" role="status" aria-live="polite"></div>
   <section id="print-sheet" aria-hidden="true"></section>
   <dialog id="table-dialog" class="activity-dialog table-dialog" tabindex="-1" aria-labelledby="table-title">
     <form id="table-form" novalidate>
       <div class="dialog-head"><h2 id="table-title">Edit Project</h2><button type="button" class="close-button" id="close-table" aria-label="Tutup">×</button></div>
       <label class="table-name">Nama Project<input id="table-name" maxlength="200" autocomplete="off"></label>
-      <div class="edit-scroll"><table class="edit-table"><thead><tr><th>Kegiatan</th><th>PIC</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Catatan</th></tr></thead><tbody id="edit-rows"></tbody></table></div>
+      <div class="edit-scroll"><table class="edit-table"><thead><tr><th>Kegiatan</th><th>PIC</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Catatan</th><th><span class="sr-only">Hapus</span></th></tr></thead><tbody id="edit-rows"></tbody></table></div>
       <div class="dialog-actions"><button type="button" class="button secondary" id="add-row">+ Tambah kegiatan</button><p id="table-info" role="status"></p><button type="button" class="button secondary" id="cancel-table">Batal</button><button type="submit" class="button primary" id="save-table" disabled>Simpan</button></div>
     </form>
   </dialog>
@@ -63,6 +63,6 @@
     </form>
   </dialog>
   <script src="project-timeline-export.js?v=1"></script>
-  <script src="project-timeline.js?v=14"></script>
+  <script src="project-timeline.js?v=15"></script>
 </body>
 </html>
