@@ -6,9 +6,6 @@
 .activity-progress{display:flex;align-items:center;gap:8px}.progress-bar{display:block;width:96px;height:6px;overflow:hidden;border-radius:99px;background:#e7e5e4}.progress-bar span{display:block;height:100%;background:#c8102e}
 .activity-dialog{border:1px solid #e7e5e4;border-radius:12px;padding:24px;width:min(560px,calc(100% - 32px));max-height:90dvh;overflow:auto;color:#1c1917}.activity-dialog::backdrop{background:rgba(28,25,23,.48)}.activity-dialog h2{font-size:20px;margin:0}.activity-dialog form{display:grid;gap:16px}.activity-dialog label{display:grid;gap:8px;font-size:13px;font-weight:600}.activity-dialog input,.activity-dialog select,.activity-dialog textarea{width:100%;min-height:40px;border:1px solid #e7e5e4;border-radius:8px;padding:8px 12px;background:#fff}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.close-button{border:0;background:#fafaf9;border-radius:8px;width:36px;height:36px;font-size:22px}.form-error{font-size:13px;margin:0}.dialog-actions{justify-content:flex-end}.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:900px){.timeline-layout{grid-template-columns:1fr}.calendar-panel{border-right:0;border-bottom:1px solid #e7e5e4}}@media(max-width:700px){.timeline-app{padding:16px}.toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{flex-wrap:wrap}.sheet-head{padding:16px}.calendar-head{padding:12px 16px}.calendar-cell{min-height:75px}.calendar-task{font-size:9px}.field-row{grid-template-columns:1fr}}
-@media print{@page{size:A4 landscape;margin:10mm}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.no-print,.activity-dialog,.activity-actions,.activity-table th:last-child{display:none!important}.timeline-app{padding:0;max-width:none}.timeline-sheet{border:0;border-radius:0;box-shadow:none;overflow:visible}.sheet-head{padding:0 0 10px}.timeline-layout{display:grid;grid-template-columns:3fr 2fr}.calendar-panel{border-right:1px solid #e7e5e4}.calendar-head,.activity-head{min-height:40px}.calendar-body{padding:8px}.calendar-cell{min-height:65px;break-inside:avoid}.calendar-task{white-space:normal}.activity-table td,.activity-table th{padding:6px 4px}.activity-table-scroll{overflow:visible}.progress-ring{width:48px;height:48px}.progress-ring span{width:36px;height:36px}}
-
-.print-project-title{display:none}
 @media screen{
   .activity-panel{display:flex;flex-direction:column;min-height:0}
   .activity-table-scroll{max-height:55vh;overflow:auto;overscroll-behavior:contain}
@@ -27,11 +24,6 @@
   .calendar-cell{min-height:0;overflow-y:auto}
   .calendar-day,.calendar-task{flex:none}
   .activity-table-scroll{flex:1;min-height:0;max-height:none}
-}
-@media print{
-  .print-project-title{display:block;margin:0 0 10px;font-size:18px}
-  .activity-panel{display:block}
-  .activity-table-scroll{max-height:none;overflow:visible}
 }
 @media screen{
   .toolbar{gap:12px;flex-wrap:wrap}
@@ -130,4 +122,77 @@
 @media screen and (max-width:700px){
   .timeline-app>.toolbar{flex-wrap:wrap;gap:6px 12px;padding:8px 6px 0 8px}
   .tabbar{flex:1 0 100%}
+}
+
+/* Kalender bergaris tipis dengan batang menyambung; warna mengikuti status, merah untuk yang terlambat. */
+:root{--done:#15803d;--done-bg:#dcf2e3;--progress:#b45309;--progress-bg:#fcecc4;--late:#c8102e;--late-bg:#fbdde1;--pending:#57534e;--pending-bg:#e7e5e4;--line:#e7e5e4}
+.tone-done{--c:var(--done);--b:var(--done-bg);--t:#14532d}.tone-progress{--c:#d97706;--b:var(--progress-bg);--t:#78350f}.tone-late{--c:var(--late);--b:var(--late);--t:#fff}.tone-pending{--c:#a8a29e;--b:var(--pending-bg);--t:#292524}.tone-cancel{--c:#d6d3d1;--b:#f5f5f4;--t:#78716c}
+.status-bar{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}.status-bar i{flex:1 1 0;min-width:3px;background:var(--c)}
+#print-sheet{display:none}
+@media screen{
+  .timeline-sheet{border-radius:0 0 12px 12px!important}
+  .timeline-layout{grid-template-columns:minmax(0,1fr) minmax(400px,470px)!important}
+  .calendar-head{min-height:0;padding:16px 20px 12px;border:0}
+  .calendar-head h3{font-size:22px;font-weight:700;letter-spacing:-.02em;text-transform:none}
+  .calendar-controls{gap:2px}.calendar-head h3,.calendar-controls button{white-space:nowrap}
+  .activity-table select.status-select.status-done{background-color:var(--done-bg)!important}.activity-table select.status-select.status-progress{background-color:var(--progress-bg)!important}
+  .calendar-controls button,.calendar-controls button:first-child{height:34px;min-height:34px!important;min-width:34px;padding:0 10px!important;border:0!important;border-radius:17px!important;background:transparent!important;box-shadow:none!important;color:#292524!important;font-size:18px;font-weight:500;text-transform:none;letter-spacing:0}
+  .calendar-controls button:first-child{margin-right:4px;padding:0 14px!important;background:#f5f5f4!important;font-size:13px;font-weight:600}
+  .calendar-controls button:hover{background:#e7e5e4!important}
+  .calendar-body{padding:0!important}
+  .calendar-weekdays{padding:0 0 6px;border-bottom:1px solid var(--line);font-size:12px;font-weight:500;letter-spacing:0;color:#78716c;text-align:left}
+  .calendar-weekdays span{padding-left:10px}
+  .calendar-grid{display:flex!important;flex-direction:column;gap:0;padding:0;border:0;border-radius:0;background:#fff;overflow-y:auto}
+  .cal-week{flex:1 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:34px;grid-auto-rows:24px;min-height:calc(42px + var(--lanes)*24px);border-bottom:1px solid var(--line)}
+  .cal-week:last-child{border-bottom:0}
+  .cal-day{grid-row:1;padding:5px 6px;font-size:12px;font-weight:500;color:#292524}
+  .cal-day span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-variant-numeric:tabular-nums}
+  .cal-day .today{background:#c8102e;color:#fff;font-weight:700}
+  .cal-day.outside{color:#a8a29e}.cal-day.highlighted span:not(.today){background:#292524;color:#fff}
+  .cal-week{background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),#f0efee calc(100%/7 - 1px) calc(100%/7))}
+  .calendar-grid .cal-bar{align-self:start;min-width:0;height:21px;min-height:0!important;margin:0 5px 0 4px;padding:0 8px!important;border:0!important;border-radius:5px!important;background:var(--b)!important;color:var(--t)!important;box-shadow:none!important;font-size:12px;font-weight:600;line-height:21px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .calendar-grid .cal-bar:hover{filter:brightness(.95)}
+  .cal-bar.from-before{margin-left:0!important;border-radius:0 5px 5px 0!important}.cal-bar.goes-on{margin-right:0!important;border-radius:5px 0 0 5px!important}.cal-bar.from-before.goes-on{border-radius:0!important}
+  .cal-bar.tone-cancel{text-decoration:line-through}
+  .activity-head{align-items:stretch;gap:10px;min-height:0;padding:20px 20px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto}
+  .activity-head h3{font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
+  .activity-head .activity-sum{margin:0;font-size:13px}.activity-head .activity-sum span{color:#57534e;font-size:13px;font-weight:500}.activity-head .activity-sum #activity-late:not(:empty){margin-left:10px;color:#c8102e;font-weight:700}
+  .activity-head>div,.activity-head .archive-info{grid-column:1/-1}
+  .activity-table{font-size:13px}.activity-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .activity-table-scroll{position:relative}
+  .activity-table td{padding:12px 6px;border-bottom:1px solid #f0efee}
+  .activity-table td:first-child{padding-left:20px;width:104px}.activity-table td:last-child{padding-right:14px;width:48px}
+  .activity-date{color:#57534e;font-weight:500;line-height:1.4}.late-note{display:block;color:#c8102e;font-size:12px;font-weight:600}
+  .activity-details strong{font-size:13.5px;font-weight:600}.tone-cancel .activity-details strong{color:#78716c;text-decoration:line-through}
+  .activity-pic{margin-top:2px;padding:0;border:0;background:none;color:#78716c;font-size:12.5px}
+  .activity-note{color:#78716c;font-size:12.5px;line-height:1.45}
+  .activity-row{cursor:pointer}.activity-row.highlighted{background:#f5f5f4}
+  .activity-status{width:112px}
+  .activity-table .edit-activity{min-height:0!important;padding:4px 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#57534e!important;font-size:12.5px;font-weight:500}.activity-table .edit-activity:hover{color:#c8102e!important;text-decoration:underline}
+}
+@media screen and (max-width:900px){.timeline-layout{grid-template-columns:1fr!important}}
+@media screen and (max-width:700px){.calendar-head{padding:14px 14px 10px}.calendar-grid .cal-bar{height:20px;margin:0 2px 0 1px;padding:0 4px!important;font-size:10.5px;text-overflow:clip}.calendar-weekdays span{padding-left:8px}.activity-head{padding:16px 14px 12px}.calendar-head h3{font-size:19px}
+  .activity-table,.activity-table tbody{display:block}.activity-table .activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-bottom:1px solid #f0efee}
+  .activity-table .activity-row td{width:auto;padding:0!important;border:0}.activity-details{order:1}.activity-status{order:2}.activity-date{order:3;white-space:normal}.activity-actions{order:4;text-align:right}
+  .late-note{display:inline;margin-left:8px}.activity-table .edit-activity{min-height:32px!important;padding:0 10px!important}}
+/* Cetak / PDF: satu lembar garis waktu seluruh Project. */
+@media print{
+  @page{size:A4 landscape;margin:11mm 12mm}
+  body>*:not(#print-sheet){display:none!important}
+  #print-sheet{display:block;color:#1c1917;font:8pt/1.3 Inter,system-ui,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .ps-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12mm;margin-bottom:3mm}
+  .ps-head h1{margin:0;font-size:21pt;line-height:1.1;font-weight:700;letter-spacing:-.025em}.ps-head p{margin:1.5mm 0 0;font-size:9.5pt;color:#57534e}
+  .ps-sum{flex:none;width:72mm}.ps-sum p{margin:0 0 1.8mm;color:#1c1917;font-weight:600}.ps-sum b{color:#c8102e}
+  .ps-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+  .ps-table th{height:9mm;padding:0 2mm 1.2mm 0;text-align:left;vertical-align:bottom;font-size:7.5pt;font-weight:600;color:#57534e;border-bottom:.35mm solid #1c1917}
+  .ps-table th:nth-child(1){width:7mm}.ps-table th:nth-child(2){width:57mm}.ps-table th:nth-child(3){width:20mm}.ps-table th:nth-child(4){width:24mm}.ps-table th:nth-child(5){width:20mm}
+  .ps-table tr{break-inside:avoid}.ps-table td{height:6.1mm;padding:.8mm 2mm .8mm 0;border-bottom:.15mm solid #e7e5e4;vertical-align:middle;overflow-wrap:anywhere}
+  .ps-table td:first-child{color:#78716c;font-variant-numeric:tabular-nums}.ps-name{font-weight:600}.ps-date{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ps-status{color:var(--pending)}.tone-done .ps-status{color:var(--done)}.tone-progress .ps-status{color:var(--progress)}.tone-late .ps-status{color:var(--late);font-weight:700}.tone-cancel .ps-name{text-decoration:line-through;color:#78716c}
+  .ps-table .ps-scale,.ps-table .ps-track{padding:0}
+  .ps-ticks{position:relative;height:13mm}.ps-ticks .ps-today{bottom:auto;top:0;padding:.5mm 1.8mm;border-radius:.8mm;background:#1d4ed8;color:#fff;font-weight:700;white-space:nowrap}.ps-ticks .ps-now{top:3mm;bottom:-1.6mm}.ps-ticks span{position:absolute;bottom:1.2mm;font-weight:500;font-variant-numeric:tabular-nums}.ps-ticks b{display:block;color:#1c1917;font-weight:700}
+  .ps-table .ps-track{position:relative}.ps-track div{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#e7e5e4 0 .15mm,transparent .15mm var(--week))}
+  .ps-bar{position:absolute;top:calc(50% - 1.7mm);height:3.4mm;min-width:1.2mm;border-radius:.8mm;background:var(--c)}
+  .ps-now{position:absolute;top:-.4mm;bottom:-.4mm;width:0;border-left:.5mm solid #1d4ed8}
+  .ps-foot{display:flex;justify-content:space-between;margin-top:3.5mm;font-size:7.5pt;color:#57534e}.ps-key{margin-right:5mm}.ps-key i{display:inline-block;width:5mm;height:2.2mm;margin-right:1.5mm;border-radius:.6mm;background:var(--c)}
 }
