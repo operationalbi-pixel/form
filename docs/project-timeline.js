@@ -1,8 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { user:null, projects:[], archives:[], selected:'', busy:false, month:new Date(new Date().getFullYear(),new Date().getMonth(),1), highlighted:'' };
-  const form = $('activity-form');
+  const state = { user:null, projects:[], archives:[], selected:'', draft:null, busy:false, month:new Date(new Date().getFullYear(),new Date().getMonth(),1), highlighted:'' };
   function token() { try { return localStorage.getItem('bakerzin_session') || ''; } catch (error) { return ''; } }
   async function call(action, args) {
     const response = await BAKERZIN_API.call(action, [token()].concat(args || []));
@@ -111,9 +110,7 @@
       const status = make('td','activity-status');
       if (archived) { const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge); }
       else status.appendChild(statusSelect(row));
-      const actions = make('td','activity-actions');
-      if (!archived) { const edit = make('button','edit-activity','Edit'); edit.type = 'button'; edit.setAttribute('aria-label','Edit ' + row.todo); edit.addEventListener('click',() => openTable(row.id)); actions.appendChild(edit); }
-      tr.append(date,details,status,actions); list.appendChild(tr);
+      tr.append(date,details,status); list.appendChild(tr);
     });
   }
   const TONES = [['done','Done'],['progress','In Progress'],['late','Terlambat'],['pending','Pending'],['cancel','Cancel']];
@@ -194,6 +191,7 @@
   function renderTabs() {
     const keys = new Map(), names = new Map(), tabs = $('project-tabs');
     getRows().forEach(row => { const k = key(row); if (!keys.has(k)) { keys.set(k,row); names.set(row.name,(names.get(row.name) || 0) + 1); } });
+    if (state.draft && !$('archive-toggle').checked) keys.set(key(state.draft),state.draft);
     const entries = Array.from(keys.entries()).sort((a,b) => a[1].name.localeCompare(b[1].name,'id') || a[1].outlet.localeCompare(b[1].outlet,'id'));
     if (!keys.has(state.selected)) state.selected = entries.length ? entries[0][0] : '';
     const signature = JSON.stringify(entries.map(entry => entry[0]));
@@ -224,15 +222,13 @@
     renderTabs();
     const rows = selectedRows(); const first = rows[0]; const archived = $('archive-toggle').checked;
     const done = rows.filter(row => row.status === 'Done').length;
-    $('new-button').disabled = archived || !state.user;
-    $('new-project-button').disabled = $('tab-new-project').disabled = !state.user;
+    $('tab-new-project').disabled = !state.user || state.busy;
     $('archive-button').disabled = archived || !state.user || !rows.length || state.busy;
     $('copy-project-button').disabled = !state.user || !rows.length || state.busy;
-    $('edit-project-button').disabled = archived || !state.user || !rows.length || state.busy;
     const late = rows.filter(isLate).length;
     $('activity-percent').textContent = (rows.length ? Math.round(done / rows.length * 100) : 0) + '%';
     $('edit-table-button').hidden = archived;
-    $('edit-table-button').disabled = !state.user || !rows.length || state.busy;
+    $('edit-table-button').disabled = !state.user || !(rows.length || draftSelected()) || state.busy;
     $('pdf-button').disabled = $('excel-button').disabled = !rows.length;
     $('activity-summary').textContent = done + ' dari ' + rows.length + ' selesai';
     $('activity-late').textContent = late ? late + ' terlambat' : '';
@@ -246,21 +242,8 @@
     const data = await call('projectTimelineBootstrap');
     state.user = data.user; state.projects = data.projects || []; state.archives = data.archives || []; render();
   }
-  function openDialog(row, newProject) {
-    form.reset(); $('form-error').hidden = true;
-    const first = selectedRows()[0];
-    const values = row || { name:newProject ? '' : (first && first.name || ''), outlet:newProject ? (state.user.outlet || '') : (first && first.outlet || state.user.outlet || ''), status:'Pending' };
-    ['id','name','outlet','start','end','todo','pic','note','status'].forEach(name => { form.elements[name].value = values[name] || (name === 'status' ? 'Pending' : ''); });
-    $('outlet-field').hidden = !state.user.all;
-    $('dialog-title').textContent = row ? 'Edit kegiatan' : (newProject ? 'Tambah Project' : 'Tambah kegiatan');
-    $('dialog-help').hidden = !newProject;
-    $('activity-dialog').showModal();
-  }
-  async function markDone(row, button) {
-    button.disabled = true;
-    try { await call('projectTimelineSave',[{id:row.id,markDone:true}]); await load(); message('Kegiatan ditandai selesai.'); }
-    catch (error) { button.disabled = false; message(error.message,true); }
-  }
+  // Server menyimpan Project sebagai kumpulan kegiatan, jadi Project baru baru tersimpan bersama kegiatan pertamanya.
+  function draftSelected() { return !!state.draft && !$('archive-toggle').checked && key(state.draft) === state.selected; }
   $('project-tabs').addEventListener('keydown',event => {
     const all = Array.from($('project-tabs').querySelectorAll('.project-tab'));
     const current = all.findIndex(tab => tab.dataset.project === state.selected);
@@ -277,7 +260,7 @@
   window.addEventListener('resize',() => { updateTabArrows(); centerActiveTab(); });
   $('tabs-prev').addEventListener('click',() => $('project-tabs').scrollBy({left:-$('project-tabs').clientWidth*.7}));
   $('tabs-next').addEventListener('click',() => $('project-tabs').scrollBy({left:$('project-tabs').clientWidth*.7}));
-  $('tab-new-project').addEventListener('click',() => openDialog(null,true));
+  $('tab-new-project').addEventListener('click',() => openProjectDialog('create'));
   $('archive-toggle').addEventListener('change',() => { state.selected = ''; render(); });
   $('archive-button').addEventListener('click',async () => {
     const row = selectedRows()[0];
@@ -307,46 +290,67 @@
     catch (error) { message('File belum dapat diunduh: ' + error.message,true); }
     finally { button.classList.remove('working'); button.removeAttribute('aria-busy'); }
   }));
-  // Edit banyak kegiatan sekaligus dalam satu tabel. Hanya baris yang berubah yang disimpan.
+  // Edit Project: nama Project dan semua kegiatannya dalam satu tabel. Hanya yang berubah yang disimpan.
   const tableDialog = $('table-dialog'), FIELDS = ['todo','pic','start','end','status','note'];
-  let editing = [], tableSaving = false;
+  let editing = [], tableProject = null, tableSaving = false;
   const isChanged = item => FIELDS.some(name => item.inputs[name].value !== item.saved[name]);
+  const newName = () => $('table-name').value.trim();
+  const isRenamed = () => !!tableProject && newName() !== tableProject.name.trim();
   function tableInfo(text, error) { $('table-info').textContent = text; $('table-info').classList.toggle('form-error',!!error); }
   function refreshTable() {
-    const changed = editing.filter(isChanged);
+    const changed = editing.filter(isChanged), added = changed.filter(item => !item.row).length, edited = changed.length - added;
     editing.forEach(item => item.tr.classList.toggle('changed',isChanged(item)));
-    $('save-table').disabled = tableSaving || !changed.length;
-    if (!tableSaving) tableInfo(changed.length ? changed.length + ' kegiatan diubah' : '');
+    $('save-table').disabled = tableSaving || !(changed.length || isRenamed());
+    if (!tableSaving) tableInfo([isRenamed() ? 'nama Project diubah' : '',added ? added + ' kegiatan baru' : '',edited ? edited + ' kegiatan diubah' : ''].filter(Boolean).join(', '));
   }
-  function openTable(focusId) {
-    const rows = selectedRows(); if (!rows.length || state.busy || $('archive-toggle').checked) return;
-    $('table-project').textContent = rows[0].name;
+  function tableRow(row) {
     const labels = {todo:'Kegiatan',pic:'PIC',start:'Mulai',end:'Selesai',status:'Status',note:'Catatan'}, limits = {todo:1000,pic:200,note:2000};
-    editing = rows.map(row => {
-      const item = {row:row,inputs:{},saved:{},tr:make('tr','')};
-      FIELDS.forEach(name => {
-        const td = make('td','cell-' + name), input = make(name === 'status' ? 'select' : name === 'start' || name === 'end' ? 'input' : 'textarea','');
-        if (input.tagName === 'INPUT') input.type = 'date';
-        if (input.tagName === 'TEXTAREA') { input.rows = 1; input.maxLength = limits[name]; }
-        if (name === 'status') STATUSES.forEach(([value,label]) => { const option = make('option','',label); option.value = value; input.appendChild(option); });
-        input.value = name === 'status' ? row.status || 'Pending' : name === 'end' ? row.end || row.start : row[name] || '';
-        item.saved[name] = input.value; item.inputs[name] = input;
-        input.setAttribute('aria-label',labels[name] + (name === 'todo' ? '' : ' ' + row.todo)); td.dataset.label = labels[name];
-        if (name === 'status') { const paint = () => { input.className = 'status-select ' + statusClass(input.value); }; paint(); input.addEventListener('change',paint); }
-        if (name === 'start') input.addEventListener('change',() => { if (input.value && (!item.inputs.end.value || item.inputs.end.value < input.value)) item.inputs.end.value = input.value; });
-        ['input','change'].forEach(type => input.addEventListener(type,() => { input.removeAttribute('aria-invalid'); refreshTable(); }));
-        td.appendChild(input); item.tr.appendChild(td);
-      });
-      return item;
+    const item = {row:row,inputs:{},saved:{},tr:make('tr','')}, values = row || {};
+    FIELDS.forEach(name => {
+      const td = make('td','cell-' + name), input = make(name === 'status' ? 'select' : name === 'start' || name === 'end' ? 'input' : 'textarea','');
+      if (input.tagName === 'INPUT') input.type = 'date';
+      if (input.tagName === 'TEXTAREA') { input.rows = 1; input.maxLength = limits[name]; }
+      if (name === 'status') STATUSES.forEach(([value,label]) => { const option = make('option','',label); option.value = value; input.appendChild(option); });
+      input.value = name === 'status' ? values.status || 'Pending' : name === 'end' ? values.end || values.start || '' : values[name] || '';
+      item.saved[name] = input.value; item.inputs[name] = input;
+      input.setAttribute('aria-label',labels[name] + (name === 'todo' ? '' : ' ' + (values.todo || 'kegiatan baru'))); td.dataset.label = labels[name];
+      if (name === 'status') { const paint = () => { input.className = 'status-select ' + statusClass(input.value); }; paint(); input.addEventListener('change',paint); }
+      if (name === 'start') input.addEventListener('change',() => { if (input.value && (!item.inputs.end.value || item.inputs.end.value < input.value)) item.inputs.end.value = input.value; });
+      ['input','change'].forEach(type => input.addEventListener(type,() => { input.removeAttribute('aria-invalid'); refreshTable(); }));
+      td.appendChild(input); item.tr.appendChild(td);
     });
-    $('edit-rows').replaceChildren(...editing.map(item => item.tr));
-    refreshTable(); tableDialog.showModal();
-    const target = editing.find(item => item.row.id === focusId);
-    if (target) { target.tr.scrollIntoView({block:'center'}); target.inputs.todo.focus(); } else tableDialog.focus();
+    if (!row) {
+      item.inputs.todo.placeholder = 'Nama kegiatan';
+      item.remove = make('button','remove-row','×'); item.remove.type = 'button'; item.remove.title = 'Hapus baris ini'; item.remove.setAttribute('aria-label','Hapus baris kegiatan baru');
+      item.remove.addEventListener('click',() => { editing = editing.filter(other => other !== item); item.tr.remove(); refreshTable(); $('add-row').focus(); });
+      item.tr.lastChild.appendChild(item.remove); item.tr.classList.add('new-row');
+    }
+    editing.push(item); $('edit-rows').appendChild(item.tr);
+    return item;
+  }
+  function addRow() {
+    const item = tableRow(null); refreshTable();
+    item.tr.scrollIntoView({block:'nearest'}); item.inputs.todo.focus();
+  }
+  function openTable() {
+    const rows = selectedRows(), project = rows[0] || (draftSelected() ? state.draft : null);
+    if (!project || state.busy || $('archive-toggle').checked) return;
+    tableProject = {name:project.name,outlet:project.outlet}; $('table-name').value = project.name; $('table-name').removeAttribute('aria-invalid');
+    editing = []; $('edit-rows').replaceChildren(); rows.forEach(tableRow);
+    tableDialog.showModal();
+    if (rows.length) { refreshTable(); tableDialog.focus(); } else addRow();
   }
   function closeTable() {
-    if (tableSaving || (editing.some(isChanged) && !window.confirm('Perubahan belum disimpan. Tutup tanpa menyimpan?'))) return;
+    if (tableSaving || ((isRenamed() || editing.some(isChanged)) && !window.confirm('Perubahan belum disimpan. Tutup tanpa menyimpan?'))) return;
     tableDialog.close();
+    if (draftSelected()) message('Project "' + state.draft.name + '" belum tersimpan. Klik ikon edit untuk mengisi kegiatan pertamanya.');
+  }
+  // Mengembalikan pesan kesalahan nama Project, atau kosong bila nama boleh dipakai.
+  function nameProblem(name, outlet, current) {
+    if (!name) return 'Nama Project wajib diisi.';
+    if (/^[=+\-@]/.test(name)) return 'Nama Project tidak boleh diawali =, +, -, atau @.';
+    const same = value => value.trim().toLowerCase() === name.toLowerCase();
+    return state.projects.concat(state.draft || []).some(row => row.outlet === outlet && row.name !== current && same(row.name)) ? 'Nama Project sudah digunakan.' : '';
   }
   function invalidField(item) {
     const v = item.inputs;
@@ -356,59 +360,87 @@
     const formula = ['todo','pic','note'].find(name => /^[=+\-@]/.test(v[name].value.trim()));
     return formula ? [formula,'Teks tidak boleh diawali =, +, -, atau @.'] : null;
   }
-  $('edit-table-button').addEventListener('click',() => openTable());
+  $('edit-table-button').addEventListener('click',openTable);
+  $('add-row').addEventListener('click',addRow);
+  $('table-name').addEventListener('input',() => { $('table-name').removeAttribute('aria-invalid'); refreshTable(); });
   $('close-table').addEventListener('click',closeTable);
   $('cancel-table').addEventListener('click',closeTable);
   tableDialog.addEventListener('cancel',event => { event.preventDefault(); closeTable(); });
+  // Nama Project disimpan lebih dulu, karena setiap kegiatan ikut menyimpan nama Project-nya.
+  async function renameTableProject() {
+    const name = newName(), old = tableProject.name, outlet = tableProject.outlet;
+    if (draftSelected()) state.draft.name = name;
+    else {
+      await call('projectTimelineRename',[old,outlet,name]);
+      state.projects.forEach(row => { if (row.name === old && row.outlet === outlet) row.name = name; });
+    }
+    tableProject.name = name; state.selected = key(tableProject);
+  }
   $('table-form').addEventListener('submit',async event => {
     event.preventDefault(); if (tableSaving || state.busy) return;
-    const changed = editing.filter(isChanged); if (!changed.length) return;
+    const changed = editing.filter(isChanged), renamed = isRenamed(); if (!changed.length && !renamed) return;
+    const badName = renamed && nameProblem(newName(),tableProject.outlet,tableProject.name);
+    if (badName) { $('table-name').setAttribute('aria-invalid','true'); $('table-name').focus(); tableInfo(badName,true); return; }
     for (const item of changed) {
       const problem = invalidField(item);
       if (problem) { const input = item.inputs[problem[0]]; input.setAttribute('aria-invalid','true'); input.focus(); tableInfo(problem[1],true); return; }
     }
-    tableSaving = state.busy = true; $('table-form').classList.add('saving'); $('save-table').disabled = true;
+    tableSaving = state.busy = true; $('table-form').classList.add('saving'); $('table-name').readOnly = true; $('add-row').disabled = $('save-table').disabled = true;
     let count = 0, failure = null;
-    for (const item of changed) {
-      tableInfo('Menyimpan ' + (count+1) + ' dari ' + changed.length + '…');
-      const values = {}; FIELDS.forEach(name => { values[name] = item.inputs[name].value; });
-      try {
-        await call('projectTimelineSave',[Object.assign({id:item.row.id,name:item.row.name,outlet:item.row.outlet},values)]);
-        item.saved = values; Object.assign(item.row,values); count++;
-      } catch (error) { failure = error; break; }
-    }
-    tableSaving = state.busy = false; $('table-form').classList.remove('saving'); render();
-    if (failure) { refreshTable(); tableInfo((count ? count + ' tersimpan, sisanya belum: ' : 'Belum tersimpan: ') + failure.message,true); return; }
-    tableDialog.close(); message(count + ' kegiatan berhasil disimpan.');
+    try {
+      if (renamed) { tableInfo('Menyimpan nama Project…'); await renameTableProject(); }
+      for (const item of changed) {
+        tableInfo('Menyimpan ' + (count+1) + ' dari ' + changed.length + '…');
+        const values = {}; FIELDS.forEach(name => { values[name] = item.inputs[name].value; });
+        const result = await call('projectTimelineSave',[Object.assign({id:item.row ? item.row.id : ''},tableProject,values)]);
+        if (item.row) Object.assign(item.row,values);
+        else {
+          item.row = Object.assign({id:result.id,archiveStatus:'',archiveNote:''},tableProject,values);
+          state.projects.push(item.row); state.draft = draftSelected() ? null : state.draft; item.remove.remove(); item.tr.classList.remove('new-row');
+        }
+        item.saved = values; count++;
+      }
+    } catch (error) { failure = error; }
+    tableSaving = state.busy = false; $('table-form').classList.remove('saving'); $('table-name').readOnly = false; $('add-row').disabled = false; render();
+    if (failure) { refreshTable(); tableInfo((count ? count + ' kegiatan tersimpan, sisanya belum: ' : 'Belum tersimpan: ') + failure.message,true); return; }
+    const stillDraft = draftSelected();
+    tableDialog.close();
+    message(stillDraft ? 'Project "' + state.draft.name + '" belum tersimpan. Klik ikon edit untuk mengisi kegiatan pertamanya.' : count ? count + ' kegiatan berhasil disimpan.' : 'Nama Project berhasil diubah.');
   });
   let projectAction = null;
   const projectForm = $('project-form');
   function openProjectDialog(operation) {
-    const row = selectedRows()[0], archived = $('archive-toggle').checked;
-    if (!row || state.busy || (operation === 'rename' && archived)) return;
-    projectAction = {operation:operation, name:row.name, outlet:row.outlet, archived:archived};
+    const row = selectedRows()[0], archived = $('archive-toggle').checked, create = operation === 'create';
+    if (!state.user || state.busy || (!create && !row)) return;
+    const outlet = create ? state.user.outlet || (row || state.draft || {}).outlet || '' : row.outlet;
+    projectAction = {operation:operation, name:create ? '' : row.name, outlet:outlet, archived:archived};
     projectForm.reset(); $('project-form-error').hidden = true;
-    $('project-dialog-title').textContent = operation === 'copy' ? 'Copy Project' : 'Edit Project';
-    $('project-dialog-help').textContent = operation === 'copy' ? 'Salin semua kegiatan ke Project aktif baru. Status kegiatan menjadi Pending.' : 'Ubah nama Project untuk semua kegiatannya.';
-    if (getRows().some(item => item.name === row.name && item.outlet !== row.outlet)) $('project-dialog-help').textContent += ' Project ini milik outlet ' + row.outlet + '.';
-    projectForm.elements.name.value = operation === 'copy' ? row.name + ' - Copy' : row.name;
+    $('project-dialog-title').textContent = create ? 'Tambah Project' : 'Copy Project';
+    projectForm.querySelector('[type=submit]').textContent = create ? 'Lanjut' : 'Simpan';
+    $('project-dialog-help').hidden = create;
+    $('project-dialog-help').textContent = create ? '' : 'Salin semua kegiatan ke Project aktif baru. Status kegiatan menjadi Pending.';
+    if (!create && getRows().some(item => item.name === row.name && item.outlet !== row.outlet)) $('project-dialog-help').textContent += ' Project ini milik outlet ' + row.outlet + '.';
+    projectForm.elements.name.value = create ? '' : row.name + ' - Copy';
     $('project-dialog').showModal(); projectForm.elements.name.focus();
   }
   $('copy-project-button').addEventListener('click',() => openProjectDialog('copy'));
-  $('edit-project-button').addEventListener('click',() => openProjectDialog('rename'));
   $('close-project-dialog').addEventListener('click',() => $('project-dialog').close());
   $('cancel-project-dialog').addEventListener('click',() => $('project-dialog').close());
   projectForm.addEventListener('submit',async event => {
     event.preventDefault(); if (!projectAction || state.busy) return;
     const action = projectAction, newName = projectForm.elements.name.value.trim();
     if (!newName) { $('project-form-error').textContent = 'Nama Project wajib diisi.'; $('project-form-error').hidden = false; return; }
+    if (action.operation === 'create') {
+      const problem = action.outlet ? nameProblem(newName,action.outlet,'') : 'Outlet akun ini belum diatur.';
+      if (problem) { $('project-form-error').textContent = problem; $('project-form-error').hidden = false; return; }
+      state.draft = {name:newName,outlet:action.outlet}; state.selected = key(state.draft); state.highlighted = ''; $('archive-toggle').checked = false;
+      message(''); $('project-dialog').close(); render(); openTable(); return;
+    }
     state.busy = true; const button = projectForm.querySelector('[type=submit]'); button.disabled = true; $('project-form-error').hidden = true;
     try {
-      const args = [action.name,action.outlet,newName];
-      if (action.operation === 'copy') args.push(action.archived);
-      await call(action.operation === 'copy' ? 'projectTimelineCopy' : 'projectTimelineRename',args);
+      await call('projectTimelineCopy',[action.name,action.outlet,newName,action.archived]);
       state.selected = JSON.stringify([newName,action.outlet]); $('archive-toggle').checked = false; $('project-dialog').close();
-      try { await load(); message(action.operation === 'copy' ? 'Project berhasil disalin.' : 'Nama Project berhasil diubah.'); }
+      try { await load(); message('Project berhasil disalin.'); }
       catch (error) { message('Perubahan tersimpan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
     } catch (error) { $('project-form-error').textContent = error.message; $('project-form-error').hidden = false; }
     finally { state.busy = false; button.disabled = false; if (state.user) render(); }
@@ -420,23 +452,6 @@
   $('calendar-prev').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()-1,1); render(); });
   $('calendar-next').addEventListener('click',() => { state.month = new Date(state.month.getFullYear(),state.month.getMonth()+1,1); render(); });
   $('calendar-today').addEventListener('click',() => { const today = new Date(); state.month = new Date(today.getFullYear(),today.getMonth(),1); state.highlighted = dateKey(today); render(); });
-  $('new-button').addEventListener('click',() => openDialog(null));
-  $('new-project-button').addEventListener('click',() => openDialog(null,true));
-  $('close-dialog').addEventListener('click',() => $('activity-dialog').close());
-  $('cancel-dialog').addEventListener('click',() => $('activity-dialog').close());
-  form.addEventListener('submit',async event => {
-    event.preventDefault(); if (state.busy) return;
-    const data = Object.fromEntries(new FormData(form).entries());
-    if (!state.user.all) data.outlet = state.user.outlet;
-    if (!data.end) data.end = data.start;
-    state.busy = true; const button = form.querySelector('[type=submit]'); button.disabled = true; $('form-error').hidden = true;
-    try {
-      await call('projectTimelineSave',[data]); state.selected = JSON.stringify([data.name,data.outlet]); $('archive-toggle').checked = false; $('activity-dialog').close();
-      try { await load(); message('Kegiatan berhasil disimpan.'); }
-      catch (error) { message('Kegiatan tersimpan, tetapi daftar belum diperbarui. Muat ulang halaman. ' + error.message,true); }
-    } catch (error) { $('form-error').textContent = error.message; $('form-error').hidden = false; }
-    finally { state.busy = false; button.disabled = false; if (state.user) render(); }
-  });
   if (!token()) { message('Sesi tidak tersedia. Silakan masuk melalui Form.',true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Silakan masuk untuk melihat Project.'; }
   else load().catch(error => { message(error.message,true); $('empty-activities').hidden = false; $('empty-activities').textContent = 'Project belum dapat dimuat.'; });
 })();
