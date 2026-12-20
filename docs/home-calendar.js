@@ -21,7 +21,9 @@
   const rentang = (a, b) => a === b ? pendek(a) : a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) + '–' + pendek(b) : pendek(a) + ' – ' + pendek(b);
   const pukul = v => String(v || '').replace(':', '.');
   const diam = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hp = matchMedia('(max-width:760px)');
+  /* SEMPIT: ponsel dan tablet. Beranda tersusun ke bawah tanpa Kalender, jadi kalender tidak dibuat dan tidak memuat data.
+     Batasnya sama dengan home-calendar.css. */
+  const hp = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
 
   /* ---------- Data ---------- */
   const IKON = [['🚀', 'Launching'], ['🎂', 'Kue'], ['🎁', 'Hadiah'], ['🎉', 'Pesta'], ['📣', 'Promo'], ['⭐', 'Spesial']];
@@ -65,7 +67,11 @@
   const using = () => !!board && $('ev-add').classList.contains('on');
 
   /* ---------- Kalender bertumpuk per bulan, bergulir ke atas-bawah mengikuti daftar di sampingnya ---------- */
-  function rentangSiap() { if (agA == null || day(pilih) < agA || day(pilih) > agB) { agA = day(pilih) - 14; agB = day(pilih) + 45; return true; } return false; }
+  function rentangSiap() {
+    if (agA == null || day(pilih) < agA || day(pilih) > agB) { agA = day(pilih) - 14; agB = day(pilih) + 45; return true; }
+    /* Sisakan bulan sesudah tanggal terpilih, supaya bulan itu selalu bisa digulir sampai paling atas. */
+    agB = Math.max(agB, day(pilih) + 45); return false;
+  }
   const blnDari = n => iso(n).slice(0, 7), blnTambah = (m, k) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + k, 1)).toISOString().slice(0, 7);
   function bulanNode(mb, pts, tks, evs, mms) {
     const y = +mb.slice(0, 4), m = +mb.slice(5), awal = day(mb + '-01'), akhir = awal + new Date(Date.UTC(y, m, 0)).getUTCDate() - 1, mulai = awal - new Date(awal * DAY).getUTCDay(), minggu = Math.ceil((akhir - mulai + 1) / 7), cap = 3;
@@ -96,7 +102,7 @@
     return blok;
   }
   function gambar(fokus) {
-    if (!board || !board.isConnected) return;
+    if (!board || !board.isConnected || hp.matches) return;
     TODAY = today(); rentangSiap();
     const G = $('kal-grid'), pts = proyek(), tks = tugas(), evs = acara(), mms = memo(), blok = [];
     /* Simpan posisi: bulan dan jarak di dalamnya, supaya kalender tidak meloncat saat digambar ulang. */
@@ -109,7 +115,7 @@
   }
   /* Daftar dan kalender digulir ke tanggal terpilih. */
   function tampilPilih() { keTgl(pilih, false); const y = yMinggu(pilih); if (y != null) kalKe(y - 24, true); }
-  const draw = () => { gambar(); if (awal && board && board.isConnected) tampilPilih(); };
+  const draw = () => { gambar(); if (awal && board && board.isConnected && !hp.matches) tampilPilih(); };
 
   /* ---------- Panel samping: tanggal terpilih, form, lalu daftar tanggal yang terus bergulir ---------- */
   function kepala() {
@@ -185,7 +191,7 @@
   const yMinggu = x => { const c = G().querySelector('.kal-d[data-d="' + x + '"]'); return c ? c.parentNode.offsetTop + c.parentNode.parentNode.offsetTop : null; };
   function judulBulan() {
     const g = G(), m = [...g.querySelectorAll('.kal-m')].find(b => b.offsetTop + b.offsetHeight > g.scrollTop + 24);
-    if (m && (m.dataset.m !== bln || !$('kal-bln').textContent)) { bln = m.dataset.m; $('kal-bln').textContent = tglPanjang(bln + '-01', { month: 'long', year: 'numeric' }); }
+    if (m) bln = m.dataset.m;
   }
   let kalTuju = null, kalJalan = 0;
   function kalKe(y, langsung) {
@@ -204,13 +210,14 @@
     return ya + (yb - ya) * f - 24;
   }
   function pilihTgl(x, fokus, dariDaftar) {
-    pilih = x; const ulang = rentangSiap(); gambar(fokus); if (!dariDaftar) keTgl(x, true);
+    blnTuju = null; pilih = x; const ulang = rentangSiap(); gambar(fokus); if (!dariDaftar) keTgl(x, true);
     const g = G(), y = yMinggu(x);
     if (y != null && (ulang || y < g.scrollTop || y + 56 > g.scrollTop + g.clientHeight)) kalKe(y - 24, ulang);
-    if (!fokus && hp.matches && $('ev-add').classList.contains('on')) $('ev-name').focus({ preventScroll: true });
   }
+  /* blnTuju: bulan tujuan tombol panah, supaya klik beruntun tetap maju walau kalender masih bergerak. */
+  let blnTuju = null;
   const geser = k => {
-    const d = blnTambah(bln, k); pilih = d === TODAY.slice(0, 7) ? TODAY : d + '-01';
+    const d = blnTambah(blnTuju || bln, k); blnTuju = d; pilih = d === TODAY.slice(0, 7) ? TODAY : d + '-01';
     const ulang = rentangSiap(); gambar(); keTgl(pilih, true);
     const m = G().querySelector('.kal-m[data-m="' + d + '"]'); if (m) kalKe(m.offsetTop, ulang);
   };
@@ -318,7 +325,7 @@
   const panah = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   function build() {
     board = el('div', 'kal-board'); board.id = 'kal-board';
-    board.innerHTML = '<div class="kal-main"><div class="kal-top"><h2 id="kal-bln" aria-live="polite"></h2><button type="button" id="kal-today">Hari ini</button>' +
+    board.innerHTML = '<div class="kal-main"><div class="kal-top"><h2>Calendar</h2><button type="button" id="kal-today">Hari ini</button>' +
       '<button type="button" id="kal-prev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" id="kal-next" aria-label="Bulan berikutnya" title="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div>' +
       '<div class="kal-hd" aria-hidden="true"><span title="Minggu">M</span><span title="Senin">S</span><span title="Selasa">S</span><span title="Rabu">R</span><span title="Kamis">K</span><span title="Jumat">J</span><span title="Sabtu">S</span></div>' +
       '<div id="kal-grid" class="kal-grid" role="group" aria-label="Tanggal"></div></div>' +
@@ -350,7 +357,7 @@
     $('kal-prev').onclick = () => geser(-1); $('kal-next').onclick = () => geser(1); $('kal-today').onclick = () => pilihTgl(today());
     g.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!k || !e.target.dataset || !e.target.dataset.d) return; e.preventDefault(); pilihTgl(iso(day(pilih) + k), true); });
     let ikut = 0;
-    const ikutDaftar = () => { ikut = 0; if (Date.now() < agOto) return; const y = tujuanDaftar(); if (y != null) kalKe(y); };
+    const ikutDaftar = () => { ikut = 0; if (Date.now() < agOto) return; blnTuju = null; const y = tujuanDaftar(); if (y != null) kalKe(y); };
     L.addEventListener('scroll', () => { if (!ikut) ikut = requestAnimationFrame(ikutDaftar); }, { passive: true });
     /* Gulir tanpa batas: tambah tanggal di atas atau di bawah saat mendekati ujung daftar. */
     L.addEventListener('scroll', () => {
@@ -367,10 +374,9 @@
     g.addEventListener('touchend', () => { yy = null; });
     /* Begitu pengguna menyentuh, menggulir atau memakai keyboard di kalender, posisinya tidak lagi dikembalikan. */
     ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => board.addEventListener(t, () => { awal = false; }, { capture: true, passive: true }));
-    hp.addEventListener('change', () => draw());
     window.addEventListener('bi:home-tasks', () => { if (board.isConnected) draw(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && board.isConnected) load(); });
-    setInterval(() => { if (board.isConnected && !document.hidden && BAKERZIN_STATE.token) load(); }, 120000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && board.isConnected && !hp.matches) load(); });
+    setInterval(() => { if (board.isConnected && !document.hidden && !hp.matches && BAKERZIN_STATE.token) load(); }, 120000);
   }
 
   /* ---------- Kartu Beranda yang bisa digeser: tarik dengan mouse, swipe, trackpad, atau klik tepi ---------- */
@@ -461,7 +467,7 @@
 
   function mount(geser) {
     const slot = $$('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
-    if (!slot || !u || !state.token) return;
+    if (!slot || !u || !state.token || hp.matches) return;
     const pasangLagi = !!board && !slot.contains(board);
     if (!board) { build(); slot.append(board); wire(); } else if (pasangLagi) slot.append(board);
     const id = String(u.nik || '').trim().toUpperCase();
@@ -479,6 +485,8 @@
     } else { draw(); load(); }
     pasangRel(); pulihkanGeser(geser);
   }
+  /* Jendela dilebarkan atau tablet diputar: pasang kalender begitu tampilannya kembali melebar. */
+  hp.addEventListener('change', () => { if (hp.matches) return; awal = true; mount(); });
   window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser };
   mount();
 }());

@@ -109,7 +109,7 @@ assert.equal(view('A1').find(item => item.kind === 'PROJECT').title, 'Display B'
 
 // Beranda selalu dibuka di hari ini, juga saat kartu Kalender dipasang lagi setelah Beranda digambar ulang.
 const front = (await readFile('docs/home-calendar.js','utf8')).replace(/\r\n/g,'\n');
-assert.match(front, /const draw = \(\) => \{ gambar\(\); if \(awal && board && board\.isConnected\) tampilPilih\(\); \};/);
+assert.match(front, /const draw = \(\) => \{ gambar\(\); if \(awal && board && board\.isConnected && !hp\.matches\) tampilPilih\(\); \};/);
 assert.match(front, /else if \(pasangLagi\) \{[\s\S]*?pilih = TODAY;[\s\S]*?awal = true; draw\(\);/);
 assert.match(front, /\['pointerdown', 'wheel', 'touchstart', 'keydown'\]\.forEach\(t => board\.addEventListener\(t, \(\) => \{ awal = false; \}/);
 assert.match(front, /if \(!n && x !== pilih\) return null;/);
@@ -133,6 +133,14 @@ const calCss = await readFile('docs/home-calendar.css','utf8');
 assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
 assert.match(calCss, /#kal-today\{[^}]*background:#c8102e;color:#fff/);
 assert.doesNotMatch(calCss, /#kal-today:disabled/);
+// Ponsel dan tablet: tersusun ke bawah tanpa Kalender; batas di CSS dan JS harus sama.
+const sempit = '(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)';
+assert.ok(front.includes("matchMedia('" + sempit + "')") && calCss.includes('@media ' + sempit + '{'));
+assert.match(front, /!state\.token \|\| hp\.matches\) return;/);
+assert.match(calCss, /:is\(\.kal,\.rail-sep,\.rail-edge\)\{display:none\}/);
+// Judul kalender tetap "Calendar"; task di daftar memakai garis merah, bukan lingkaran.
+assert.match(front, /<h2>Calendar<\/h2>/);
+assert.match(calCss, /\.ks-tk\{[^}]*width:4px;[^}]*background:#c8102e\}/);
 const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);

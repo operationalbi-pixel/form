@@ -83,7 +83,7 @@
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 <link rel="stylesheet" href="app-shell.css?v=20261219-home1" media="screen">
 <link rel="stylesheet" href="home-tasks.css?v=20261219-1" media="screen">
-<link rel="stylesheet" href="home-calendar.css?v=20261220-5" media="screen">
+<link rel="stylesheet" href="home-calendar.css?v=20261220-6" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -456,7 +456,7 @@
       bakerzinById('app').classList.toggle('is-dashboard',BAKERZIN_STATE.page==='dashboard');
       if(BAKERZIN_STATE.page==='dashboard'){
         var displayName=BAKERZIN_STATE.user?BAKERZIN_STATE.user.name:'Rekan Bakerzin';
-        // Sapaan dan menu cepat tetap di kiri; Informasi, Tasks dan Kalender bisa digeser (home-calendar.js/.css).
+        // Sapaan dan menu cepat tetap di kiri; Informasi, Tasks dan Kalender bisa digeser. Di ponsel dan tablet tersusun ke bawah tanpa Kalender (home-calendar.js/.css).
         dashboard='<div class="dash-bento rail">'+renderDashboardGreeting(displayName)+'<i class="rail-sep" aria-hidden="true"></i><button type="button" class="rail-edge kiri ujung" id="rail-edge-l" aria-label="Geser ke kartu sebelumnya" title="Geser"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>'+renderDashboardNews()+'<section id="homeTasks" class="bento-tile bento-task" aria-label="Tasks"></section><section id="homeCalendar" class="bento-tile kal" aria-label="Kalender"></section><button type="button" class="rail-edge" id="rail-edge" aria-label="Geser ke kartu berikutnya" title="Geser"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></div>';
       }
       // Bila Beranda digambar ulang (misalnya data server tiba setelah tampilan dari cache), kartu yang sedang dilihat tetap dipertahankan.
@@ -639,6 +639,6 @@
     try{init()}catch(error){showLoading(false);toast('Gagal menyiapkan halaman: '+error.message,true)}
   </script>
 <script src="home-tasks.js?v=20261220-1"></script>
-<script src="home-calendar.js?v=20261220-7"></script>
+<script src="home-calendar.js?v=20261220-8"></script>
 </body>
 </html>
