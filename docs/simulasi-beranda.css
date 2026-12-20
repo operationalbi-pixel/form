@@ -3,45 +3,63 @@
    dengan pantulan di bawahnya, di atas latar abu gelap yang makin ke bawah makin transparan. */
 @media screen{
   /* Latar abu gelap, makin ke bawah makin kecil opacitynya. Header ikut menyatu dengan latar ini. */
-  #app.is-dashboard:has(.sim-panggung){background:linear-gradient(180deg,rgba(17,24,39,.98) 0%,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
-  #app.is-dashboard:has(.sim-panggung) .main{background:transparent}
-  #app.is-dashboard:has(.sim-panggung) .app-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
-  #app.is-dashboard:has(.sim-panggung) .seg-capsule{background:rgba(255,255,255,.1)}
-  #app.is-dashboard:has(.sim-panggung) .seg-item{color:#d1d5db}
-  #app.is-dashboard:has(.sim-panggung) .seg-item:hover{color:#fff}
-  #app.is-dashboard:has(.sim-panggung) .seg-item.active{color:var(--action,#c8102e)}
+  #app.is-dashboard:has(.sim-panggung){--sim-gelap:#111827;background:linear-gradient(180deg,rgba(17,24,39,.98) 0%,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
+  #app.is-dashboard:has(.sim-panggung) .main{background:transparent;overflow-x:clip}
+  #app.is-dashboard:has(.sim-panggung) .app-header,#app.is-dashboard.mega-open:has(.sim-panggung) .app-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+
+  /* Menu header: lurus di atas kotak utama, dan tetap jelas saat penanda bergeser (juga saat menu dibuka). */
+  #app.is-dashboard:has(.sim-panggung) .top-navigation{transform:translateX(var(--sim-nav-x,0px));transition:transform .4s cubic-bezier(.22,.61,.36,1)}
+  #app.is-dashboard:has(.sim-panggung) .seg-capsule,#app.is-dashboard.mega-open:has(.sim-panggung) .module-capsule{background:rgba(255,255,255,.08)}
+  #app.is-dashboard:has(.sim-panggung) .seg-indicator,#app.is-dashboard.mega-open:has(.sim-panggung) .module-capsule .seg-indicator{background:rgba(255,255,255,.2);box-shadow:none}
+  #app.is-dashboard:has(.sim-panggung) .seg-item,#app.is-dashboard:has(.sim-panggung) .seg-item.active{color:#e5e7eb}
+  #app.is-dashboard:has(.sim-panggung) .seg-item:hover,#app.is-dashboard:has(.sim-panggung) .seg-item.active,#app.is-dashboard:has(.sim-panggung) .seg-item[aria-expanded=true]{color:#fff}
+
+  /* Kanan header: hanya nama dan ikon keluar tanpa lingkaran. */
+  #app.is-dashboard:has(.sim-panggung) .top-user .user-avatar,#app.is-dashboard:has(.sim-panggung) .top-user .user-copy span{display:none}
   #app.is-dashboard:has(.sim-panggung) .top-user .user-copy strong{color:#f9fafb}
-  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy span{color:#9ca3af}
-  #app.is-dashboard:has(.sim-panggung) .logout-icon-button{background:rgba(255,255,255,.1);color:#e5e7eb}
-  /* Logo pindah dari header ke atas ucapan selamat; tempatnya di header tetap ada supaya menu tetap di tengah. */
+  #app.is-dashboard:has(.sim-panggung) .logout-icon-button,#app.is-dashboard:has(.sim-panggung) .logout-icon-button:hover,#app.is-dashboard:has(.sim-panggung) .logout-icon-button:focus-visible{background:transparent;border-radius:0;box-shadow:none;color:#e5e7eb}
+  #app.is-dashboard:has(.sim-panggung) .logout-icon-button:hover{color:#fff}
+
+  /* Menu yang dibuka memakai warna latar yang sama, jadi tidak terpisah dari header. */
+  #app.is-dashboard:has(.sim-panggung) .mega-panel{background:linear-gradient(180deg,rgba(17,24,39,.98),rgba(17,24,39,.94));backdrop-filter:blur(14px)}
+  #app.is-dashboard.mega-open:has(.sim-panggung) .mega-panel{box-shadow:0 30px 40px -20px rgba(0,0,0,.45)}
+  #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period){color:#f9fafb}
+  #app.is-dashboard:has(.sim-panggung) .mega-task{color:#e5e7eb}
+  #app.is-dashboard:has(.sim-panggung) :is(.mega-period small,.mega-task-status,.mega-empty,.mega-task.done){color:#9ca3af}
+  #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period,.mega-task):is(:hover,:focus-visible){color:#fca5a5}
+
+  /* Logo pindah dari header ke atas ucapan selamat; tempatnya di header tetap ada. */
   #app.is-dashboard:has(.sim-panggung) .app-header .top-brand{visibility:hidden}
   .bento-side>.sim-logo{order:-1;display:flex;align-items:center;gap:12px;padding:26px 28px 0;color:inherit;text-decoration:none}
-  .bento-side>.sim-logo .brand-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--action,#c8102e);color:#fff;font-weight:800;box-shadow:none}
+  .bento-side>.sim-logo .brand-mark{width:40px;height:40px;border-radius:0;display:grid;place-items:center;background:var(--action,#c8102e);color:#fff;font-weight:800;box-shadow:none}
   .bento-side>.sim-logo .top-brand-copy{display:grid;line-height:1.2}
   .bento-side>.sim-logo strong{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--fg,#1c1917)}
   .bento-side>.sim-logo small{font-size:11px;color:var(--secondary-text,#78716c)}
-  #workspace.sim-ws{display:flex;align-items:stretch;gap:20px}
-  #workspace.sim-ws>.dash-bento.rail{--side:300px;flex:none;width:var(--side);overflow:visible}
-  #workspace.sim-ws>.dash-bento.rail>.bento-side{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
-  .sim-panggung{position:relative;flex:1;min-width:0;height:clamp(414px,calc(100dvh - 116px),760px);container-type:size;perspective:1300px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
-  .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:14px}
-  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(58cqw,74cqh,700px)}
-  .sim-lencana{position:absolute;top:6px;right:8px;z-index:6;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#f8fafc;font:600 12px Inter,sans-serif}
+  /* Kotak ucapan: jarak ke header sama dengan jarak ke bawah layar (tinggi --sim-h dihitung simulasi-beranda.js). */
+  #workspace.sim-ws{display:flex;align-items:flex-start;gap:20px}
+  #workspace.sim-ws>.dash-bento.rail{--side:300px;flex:none;width:var(--side);height:var(--sim-h,auto);margin:0;padding:0;overflow:visible}
+  #workspace.sim-ws>.dash-bento.rail>.bento-side{height:100%;border-radius:0;corner-shape:initial;box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
-  /* Kartu: kotak persegi. */
-  .sim-rel>.sim-kartu{position:absolute!important;left:50%;top:3cqh;width:var(--s)!important;height:var(--s)!important;min-height:0!important;margin:0 0 0 calc(var(--s) / -2)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important;
-    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1);will-change:transform;
-    /* Pantulan cermin yang memudar ke bawah. */
-    -webkit-box-reflect:below 8px linear-gradient(transparent 58%,rgba(0,0,0,.34))}
-  .sim-rel>.sim-kartu[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
-  .sim-rel>.sim-kartu[data-pos="-1"]{transform:translateX(-60%) translateZ(-260px) rotateY(48deg);z-index:2;filter:brightness(.6)}
-  .sim-rel>.sim-kartu[data-pos="1"]{transform:translateX(60%) translateZ(-260px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
-  .sim-rel>.sim-kartu:not([data-pos="0"]):hover{filter:brightness(.78)}
+  .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
+  .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(66cqw,86cqh,820px)}
+
+  /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
+  .sim-slot{position:absolute;left:50%;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);transform-style:preserve-3d;
+    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
+  .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important}
+  .sim-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%)}
+  .sim-pantul>*{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+  .sim-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
+  .sim-slot[data-pos="-1"]{transform:translateX(-52%) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.6)}
+  .sim-slot[data-pos="1"]{transform:translateX(52%) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
+  .sim-slot:not([data-pos="0"]):hover{filter:brightness(.78)}
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
-  .sim-rel>.sim-kartu:not([data-pos="0"]) *{pointer-events:none}
-  .sim-rel>.bento-news .bento-news-media img{transform:none}
-  .sim-rel>.kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,44%)}
+  .sim-slot:not([data-pos="0"]) .sim-kartu *{pointer-events:none}
+  .sim-slot .bento-news :is(.bento-news-media,.bento-news-media img){transform:none;border-radius:0}
+  .sim-slot .kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
 
-  @media(prefers-reduced-motion:reduce){.sim-rel>.sim-kartu{transition:none}}
+  @media(prefers-reduced-motion:reduce){.sim-slot,#app.is-dashboard:has(.sim-panggung) .top-navigation{transition:none}}
 }

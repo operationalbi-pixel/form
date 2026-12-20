@@ -1,63 +1,104 @@
 /* Simulasi Beranda 3D (dipakai simulasi-beranda.html saja).
    Setelah Beranda digambar (data asli dari home-tasks.js dan home-calendar.js), kartu Informasi, Tasks dan Kalender
    dipindahkan ke panggung 3D: kartu aktif di tengah menghadap depan, kartu kiri dan kanan miring ke tengah dan mundur.
+   Setiap kartu punya pantulan (salinan kartu yang dibalik) yang ikut bergerak bersama kartunya.
    Geser dengan klik di kiri atau kanan kotak utama (termasuk kartu samping), panah kiri/kanan, atau swipe sentuh.
-   Logo header dipindah ke atas ucapan selamat, dan header menyatu dengan latar (simulasi-beranda.css).
+   Logo header pindah ke atas ucapan selamat, menu header lurus di atas kotak utama, dan header menyatu dengan latar.
    Di ponsel dan tablet tidak ada perubahan (sama seperti Beranda asli). */
 (function () {
   'use strict';
   const SEMPIT = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
-  const JENIS = [['bento-news', 'Informasi'], ['bento-task', 'Tasks'], ['kal', 'Kalender']];
-  let aktif = 'bento-task', panggung = null;
+  const JENIS = ['bento-news', 'bento-task', 'kal'];
+  let aktif = 'bento-task', panggung = null, pengamat = [];
 
-  const kartu = () => panggung ? [...panggung.querySelectorAll('.sim-kartu')] : [];
-  const jenis = k => JENIS.find(([c]) => k.classList.contains(c))[0];
+  const slot = () => panggung ? [...panggung.querySelectorAll('.sim-slot')] : [];
+  const jenis = s => JENIS.find(c => s.firstElementChild.classList.contains(c));
   function susun() {
-    const list = kartu(), n = list.length; if (!n) return;
-    let a = list.findIndex(k => jenis(k) === aktif); if (a < 0) { a = 0; aktif = jenis(list[0]); }
-    list.forEach((k, i) => { k.dataset.pos = n === 2 ? (i === a ? 0 : 1) : ((i - a + n + 1) % n) - 1; });
+    const list = slot(), n = list.length; if (!n) return;
+    let a = list.findIndex(s => jenis(s) === aktif); if (a < 0) { a = 0; aktif = jenis(list[0]); }
+    list.forEach((s, i) => { s.dataset.pos = n === 2 ? (i === a ? 0 : 1) : ((i - a + n + 1) % n) - 1; });
   }
   function langkah(arah) {
-    const list = kartu(), n = list.length; if (!n) return;
-    const a = Math.max(0, list.findIndex(k => jenis(k) === aktif));
+    const list = slot(), n = list.length; if (!n) return;
+    const a = Math.max(0, list.findIndex(s => jenis(s) === aktif));
     aktif = jenis(list[(a + arah + n) % n]); susun();
   }
 
+  /* Pantulan: salinan kartu yang diperbarui setiap kali isi kartunya berubah. Kartu asli ada lebih dulu di halaman,
+     jadi kode yang mencari elemen lewat id tetap menemukan kartu asli. */
+  function salin(s) {
+    const asli = s.firstElementChild, c = asli.cloneNode(true);
+    c.classList.remove('sim-kartu');
+    c.querySelectorAll('dialog,[popover]').forEach(x => x.remove());
+    c.querySelectorAll('input,textarea,select,button,a').forEach(x => x.setAttribute('tabindex', '-1'));
+    s.lastElementChild.replaceChildren(c);
+  }
+  function pantulkan(s) {
+    salin(s);
+    let jalan = 0;
+    const o = new MutationObserver(() => { clearTimeout(jalan); jalan = setTimeout(() => salin(s), 150); });
+    o.observe(s.firstElementChild, { subtree: true, childList: true, characterData: true, attributes: true });
+    pengamat.push(o);
+  }
+
+  /* Tinggi kotak ucapan dan panggung: jarak dari header ke kotak sama dengan jarak dari kotak ke bawah layar.
+     Menu header digeser supaya lurus di atas kotak utama. */
+  function ukur() {
+    if (!panggung || !panggung.isConnected) return;
+    const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header'), rail = ws.querySelector('.dash-bento.rail');
+    if (!rail || !header) return;
+    const atas = rail.getBoundingClientRect().top, jarak = Math.max(8, Math.round(atas - header.getBoundingClientRect().bottom));
+    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - jarak)) + 'px');
+    const nav = document.querySelector('#app .app-header .top-navigation');
+    if (nav) {
+      const lama = parseFloat(app.style.getPropertyValue('--sim-nav-x')) || 0;
+      const r = nav.getBoundingClientRect(), p = panggung.getBoundingClientRect();
+      app.style.setProperty('--sim-nav-x', Math.round(p.left + p.width / 2 - (r.left + r.width / 2 - lama)) + 'px');
+    }
+  }
+  let ro = null;
+  addEventListener('resize', ukur);
+
   function pasang() {
+    pengamat.forEach(o => o.disconnect()); pengamat = [];
     panggung = null;
     if (SEMPIT.matches) return;
     const ws = document.getElementById('workspace'), rail = ws && ws.querySelector('.dash-bento.rail');
     if (!rail) return;
-    const list = JENIS.map(([c]) => rail.querySelector(':scope > .' + c)).filter(Boolean);
+    const list = JENIS.map(c => rail.querySelector(':scope > .' + c)).filter(Boolean);
     if (!list.length) return;
     panggung = document.createElement('section');
     panggung.className = 'sim-panggung'; panggung.tabIndex = 0;
     panggung.setAttribute('aria-roledescription', 'carousel'); panggung.setAttribute('aria-label', 'Kartu Beranda');
     const rel = document.createElement('div'); rel.className = 'sim-rel';
-    list.forEach(k => { k.classList.add('sim-kartu'); rel.append(k); });
-    panggung.innerHTML = '<span class="sim-lencana">Simulasi 3D</span>';
-    panggung.prepend(rel);
+    list.forEach(k => {
+      const s = document.createElement('div'); s.className = 'sim-slot';
+      const p = document.createElement('div'); p.className = 'sim-pantul'; p.setAttribute('aria-hidden', 'true'); p.inert = true;
+      k.classList.add('sim-kartu'); s.append(k, p); rel.append(s);
+    });
+    panggung.append(rel);
     /* Logo header ikut ke atas ucapan selamat. */
     const logo = document.querySelector('#app .app-header .top-brand'), sisi = rail.querySelector('.bento-side');
     if (logo && sisi && !sisi.querySelector('.sim-logo')) { const c = logo.cloneNode(true); c.classList.remove('top-brand'); c.classList.add('sim-logo'); c.removeAttribute('id'); sisi.prepend(c); }
     /* Kartu yang sudah dipindahkan tidak lagi digeser oleh deretan kartu asli. */
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
     ws.classList.add('sim-ws'); ws.append(panggung);
+    slot().forEach(pantulkan);
 
     /* Klik di kiri kotak utama = sebelumnya, di kanannya = berikutnya. Kartu samping tidak menjalankan isinya. */
     panggung.addEventListener('click', e => {
-      const k = e.target.closest('.sim-kartu');
-      if (k && k.dataset.pos === '0') return;
-      const tengah = panggung.querySelector('.sim-kartu[data-pos="0"]'); if (!tengah) return;
-      const r = tengah.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || k) { e.preventDefault(); e.stopPropagation(); langkah(k ? +k.dataset.pos : e.clientX < r.left ? -1 : 1); }
+      const s = e.target.closest('.sim-slot');
+      if (s && s.dataset.pos === '0') return;
+      const tengah = panggung.querySelector('.sim-slot[data-pos="0"]'); if (!tengah) return;
+      const r = tengah.firstElementChild.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || s) { e.preventDefault(); e.stopPropagation(); langkah(s ? +s.dataset.pos : e.clientX < r.left ? -1 : 1); }
     }, true);
     /* Swipe sentuh. Di kartu Informasi dengan beberapa berita, swipe tetap untuk berganti berita. */
     let x0 = null, y0 = 0;
     panggung.addEventListener('pointerdown', e => {
       x0 = null;
       if (e.pointerType === 'mouse') return;
-      if (e.target.closest('.bento-news') && panggung.querySelector('.bento-news .bento-dots') && e.target.closest('.sim-kartu[data-pos="0"]')) return;
+      if (e.target.closest('.bento-news') && panggung.querySelector('.bento-news .bento-dots') && e.target.closest('.sim-slot[data-pos="0"]')) return;
       x0 = e.clientX; y0 = e.clientY;
     });
     panggung.addEventListener('pointerup', e => {
@@ -66,6 +107,8 @@
     });
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
+    ukur();
+    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(ukur); ro.observe(panggung); }
   }
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */
