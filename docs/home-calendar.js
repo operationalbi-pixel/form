@@ -175,7 +175,9 @@
     agOto = Date.now() + 900;
     const L = $('ks-list'), t = [...L.querySelectorAll('.ag-d')].find(s => s.dataset.d >= x), u = L.querySelector('.ag-sisa');
     if (t && u) { u.style.height = '0px'; sisa = Math.max(0, Math.ceil(L.clientHeight - (L.scrollHeight - t.offsetTop) + 2)); u.style.height = sisa + 'px'; }
-    if (t) L.scrollTo({ top: Math.max(0, t.offsetTop - 2), behavior: halus && !diam() ? 'smooth' : 'auto' });
+    /* Langsung, tanpa animasi: gulir halus bisa terhenti di tengah jalan (misalnya saat daftar menambah tanggal),
+       sehingga kegiatan tanggal lain masih terlihat di atas tanggal terpilih. */
+    if (t) L.scrollTop = Math.max(0, t.offsetTop - 2);
   }
   /* Kalender ikut tergulir bersama daftar: posisinya mengikuti tanggal paling atas di daftar,
      bergerak terus di antara dua tanggal, dan meluncur halus ke tujuannya. */
@@ -352,7 +354,8 @@
     L.addEventListener('scroll', () => { if (!ikut) ikut = requestAnimationFrame(ikutDaftar); }, { passive: true });
     /* Gulir tanpa batas: tambah tanggal di atas atau di bawah saat mendekati ujung daftar. */
     L.addEventListener('scroll', () => {
-      if (agSibuk) return;
+      /* Jangan menambah tanggal selagi daftar sedang dibawa ke tanggal terpilih. */
+      if (agSibuk || Date.now() < agOto) return;
       if (L.scrollTop < 120 && L.scrollHeight > L.clientHeight) { agSibuk = true; const h = L.scrollHeight, y = L.scrollTop; agA -= 21; gambar(); L.scrollTop = y + (L.scrollHeight - h); agSibuk = false; }
       else if (L.scrollHeight - L.scrollTop - L.clientHeight < 200) { agSibuk = true; agB += 30; gambar(); agSibuk = false; }
     }, { passive: true });
