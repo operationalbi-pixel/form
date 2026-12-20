@@ -3,7 +3,7 @@
    dengan pantulan di bawahnya, di atas latar abu gelap yang makin ke bawah makin transparan. */
 @media screen{
   /* Latar abu gelap, makin ke bawah makin kecil opacitynya. Header ikut menyatu dengan latar ini. */
-  #app.is-dashboard:has(.sim-panggung){--sim-gelap:#111827;background:linear-gradient(180deg,rgba(17,24,39,.98) 0%,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
+  #app.is-dashboard:has(.sim-panggung){--sim-gelap:#111827;background:linear-gradient(180deg,rgba(17,24,39,.98) 0,rgba(17,24,39,.98) 74px,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
   #app.is-dashboard:has(.sim-panggung) .main{background:transparent;overflow-x:clip}
   #app.is-dashboard:has(.sim-panggung) .app-header,#app.is-dashboard.mega-open:has(.sim-panggung) .app-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
 
@@ -16,13 +16,15 @@
 
   /* Kanan header: hanya nama dan ikon keluar tanpa lingkaran. */
   #app.is-dashboard:has(.sim-panggung) .top-user .user-avatar,#app.is-dashboard:has(.sim-panggung) .top-user .user-copy span{display:none}
-  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy strong{color:#f9fafb}
+  #app.is-dashboard:has(.sim-panggung) .top-user{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy{max-width:none;text-align:right}
+  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy strong{color:#f9fafb;overflow:visible;text-overflow:clip;white-space:nowrap}
   #app.is-dashboard:has(.sim-panggung) .logout-icon-button,#app.is-dashboard:has(.sim-panggung) .logout-icon-button:hover,#app.is-dashboard:has(.sim-panggung) .logout-icon-button:focus-visible{background:transparent;border-radius:0;box-shadow:none;color:#e5e7eb}
   #app.is-dashboard:has(.sim-panggung) .logout-icon-button:hover{color:#fff}
 
   /* Menu yang dibuka memakai warna latar yang sama, jadi tidak terpisah dari header. */
-  #app.is-dashboard:has(.sim-panggung) .mega-panel{background:linear-gradient(180deg,rgba(17,24,39,.98),rgba(17,24,39,.94));backdrop-filter:blur(14px)}
-  #app.is-dashboard.mega-open:has(.sim-panggung) .mega-panel{box-shadow:0 30px 40px -20px rgba(0,0,0,.45)}
+  #app.is-dashboard:has(.sim-panggung) .mega-panel,#app.is-dashboard.mega-open:has(.sim-panggung) .mega-panel{background:linear-gradient(180deg,rgba(17,24,39,.98) 0,rgba(17,24,39,.98) calc(100% - 90px),rgba(17,24,39,0) 100%);box-shadow:none;backdrop-filter:none}
+  #app.is-dashboard:has(.sim-panggung) .mega-panel-inner{padding-bottom:110px}
   #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period){color:#f9fafb}
   #app.is-dashboard:has(.sim-panggung) .mega-task{color:#e5e7eb}
   #app.is-dashboard:has(.sim-panggung) :is(.mega-period small,.mega-task-status,.mega-empty,.mega-task.done){color:#9ca3af}
@@ -38,20 +40,20 @@
 
   /* Kotak ucapan: jarak ke header sama dengan jarak ke bawah layar (tinggi --sim-h dihitung simulasi-beranda.js). */
   #workspace.sim-ws{display:flex;align-items:flex-start;gap:20px}
-  #workspace.sim-ws>.dash-bento.rail{--side:300px;flex:none;width:var(--side);height:var(--sim-h,auto);margin:0;padding:0;overflow:visible}
+  #workspace.sim-ws>.dash-bento.rail{--side:340px;flex:none;width:var(--side);height:var(--sim-h,auto);margin:0;padding:0;overflow:visible}
   #workspace.sim-ws>.dash-bento.rail>.bento-side{height:100%;border-radius:0;corner-shape:initial;box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(66cqw,86cqh,820px)}
+  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--h:88cqh;--w:min(64cqw,calc(var(--h) / 1.1),820px)}
 
   /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
-  .sim-slot{position:absolute;left:50%;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);transform-style:preserve-3d;
+  .sim-slot{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);transform-style:preserve-3d;
     transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
   .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important}
   .sim-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
     -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%)}
-  .sim-pantul>*{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+  .sim-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
   .sim-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
   .sim-slot[data-pos="-1"]{transform:translateX(-52%) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.6)}
   .sim-slot[data-pos="1"]{transform:translateX(52%) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
@@ -60,6 +62,8 @@
   .sim-slot:not([data-pos="0"]) .sim-kartu *{pointer-events:none}
   .sim-slot .bento-news :is(.bento-news-media,.bento-news-media img){transform:none;border-radius:0}
   .sim-slot .kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
+  /* Isi kartu sedikit diperkecil secara merata, jadi urutan ukuran huruf tetap sama dan tidak ada yang terlipat. */
+  .sim-slot :is(.kal,.bento-task)>*{zoom:.88}
 
   @media(prefers-reduced-motion:reduce){.sim-slot,#app.is-dashboard:has(.sim-panggung) .top-navigation{transition:none}}
 }

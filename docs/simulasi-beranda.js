@@ -4,6 +4,7 @@
    Setiap kartu punya pantulan (salinan kartu yang dibalik) yang ikut bergerak bersama kartunya.
    Geser dengan klik di kiri atau kanan kotak utama (termasuk kartu samping), panah kiri/kanan, atau swipe sentuh.
    Logo header pindah ke atas ucapan selamat, menu header lurus di atas kotak utama, dan header menyatu dengan latar.
+   Kotak ucapan berjarak 1 cm dari header, kiri dan bawah layar.
    Di ponsel dan tablet tidak ada perubahan (sama seperti Beranda asli). */
 (function () {
   'use strict';
@@ -41,19 +42,24 @@
     pengamat.push(o);
   }
 
-  /* Tinggi kotak ucapan dan panggung: jarak dari header ke kotak sama dengan jarak dari kotak ke bawah layar.
+  /* Kotak ucapan berjarak 1 cm dari header, dari kiri layar dan dari bawah layar; panggung setinggi kotak ucapan.
      Menu header digeser supaya lurus di atas kotak utama. */
+  const CM = 37.8;
   function ukur() {
     if (!panggung || !panggung.isConnected) return;
     const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header'), rail = ws.querySelector('.dash-bento.rail');
     if (!rail || !header) return;
-    const atas = rail.getBoundingClientRect().top, jarak = Math.max(8, Math.round(atas - header.getBoundingClientRect().bottom));
-    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - jarak)) + 'px');
+    const r = rail.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
+    const atas = Math.round(header.getBoundingClientRect().bottom + CM);
+    ws.style.marginLeft = Math.round(CM - (r.left - ml)) + 'px';
+    ws.style.marginTop = Math.round(atas - (r.top - mt)) + 'px';
+    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - CM)) + 'px');
     const nav = document.querySelector('#app .app-header .top-navigation');
     if (nav) {
-      const lama = parseFloat(app.style.getPropertyValue('--sim-nav-x')) || 0;
-      const r = nav.getBoundingClientRect(), p = panggung.getBoundingClientRect();
-      app.style.setProperty('--sim-nav-x', Math.round(p.left + p.width / 2 - (r.left + r.width / 2 - lama)) + 'px');
+      /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
+      const t = getComputedStyle(nav).transform, geser = t && t !== 'none' && window.DOMMatrixReadOnly ? new DOMMatrixReadOnly(t).m41 : 0;
+      const n = nav.getBoundingClientRect(), p = panggung.getBoundingClientRect();
+      app.style.setProperty('--sim-nav-x', Math.round(p.left + p.width / 2 - (n.left - geser + n.width / 2)) + 'px');
     }
   }
   let ro = null;
