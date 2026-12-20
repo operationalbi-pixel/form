@@ -1,6 +1,6 @@
 /* Beranda (home-calendar.js): kotak sapaan dan menu cepat tetap di kiri.
    Informasi, Tasks dan Kalender melayang di sebelahnya dan bisa digeser: tarik, swipe, trackpad, atau klik tepi.
-   Kartu yang digeser bersudut siku dengan bayangan lembut ke kanan bawah, tingginya 80% kotak sapaan. */
+   Kartu yang digeser bersudut siku dengan bayangan lembut di keempat sisi, tingginya 80% kotak sapaan. */
 @media screen{
   @media (min-width:1401px),(min-width:1025px) and (hover:hover),(min-width:1025px) and (pointer:fine),(min-width:1025px) and (pointer:none){
     /* --tepi: jarak dari isi halaman ke tepi kanan layar (diisi home-calendar.js), supaya kartu menyentuh tepi layar.
@@ -8,7 +8,7 @@
     #app .dash-bento.rail{--h:clamp(414px,calc(100dvh - 116px),640px);--k:calc(var(--h) * .8);--isi:calc(100% - var(--tepi,0px));--side:clamp(270px,calc(var(--isi) * .23),340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px calc(-1 * var(--tepi,0px)) -24px 0;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
     #app .dash-bento.rail::-webkit-scrollbar{display:none}
     #app .dash-bento.rail>*{flex:none;min-width:0;grid-area:auto}
-    #app .dash-bento.rail>.bento-side{order:0;align-self:stretch;position:sticky;left:0;z-index:5;width:var(--side);height:auto;flex-direction:column;align-items:stretch;box-shadow:0 0 0 25px var(--canvas,#f5f5f4)}
+    #app .dash-bento.rail>.bento-side{order:0;align-self:stretch;position:sticky;left:0;z-index:5;width:var(--side);height:auto;flex-direction:column;align-items:stretch;box-shadow:0 0 0 15px var(--canvas,#f5f5f4)}
     #app .dash-bento.rail>.bento-side>*{flex:none;min-width:0}
     #app .dash-bento.rail>.bento-side>.bento-greet{flex:1}
     #app .dash-bento.rail>.bento-side::before{align-self:auto;width:auto;height:1px;margin:0 28px;background:linear-gradient(90deg,transparent,#cfcac6 50%,transparent)}
@@ -23,14 +23,16 @@
     #app .dash-bento.rail:not(:has(.bento-news))>.bento-task{width:max(380px,calc(var(--isi) - var(--side) - 29px - 90px))}
     #app .dash-bento.rail>.kal{order:4;width:clamp(620px,calc(var(--isi) * .56),900px)}
     #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal),#app .dash-bento.rail>.bento-news :is(.bento-news-media,.bento-news-media img){border-radius:0;corner-shape:round}
-    #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal){height:var(--k);box-shadow:6px 8px 18px -4px rgba(28,25,23,.14),2px 3px 6px -2px rgba(28,25,23,.06)}
+    #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal){height:var(--k);box-shadow:0 0 0 1px rgba(28,25,23,.06),0 0 12px rgba(28,25,23,.16)}
+    /* Jarak antarkartu supaya bayangan keempat sisinya terlihat. */
+    #app .dash-bento.rail>:is(.bento-task,.kal){margin-left:10px}
     /* Tepi kanan dan kiri: gradasi gelap ke terang dengan panah merah yang bergerak pelan. */
     #app .dash-bento.rail>.rail-edge{order:9;position:sticky;right:0;z-index:7;flex:0 0 64px;align-self:center;height:var(--k);display:grid;place-items:center;margin:0 0 0 -68px;padding:0 0 0 18px;border:0;border-radius:0;background:linear-gradient(90deg,rgba(28,25,23,0),rgba(28,25,23,.05) 45%,rgba(28,25,23,.16));color:#c8102e;cursor:pointer;box-shadow:none;transition:opacity .25s}
     #app .dash-bento.rail>.rail-edge svg{filter:drop-shadow(0 1px 2px rgba(255,255,255,.8));animation:rail-nudge 2.4s ease-in-out infinite}
     #app .dash-bento.rail>.rail-edge:hover{background:linear-gradient(90deg,rgba(28,25,23,0),rgba(28,25,23,.08) 45%,rgba(28,25,23,.22))}
     #app .dash-bento.rail>.rail-edge:focus-visible{outline:2px solid #1c1917;outline-offset:-2px}
     #app .dash-bento.rail>.rail-edge.ujung{opacity:0;pointer-events:none}
-    #app .dash-bento.rail>.rail-edge.kiri{order:1;right:auto;left:calc(var(--side) + 25px);margin:0 -68px 0 0;padding:0 18px 0 0;background:linear-gradient(270deg,rgba(28,25,23,0),rgba(28,25,23,.05) 45%,rgba(28,25,23,.16))}
+    #app .dash-bento.rail>.rail-edge.kiri{order:1;right:auto;left:calc(var(--side) + 15px);margin:0 -68px 0 0;padding:0 18px 0 0;background:linear-gradient(270deg,rgba(28,25,23,0),rgba(28,25,23,.05) 45%,rgba(28,25,23,.16))}
     #app .dash-bento.rail>.rail-edge.kiri:hover{background:linear-gradient(270deg,rgba(28,25,23,0),rgba(28,25,23,.08) 45%,rgba(28,25,23,.22))}
     #app .dash-bento.rail>.rail-edge.kiri svg{animation-name:rail-nudge-l}
     @keyframes rail-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
