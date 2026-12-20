@@ -64,10 +64,15 @@
   let antre = 0;
   function jadwalUkur() { if (antre) return; antre = requestAnimationFrame(() => { antre = 0; ukur(); }); }
   /* Menu cepat ikon saja: nama menu tetap terbaca lewat tooltip dan pembaca layar. */
+  /* Ikon pengganti di simulasi: Analisa Sales Overview dan Analisa Sales Harian memakai ikon yang sama,
+     jadi Overview memakai ikon dashboard. (Di aplikasi asli ikon ini berasal dari data task.) */
+  const IKON_GANTI = [[/sales overview/i, 'dashboard']];
   function beriJudul(bar) {
     bar.querySelectorAll('.qm-item').forEach(b => {
       const l = b.querySelector('.qm-label'), t = l ? l.textContent.trim() : '';
       if (t && b.title !== t) { b.title = t; b.setAttribute('aria-label', t); }
+      const ganti = IKON_GANTI.find(([re]) => re.test(t)), ik = b.querySelector('.qm-icon');
+      if (ganti && ik && ik.textContent.trim() !== ganti[1]) ik.textContent = ganti[1];
     });
   }
   let ro = null;

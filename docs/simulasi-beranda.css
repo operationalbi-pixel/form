@@ -11,10 +11,12 @@
   #workspace.sim-ws>.dash-bento.rail{display:none}
   #workspace.sim-ws>.sim-panggung{align-self:stretch;flex:none}
 
-  /* Menu cepat (pilihan B): ikon saja, tersusun tegak di tepi kanan layar, di tengah area bawah header.
+  /* Menu cepat (pilihan B): ikon saja, tersusun tegak di tepi kanan layar, tepat di tengah (atas-bawah) area bawah header.
+     Jarak dari tepi kanan sama dengan tombol chat (api-client.js #biChatFloat: max(18px, safe-area)). Ditengahkan dengan
+     top/bottom + margin auto, bukan transform, supaya tidak tergeser oleh aturan transform lain.
      3 menu pilihan lalu pensil ubah. Warna seperti menu cepat asli: ikon merah di kotak abu-abu muda, pensil abu-abu.
      Elemennya tetap #bentoQuick di dalam #workspace supaya quick-menu.js masih menemukannya. */
-  #workspace.sim-ws>#bentoQuick.sim-bar{position:fixed;z-index:40;right:16px;top:calc(74px + (100dvh - 74px) / 2);transform:translateY(-50%);order:2;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  #workspace.sim-ws>#bentoQuick.sim-bar{position:fixed;z-index:40;inset:74px max(18px,env(safe-area-inset-right)) 0 auto;height:fit-content;margin-block:auto!important;transform:none;translate:none;order:2;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-section{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;padding:6px;border:1px solid #e7e5e4;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(28,25,23,.1);backdrop-filter:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-grid{order:1;display:flex;flex-direction:column;gap:6px;grid-template-columns:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-head{order:2;margin:0;padding:6px 0 0;border:0;border-top:1px solid #f0efed}
