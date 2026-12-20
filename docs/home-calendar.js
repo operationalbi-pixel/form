@@ -246,8 +246,8 @@
     const item = { id: uid(), kind: isMemo ? 'MEMO' : 'EVENT', title: name, date: pilih, end: pilih, icon: isMemo ? '' : ikon, audience: 'ALL', outlets: [], byName: user.name || '', byOutlet: me, canDelete: true };
     const payload = { id: item.id, kind: item.kind, title: item.title, date: item.date, icon: item.icon };
     /* Pilihan siapa yang bisa melihat, bila halaman menyediakannya (saat ini hanya simulasi Beranda). */
-    const vis = typeof window.BI_CAL_VISIBILITY === 'function' ? String(window.BI_CAL_VISIBILITY() || '') : '';
-    if (vis) { payload.visibility = vis; item.visibility = vis; }
+    const vis = typeof window.BI_CAL_VISIBILITY === 'function' ? window.BI_CAL_VISIBILITY() : null;
+    if (vis && vis.visibility) { payload.visibility = item.visibility = vis.visibility; payload.outlets = item.outlets = (vis.outlets || []).slice(); }
     tutupForm(); $('ev-name').blur();
     pending.set(item.id, { type: 'save', item: item }); gambar(); keTgl(pilih, true);
     kabar(isMemo ? 'Memo tersimpan.' : 'Acara tersimpan.');
@@ -493,5 +493,7 @@
   /* Jendela dilebarkan atau tablet diputar: pasang kalender begitu tampilannya kembali melebar. */
   hp.addEventListener('change', () => { if (hp.matches) return; awal = true; mount(); });
   window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser };
+  /* Outlet aktif yang boleh dipilih akun ini (BIHQ: semua outlet). */
+  window.BI_HOME_CALENDAR.outlets = () => OUT.slice();
   mount();
 }());

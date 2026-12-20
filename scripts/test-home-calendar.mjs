@@ -107,7 +107,7 @@ assert.equal(view('A1').some(item => item.kind === 'PROJECT'), false);
 ok(ctx.publishProjectTimelineActivity('HQ1', 'p2', true));
 assert.equal(view('A1').find(item => item.kind === 'PROJECT').title, 'Display B');
 
-// Siapa yang bisa melihat: Only Me = pembuatnya, Only Your Loc = outlet pembuatnya, All = semua; BIHQ melihat semuanya.
+// Siapa yang bisa melihat: Only Me = pembuatnya, Your Location = outlet pembuatnya, All = semua; BIHQ melihat semuanya.
 ok(ctx.saveCalendarItem('A1', { id: uuid(20), kind: 'MEMO', title: 'Memo pribadi', date: '2026-12-21', visibility: 'ONLY_ME' }));
 ok(ctx.saveCalendarItem('A1', { id: uuid(21), kind: 'EVENT', title: 'Acara outlet A', date: '2026-12-21', visibility: 'only_loc' }));
 ok(ctx.saveCalendarItem('A1', { id: uuid(22), kind: 'EVENT', title: 'Acara semua', date: '2026-12-21', visibility: 'ALL' }));
@@ -125,7 +125,15 @@ ok(ctx.saveCalendarItem('B1', { id: uuid(24), kind: 'MEMO', title: 'Memo tanpa p
 assert.equal(sees('A1', 'Memo tanpa pilihan'), true);
 const simJs = await readFile('docs/simulasi-beranda.js', 'utf8');
 assert.match(simJs, /window\.BI_CAL_VISIBILITY = /);
-assert.match(simJs, /\['ONLY_ME', 'Only Me'\], \['ONLY_LOC', 'Only Your Loc'\], \['ALL', 'All'\]/);
+assert.match(simJs, /\['ONLY_ME', 'Only Me'\], \['ONLY_LOC', 'Your Location'\], \['ALL', 'All'\]/);
+assert.match(simJs, /b\.textContent = 'Specified Store'/);
+// Specified Store: hanya akun BIHQ, outlet yang dicentang saja yang melihat.
+ok(ctx.saveCalendarItem('HQ1', { id: uuid(25), kind: 'EVENT', title: 'Acara toko B', date: '2026-12-21', visibility: 'STORES', outlets: ['b'] }));
+assert.deepEqual(['A1', 'A2', 'B1', 'HQ1'].map(nik => sees(nik, 'Acara toko B')), [false, false, true, true]);
+assert.equal(view('B1').find(item => item.title === 'Acara toko B').visibility, 'STORES');
+assert.match(fails(ctx.saveCalendarItem('A1', { id: uuid(26), kind: 'MEMO', title: 'Toko', date: '2026-12-21', visibility: 'STORES', outlets: ['B'] })), /BIHQ/);
+assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(26), kind: 'MEMO', title: 'Toko', date: '2026-12-21', visibility: 'STORES', outlets: [] })), /minimal/);
+assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(26), kind: 'MEMO', title: 'Toko', date: '2026-12-21', visibility: 'STORES', outlets: ['ZZ'] })), /tidak aktif/);
 
 // Beranda selalu dibuka di hari ini, juga saat kartu Kalender dipasang lagi setelah Beranda digambar ulang.
 const front = (await readFile('docs/home-calendar.js','utf8')).replace(/\r\n/g,'\n');

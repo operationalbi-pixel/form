@@ -30,7 +30,7 @@ const sheet = name => ({
 });
 const book = { getSheetByName: name => sheet(name) };
 const ctx = vm.createContext({
-  console: { warn() {} }, CHAT_TIMEZONE_OFFSET_MS: 7 * 3600000, CHAT_MULTI_ROOM: 'MULTI', CHAT_HQ_ROOM: 'HQ', HOME_TASK_DONE_DAYS: 7, HOME_TASK_MAX_SUBS: 30, HOME_TASK_MAX_FILES: 10,
+  console: { warn() {} }, CHAT_TIMEZONE_OFFSET_MS: 7 * 3600000, CHAT_MULTI_ROOM: 'MULTI', CHAT_HQ_ROOM: 'HQ', CHAT_ME_ROOM: 'ME', HOME_TASK_DONE_DAYS: 7, HOME_TASK_MAX_SUBS: 30, HOME_TASK_MAX_FILES: 10,
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { assert.notEqual(error.name,'ReferenceError',error.message); return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },
   findEmployee_: nik => people.find(person => person.nik === nik), assertEmployeeActive_() {}, userView_: person => person,
@@ -168,6 +168,46 @@ sheets.CHAT_ASSIGNMENTS.push(['x','old','PERSON','A','A1','Rani','OPEN','','',''
 const has = (nik, id) => board(nik).some(task => task.id === id);
 assert.ok(has('A1','old') && !has('A2','old') && has('HQ1','old') && has('A1','priv') && !has('HQ1','priv'));
 assert.equal(board('A1').find(task => task.id === 'old').targets[0].key,'A1');
+// Visibility (simulasi Beranda). Only Me: a personal task, only its creator (and BIHQ) sees and ticks it, never in a chat.
+ok(create('A1',20,{ visibility: 'ONLY_ME' }));
+assert.equal(sent.length + notes.length,0);
+assert.ok(find('A1',20) && find('HQ1',20));
+assert.equal(find('A2',20),undefined);
+assert.equal(find('B1',20),undefined);
+assert.equal(find('A1',20).targets.map(target => target.key).join(),'A1');
+assert.equal(chatRooms('A1',20) + chatRooms('HQ1',20),'');
+assert.match(fails(ctx.completeChatTask('A2',uuid(20))),/akses/);
+assert.match(fails(ctx.getChatTaskProgress('A2',uuid(20))),/akses/);
+const own = ok(ctx.attachHomeTaskFiles('A1',uuid(20),file)).files[0];
+assert.match(fails(ctx.getChatAttachment('A2',own.id)),/akses/);
+assert.equal(ok(ctx.getChatAttachment('HQ1',own.id)).name,'a.pdf');
+sent = [];
+ok(ctx.completeChatTask('A1',uuid(20)));
+assert.equal(sent.length,0);
+// Your Location: the creator's outlet, as before (BIHQ: BIHQ only).
+ok(create('A1',21,{ visibility: 'only_loc', outlets: ['B'] }));
+assert.equal(sent.join(),'OUTLET:A|TASK|Task 21');
+assert.ok(find('A2',21) && !find('B1',21));
+ok(create('HQ1',22,{ visibility: 'ONLY_LOC' }));
+assert.equal(sent.length,0);
+assert.ok(find('HQ2',22) && !find('A1',22));
+// All: every outlet gets the task, also when an outlet account makes it.
+ok(create('A1',23,{ visibility: 'ALL' }));
+assert.equal(sent.join(),'GENERAL|TASK|Task 23');
+assert.ok(find('B1',23).everyone && find('C1',23));
+assert.equal(find('HQ1',23).targets.length,3);
+// Specified Store: BIHQ only, the chosen outlets.
+ok(create('HQ1',24,{ visibility: 'STORES', outlets: ['c','A'] }));
+assert.equal(sent.join(),'OUTLET:A|TASK|Task 24,OUTLET:C|TASK|Task 24');
+assert.ok(find('C1',24) && !find('B1',24));
+ok(create('HQ1',25,{ visibility: 'STORES', outlets: ['B'] }));
+assert.equal(sent.join(),'OUTLET:B|TASK|Task 25');
+assert.match(fails(create('A1',26,{ visibility: 'STORES', outlets: ['B'] })),/BIHQ/);
+assert.match(fails(create('HQ1',26,{ visibility: 'STORES', outlets: [] })),/minimal/);
+assert.match(fails(create('HQ1',26,{ visibility: 'STORES', outlets: ['ZZ'] })),/tidak aktif/);
+assert.match(fails(create('A1',26,{ visibility: 'SEMUA' })),/tidak dikenal/);
+assert.equal(sheets.CHAT_TASKS.some(row => row[0] === uuid(26)),false);
+
 for (const action of ['homeTasks: getHomeTasks','homeTaskCreate: createHomeTask','homeTaskUpdate: updateHomeTask','homeTaskAttach: attachHomeTaskFiles','homeTaskDetach: detachHomeTaskFile']) assert.ok(backend.includes(action),action);
 assert.ok(backend.includes("'COMPLETED_AT', 'EXTRA_JSON']"));
 console.log('Home tasks share the chat data, stay inside their outlets, and finish per outlet.');
