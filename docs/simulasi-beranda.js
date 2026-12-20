@@ -44,13 +44,12 @@
     pengamat.push(o);
   }
 
-  /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header; menu cepat (ikon saja)
-     berada tepat di bawah panggung, jadi tidak menindih kartu. Menu modul di header juga di tengah layar. */
+  /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header (header asli tidak diubah). */
   const CM = 37.8, CELAH = 16;
   function pasangGaya(el, nama, nilai) { if (el.style.getPropertyValue(nama) !== nilai) el.style.setProperty(nama, nilai); }
   function ukur() {
     if (!panggung || !panggung.isConnected) return;
-    const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header');
+    const ws = document.getElementById('workspace'), header = document.querySelector('#app .app-header');
     if (!header) return;
     const lebar = document.documentElement.clientWidth || innerWidth;
     const p = panggung.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
@@ -59,13 +58,6 @@
     pasangGaya(ws, 'margin-left', Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px');
     pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
     pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : 74))) + 'px');
-    const nav = document.querySelector('#app .app-header .module-navigation');
-    if (nav) {
-      /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
-      const t = getComputedStyle(nav).transform, geser = t && t !== 'none' && window.DOMMatrixReadOnly ? new DOMMatrixReadOnly(t).m41 : 0;
-      const n = (nav.querySelector('.module-capsule') || nav).getBoundingClientRect();
-      pasangGaya(app, '--sim-nav-x', Math.round(lebar / 2 - (n.left - geser + n.width / 2)) + 'px');
-    }
   }
   /* Ukur ulang di frame berikutnya, bukan di dalam callback ResizeObserver, supaya tidak memicu
      galat "ResizeObserver loop completed with undelivered notifications". */
@@ -81,31 +73,6 @@
   let ro = null;
   addEventListener('resize', jadwalUkur);
 
-  /* Kanan header: ikon akun; diklik membuka Nama dan Logout (Logout memakai tombol keluar asli). */
-  function akun() {
-    const tu = document.querySelector('#app .app-header .top-user');
-    if (!tu || tu.querySelector('.sim-akun')) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'sim-akun'; b.title = 'Akun';
-    b.setAttribute('aria-label', 'Akun'); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
-    b.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">person</span>';
-    const m = document.createElement('div'); m.className = 'sim-akun-menu'; m.hidden = true; m.setAttribute('role', 'menu');
-    const nama = document.createElement('div'); nama.className = 'sim-akun-nama';
-    const keluar = document.createElement('button');
-    keluar.type = 'button'; keluar.className = 'sim-akun-keluar'; keluar.setAttribute('role', 'menuitem');
-    keluar.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">logout</span><span>Logout</span>';
-    m.append(nama, keluar); tu.append(b, m);
-    const tutup = () => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); };
-    b.addEventListener('click', e => {
-      e.stopPropagation();
-      if (!m.hidden) return tutup();
-      const n = document.getElementById('sideName'); nama.textContent = n ? n.textContent.trim() : '';
-      m.hidden = false; b.setAttribute('aria-expanded', 'true');
-    });
-    keluar.addEventListener('click', () => { tutup(); const asli = tu.querySelector('.logout-icon-button'); if (asli) asli.click(); });
-    document.addEventListener('click', e => { if (!m.hidden && !tu.contains(e.target)) tutup(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { tutup(); b.focus(); } });
-  }
 
   function pasang() {
     pengamat.forEach(o => o.disconnect()); pengamat = [];
@@ -136,7 +103,6 @@
     /* Kartu yang sudah dipindahkan tidak lagi digeser oleh deretan kartu asli. */
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
     ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
-    akun();
     slot().forEach(pantulkan);
     /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu simulasi
        dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
@@ -172,7 +138,7 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
-    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); const nav = document.querySelector('#app .app-header .module-navigation'); if (nav) ro.observe(nav); if (bar) ro.observe(bar); }
+    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); if (bar) ro.observe(bar); }
   }
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */

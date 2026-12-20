@@ -1,45 +1,10 @@
 /* Simulasi Beranda 3D (simulasi-beranda.html saja, Beranda asli tidak memakai file ini).
-   Informasi, Tasks dan Kalender menjadi kotak persegi yang tersusun seperti coverflow 3D,
-   dengan pantulan di bawahnya, di atas latar abu gelap yang makin ke bawah makin transparan. */
+   Informasi, Tasks dan Kalender tersusun seperti coverflow 3D dengan pantulan di bawahnya.
+   Tema terang seperti aplikasi asli: header tidak diubah, latar halaman memakai warna yang sama dengan header. */
 @media screen{
-  /* Latar abu gelap, makin ke bawah makin kecil opacitynya. Header ikut menyatu dengan latar ini. */
-  #app.is-dashboard:has(.sim-panggung){--sim-gelap:#111827;background:linear-gradient(180deg,rgba(17,24,39,.98) 0,rgba(17,24,39,.98) 74px,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
+  /* Latar halaman senada dengan header (warna kanvas tema terang). */
+  #app.is-dashboard:has(.sim-panggung){background:var(--canvas,#f5f5f4);min-height:100dvh}
   #app.is-dashboard:has(.sim-panggung) .main{background:transparent;overflow-x:clip}
-  #app.is-dashboard:has(.sim-panggung) .app-header,#app.is-dashboard.mega-open:has(.sim-panggung) .app-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
-
-  /* Menu header: lurus di atas kotak utama, dan tetap jelas saat penanda bergeser (juga saat menu dibuka). */
-  #app.is-dashboard:has(.sim-panggung) .module-navigation{transform:translateX(var(--sim-nav-x,0px));transition:transform .4s cubic-bezier(.22,.61,.36,1)}
-  #app.is-dashboard:has(.sim-panggung) .seg-capsule,#app.is-dashboard.mega-open:has(.sim-panggung) .module-capsule{background:rgba(255,255,255,.08)}
-  #app.is-dashboard:has(.sim-panggung) .seg-indicator,#app.is-dashboard.mega-open:has(.sim-panggung) .module-capsule .seg-indicator{background:rgba(255,255,255,.2);box-shadow:none}
-  #app.is-dashboard:has(.sim-panggung) .seg-item,#app.is-dashboard:has(.sim-panggung) .seg-item.active{color:#e5e7eb}
-  #app.is-dashboard:has(.sim-panggung) .seg-item:hover,#app.is-dashboard:has(.sim-panggung) .seg-item.active,#app.is-dashboard:has(.sim-panggung) .seg-item[aria-expanded=true]{color:#fff}
-
-  /* Kanan header: hanya ikon akun tanpa bingkai; diklik membuka Nama dan Logout. */
-  #app .top-user :is(.sim-akun,.sim-akun-menu){display:none}
-  #app.is-dashboard:has(.sim-panggung) .top-user{position:relative;display:flex;align-items:center;justify-content:flex-end;padding-left:0;border-left:0}
-  #app.is-dashboard:has(.sim-panggung) .top-user :is(.user-avatar,.user-copy,.logout-icon-button){display:none}
-  #app.is-dashboard:has(.sim-panggung) .top-user .sim-akun{display:grid;place-items:center;width:auto;height:auto;padding:4px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#e5e7eb;cursor:pointer}
-  #app.is-dashboard:has(.sim-panggung) .top-user .sim-akun:is(:hover,[aria-expanded=true]){color:#fff}
-  #app.is-dashboard:has(.sim-panggung) .top-user .sim-akun .material-symbols-rounded{font-size:28px}
-  #app.is-dashboard:has(.sim-panggung) .top-user .sim-akun-menu:not([hidden]){display:grid;position:absolute;top:calc(100% + 10px);right:0;min-width:210px;padding:6px 0;background:rgba(17,24,39,.98);color:#f9fafb;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);z-index:5}
-  .sim-akun-nama{padding:10px 16px;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.12)}
-  .sim-akun-keluar{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;border:0;border-radius:0;background:transparent;color:#e5e7eb;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-  .sim-akun-keluar:is(:hover,:focus-visible){background:rgba(255,255,255,.08);color:#fff}
-  .sim-akun-keluar .material-symbols-rounded{font-size:20px}
-
-  /* Menu yang dibuka memakai warna latar yang sama, jadi tidak terpisah dari header. */
-  #app.is-dashboard:has(.sim-panggung) .mega-panel,#app.is-dashboard.mega-open:has(.sim-panggung) .mega-panel{background:linear-gradient(180deg,rgba(17,24,39,.98) 0,rgba(17,24,39,.98) calc(100% - 90px),rgba(17,24,39,0) 100%);box-shadow:none;backdrop-filter:none}
-  #app.is-dashboard:has(.sim-panggung) .mega-panel-inner{padding-bottom:110px}
-  #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period){color:#f9fafb}
-  #app.is-dashboard:has(.sim-panggung) .mega-task{color:#e5e7eb}
-  #app.is-dashboard:has(.sim-panggung) :is(.mega-period small,.mega-task-status,.mega-empty,.mega-task.done){color:#9ca3af}
-  #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period,.mega-task):is(:hover,:focus-visible){color:#fca5a5}
-
-  /* Logo header tetap disembunyikan (kotak ucapan yang memuatnya juga disembunyikan). */
-  #app.is-dashboard:has(.sim-panggung) .app-header .top-brand{visibility:hidden}
-  /* Header transparan hanya menangkap klik pada menu, akun dan panel menu. */
-  #app.is-dashboard:has(.sim-panggung) :is(.app-header,.app-header-inner){pointer-events:none}
-  #app.is-dashboard:has(.sim-panggung) .app-header :is(.module-navigation,.top-navigation,.top-user,.mega-panel){pointer-events:auto}
 
   /* Kotak ucapan disembunyikan; panggung kartu memenuhi lebar dan berada di tengah layar, menu cepat tepat di bawahnya. */
   #workspace.sim-ws{display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -61,7 +26,7 @@
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-empty{margin:0;padding:0 14px;line-height:34px;color:#e5e7eb;font-size:13px}
 
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
-  .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+  .sim-panggung:focus-visible{outline:2px solid var(--action,#c8102e);outline-offset:-4px}
   .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;
     /* Kartu diperbesar 10% dari ukuran sebelumnya (tinggi 88% panggung menjadi 96,8%). */
     --tinggi:96.8cqh;--h:var(--tinggi);--w:min(70.4cqw,calc(var(--h) / 1.1),902px);
@@ -79,14 +44,14 @@
   /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
   .sim-slot{--sw:var(--w);--sh:var(--h);position:absolute;left:50%;top:calc((var(--tinggi) - var(--sh)) / 2);width:var(--sw);height:var(--sh);margin-left:calc(var(--sw) / -2);transform-style:preserve-3d;
     transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
-  .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important}
+  .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 0 0 1px rgba(28,25,23,.06),0 24px 48px -22px rgba(28,25,23,.32)!important}
   .sim-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
-    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%)}
+    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%)}
   .sim-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
   .sim-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
-  .sim-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.6)}
-  .sim-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
-  .sim-slot:not([data-pos="0"]):hover{filter:brightness(.78)}
+  .sim-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.93)}
+  .sim-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.93)}
+  .sim-slot:not([data-pos="0"]):hover{filter:brightness(.98)}
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .sim-slot:not([data-pos="0"]) .sim-kartu *{pointer-events:none}
   /* Informasi: gambar menyatu dengan tulisan, tanpa garis batas; bagian bawah gambar memudar ke warna kartu. */
@@ -99,5 +64,5 @@
   /* Isi kartu sedikit diperkecil secara merata, jadi urutan ukuran huruf tetap sama dan tidak ada yang terlipat. */
   .sim-slot :is(.kal,.bento-task)>*{zoom:.88}
 
-  @media(prefers-reduced-motion:reduce){.sim-slot,#app.is-dashboard:has(.sim-panggung) .module-navigation{transition:none}}
+  @media(prefers-reduced-motion:reduce){.sim-slot{transition:none}}
 }
