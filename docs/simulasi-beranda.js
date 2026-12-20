@@ -18,6 +18,8 @@
     const list = slot(), n = list.length; if (!n) return;
     let a = list.findIndex(s => jenis(s) === aktif); if (a < 0) { a = 0; aktif = jenis(list[0]); }
     list.forEach((s, i) => { s.dataset.pos = n === 2 ? (i === a ? 0 : 1) : ((i - a + n + 1) % n) - 1; });
+    /* Kartu utama menentukan seberapa jauh kartu samping digeser (kartu lebar butuh jarak lebih besar). */
+    if (list[a].parentElement) list[a].parentElement.dataset.utama = aktif;
   }
   function langkah(arah) {
     const list = slot(), n = list.length; if (!n) return;
@@ -118,7 +120,7 @@
     panggung.setAttribute('aria-roledescription', 'carousel'); panggung.setAttribute('aria-label', 'Kartu Beranda');
     const rel = document.createElement('div'); rel.className = 'sim-rel';
     list.forEach(k => {
-      const s = document.createElement('div'); s.className = 'sim-slot';
+      const s = document.createElement('div'); s.className = 'sim-slot'; s.dataset.jenis = JENIS.find(c => k.classList.contains(c)) || '';
       const p = document.createElement('div'); p.className = 'sim-pantul'; p.setAttribute('aria-hidden', 'true'); p.inert = true;
       k.classList.add('sim-kartu'); s.append(k, p); rel.append(s);
     });

@@ -60,18 +60,28 @@
 
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--h:88cqh;--w:min(64cqw,calc(var(--h) / 1.1),820px)}
+  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--h:88cqh;--w:min(64cqw,calc(var(--h) / 1.1),820px);
+    /* Ukuran per kartu: Tasks tegak (1 : 1,1), Informasi melebar 1,45 : 1, Kalender melebar 1,54 : 1. */
+    --w-task:var(--w);--h-task:var(--h);
+    --w-news:min(62cqw,calc(88cqh * 1.45));--h-news:calc(var(--w-news) / 1.45);
+    --w-kal:min(62cqw,calc(88cqh * 1.54));--h-kal:calc(var(--w-kal) / 1.54);
+    --wu:var(--w-task)}
+  .sim-rel[data-utama="bento-news"]{--wu:var(--w-news)}
+  .sim-rel[data-utama="kal"]{--wu:var(--w-kal)}
+  .sim-slot[data-jenis="bento-task"]{--sw:var(--w-task);--sh:var(--h-task)}
+  .sim-slot[data-jenis="bento-news"]{--sw:var(--w-news);--sh:var(--h-news)}
+  .sim-slot[data-jenis="kal"]{--sw:var(--w-kal);--sh:var(--h-kal)}
 
   /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
-  .sim-slot{position:absolute;left:50%;top:0;width:var(--w);height:var(--h);margin-left:calc(var(--w) / -2);transform-style:preserve-3d;
+  .sim-slot{--sw:var(--w);--sh:var(--h);position:absolute;left:50%;top:calc((88cqh - var(--sh)) / 2);width:var(--sw);height:var(--sh);margin-left:calc(var(--sw) / -2);transform-style:preserve-3d;
     transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
   .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important}
   .sim-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
     -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 42%)}
   .sim-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
   .sim-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
-  .sim-slot[data-pos="-1"]{transform:translateX(-52%) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.6)}
-  .sim-slot[data-pos="1"]{transform:translateX(52%) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
+  .sim-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.6)}
+  .sim-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
   .sim-slot:not([data-pos="0"]):hover{filter:brightness(.78)}
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .sim-slot:not([data-pos="0"]) .sim-kartu *{pointer-events:none}
