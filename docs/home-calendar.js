@@ -120,12 +120,16 @@
   function hariNode(x, data) {
     const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: data.tks.filter(t => tglTask(t) === x) };
     const n = d.memo.length + d.ev.length + d.pt.length + d.tk.length;
-    if (!n && x !== TODAY && x !== pilih) return null;
+    /* Tanggal terpilih selalu tampil (kosong pun), tanpa judul hari dan tanggal karena sudah ada di atas panel.
+       Tanggal lain, termasuk hari ini saat tanggal lain dipilih, hanya tampil bila ada kegiatan. */
+    if (!n && x !== pilih) return null;
     const sec = el('section', 'ag-d isi' + (x === pilih ? ' pilih' : '')); sec.dataset.d = x;
-    const h = btn('ag-h', 'Pilih ' + tglPanjang(x, { dateStyle: 'full' }), () => pilihTgl(x, false, true));
-    h.append(el('b', '', tglPanjang(x, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, thn(x)))));
-    if (x === TODAY) h.append(el('em', '', 'Hari ini'));
-    sec.append(h);
+    if (x !== pilih) {
+      const h = btn('ag-h', 'Pilih ' + tglPanjang(x, { dateStyle: 'full' }), () => pilihTgl(x, false, true));
+      h.append(el('b', '', tglPanjang(x, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, thn(x)))));
+      if (x === TODAY) h.append(el('em', '', 'Hari ini'));
+      sec.append(h);
+    }
     if (!n) { sec.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : x === TODAY ? 'Belum ada kegiatan hari ini.' : 'Belum ada kegiatan di tanggal ini.')); return sec; }
     const u = el('ul', 'ks-list');
     d.memo.forEach(m => {

@@ -112,7 +112,8 @@ const front = (await readFile('docs/home-calendar.js','utf8')).replace(/\r\n/g,'
 assert.match(front, /const draw = \(\) => \{ gambar\(\); if \(awal && board && board\.isConnected\) tampilPilih\(\); \};/);
 assert.match(front, /else if \(pasangLagi\) \{[\s\S]*?pilih = TODAY;[\s\S]*?awal = true; draw\(\);/);
 assert.match(front, /\['pointerdown', 'wheel', 'touchstart', 'keydown'\]\.forEach\(t => board\.addEventListener\(t, \(\) => \{ awal = false; \}/);
-assert.match(front, /if \(!n && x !== TODAY && x !== pilih\) return null;/);
+assert.match(front, /if \(!n && x !== pilih\) return null;/);
+assert.match(front, /if \(x !== pilih\) \{\n\s*const h = btn\('ag-h'/);
 // Tombol Hari ini merah, selalu bisa diklik, dan daftar samping dibawa ke tanggal terpilih.
 assert.doesNotMatch(front, /'kal-today'\)\.disabled/);
 assert.match(front, /\$\('kal-today'\)\.onclick = \(\) => pilihTgl\(today\(\)\)/);
