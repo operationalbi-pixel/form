@@ -294,6 +294,41 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
     #manifest-detail .mf-fields{grid-template-columns:1fr}
   }
 </style>
+<style id="proof-edit-style">
+  /* Ubah penerima dan foto bukti pada pengiriman yang sudah Selesai. */
+  .pe-open{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;height:34px;padding:0 12px!important;border:1px solid #d6d3d1!important;border-radius:10px!important;background:#fff!important;color:#44403c!important;font-size:12px;font-weight:600;cursor:pointer}
+  .pe-open .material-icons{font-size:16px;color:inherit!important}
+  .pe-open:hover{background:#f5f5f4!important}
+  .pe-open:focus-visible{outline:2px solid #8e0c22!important;outline-offset:2px}
+  #manifest-detail .mf-handover-row .pe-open{margin-left:auto}
+  #proof-edit{margin:auto;padding:22px;border:0;border-radius:20px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;color:#1c1917;box-shadow:0 24px 60px rgba(28,25,23,.28)}
+  #proof-edit::backdrop{background:rgba(28,25,23,.5)}
+  #proof-edit h2{margin:0;font-size:18px;font-weight:700}
+  #proof-edit .pe-sub{margin:2px 0 18px;font-size:13px;color:#57534e;overflow-wrap:anywhere}
+  #proof-edit .pe-label{display:block;margin:0 0 6px;font-size:13px;font-weight:600}
+  #proof-edit #pe-name{display:block;width:100%;height:44px;margin:0 0 16px;padding:0 12px;border:1px solid #a8a29e;border-radius:10px;background:#fff;font-size:15px;color:#1c1917}
+  #proof-edit #pe-name:focus{outline:2px solid #8e0c22;outline-offset:1px;border-color:transparent}
+  #proof-edit .pe-photo{display:flex;gap:14px;align-items:center}
+  #proof-edit .pe-thumb{flex-shrink:0;width:112px;height:112px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#f5f5f4;color:#57534e;font-size:12px;text-align:center}
+  #proof-edit .pe-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+  #proof-edit .pe-photo-side{min-width:0}
+  #proof-edit .pe-pick{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid #a8a29e;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+  #proof-edit .pe-pick .material-icons{font-size:18px}
+  #proof-edit .pe-pick:hover{background:#f5f5f4}
+  #proof-edit .pe-pick:focus-within{outline:2px solid #8e0c22;outline-offset:2px}
+  #proof-edit .pe-pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+  #proof-edit #pe-file-note{margin:8px 0 0;font-size:12px;color:#57534e;overflow-wrap:anywhere}
+  #proof-edit #pe-undo{margin-top:4px;padding:4px 0!important;border:0;background:none!important;color:#8e0c22!important;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer}
+  #proof-edit [hidden]{display:none!important}
+  #proof-edit #pe-error{margin:14px 0 0;font-size:13px;color:#b91c1c}
+  #proof-edit #pe-error:empty{display:none}
+  #proof-edit .pe-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+  #proof-edit .pe-actions button{height:42px;padding:0 18px!important;border:0!important;border-radius:10px!important;font-size:14px;font-weight:600;cursor:pointer}
+  #proof-edit #pe-cancel{background:transparent!important;color:#57534e!important}
+  #proof-edit #pe-cancel:hover{background:#f5f5f4!important}
+  #proof-edit #pe-save{background:#8e0c22!important;color:#fff!important}
+  #proof-edit #pe-save:disabled{background:#e7e5e4!important;color:#78716c!important;cursor:default}
+</style>
 <style id="summary-modal-style">
   /* Rincian Pesanan: header merah tema, progres pengiriman menempel di bawahnya, isi di-scroll. */
   #summary-modal .sm-panel{background:#fff;border-radius:20px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(28,25,23,.28)}
@@ -3227,10 +3262,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           rows.forEach((r,i) => {
             html += `<div id="od-address-${i}" class="border rounded-xl p-4 mb-3"><div class="flex items-start justify-between gap-3 mb-2"><b class="min-w-0 break-words">${i+1}. ${odEsc(r.penerima || 'Penerima belum diisi')}</b><div class="flex shrink-0 items-center justify-end gap-3"><span class="od-row-status text-xs font-bold ${r.status==='Selesai'?'text-emerald-700':'text-amber-700'}">${odEsc(r.status)}</span>${odEditAddressButton(i,o.status)}${odPrintButtons(i)}</div></div>
             <p data-od-address-text class="text-xs text-slate-600">${odEsc(r.alamat || 'Alamat belum diisi')} • ${odEsc(r.telp || '-')}</p><p class="text-xs text-slate-500 mt-1">${odEsc(r.item)} × ${odEsc(r.qty)} • ${odEsc(r.delivDate)}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mt-3 p-3 rounded-lg bg-slate-50"><div><span class="text-slate-500">Jenis Alamat</span><p data-od-address-type class="font-semibold mt-1">${odEsc(r.addrType || "-")}</p></div><div><span class="text-slate-500">Jenis Kartu Ucapan</span><p class="font-semibold mt-1">${odEsc(r.cardType || "-")}</p></div><div class="sm:col-span-2"><span class="text-slate-500">Tulisan Pada Kartu Ucapan</span><p class="mt-1 whitespace-pre-wrap break-words">${odEsc(r.cardText || "-")}</p></div></div>
-            <div class="flex justify-between items-start gap-3 mt-3"><div class="min-w-0">
-            ${r.diterimaOleh ? `<p class="text-xs text-emerald-700">Diterima: ${odEsc(r.diterimaOleh)} ${odEsc(r.tglDiantar)} ${odEsc(r.jamDiantar)}</p>` : ''}
-            ${r.bukti ? `<a class="text-blue-600 text-xs underline" href="${odEsc(r.bukti)}" target="_blank" rel="noopener">Foto bukti</a>` : ''}
-            </div>${r.bukti ? odProofMarkup(r.bukti) : ""}</div>
+            <div data-od-handover="${i}" class="flex justify-between items-start gap-3 mt-3">${odHandoverMarkup(r,i)}</div>
             ${isMany && r.status !== 'Selesai' && o.status !== 'Rejected' ? `<div class="od-confirm mt-3 p-4 rounded-xl"><label class="block text-xs font-semibold mb-2">Diterima oleh</label><input id="od-recv-${i}" class="border rounded-lg px-3 py-2 text-xs w-full bg-white" placeholder="Diterima oleh">${odTimeFields('od-row-'+i)}<label class="block text-xs font-semibold mb-2">Bukti Penerimaan</label><input id="od-photo-${i}" aria-label="Bukti penerimaan" title="Bukti penerimaan" type="file" onchange="odPreviewPhoto(this)" accept="image/*" class="text-xs block w-full mb-3"><button onclick="completeOdRow(${i})" class="bg-emerald-600 text-white rounded-lg px-3 py-2 text-xs font-bold">Selesai</button></div>` : ''}</div>`;
           });
           document.getElementById('od-content').innerHTML = html;
@@ -3592,12 +3624,8 @@ function odLoadProofPreviews(){
  if(/^data:image\//.test(url)){img.src=url;img.alt="Foto bukti penerimaan";}else if(match){google.script.run.withSuccessHandler(show).withFailureHandler(()=>show(null)).getImageAsBase64(match[1]);}else{img.src=url;img.alt="Foto bukti penerimaan";}
  });
 }
-function odShowCompletion(form,receiver,received,proof){
- if(!form)return;const box=document.createElement("div");box.className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800";
- box.innerHTML='<div class="flex justify-between items-start gap-3"><div class="min-w-0"><b class="block mb-1">Selesai</b><div>Diterima oleh: '+odEsc(receiver)+'</div>'+(received?'<div class="mt-1">'+odEsc(received.date.split("-").reverse().join("/")+" "+received.time+" WIB")+'</div>':"")+'</div>'+(proof?odProofMarkup(proof):"")+'</div>';form.replaceWith(box);
-}
-function odUpdateCompletion(indices,receiver,received,url){
- const rows=window.odRows||[];indices.forEach(i=>{const row=rows[i];if(!row)return;Object.assign(row,{status:"Selesai",diterimaOleh:receiver,tglDiantar:received.date.split("-").reverse().join("/"),jamDiantar:received.time});if(url)row.bukti=url;
+function odUpdateCompletion(indices,receiver,received,url,preview){
+ const rows=window.odRows||[];indices.forEach(i=>{const row=rows[i];if(!row)return;Object.assign(row,{status:"Selesai",diterimaOleh:receiver,tglDiantar:received.date.split("-").reverse().join("/"),jamDiantar:received.time});if(url)row.bukti=url;if(preview)row.buktiPreview=preview;odRefreshHandover(i);
  const card=document.getElementById("od-address-"+i);const badge=card&&card.querySelector(".od-row-status");if(badge){badge.textContent="Selesai";badge.className="od-row-status text-xs font-bold text-emerald-700";}});
  const completedIds = new Set(indices.map(i=>rows[i] && rows[i].idOrder).filter(Boolean));
  mfRows.forEach(r=>{if (completedIds.has(r[1]) && odActiveOrder && r[0]===String(odActiveOrder.id)) r[15]='Selesai';});
@@ -3624,7 +3652,7 @@ async function completeOdRow(i){
  btn.disabled=true;btn.textContent="Menyimpan...";const order=odActiveOrder;
  const restore=e=>{if(e)alert(e.message||e);btn.disabled=false;btn.textContent="Selesai";};
  try{const received=odGetReceivedTime("od-row-"+i),photo=await odReadFile(document.getElementById("od-photo-"+i).files[0]);
- google.script.run.withSuccessHandler(res=>{if(!res.success){restore(res.message);return;}if(!odActiveOrder||odActiveOrder!==order)return;odUpdateCompletion([i],receiver,received,res.url);odShowCompletion(form,receiver,received,photo?"data:"+photo.mimeType+";base64,"+photo.data:"");}).withFailureHandler(restore).completeAdminDeliveryRow(row.idOrder,receiver,photo,adminSessionToken,received.date,received.time);
+ google.script.run.withSuccessHandler(res=>{if(!res.success){restore(res.message);return;}if(!odActiveOrder||odActiveOrder!==order)return;odUpdateCompletion([i],receiver,received,res.url,photo?"data:"+photo.mimeType+";base64,"+photo.data:"");form.remove();odLoadProofPreviews();}).withFailureHandler(restore).completeAdminDeliveryRow(row.idOrder,receiver,photo,adminSessionToken,received.date,received.time);
  }catch(e){restore(e);}
 }
       function syncOdAddresses(){google.script.run.withSuccessHandler(res=>{if(!res.success||res.deleted||(res.kept&&res.kept.length))alert(res.message);refreshOrderDelivery();}).withFailureHandler(odError).syncAdminOrderDelivery(odActiveOrder.id,adminSessionToken);}
@@ -3641,8 +3669,8 @@ async function completeSingleDelivery(btn){
  const form=input.closest(".od-confirm"),order=odActiveOrder;
  const restore=e=>{if(e)alert(e.message||e);btn.disabled=false;btn.textContent=previous;};
  try{const received=odGetReceivedTime("od-single"),photo=await odReadFile(document.getElementById("od-single-photo").files[0]);
- google.script.run.withSuccessHandler(res=>{if(!res.success){restore(res.message);return;}if(!odActiveOrder||odActiveOrder!==order)return;const indices=(window.odRows||[]).map((r,i)=>r.status!=="Selesai"?i:-1).filter(i=>i>=0);odUpdateCompletion(indices,name,received,res.url);odShowCompletion(form,name,received,photo?"data:"+photo.mimeType+";base64,"+photo.data:"");
- if(photo&&!res.url){google.script.run.withSuccessHandler(result=>{if(result&&result.success&&odActiveOrder===order){(result.rows||[]).forEach(saved=>{const local=(window.odRows||[]).find(r=>r.idOrder===saved.idOrder);if(local)local.bukti=saved.bukti;});}}).withFailureHandler(()=>{}).getOrderDeliveryDetails(order.id,adminSessionToken);}
+ google.script.run.withSuccessHandler(res=>{if(!res.success){restore(res.message);return;}if(!odActiveOrder||odActiveOrder!==order)return;const indices=(window.odRows||[]).map((r,i)=>r.status!=="Selesai"?i:-1).filter(i=>i>=0);odUpdateCompletion(indices,name,received,res.url,photo?"data:"+photo.mimeType+";base64,"+photo.data:"");form.remove();odLoadProofPreviews();
+ if(photo&&!res.url){google.script.run.withSuccessHandler(result=>{if(result&&result.success&&odActiveOrder===order){(result.rows||[]).forEach(saved=>{const local=(window.odRows||[]).find(r=>r.idOrder===saved.idOrder);if(local){local.bukti=saved.bukti;odRefreshHandover(window.odRows.indexOf(local));}});odLoadProofPreviews();}}).withFailureHandler(()=>{}).getOrderDeliveryDetails(order.id,adminSessionToken);}
  }).withFailureHandler(restore).completeSingleOrderDelivery(order.id,name,adminSessionToken,photo,received.date,received.time);
  }catch(e){restore(e);}
 }
@@ -3793,6 +3821,157 @@ function odSaveAddressEdit() {
 <div class="grid grid-cols-2 gap-3"><label>Dari tanggal<input type="date" name="start" class="block w-full border rounded-lg p-2"></label><label>Sampai tanggal<input type="date" name="end" class="block w-full border rounded-lg p-2"></label></div>
 <p role="status" class="text-xs text-slate-600 my-3"></p>
 <div class="mf-export-actions flex justify-end gap-3"><button type="button" onclick="this.closest('dialog').close()">Tutup</button><button type="submit" class="bg-emerald-800 text-white px-4 py-2 rounded-lg">Unduh Excel</button></div></form></dialog>
+<dialog id="proof-edit" aria-labelledby="pe-title">
+  <form onsubmit="saveProofEdit(event)">
+    <h2 id="pe-title">Ubah penerima dan foto</h2>
+    <p class="pe-sub" id="pe-sub"></p>
+    <label class="pe-label" for="pe-name">Diterima oleh</label>
+    <input id="pe-name" maxlength="120" autocomplete="off" oninput="syncProofEdit()">
+    <p class="pe-label">Foto bukti</p>
+    <div class="pe-photo">
+      <div class="pe-thumb" id="pe-thumb"></div>
+      <div class="pe-photo-side">
+        <label class="pe-pick"><span class="material-icons" aria-hidden="true">photo_camera</span><span id="pe-pick-text">Ganti foto</span><input id="pe-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="pickProofPhoto()"></label>
+        <p id="pe-file-note"></p>
+        <button type="button" id="pe-undo" onclick="resetProofPhoto()" hidden>Batal ganti foto</button>
+      </div>
+    </div>
+    <p id="pe-error" role="alert"></p>
+    <div class="pe-actions"><button type="button" id="pe-cancel" onclick="closeProofEdit()">Batal</button><button type="submit" id="pe-save">Simpan</button></div>
+  </form>
+</dialog>
+<script>
+// Ubah nama penerima dan foto bukti untuk pengiriman yang sudah Selesai.
+// Dipakai popup Jadwal Kirim (baris mfRows) dan popup Delivery Set (baris odRows).
+let proofEdit = null;
+const isDeliveryDone = status => String(status || '').trim().toLowerCase() === 'selesai';
+function proofEditButton(action) {
+  return '<button type="button" class="pe-open" aria-label="Ubah penerima dan foto bukti" onclick="' + action + '"><span class="material-icons" aria-hidden="true">edit</span>Ubah</button>';
+}
+// Isi serah terima pada kartu Delivery Set; digambar ulang setiap datanya berubah.
+function odHandoverMarkup(r, i) {
+  const proof = r.bukti || r.buktiPreview || '';
+  const canEdit = isDeliveryDone(r.status) && odActiveOrder && odActiveOrder.status !== 'Rejected';
+  return '<div class="min-w-0">'
+    + (r.diterimaOleh ? '<p class="text-xs text-emerald-700">Diterima: ' + odEsc(r.diterimaOleh) + ' ' + odEsc(r.tglDiantar) + ' ' + odEsc(r.jamDiantar) + '</p>' : '')
+    + (r.bukti ? '<a class="text-blue-600 text-xs underline" href="' + odEsc(r.bukti) + '" target="_blank" rel="noopener">Foto bukti</a>' : '')
+    + (canEdit ? '<div class="mt-2">' + proofEditButton('openProofEditFromOrder(' + i + ')') + '</div>' : '')
+    + '</div>' + (proof ? odProofMarkup(proof) : '');
+}
+function odRefreshHandover(i) {
+  const box = document.querySelector('[data-od-handover="' + i + '"]'), row = (window.odRows || [])[i];
+  if (box && row) box.innerHTML = odHandoverMarkup(row, i);
+}
+function openProofEditFromOrder(i) {
+  const r = (window.odRows || [])[i];
+  if (r) openProofEdit({ parent: r.indukOrderId, id: r.idOrder, name: r.penerima, receiver: r.diterimaOleh || '', proof: r.bukti || '', preview: r.buktiPreview || '', proofKnown: !!r.bukti || !r.buktiPreview });
+}
+function openProofEditFromManifest() {
+  const r = mfSelected;
+  if (r) openProofEdit({ parent: r[0], id: r[1], name: r[7], receiver: r[18] || '', proof: r[19] || '', preview: '', proofKnown: true });
+}
+function openProofEdit(target) {
+  proofEdit = target;
+  target.receiver = String(target.receiver);
+  document.getElementById('pe-sub').textContent = [target.id, target.name].filter(Boolean).join(', ');
+  document.getElementById('pe-name').value = target.receiver;
+  document.getElementById('pe-error').textContent = '';
+  const save = document.getElementById('pe-save');
+  save.textContent = 'Simpan'; document.getElementById('pe-cancel').disabled = false;
+  target.saving = false;
+  resetProofPhoto();
+  document.getElementById('proof-edit').showModal();
+}
+function closeProofEdit() {
+  if (proofEdit && proofEdit.saving) return;
+  document.getElementById('proof-edit').close();
+}
+document.getElementById('proof-edit').addEventListener('cancel', event => { if (proofEdit && proofEdit.saving) event.preventDefault(); });
+function syncProofEdit() {
+  const name = document.getElementById('pe-name').value.trim();
+  document.getElementById('pe-save').disabled = !proofEdit || proofEdit.saving || !name || (name === proofEdit.receiver.trim() && !proofEdit.photo);
+}
+function showProofThumb(src, alt) {
+  const img = document.createElement('img');
+  img.src = src; img.alt = alt;
+  document.getElementById('pe-thumb').replaceChildren(img);
+}
+// Kembali ke foto yang tersimpan sekarang.
+function resetProofPhoto() {
+  const target = proofEdit, thumb = document.getElementById('pe-thumb');
+  document.getElementById('pe-file').value = '';
+  document.getElementById('pe-file-note').textContent = '';
+  document.getElementById('pe-undo').hidden = true;
+  target.photo = null;
+  const has = target.proof || target.preview;
+  document.getElementById('pe-pick-text').textContent = has ? 'Ganti foto' : 'Tambah foto';
+  const match = String(target.proof).match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+  if (target.preview) showProofThumb(target.preview, 'Foto bukti sekarang');
+  else if (match) {
+    thumb.textContent = 'Memuat foto';
+    const fail = () => { if (proofEdit === target && !target.photo) thumb.textContent = 'Foto tidak dapat ditampilkan'; };
+    google.script.run.withSuccessHandler(b64 => {
+      if (!b64) { fail(); return; }
+      target.preview = 'data:image/jpeg;base64,' + b64;
+      if (proofEdit === target && !target.photo) showProofThumb(target.preview, 'Foto bukti sekarang');
+    }).withFailureHandler(fail).getImageAsBase64(match[1]);
+  } else thumb.textContent = target.proof ? 'Foto tersimpan' : 'Belum ada foto';
+  syncProofEdit();
+}
+async function pickProofPhoto() {
+  const target = proofEdit, input = document.getElementById('pe-file'), file = input.files[0], error = document.getElementById('pe-error');
+  if (!file || !target || target.saving) return;
+  error.textContent = '';
+  const reject = message => { if (proofEdit !== target) return; resetProofPhoto(); error.textContent = message; };
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { reject('Pilih foto JPG, PNG, WEBP, atau GIF.'); return; }
+  if (file.size > 5 * 1024 * 1024) { reject('Ukuran foto maksimal 5 MB. Pilih foto yang lebih kecil.'); return; }
+  try {
+    const photo = await odReadFile(file), src = 'data:' + photo.mimeType + ';base64,' + photo.data;
+    const test = new Image(); test.src = src; await test.decode();
+    if (proofEdit !== target || target.saving || input.files[0] !== file) return;
+    target.photo = photo;
+    showProofThumb(src, 'Foto baru');
+    document.getElementById('pe-file-note').textContent = 'Foto baru: ' + file.name;
+    document.getElementById('pe-undo').hidden = false;
+    syncProofEdit();
+  } catch (e) { reject('Foto tidak dapat dibaca. Pilih foto lain.'); }
+}
+function saveProofEdit(event) {
+  event.preventDefault();
+  const target = proofEdit, save = document.getElementById('pe-save'), error = document.getElementById('pe-error');
+  if (!target || save.disabled) return;
+  const receiver = document.getElementById('pe-name').value.trim(), photo = target.photo;
+  const controls = [document.getElementById('pe-name'), document.getElementById('pe-file'), document.getElementById('pe-cancel'), document.getElementById('pe-undo')];
+  const busy = on => { target.saving = on; controls.forEach(c => { c.disabled = on; }); save.textContent = on ? 'Menyimpan…' : 'Simpan'; syncProofEdit(); };
+  error.textContent = ''; busy(true);
+  google.script.run.withSuccessHandler(result => {
+    busy(false);
+    if (!result || !result.success) { error.textContent = (result && result.message) || 'Perubahan belum tersimpan. Coba lagi.'; return; }
+    closeProofEdit();
+    if (!result.unchanged) applyProofEdit(result, photo);
+  }).withFailureHandler(e => { busy(false); error.textContent = (e && e.message) || String(e); })
+    .editDeliveryProof(target.parent, target.id, receiver, photo, adminSessionToken, { receiver: target.receiver, proof: target.proofKnown ? target.proof : null });
+}
+function applyProofEdit(result, photo) {
+  const ids = new Set(result.ids), preview = photo ? 'data:' + photo.mimeType + ';base64,' + photo.data : '';
+  (window.odRows || []).forEach((r, i) => {
+    if (r.indukOrderId !== result.orderId || !ids.has(r.idOrder)) return;
+    r.diterimaOleh = result.receiver; r.bukti = result.proof;
+    if (preview) r.buktiPreview = preview;
+    odRefreshHandover(i);
+  });
+  odLoadProofPreviews();
+  mfRows.forEach(r => { if (r[0] === result.orderId && ids.has(r[1])) { r[18] = result.receiver; r[19] = result.proof; } });
+  [orders.find(o => o.id === result.orderId), odActiveOrder].forEach(o => { if (o && o.id === result.orderId) { o.changeNotes = result.changeNotes; o.details = result.details; } });
+  if (document.getElementById('manifest-detail').open && mfSelected) {
+    const index = mfRows.findIndex(r => r[0] === mfSelected[0] && r[1] === mfSelected[1]);
+    if (index >= 0) openManifestDetail(index);
+  }
+  // Buang jawaban daftar lama yang masih di jalan agar perubahan tidak tertimpa.
+  mfRequest++; mfPending = false;
+  loadManifest(true);
+}
+</script>
 <dialog id="manifest-detail" aria-labelledby="mf-dialog-label">
   <header class="mf-dhead">
     <span id="mf-dialog-label" class="sr-only"></span>
@@ -3972,7 +4151,7 @@ function openManifestDetail(index) {
       ? '<a class="mf-photo" href="' + odEsc(v(19)) + '" target="_blank" rel="noopener" title="Lihat foto validasi" aria-label="Lihat foto validasi"><span class="material-icons" aria-hidden="true">photo</span></a>'
       : '<span class="mf-photo is-empty" title="Tanpa foto validasi"><span class="material-icons" aria-hidden="true">no_photography</span></span>';
     handover = '<section class="mf-sec mf-handover"><p class="mf-sec-title">Serah terima</p><div class="mf-handover-row">' + photo
-      + '<div><p class="mf-handover-name">Diterima oleh ' + odEsc(v(18) || '—') + '</p><p class="mf-handover-meta">' + odEsc([v(16), v(17) ? v(17) + ' WIB' : '', v(20) ? 'Kurir: ' + v(20) : ''].filter(Boolean).join(' · ')) + '</p></div></div></section>';
+      + '<div><p class="mf-handover-name">Diterima oleh ' + odEsc(v(18) || '—') + '</p><p class="mf-handover-meta">' + odEsc([v(16), v(17) ? v(17) + ' WIB' : '', v(20) ? 'Kurir: ' + v(20) : ''].filter(Boolean).join(' · ')) + '</p></div>' + (row[0] && row[1] ? proofEditButton('openProofEditFromManifest()') : '') + '</div></section>';
   } else if (editable) {
     handover = '<form id="mf-confirm" class="mf-sec mf-handover" onsubmit="saveManifestRow(event)"><p class="mf-sec-title">Konfirmasi serah terima</p>'
       + '<label class="mf-label">Diterima oleh<input name="receiver" required maxlength="120" placeholder="Nama penerima di lokasi" class="border rounded-lg block w-full p-2 mt-1"></label>'
