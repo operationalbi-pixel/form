@@ -1,13 +1,13 @@
 /* Simulasi Beranda 3D (dipakai simulasi-beranda.html saja).
    Setelah Beranda digambar (data asli dari home-tasks.js dan home-calendar.js), kartu Informasi, Tasks dan Kalender
    dipindahkan ke panggung 3D: kartu aktif di tengah menghadap depan, kartu kiri dan kanan miring ke tengah dan mundur.
-   Geser dengan klik kartu samping, tombol Sebelumnya/Berikutnya, panah kiri/kanan, atau swipe sentuh.
+   Geser dengan klik di kiri atau kanan kotak utama (termasuk kartu samping), panah kiri/kanan, atau swipe sentuh.
+   Logo header dipindah ke atas ucapan selamat, dan header menyatu dengan latar (simulasi-beranda.css).
    Di ponsel dan tablet tidak ada perubahan (sama seperti Beranda asli). */
 (function () {
   'use strict';
   const SEMPIT = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
   const JENIS = [['bento-news', 'Informasi'], ['bento-task', 'Tasks'], ['kal', 'Kalender']];
-  const panah = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   let aktif = 'bento-task', panggung = null;
 
   const kartu = () => panggung ? [...panggung.querySelectorAll('.sim-kartu')] : [];
@@ -16,7 +16,6 @@
     const list = kartu(), n = list.length; if (!n) return;
     let a = list.findIndex(k => jenis(k) === aktif); if (a < 0) { a = 0; aktif = jenis(list[0]); }
     list.forEach((k, i) => { k.dataset.pos = n === 2 ? (i === a ? 0 : 1) : ((i - a + n + 1) % n) - 1; });
-    panggung.querySelectorAll('[data-ke]').forEach(b => b.setAttribute('aria-current', b.dataset.ke === aktif));
   }
   function langkah(arah) {
     const list = kartu(), n = list.length; if (!n) return;
@@ -36,22 +35,22 @@
     panggung.setAttribute('aria-roledescription', 'carousel'); panggung.setAttribute('aria-label', 'Kartu Beranda');
     const rel = document.createElement('div'); rel.className = 'sim-rel';
     list.forEach(k => { k.classList.add('sim-kartu'); rel.append(k); });
-    const ada = JENIS.filter(([c]) => list.some(k => k.classList.contains(c)));
-    panggung.innerHTML = '<span class="sim-lencana">Simulasi 3D</span><div class="sim-kendali">' +
-      '<button type="button" data-arah="-1" aria-label="Kartu sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + 'Sebelumnya</button>' +
-      ada.map(([c, nama]) => '<button type="button" data-ke="' + c + '">' + nama + '</button>').join('') +
-      '<button type="button" data-arah="1" aria-label="Kartu berikutnya">Berikutnya' + panah('m9.5 6 6 6-6 6') + '</button></div>';
+    panggung.innerHTML = '<span class="sim-lencana">Simulasi 3D</span>';
     panggung.prepend(rel);
+    /* Logo header ikut ke atas ucapan selamat. */
+    const logo = document.querySelector('#app .app-header .top-brand'), sisi = rail.querySelector('.bento-side');
+    if (logo && sisi && !sisi.querySelector('.sim-logo')) { const c = logo.cloneNode(true); c.classList.remove('top-brand'); c.classList.add('sim-logo'); c.removeAttribute('id'); sisi.prepend(c); }
     /* Kartu yang sudah dipindahkan tidak lagi digeser oleh deretan kartu asli. */
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
     ws.classList.add('sim-ws'); ws.append(panggung);
 
-    /* Klik kartu samping: bawa ke tengah tanpa menjalankan isinya. */
+    /* Klik di kiri kotak utama = sebelumnya, di kanannya = berikutnya. Kartu samping tidak menjalankan isinya. */
     panggung.addEventListener('click', e => {
-      const b = e.target.closest('.sim-kendali button');
-      if (b) { if (b.dataset.arah) langkah(+b.dataset.arah); else { aktif = b.dataset.ke; susun(); } return; }
       const k = e.target.closest('.sim-kartu');
-      if (k && k.dataset.pos !== '0') { e.preventDefault(); e.stopPropagation(); aktif = jenis(k); susun(); }
+      if (k && k.dataset.pos === '0') return;
+      const tengah = panggung.querySelector('.sim-kartu[data-pos="0"]'); if (!tengah) return;
+      const r = tengah.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || k) { e.preventDefault(); e.stopPropagation(); langkah(k ? +k.dataset.pos : e.clientX < r.left ? -1 : 1); }
     }, true);
     /* Swipe sentuh. Di kartu Informasi dengan beberapa berita, swipe tetap untuk berganti berita. */
     let x0 = null, y0 = 0;

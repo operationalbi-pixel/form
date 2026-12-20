@@ -2,38 +2,46 @@
    Informasi, Tasks dan Kalender menjadi kotak persegi yang tersusun seperti coverflow 3D,
    dengan pantulan di bawahnya, di atas latar abu gelap yang makin ke bawah makin transparan. */
 @media screen{
-  /* Latar abu gelap, makin ke bawah makin kecil opacitynya. */
-  #app.is-dashboard .main:has(.sim-panggung){background:linear-gradient(180deg,rgba(17,24,39,.97) 0%,rgba(17,24,39,.85) 35%,rgba(17,24,39,.5) 70%,rgba(17,24,39,.14) 100%),var(--canvas,#f5f5f4)}
+  /* Latar abu gelap, makin ke bawah makin kecil opacitynya. Header ikut menyatu dengan latar ini. */
+  #app.is-dashboard:has(.sim-panggung){background:linear-gradient(180deg,rgba(17,24,39,.98) 0%,rgba(17,24,39,.88) 30%,rgba(17,24,39,.55) 68%,rgba(17,24,39,.16) 100%),var(--canvas,#f5f5f4);min-height:100dvh}
+  #app.is-dashboard:has(.sim-panggung) .main{background:transparent}
+  #app.is-dashboard:has(.sim-panggung) .app-header{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+  #app.is-dashboard:has(.sim-panggung) .seg-capsule{background:rgba(255,255,255,.1)}
+  #app.is-dashboard:has(.sim-panggung) .seg-item{color:#d1d5db}
+  #app.is-dashboard:has(.sim-panggung) .seg-item:hover{color:#fff}
+  #app.is-dashboard:has(.sim-panggung) .seg-item.active{color:var(--action,#c8102e)}
+  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy strong{color:#f9fafb}
+  #app.is-dashboard:has(.sim-panggung) .top-user .user-copy span{color:#9ca3af}
+  #app.is-dashboard:has(.sim-panggung) .logout-icon-button{background:rgba(255,255,255,.1);color:#e5e7eb}
+  /* Logo pindah dari header ke atas ucapan selamat; tempatnya di header tetap ada supaya menu tetap di tengah. */
+  #app.is-dashboard:has(.sim-panggung) .app-header .top-brand{visibility:hidden}
+  .bento-side>.sim-logo{order:-1;display:flex;align-items:center;gap:12px;padding:26px 28px 0;color:inherit;text-decoration:none}
+  .bento-side>.sim-logo .brand-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--action,#c8102e);color:#fff;font-weight:800;box-shadow:none}
+  .bento-side>.sim-logo .top-brand-copy{display:grid;line-height:1.2}
+  .bento-side>.sim-logo strong{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--fg,#1c1917)}
+  .bento-side>.sim-logo small{font-size:11px;color:var(--secondary-text,#78716c)}
   #workspace.sim-ws{display:flex;align-items:stretch;gap:20px}
   #workspace.sim-ws>.dash-bento.rail{--side:300px;flex:none;width:var(--side);overflow:visible}
   #workspace.sim-ws>.dash-bento.rail>.bento-side{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
 
-  .sim-panggung{position:relative;flex:1;min-width:0;height:clamp(414px,calc(100dvh - 116px),720px);container-type:size;perspective:1200px;perspective-origin:50% 30%;touch-action:pan-y;outline:none}
+  .sim-panggung{position:relative;flex:1;min-width:0;height:clamp(414px,calc(100dvh - 116px),760px);container-type:size;perspective:1300px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:14px}
-  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(46cqw,60cqh,560px)}
+  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(58cqw,74cqh,700px)}
   .sim-lencana{position:absolute;top:6px;right:8px;z-index:6;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#f8fafc;font:600 12px Inter,sans-serif}
 
   /* Kartu: kotak persegi. */
-  .sim-rel>.sim-kartu{position:absolute!important;left:50%;top:5cqh;width:var(--s)!important;height:var(--s)!important;min-height:0!important;margin:0 0 0 calc(var(--s) / -2)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important;
+  .sim-rel>.sim-kartu{position:absolute!important;left:50%;top:3cqh;width:var(--s)!important;height:var(--s)!important;min-height:0!important;margin:0 0 0 calc(var(--s) / -2)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important;
     transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1);will-change:transform;
     /* Pantulan cermin yang memudar ke bawah. */
     -webkit-box-reflect:below 8px linear-gradient(transparent 58%,rgba(0,0,0,.34))}
-  .sim-rel>.sim-kartu[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3}
-  .sim-rel>.sim-kartu[data-pos="-1"]{transform:translateX(-66%) translateZ(-220px) rotateY(48deg);z-index:2;filter:brightness(.6);cursor:pointer}
-  .sim-rel>.sim-kartu[data-pos="1"]{transform:translateX(66%) translateZ(-220px) rotateY(-48deg);z-index:2;filter:brightness(.6);cursor:pointer}
+  .sim-rel>.sim-kartu[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
+  .sim-rel>.sim-kartu[data-pos="-1"]{transform:translateX(-60%) translateZ(-260px) rotateY(48deg);z-index:2;filter:brightness(.6)}
+  .sim-rel>.sim-kartu[data-pos="1"]{transform:translateX(60%) translateZ(-260px) rotateY(-48deg);z-index:2;filter:brightness(.6)}
   .sim-rel>.sim-kartu:not([data-pos="0"]):hover{filter:brightness(.78)}
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .sim-rel>.sim-kartu:not([data-pos="0"]) *{pointer-events:none}
   .sim-rel>.bento-news .bento-news-media img{transform:none}
   .sim-rel>.kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,44%)}
 
-  /* Tombol Sebelumnya, nama kartu, Berikutnya. */
-  .sim-kendali{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px}
-  .sim-kendali button{min-height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:rgba(17,24,39,.78);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:none;transition:background .25s cubic-bezier(.22,.61,.36,1)}
-  .sim-kendali button:hover{background:rgba(17,24,39,.92)}
-  .sim-kendali button[aria-current=true]{background:#c8102e}
-  .sim-kendali button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  .sim-kendali svg{width:18px;height:18px}
-
-  @media(prefers-reduced-motion:reduce){.sim-rel>.sim-kartu,.sim-kendali button{transition:none}}
+  @media(prefers-reduced-motion:reduce){.sim-rel>.sim-kartu{transition:none}}
 }
