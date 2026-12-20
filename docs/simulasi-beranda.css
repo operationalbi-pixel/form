@@ -19,13 +19,14 @@
      Jarak dari tepi kanan sama dengan tombol chat (api-client.js #biChatFloat: max(18px, safe-area)). Ditengahkan dengan
      top/bottom + margin auto, bukan transform, supaya tidak tergeser oleh aturan transform lain.
      3 menu pilihan lalu pensil ubah. Bingkai membulat (kapsul); tiap ikon merah di lingkaran abu-abu muda 40 px, pensil abu-abu. Jarak kiri dan kanan sama (8 px).
+     app-shell.css memberi .qm-item justify-content:flex-start; di sini ditimpa center supaya ikon tepat di tengah lingkaran.
      Elemennya tetap #bentoQuick di dalam #workspace supaya quick-menu.js masih menemukannya. */
   #workspace.sim-ws>#bentoQuick.sim-bar{position:fixed;z-index:40;inset:0 max(18px,env(safe-area-inset-right)) 0 auto;height:fit-content;margin-block:auto!important;transform:none;translate:none;order:2;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-section{display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;width:auto;margin:0;padding:8px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(28,25,23,.1);backdrop-filter:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-grid{order:1;display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:0;grid-template-columns:none}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-head{order:2;display:flex;justify-content:center;width:100%;margin:0;padding:8px 0 0;border:0;border-top:1px solid #f0efed}
   #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-head h2,.qm-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-item,.qm-edit){position:relative;box-sizing:border-box;display:grid;place-items:center;flex:none;gap:0;width:40px;min-width:0;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;corner-shape:round;box-shadow:none;transform:none;cursor:pointer;transition:background-color .2s,color .2s}
+  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-item,.qm-edit){position:relative;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:center;place-content:center;text-align:center;flex:none;gap:0;width:40px;min-width:0;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;corner-shape:round;box-shadow:none;transform:none;cursor:pointer;transition:background-color .2s,color .2s}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-item{background:var(--canvas,#f5f5f4)}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-item:is(:hover,:focus-visible){background:#e7e5e4}
   #workspace.sim-ws>#bentoQuick.sim-bar .qm-icon.material-symbols-rounded{display:block;width:auto;height:auto;margin:0;padding:0;border-radius:0;background:transparent!important;box-shadow:none;color:var(--action,#c8102e);font-size:20px;line-height:1}
