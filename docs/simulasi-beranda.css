@@ -2,6 +2,9 @@
    Informasi, Tasks dan Kalender tersusun seperti coverflow 3D dengan pantulan di bawahnya.
    Tema terang seperti aplikasi asli: header tidak diubah, latar halaman memakai warna yang sama dengan header. */
 @media screen{
+  /* Ruang bilah gulir selalu disediakan, supaya header tidak bergeser saat berpindah dari Beranda (tanpa gulir)
+     ke halaman lain yang bisa digulir. */
+  html{scrollbar-gutter:stable}
   /* Latar halaman senada dengan header (warna kanvas tema terang). */
   #app.is-dashboard:has(.sim-panggung){background:var(--canvas,#f5f5f4);min-height:100dvh}
   #app.is-dashboard:has(.sim-panggung) .main{background:transparent;overflow-x:clip}
