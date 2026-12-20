@@ -30,6 +30,10 @@
   /* Perubahan yang belum dikonfirmasi server: tetap tampil walau data server datang lebih dulu. */
   const pending = new Map();
   let TODAY = today(), pilih = TODAY, bln = TODAY.slice(0, 7), board = null, agA = null, agB = null;
+  /* awal: Beranda baru dibuka dan pengguna belum menggeser kalender. Selama itu kalender dan daftar
+     selalu dikembalikan ke tanggal terpilih (hari ini) setiap kali digambar ulang, misalnya saat data
+     server tiba atau saat Beranda digambar ulang dan kartu Kalender dipasang lagi (posisi gulir hilang). */
+  let awal = false;
   const store = value => { const id = 'bi_home_calendar:' + nik; try { if (value === undefined) return JSON.parse(localStorage.getItem(id) || 'null'); localStorage.setItem(id, JSON.stringify(value)); } catch (error) { /* penyimpanan penuh atau diblokir */ } return null; };
   const api = (action, args) => BAKERZIN_API.call(action, [BAKERZIN_STATE.token].concat(args || [])).then(r => {
     if (r && r.ok) return r.data;
@@ -103,7 +107,9 @@
     judulBulan(); kepala(); agenda(true);
     if (fokus) { const f = G.querySelector('[tabindex="0"]'); if (f) f.focus(); }
   }
-  const draw = () => gambar();
+  /* Daftar dan kalender digulir ke tanggal terpilih. */
+  function tampilPilih() { keTgl(pilih, false); const y = yMinggu(pilih); if (y != null) kalKe(y - 24, true); }
+  const draw = () => { gambar(); if (awal && board && board.isConnected) tampilPilih(); };
 
   /* ---------- Panel samping: tanggal terpilih, form, lalu daftar tanggal yang terus bergulir ---------- */
   function kepala() {
@@ -114,12 +120,13 @@
   function hariNode(x, data) {
     const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: data.tks.filter(t => tglTask(t) === x) };
     const n = d.memo.length + d.ev.length + d.pt.length + d.tk.length;
-    if (!n) return null;
+    if (!n && x !== TODAY) return null;
     const sec = el('section', 'ag-d isi' + (x === pilih ? ' pilih' : '')); sec.dataset.d = x;
     const h = btn('ag-h', 'Pilih ' + tglPanjang(x, { dateStyle: 'full' }), () => pilihTgl(x, false, true));
     h.append(el('b', '', tglPanjang(x, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, thn(x)))));
     if (x === TODAY) h.append(el('em', '', 'Hari ini'));
     sec.append(h);
+    if (!n) { sec.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : 'Belum ada kegiatan hari ini.')); return sec; }
     const u = el('ul', 'ks-list');
     d.memo.forEach(m => {
       const li = el('li', 'ks-i' + (pending.has(m.id) ? ' kirim' : '')), k = el('span', 'ks-memo', '📝'), t = el('div');
@@ -349,8 +356,10 @@
     g.addEventListener('touchstart', e => { yy = e.touches[0].clientY; }, { passive: true });
     g.addEventListener('touchmove', e => { if (yy == null) return; const y = e.touches[0].clientY; L.scrollTop += yy - y; yy = y; e.preventDefault(); }, { passive: false });
     g.addEventListener('touchend', () => { yy = null; });
-    hp.addEventListener('change', () => gambar());
-    window.addEventListener('bi:home-tasks', () => { if (board.isConnected) gambar(); });
+    /* Begitu pengguna menyentuh, menggulir atau memakai keyboard di kalender, posisinya tidak lagi dikembalikan. */
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => board.addEventListener(t, () => { awal = false; }, { capture: true, passive: true }));
+    hp.addEventListener('change', () => draw());
+    window.addEventListener('bi:home-tasks', () => { if (board.isConnected) draw(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && board.isConnected) load(); });
     setInterval(() => { if (board.isConnected && !document.hidden && BAKERZIN_STATE.token) load(); }, 120000);
   }
@@ -430,16 +439,21 @@
   function mount() {
     const slot = $$('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
     if (!slot || !u || !state.token) return;
-    if (!board) { build(); slot.append(board); wire(); } else if (!slot.contains(board)) slot.append(board);
+    const pasangLagi = !!board && !slot.contains(board);
+    if (!board) { build(); slot.append(board); wire(); } else if (pasangLagi) slot.append(board);
     const id = String(u.nik || '').trim().toUpperCase();
     if (nik !== id) {
       nik = id; me = String(u.outlet || '').trim().toUpperCase();
       const saved = store();
       items = saved && saved.items || []; OUT = saved && saved.outlets || (isHQ() ? [] : [me]); status = saved ? 'ready' : 'loading';
       pending.clear(); lastLoad = 0; TODAY = today(); pilih = TODAY; agA = agB = null; tutupForm();
-      gambar(); keTgl(pilih, false); const y = yMinggu(pilih); if (y != null) kalKe(y - 24, true);
+      awal = true; draw();
       load(true);
-    } else { gambar(); load(); }
+    } else if (pasangLagi) {
+      /* Beranda digambar ulang (misalnya data aplikasi dari server tiba setelah tampilan dari cache, atau kembali
+         dari halaman lain). Kartu dipasang lagi dengan posisi gulir kosong, jadi buka lagi di hari ini. */
+      TODAY = today(); pilih = TODAY; agA = agB = null; awal = true; draw(); load();
+    } else { draw(); load(); }
     pasangRel();
   }
   window.BI_HOME_CALENDAR = { mount: mount };
