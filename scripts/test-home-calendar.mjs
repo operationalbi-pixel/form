@@ -121,6 +121,13 @@ assert.match(front, /el\('div', 'ag-sisa'\)/);
 // Daftar dibawa ke tanggal terpilih tanpa animasi, dan tidak menambah tanggal selama itu.
 assert.match(front, /if \(t\) L\.scrollTop = Math\.max\(0, t\.offsetTop - 2\);/);
 assert.match(front, /if \(agSibuk \|\| Date\.now\(\) < agOto\) return;/);
+// Kartu Beranda yang sedang dilihat tetap dipertahankan saat Beranda digambar ulang.
+const home = await readFile('docs/index.html','utf8');
+assert.match(home, /var geserBeranda=[^;]*BI_HOME_CALENDAR\.posisiGeser\(\)/);
+assert.ok(home.indexOf('var geserBeranda=') < home.indexOf("bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard"));
+assert.match(home, /BI_HOME_CALENDAR\.mount\(geserBeranda\)/);
+assert.match(front, /pasangRel\(\); pulihkanGeser\(geser\);/);
+assert.match(front, /window\.BI_HOME_CALENDAR = \{ mount: mount, posisiGeser: posisiGeser \};/);
 // Simpan selalu merah; ikon Publish abu-abu muda sampai di-Publish, lalu merah.
 const calCss = await readFile('docs/home-calendar.css','utf8');
 assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
