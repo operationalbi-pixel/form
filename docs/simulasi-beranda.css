@@ -1,0 +1,39 @@
+/* Simulasi Beranda 3D (simulasi-beranda.html saja, Beranda asli tidak memakai file ini).
+   Informasi, Tasks dan Kalender menjadi kotak persegi yang tersusun seperti coverflow 3D,
+   dengan pantulan di bawahnya, di atas latar abu gelap yang makin ke bawah makin transparan. */
+@media screen{
+  /* Latar abu gelap, makin ke bawah makin kecil opacitynya. */
+  #app.is-dashboard .main:has(.sim-panggung){background:linear-gradient(180deg,rgba(17,24,39,.97) 0%,rgba(17,24,39,.85) 35%,rgba(17,24,39,.5) 70%,rgba(17,24,39,.14) 100%),var(--canvas,#f5f5f4)}
+  #workspace.sim-ws{display:flex;align-items:stretch;gap:20px}
+  #workspace.sim-ws>.dash-bento.rail{--side:300px;flex:none;width:var(--side);overflow:visible}
+  #workspace.sim-ws>.dash-bento.rail>.bento-side{box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
+
+  .sim-panggung{position:relative;flex:1;min-width:0;height:clamp(414px,calc(100dvh - 116px),720px);container-type:size;perspective:1200px;perspective-origin:50% 30%;touch-action:pan-y;outline:none}
+  .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:14px}
+  .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;--s:min(46cqw,60cqh,560px)}
+  .sim-lencana{position:absolute;top:6px;right:8px;z-index:6;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#f8fafc;font:600 12px Inter,sans-serif}
+
+  /* Kartu: kotak persegi. */
+  .sim-rel>.sim-kartu{position:absolute!important;left:50%;top:5cqh;width:var(--s)!important;height:var(--s)!important;min-height:0!important;margin:0 0 0 calc(var(--s) / -2)!important;border-radius:18px!important;overflow:hidden;box-shadow:0 26px 50px -20px rgba(0,0,0,.65)!important;
+    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1);will-change:transform;
+    /* Pantulan cermin yang memudar ke bawah. */
+    -webkit-box-reflect:below 8px linear-gradient(transparent 58%,rgba(0,0,0,.34))}
+  .sim-rel>.sim-kartu[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3}
+  .sim-rel>.sim-kartu[data-pos="-1"]{transform:translateX(-66%) translateZ(-220px) rotateY(48deg);z-index:2;filter:brightness(.6);cursor:pointer}
+  .sim-rel>.sim-kartu[data-pos="1"]{transform:translateX(66%) translateZ(-220px) rotateY(-48deg);z-index:2;filter:brightness(.6);cursor:pointer}
+  .sim-rel>.sim-kartu:not([data-pos="0"]):hover{filter:brightness(.78)}
+  /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
+  .sim-rel>.sim-kartu:not([data-pos="0"]) *{pointer-events:none}
+  .sim-rel>.bento-news .bento-news-media img{transform:none}
+  .sim-rel>.kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,44%)}
+
+  /* Tombol Sebelumnya, nama kartu, Berikutnya. */
+  .sim-kendali{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px}
+  .sim-kendali button{min-height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:rgba(17,24,39,.78);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:none;transition:background .25s cubic-bezier(.22,.61,.36,1)}
+  .sim-kendali button:hover{background:rgba(17,24,39,.92)}
+  .sim-kendali button[aria-current=true]{background:#c8102e}
+  .sim-kendali button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .sim-kendali svg{width:18px;height:18px}
+
+  @media(prefers-reduced-motion:reduce){.sim-rel>.sim-kartu,.sim-kendali button{transition:none}}
+}
