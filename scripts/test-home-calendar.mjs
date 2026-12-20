@@ -187,6 +187,9 @@ const carouselCss = await readFile('docs/home-carousel.css','utf8');
 assert.ok(carousel.includes("matchMedia('" + sempit + "')"));
 assert.ok(carouselCss.includes('@media ' + sempit.split(',').map(q => 'screen and ' + q).join(',') + '{'));
 assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
+// Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
+assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
+assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
 // Alamat simulasi lama hanya mengarahkan ke Beranda.
 assert.match(await readFile('docs/simulasi-beranda.html','utf8'), /location\.replace\('index\.html'\)/);
 
