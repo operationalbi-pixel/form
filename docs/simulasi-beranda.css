@@ -55,8 +55,7 @@
   /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
   .sim-slot{--sw:var(--w);--sh:var(--h);position:absolute;left:50%;top:calc((var(--tinggi) - var(--sh)) / 2);width:var(--sw);height:var(--sh);margin-left:calc(var(--sw) / -2);transform-style:preserve-3d;
     transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
-  /* Kartu carousel tanpa garis tepi: hanya bayangan halus yang merata di kiri, kanan, atas dan bawah. */
-  .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 0 6px rgba(28,25,23,.05),0 0 28px rgba(28,25,23,.1),0 0 64px rgba(28,25,23,.08)!important;border:0!important;outline:0}
+  .sim-slot>.sim-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 0 0 1px rgba(28,25,23,.06),0 24px 48px -22px rgba(28,25,23,.32)!important}
   .sim-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
     -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%)}
   .sim-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
