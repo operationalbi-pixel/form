@@ -5,7 +5,7 @@
   @media (min-width:1401px),(min-width:1025px) and (hover:hover),(min-width:1025px) and (pointer:fine),(min-width:1025px) and (pointer:none){
     /* --tepi: jarak dari isi halaman ke tepi kanan layar (diisi home-calendar.js), supaya kartu menyentuh tepi layar.
        Ukuran kartu tetap dihitung dari lebar isi halaman (--isi). */
-    #app .dash-bento.rail{--h:clamp(500px,calc(100dvh - 110px),640px);--k:calc(var(--h) * .8);--isi:calc(100% - var(--tepi,0px));--side:clamp(270px,calc(var(--isi) * .23),340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px calc(-1 * var(--tepi,0px)) -24px 0;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+    #app .dash-bento.rail{--h:clamp(414px,calc(100dvh - 116px),640px);--k:calc(var(--h) * .8);--isi:calc(100% - var(--tepi,0px));--side:clamp(270px,calc(var(--isi) * .23),340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px calc(-1 * var(--tepi,0px)) -24px 0;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
     #app .dash-bento.rail::-webkit-scrollbar{display:none}
     #app .dash-bento.rail>*{flex:none;min-width:0;grid-area:auto}
     #app .dash-bento.rail>.bento-side{order:0;align-self:stretch;position:sticky;left:0;z-index:5;width:var(--side);height:auto;flex-direction:column;align-items:stretch;box-shadow:0 0 0 25px var(--canvas,#f5f5f4)}
@@ -37,6 +37,20 @@
     @keyframes rail-nudge-l{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
     @media(prefers-reduced-motion:reduce){#app .dash-bento.rail>.rail-edge svg{animation:none}}
     #app .dash-bento.rail.tarik{cursor:grabbing;user-select:none}#app .dash-bento.rail.tarik *{cursor:grabbing!important}
+  }
+  /* Laptop: halaman Beranda diam, tidak bisa digulir ke atas atau bawah; daftar Tasks dan kalender tetap bergulir di dalam kartunya.
+     Di jendela yang sangat pendek (di bawah 530px) gulir tetap ada supaya menu cepat tidak terpotong. */
+  @media (min-width:1401px) and (min-height:530px),(min-width:1025px) and (hover:hover) and (min-height:530px),(min-width:1025px) and (pointer:fine) and (min-height:530px),(min-width:1025px) and (pointer:none) and (min-height:530px){
+    html:has(#app.is-dashboard:not(.hidden) .dash-bento.rail){overflow-y:hidden}
+    #app.is-dashboard .main:has(.dash-bento.rail){padding-bottom:0}
+  }
+  /* Layar laptop pendek: kotak sapaan dirapatkan supaya semuanya muat tanpa gulir. */
+  @media (min-width:1401px) and (max-height:620px),(min-width:1025px) and (hover:hover) and (max-height:620px),(min-width:1025px) and (pointer:fine) and (max-height:620px),(min-width:1025px) and (pointer:none) and (max-height:620px){
+    #app .dash-bento.rail .bento-greet{gap:8px;padding:16px 28px 10px}
+    #app .dash-bento.rail .bento-hello{font-size:24px}
+    #app .dash-bento.rail .bento-sub{font-size:15px;line-height:1.5}
+    #app .dash-bento.rail>.bento-side .bento-quick{padding:8px 28px}
+    #app .dash-bento.rail .qm-item{min-height:46px;padding-top:3px;padding-bottom:3px}
   }
   /* Ponsel dan tablet: Sapaan, Informasi, lalu Tasks tersusun ke bawah. Tanpa Kalender dan tanpa geser ke samping.
      Batasnya sama dengan SEMPIT di home-calendar.js. */

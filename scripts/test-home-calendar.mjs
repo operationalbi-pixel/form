@@ -144,6 +144,8 @@ assert.match(calCss, /\.ks-tk\{[^}]*width:4px;[^}]*background:#c8102e\}/);
 // Di laptop deretan kartu menyentuh tepi kanan layar.
 assert.match(front, /rel\.style\.setProperty\('--tepi'/);
 assert.match(calCss, /margin:-14px calc\(-1 \* var\(--tepi,0px\)\) -24px 0/);
+// Di laptop halaman Beranda tidak bisa digulir ke atas atau bawah.
+assert.match(calCss, /html:has\(#app\.is-dashboard:not\(\.hidden\) \.dash-bento\.rail\)\{overflow-y:hidden\}/);
 const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
