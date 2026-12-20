@@ -165,5 +165,15 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bungkusGulir); else bungkusGulir();
 
+  /* "ResizeObserver loop completed with undelivered notifications" hanya peringatan browser yang tidak merusak apa pun.
+     Di simulasi, deretan kartu asli disembunyikan, tetapi pengamat ukuran milik home-calendar.js masih menyetel
+     --tepi pada deretan itu setiap kali ukurannya berubah, sehingga browser melaporkannya. Pesan ini disaring sebelum
+     sampai ke kotak "JavaScript Error" (pendengar fase capture berjalan lebih dulu); galat lain tetap tampil. */
+  addEventListener('error', e => {
+    if (e && typeof e.message === 'string' && /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/.test(e.message)) {
+      e.stopImmediatePropagation(); e.preventDefault();
+    }
+  }, true);
+
   window.SIM_BERANDA = { pasang: pasang };
 }());
