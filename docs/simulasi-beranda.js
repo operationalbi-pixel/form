@@ -42,27 +42,34 @@
     pengamat.push(o);
   }
 
-  /* Panggung berjarak 1 cm dari header dan dari bawah layar. Kotak ucapan naik melewati header yang transparan,
-     jadi jaraknya 1 cm dari atas, kiri dan bawah layar (--sim-naik = tinggi header).
-     Menu modul di header digeser supaya lurus di atas kotak utama. */
-  const CM = 37.8;
+  /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header; di bawahnya bar menu cepat
+     (ikon saja) di tengah bawah layar. Menu modul di header juga di tengah layar. */
+  const CM = 37.8, CELAH = 16;
   function ukur() {
     if (!panggung || !panggung.isConnected) return;
-    const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header'), rail = ws.querySelector('.dash-bento.rail');
-    if (!rail || !header) return;
-    const r = rail.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
+    const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header');
+    if (!header) return;
+    const lebar = document.documentElement.clientWidth || innerWidth;
+    const p = panggung.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
     const atas = Math.round(header.getBoundingClientRect().bottom + CM);
-    ws.style.marginLeft = Math.round(CM - (r.left - ml)) + 'px';
-    ws.style.marginTop = Math.round(atas - (r.top - mt)) + 'px';
-    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - CM)) + 'px');
-    ws.style.setProperty('--sim-naik', Math.max(0, Math.round(atas - CM)) + 'px');
+    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? bar.offsetHeight : 0;
+    ws.style.marginLeft = Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px';
+    ws.style.marginTop = Math.round(atas - (p.top - mt)) + 'px';
+    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : CM))) + 'px');
     const nav = document.querySelector('#app .app-header .module-navigation');
     if (nav) {
       /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
       const t = getComputedStyle(nav).transform, geser = t && t !== 'none' && window.DOMMatrixReadOnly ? new DOMMatrixReadOnly(t).m41 : 0;
-      const n = (nav.querySelector('.module-capsule') || nav).getBoundingClientRect(), p = panggung.getBoundingClientRect();
-      app.style.setProperty('--sim-nav-x', Math.round(p.left + p.width / 2 - (n.left - geser + n.width / 2)) + 'px');
+      const n = (nav.querySelector('.module-capsule') || nav).getBoundingClientRect();
+      app.style.setProperty('--sim-nav-x', Math.round(lebar / 2 - (n.left - geser + n.width / 2)) + 'px');
     }
+  }
+  /* Menu cepat ikon saja: nama menu tetap terbaca lewat tooltip dan pembaca layar. */
+  function beriJudul(bar) {
+    bar.querySelectorAll('.qm-item').forEach(b => {
+      const l = b.querySelector('.qm-label'), t = l ? l.textContent.trim() : '';
+      if (t && b.title !== t) { b.title = t; b.setAttribute('aria-label', t); }
+    });
   }
   let ro = null;
   addEventListener('resize', ukur);
@@ -111,12 +118,17 @@
       k.classList.add('sim-kartu'); s.append(k, p); rel.append(s);
     });
     panggung.append(rel);
-    /* Logo header ikut ke atas ucapan selamat. */
-    const logo = document.querySelector('#app .app-header .top-brand'), sisi = rail.querySelector('.bento-side');
-    if (logo && sisi && !sisi.querySelector('.sim-logo')) { const c = logo.cloneNode(true); c.classList.remove('top-brand'); c.classList.add('sim-logo'); c.removeAttribute('id'); sisi.prepend(c); }
+    /* Menu cepat keluar dari kotak ucapan (yang disembunyikan) menjadi bar ikon di bawah layar.
+       Tetap di dalam #workspace supaya quick-menu.js masih menemukan #bentoQuick. */
+    const bar = rail.querySelector('#bentoQuick');
+    if (bar) {
+      ws.querySelectorAll(':scope > #bentoQuick').forEach(x => { if (x !== bar) x.remove(); });
+      bar.classList.add('sim-bar'); beriJudul(bar);
+      const ob = new MutationObserver(() => beriJudul(bar)); ob.observe(bar, { childList: true, subtree: true }); pengamat.push(ob);
+    }
     /* Kartu yang sudah dipindahkan tidak lagi digeser oleh deretan kartu asli. */
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
-    ws.classList.add('sim-ws'); ws.append(panggung);
+    ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
     akun();
     slot().forEach(pantulkan);
 
@@ -143,7 +155,7 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
-    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(ukur); ro.observe(panggung); const nav = document.querySelector('#app .app-header .module-navigation'); if (nav) ro.observe(nav); }
+    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(ukur); ro.observe(panggung); const nav = document.querySelector('#app .app-header .module-navigation'); if (nav) ro.observe(nav); if (bar) ro.observe(bar); }
   }
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */

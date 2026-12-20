@@ -35,21 +35,26 @@
   #app.is-dashboard:has(.sim-panggung) :is(.mega-period small,.mega-task-status,.mega-empty,.mega-task.done){color:#9ca3af}
   #app.is-dashboard:has(.sim-panggung) :is(.mega-title,.mega-period,.mega-task):is(:hover,:focus-visible){color:#fca5a5}
 
-  /* Logo pindah dari header ke atas ucapan selamat; tempatnya di header tetap ada. */
+  /* Logo header tetap disembunyikan (kotak ucapan yang memuatnya juga disembunyikan). */
   #app.is-dashboard:has(.sim-panggung) .app-header .top-brand{visibility:hidden}
-  /* Header transparan tidak menghalangi klik pada bagian atas kotak ucapan yang berada di bawahnya. */
+  /* Header transparan hanya menangkap klik pada menu, akun dan panel menu. */
   #app.is-dashboard:has(.sim-panggung) :is(.app-header,.app-header-inner){pointer-events:none}
   #app.is-dashboard:has(.sim-panggung) .app-header :is(.module-navigation,.top-navigation,.top-user,.mega-panel){pointer-events:auto}
-  .bento-side>.sim-logo{order:-1;display:flex;align-items:center;gap:12px;padding:26px 28px 0;color:inherit;text-decoration:none}
-  .bento-side>.sim-logo .brand-mark{width:40px;height:40px;border-radius:0;display:grid;place-items:center;background:var(--action,#c8102e);color:#fff;font-weight:800;box-shadow:none}
-  .bento-side>.sim-logo .top-brand-copy{display:grid;line-height:1.2}
-  .bento-side>.sim-logo strong{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--fg,#1c1917)}
-  .bento-side>.sim-logo small{font-size:11px;color:var(--secondary-text,#78716c)}
 
-  /* Kotak ucapan: jarak ke header sama dengan jarak ke bawah layar (tinggi --sim-h dihitung simulasi-beranda.js). */
-  #workspace.sim-ws{display:flex;align-items:flex-start;gap:20px}
-  #workspace.sim-ws>.dash-bento.rail{--side:340px;flex:none;width:var(--side);height:var(--sim-h,auto);margin:0;padding:0;overflow:visible}
-  #workspace.sim-ws>.dash-bento.rail>.bento-side{position:relative;margin-top:calc(-1 * var(--sim-naik,0px));height:calc(100% + var(--sim-naik,0px));border-radius:0;corner-shape:initial;box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
+  /* Kotak ucapan disembunyikan; panggung kartu memenuhi lebar dan berada di tengah layar. */
+  #workspace.sim-ws{display:flex;align-items:flex-start}
+  #workspace.sim-ws>.dash-bento.rail{display:none}
+
+  /* Menu cepat: bar ikon saja di tengah bawah layar, 3 menu lalu pensil ubah. */
+  #workspace.sim-ws>#bentoQuick.sim-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  .sim-bar .qm-section{display:flex;align-items:center;gap:4px;margin:0;padding:6px;border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  .sim-bar .qm-grid{order:1;display:flex;gap:4px;grid-template-columns:none}
+  .sim-bar .qm-head{order:2;margin:0;padding-left:4px;border-left:1px solid rgba(255,255,255,.18)}
+  .sim-bar .qm-head h2,.sim-bar .qm-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .sim-bar :is(.qm-item,.qm-edit){display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0;margin:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#e5e7eb;cursor:pointer}
+  .sim-bar :is(.qm-item,.qm-edit):is(:hover,:focus-visible){background:rgba(255,255,255,.14);color:#fff;outline:0}
+  .sim-bar .qm-icon.material-symbols-rounded,.sim-bar .qm-edit .material-symbols-rounded{color:inherit;font-size:24px}
+  .sim-bar .qm-empty{margin:0;padding:0 12px;color:#e5e7eb;font-size:13px}
 
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
