@@ -45,7 +45,7 @@
   }
 
   /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header (header asli tidak diubah). */
-  const CM = 37.8, CELAH = 16;
+  const CM = 37.8;
   function pasangGaya(el, nama, nilai) { if (el.style.getPropertyValue(nama) !== nilai) el.style.setProperty(nama, nilai); }
   function ukur() {
     if (!panggung || !panggung.isConnected) return;
@@ -54,10 +54,10 @@
     const lebar = document.documentElement.clientWidth || innerWidth;
     const p = panggung.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
     const atas = Math.round(header.getBoundingClientRect().bottom + CM);
-    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? Math.round(bar.getBoundingClientRect().height) : 0; /* tanpa menu cepat: tetap sisakan 74 px untuk pantulan, sama seperti sebelumnya */
     pasangGaya(ws, 'margin-left', Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px');
     pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
-    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : 74))) + 'px');
+    /* Menu cepat ada di tepi kanan, jadi di bawah kartu hanya disisakan 74 px untuk pantulan. */
+    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - 74)) + 'px');
   }
   /* Ukur ulang di frame berikutnya, bukan di dalam callback ResizeObserver, supaya tidak memicu
      galat "ResizeObserver loop completed with undelivered notifications". */
@@ -92,7 +92,7 @@
       k.classList.add('sim-kartu'); s.append(k, p); rel.append(s);
     });
     panggung.append(rel);
-    /* Menu cepat keluar dari kotak ucapan (yang disembunyikan) menjadi bar ikon di bawah layar.
+    /* Menu cepat keluar dari kotak ucapan (yang disembunyikan) menjadi deretan ikon di tepi kanan layar.
        Tetap di dalam #workspace supaya quick-menu.js masih menemukan #bentoQuick. */
     const bar = rail.querySelector('#bentoQuick');
     if (bar) {
@@ -143,7 +143,7 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
-    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); if (bar) ro.observe(bar); }
+    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); }
   }
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */
