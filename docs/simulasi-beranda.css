@@ -85,6 +85,11 @@
   .sim-slot:not([data-pos="0"]):hover{filter:brightness(.78)}
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .sim-slot:not([data-pos="0"]) .sim-kartu *{pointer-events:none}
+  /* Informasi: gambar menyatu dengan tulisan, tanpa garis batas; bagian bawah gambar memudar ke warna kartu. */
+  .sim-slot>.bento-news{border-radius:0!important;corner-shape:initial}
+  .sim-slot>.bento-news .bento-news-media{position:relative;border-radius:0;background:transparent}
+  .sim-slot>.bento-news .bento-news-media::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surface,#fff));pointer-events:none}
+  .sim-slot>.bento-news .bento-news-body{position:relative;z-index:1;margin-top:-28px;border:0;background:transparent;box-shadow:none}
   .sim-slot .bento-news :is(.bento-news-media,.bento-news-media img){transform:none;border-radius:0}
   .sim-slot .kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
   /* Isi kartu sedikit diperkecil secara merata, jadi urutan ukuran huruf tetap sama dan tidak ada yang terlipat. */

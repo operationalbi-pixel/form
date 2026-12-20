@@ -138,6 +138,16 @@
     ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
     akun();
     slot().forEach(pantulkan);
+    /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu simulasi
+       dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
+    slot().forEach(s => {
+      const o = new MutationObserver(() => {
+        const k = s.firstElementChild;
+        if (k && !k.classList.contains('sim-kartu') && !k.classList.contains('sim-pantul')) { k.classList.add('sim-kartu'); pantulkan(s); }
+      });
+      o.observe(s, { childList: true });
+      pengamat.push(o);
+    });
 
     /* Klik di kiri kotak utama = sebelumnya, di kanannya = berikutnya. Kartu samping tidak menjalankan isinya. */
     panggung.addEventListener('click', e => {
