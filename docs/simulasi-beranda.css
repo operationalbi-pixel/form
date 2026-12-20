@@ -66,3 +66,15 @@
 
   @media(prefers-reduced-motion:reduce){.sim-slot{transition:none}}
 }
+
+/* Header diam di semua halaman (layar lebar, sama dengan batas carousel di simulasi-beranda.js).
+   Halaman tidak lagi digulir sebagai satu kesatuan: hanya area di bawah header (.sim-gulir, pembungkus .main)
+   yang punya bilah gulir, jadi header tidak pernah menyempit atau bergeser. Beranda tidak punya bilah gulir sama sekali. */
+@media screen and (min-width:1401px),screen and (min-width:1025px) and (hover:hover),screen and (min-width:1025px) and (pointer:fine){
+  html:has(#app:not(.hidden)),html:has(#app:not(.hidden)) body{height:100%;overflow:hidden}
+  #app:not(.hidden):has(>.sim-gulir){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #app:not(.hidden):has(>.sim-gulir)>.app-header{flex:none;position:relative}
+  #app>.sim-gulir{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  #app.is-dashboard>.sim-gulir:has(.sim-panggung){overflow:hidden}
+}
+

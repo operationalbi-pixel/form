@@ -149,5 +149,21 @@
     e.preventDefault(); langkah(e.key === 'ArrowRight' ? 1 : -1);
   });
 
+  /* Header diam: .main dibungkus .sim-gulir, satu-satunya area yang bisa digulir (gaya di simulasi-beranda.css).
+     Saat pindah halaman, posisi gulir kembali ke atas; saat halaman yang sama digambar ulang, posisinya dibiarkan. */
+  function bungkusGulir() {
+    const app = document.getElementById('app'), main = app && app.querySelector(':scope > .main');
+    if (!main || app.querySelector(':scope > .sim-gulir')) return;
+    const g = document.createElement('div'); g.className = 'sim-gulir';
+    main.before(g); g.append(main);
+    const ws = document.getElementById('workspace');
+    let halaman = window.BAKERZIN_STATE && BAKERZIN_STATE.page;
+    if (ws) new MutationObserver(() => {
+      const kini = window.BAKERZIN_STATE && BAKERZIN_STATE.page;
+      if (kini !== halaman) { halaman = kini; g.scrollTop = 0; }
+    }).observe(ws, { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bungkusGulir); else bungkusGulir();
+
   window.SIM_BERANDA = { pasang: pasang };
 }());
