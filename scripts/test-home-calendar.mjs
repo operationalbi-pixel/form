@@ -150,4 +150,9 @@ const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
 
+// Simulasi Beranda 3D hanya dipakai salinannya; Beranda asli tidak memuatnya.
+const sim = await readFile('docs/simulasi-beranda.html','utf8');
+assert.doesNotMatch(home, /simulasi-beranda/);
+assert.match(sim, /simulasi-beranda\.css/); assert.match(sim, /simulasi-beranda\.js/); assert.match(sim, /SIM_BERANDA\.pasang\(\)/);
+
 console.log('Home calendar: events and memos reach everyone, only the creating outlet deletes, and Publish follows Project Timeline access and data.');
