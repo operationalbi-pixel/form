@@ -442,7 +442,10 @@
     rel.addEventListener('wheel', henti, { passive: true }); rel.addEventListener('pointerdown', henti);
     rel.addEventListener('scroll', cek, { passive: true });
     [['rail-edge', 1], ['rail-edge-l', -1]].forEach(([id, k]) => { const t = $$(id); if (t) t.addEventListener('click', e => { if (e.pointerType === 'mouse') return; langkah(k); }); });
-    if (window.ResizeObserver) new ResizeObserver(cek).observe(rel);
+    /* Diukur di frame berikutnya, bukan di dalam callback ResizeObserver: cek() mengubah gaya deretan kartu, dan bila itu
+       terjadi di dalam callback, browser melaporkan "ResizeObserver loop completed with undelivered notifications".
+       Peringatan itu tidak merusak apa pun, tetapi muncul sebagai kotak merah JavaScript Error di Beranda. */
+    if (window.ResizeObserver) { let rf = 0; new ResizeObserver(() => { cancelAnimationFrame(rf); rf = requestAnimationFrame(cek); }).observe(rel); }
     /* Di hari acara, ikonnya melompat saat kartu Kalender mulai terlihat penuh. */
     if (amati) amati.disconnect();
     const kartu = $$('homeCalendar');
