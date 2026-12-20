@@ -55,10 +55,10 @@
     const lebar = document.documentElement.clientWidth || innerWidth;
     const p = panggung.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
     const atas = Math.round(header.getBoundingClientRect().bottom + CM);
-    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? Math.round(bar.getBoundingClientRect().height) || 42 : 0;
+    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? Math.round(bar.getBoundingClientRect().height) : 0; /* tanpa menu cepat: tetap sisakan 74 px untuk pantulan, sama seperti sebelumnya */
     pasangGaya(ws, 'margin-left', Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px');
     pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
-    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : CM))) + 'px');
+    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : 74))) + 'px');
     const nav = document.querySelector('#app .app-header .module-navigation');
     if (nav) {
       /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
