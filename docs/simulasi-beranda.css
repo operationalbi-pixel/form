@@ -108,3 +108,16 @@
 .sim-lihat-list input{width:16px;height:16px;margin:0;accent-color:#c8102e}
 .sim-lihat-pakai{width:100%;height:34px;margin-top:6px;border:0;border-radius:8px;background:#c8102e;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
 .sim-lihat-pakai:disabled{background:#e7e5e4;color:#a8a29e;cursor:default}
+
+/* HP dan tablet (sama dengan batas SEMPIT di simulasi-beranda.js, tanpa carousel): urutan Menu cepat, Informasi, Task.
+   Sapaan disembunyikan sehingga kotak atas hanya berisi menu cepat; Kalender memang tidak tampil di layar ini. */
+@media screen and (max-width:1024px),screen and (max-width:1400px) and (hover:none) and (pointer:coarse){
+  #app .dash-bento.rail>.bento-side>.bento-greet{display:none}
+  #app .dash-bento.rail>.bento-side::before{display:none}
+  #app .dash-bento.rail>.bento-side{order:1}
+  #app .dash-bento.rail>.bento-news{order:2}
+  #app .dash-bento.rail>.bento-task{order:3}
+  #app .dash-bento.rail>.kal{display:none}
+  #app .dash-bento.rail>.bento-side .bento-quick{padding:16px 20px}
+  #app .dash-bento.rail>.bento-side .bento-quick .qm-section{margin:0}
+}
