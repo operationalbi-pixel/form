@@ -28,17 +28,29 @@
 
   /* Pantulan: salinan kartu yang diperbarui setiap kali isi kartunya berubah. Kartu asli ada lebih dulu di halaman,
      jadi kode yang mencari elemen lewat id tetap menemukan kartu asli. */
+  const PASANGAN = new WeakMap();
+  /* Salinan selalu mulai dari posisi gulir nol, jadi posisinya disamakan dengan kartu asli. */
+  function samakanGulir(asli) {
+    const c = PASANGAN.get(asli); if (!c || !c.isConnected) return;
+    if (c.scrollTop !== asli.scrollTop || c.scrollLeft !== asli.scrollLeft) c.scrollTo({ top: asli.scrollTop, left: asli.scrollLeft, behavior: 'instant' });
+  }
   function salin(s) {
     const asli = s.firstElementChild, c = asli.cloneNode(true);
+    const dari = [asli, ...asli.querySelectorAll('*')], ke = [c, ...c.querySelectorAll('*')];
+    dari.forEach((x, i) => PASANGAN.set(x, ke[i]));
     c.classList.remove('hc-kartu');
     c.querySelectorAll('dialog,[popover]').forEach(x => x.remove());
     c.querySelectorAll('input,textarea,select,button,a').forEach(x => x.setAttribute('tabindex', '-1'));
     s.lastElementChild.replaceChildren(c);
+    dari.forEach(x => { if (x.scrollTop || x.scrollLeft) samakanGulir(x); });
   }
   function pantulkan(s) {
     salin(s);
     let jalan = 0;
-    const o = new MutationObserver(() => { clearTimeout(jalan); jalan = setTimeout(() => salin(s), 150); });
+    /* Tidak menunggu perubahan berhenti: Kalender terus berubah selama digulir, dan pantulannya harus tetap ikut. */
+    const o = new MutationObserver(() => { if (!jalan) jalan = setTimeout(() => { jalan = 0; if (s.isConnected) salin(s); }, 120); });
+    /* Event scroll tidak naik ke atas, jadi ditangkap di fase capture. */
+    s.firstElementChild.addEventListener('scroll', e => { if (e.target instanceof Element) samakanGulir(e.target); }, { capture: true, passive: true });
     o.observe(s.firstElementChild, { subtree: true, childList: true, characterData: true, attributes: true });
     pengamat.push(o);
   }
