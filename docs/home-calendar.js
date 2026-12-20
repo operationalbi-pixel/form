@@ -120,13 +120,13 @@
   function hariNode(x, data) {
     const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: data.tks.filter(t => tglTask(t) === x) };
     const n = d.memo.length + d.ev.length + d.pt.length + d.tk.length;
-    if (!n && x !== TODAY) return null;
+    if (!n && x !== TODAY && x !== pilih) return null;
     const sec = el('section', 'ag-d isi' + (x === pilih ? ' pilih' : '')); sec.dataset.d = x;
     const h = btn('ag-h', 'Pilih ' + tglPanjang(x, { dateStyle: 'full' }), () => pilihTgl(x, false, true));
     h.append(el('b', '', tglPanjang(x, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, thn(x)))));
     if (x === TODAY) h.append(el('em', '', 'Hari ini'));
     sec.append(h);
-    if (!n) { sec.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : 'Belum ada kegiatan hari ini.')); return sec; }
+    if (!n) { sec.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : x === TODAY ? 'Belum ada kegiatan hari ini.' : 'Belum ada kegiatan di tanggal ini.')); return sec; }
     const u = el('ul', 'ks-list');
     d.memo.forEach(m => {
       const li = el('li', 'ks-i' + (pending.has(m.id) ? ' kirim' : '')), k = el('span', 'ks-memo', '📝'), t = el('div');
@@ -161,13 +161,16 @@
     const L = $('ks-list'), y = L.scrollTop, fr = document.createDocumentFragment(), data = { mms: memo(), evs: acara(), pts: proyek(), tks: tugas() };
     for (let i = agA; i <= agB; i++) { const n = hariNode(iso(i), data); if (n) fr.append(n); }
     if (!fr.childNodes.length) fr.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : 'Belum ada kegiatan.'));
+    /* Ruang kosong di ujung daftar supaya tanggal terpilih tetap bisa berada paling atas walau sesudahnya tidak ada kegiatan. */
+    const ujung = el('div', 'ag-sisa'); ujung.style.height = sisa + 'px'; fr.append(ujung);
     L.replaceChildren(fr);
     if (jaga) L.scrollTop = y; else keTgl(pilih, false);
   }
-  let agOto = 0, agSibuk = false;
+  let agOto = 0, agSibuk = false, sisa = 0;
   function keTgl(x, halus) {
     agOto = Date.now() + 900;
-    const L = $('ks-list'), t = [...L.querySelectorAll('.ag-d')].find(s => s.dataset.d >= x);
+    const L = $('ks-list'), t = [...L.querySelectorAll('.ag-d')].find(s => s.dataset.d >= x), u = L.querySelector('.ag-sisa');
+    if (t && u) { u.style.height = '0px'; sisa = Math.max(0, Math.ceil(L.clientHeight - (L.scrollHeight - t.offsetTop) + 2)); u.style.height = sisa + 'px'; }
     if (t) L.scrollTo({ top: Math.max(0, t.offsetTop - 2), behavior: halus && !diam() ? 'smooth' : 'auto' });
   }
   /* Kalender ikut tergulir bersama daftar: posisinya mengikuti tanggal paling atas di daftar,
@@ -177,7 +180,6 @@
   function judulBulan() {
     const g = G(), m = [...g.querySelectorAll('.kal-m')].find(b => b.offsetTop + b.offsetHeight > g.scrollTop + 24);
     if (m && (m.dataset.m !== bln || !$('kal-bln').textContent)) { bln = m.dataset.m; $('kal-bln').textContent = tglPanjang(bln + '-01', { month: 'long', year: 'numeric' }); }
-    $('kal-today').disabled = bln === TODAY.slice(0, 7) && pilih === TODAY;
   }
   let kalTuju = null, kalJalan = 0;
   function kalKe(y, langsung) {
