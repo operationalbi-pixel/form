@@ -41,20 +41,22 @@
   #app.is-dashboard:has(.sim-panggung) :is(.app-header,.app-header-inner){pointer-events:none}
   #app.is-dashboard:has(.sim-panggung) .app-header :is(.module-navigation,.top-navigation,.top-user,.mega-panel){pointer-events:auto}
 
-  /* Kotak ucapan disembunyikan; panggung kartu memenuhi lebar dan berada di tengah layar. */
-  #workspace.sim-ws{display:flex;align-items:flex-start}
+  /* Kotak ucapan disembunyikan; panggung kartu memenuhi lebar dan berada di tengah layar, menu cepat tepat di bawahnya. */
+  #workspace.sim-ws{display:flex;flex-direction:column;align-items:center;gap:16px}
   #workspace.sim-ws>.dash-bento.rail{display:none}
+  #workspace.sim-ws>.sim-panggung{align-self:stretch;flex:none}
 
-  /* Menu cepat: bar ikon saja di tengah bawah layar, 3 menu lalu pensil ubah. */
-  #workspace.sim-ws>#bentoQuick.sim-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-  .sim-bar .qm-section{display:flex;align-items:center;gap:4px;margin:0;padding:6px;border-radius:999px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-  .sim-bar .qm-grid{order:1;display:flex;gap:4px;grid-template-columns:none}
-  .sim-bar .qm-head{order:2;margin:0;padding-left:4px;border-left:1px solid rgba(255,255,255,.18)}
-  .sim-bar .qm-head h2,.sim-bar .qm-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  .sim-bar :is(.qm-item,.qm-edit){display:grid;place-items:center;width:48px;height:48px;min-height:0;padding:0;margin:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#e5e7eb;cursor:pointer}
-  .sim-bar :is(.qm-item,.qm-edit):is(:hover,:focus-visible){background:rgba(255,255,255,.14);color:#fff;outline:0}
-  .sim-bar .qm-icon.material-symbols-rounded,.sim-bar .qm-edit .material-symbols-rounded{color:inherit;font-size:24px}
-  .sim-bar .qm-empty{margin:0;padding:0 12px;color:#e5e7eb;font-size:13px}
+  /* Menu cepat: kapsul ikon saja, sama dengan menu atas (tanpa bingkai di dalam bingkai), 3 menu lalu pensil ubah. */
+  #workspace.sim-ws>#bentoQuick.sim-bar{position:relative;z-index:4;order:2;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  #workspace.sim-ws>#bentoQuick.sim-bar .qm-section{display:flex;align-items:center;gap:2px;margin:0;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:none;backdrop-filter:none}
+  #workspace.sim-ws>#bentoQuick.sim-bar .qm-grid{order:1;display:flex;gap:2px;grid-template-columns:none}
+  #workspace.sim-ws>#bentoQuick.sim-bar .qm-head{order:2;margin:0;padding:0;border:0}
+  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-head h2,.qm-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-item,.qm-edit){display:grid;place-items:center;width:auto;min-width:0;height:34px;min-height:0;margin:0;padding:0 14px;border:0;border-radius:999px;corner-shape:initial;background:transparent;box-shadow:none;transform:none;color:#e5e7eb;cursor:pointer;transition:background-color .2s,color .2s}
+  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-item,.qm-edit):is(:hover,:focus-visible){background:rgba(255,255,255,.2);color:#fff;outline:0}
+  #workspace.sim-ws>#bentoQuick.sim-bar :is(.qm-icon.material-symbols-rounded,.qm-edit .material-symbols-rounded){display:inline-block;width:auto;height:auto;margin:0;padding:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font-size:20px;line-height:1}
+  #workspace.sim-ws>#bentoQuick.sim-bar .qm-item:hover .qm-icon{background:transparent}
+  #workspace.sim-ws>#bentoQuick.sim-bar .qm-empty{margin:0;padding:0 14px;line-height:34px;color:#e5e7eb;font-size:13px}
 
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid #fff;outline-offset:-4px}
