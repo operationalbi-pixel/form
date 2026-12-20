@@ -118,6 +118,9 @@ assert.match(front, /if \(x !== pilih\) \{\n\s*const h = btn\('ag-h'/);
 assert.doesNotMatch(front, /'kal-today'\)\.disabled/);
 assert.match(front, /\$\('kal-today'\)\.onclick = \(\) => pilihTgl\(today\(\)\)/);
 assert.match(front, /el\('div', 'ag-sisa'\)/);
+// Daftar dibawa ke tanggal terpilih tanpa animasi, dan tidak menambah tanggal selama itu.
+assert.match(front, /if \(t\) L\.scrollTop = Math\.max\(0, t\.offsetTop - 2\);/);
+assert.match(front, /if \(agSibuk \|\| Date\.now\(\) < agOto\) return;/);
 // Simpan selalu merah; ikon Publish abu-abu muda sampai di-Publish, lalu merah.
 const calCss = await readFile('docs/home-calendar.css','utf8');
 assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
