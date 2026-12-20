@@ -42,9 +42,10 @@
     pengamat.push(o);
   }
 
-  /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header; di bawahnya bar menu cepat
-     (ikon saja) di tengah bawah layar. Menu modul di header juga di tengah layar. */
+  /* Kotak ucapan disembunyikan. Panggung berada di tengah layar, 1 cm di bawah header; menu cepat (ikon saja)
+     berada tepat di bawah panggung, jadi tidak menindih kartu. Menu modul di header juga di tengah layar. */
   const CM = 37.8, CELAH = 16;
+  function pasangGaya(el, nama, nilai) { if (el.style.getPropertyValue(nama) !== nilai) el.style.setProperty(nama, nilai); }
   function ukur() {
     if (!panggung || !panggung.isConnected) return;
     const ws = document.getElementById('workspace'), app = document.getElementById('app'), header = document.querySelector('#app .app-header');
@@ -52,18 +53,22 @@
     const lebar = document.documentElement.clientWidth || innerWidth;
     const p = panggung.getBoundingClientRect(), ml = parseFloat(ws.style.marginLeft) || 0, mt = parseFloat(ws.style.marginTop) || 0;
     const atas = Math.round(header.getBoundingClientRect().bottom + CM);
-    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? bar.offsetHeight : 0;
-    ws.style.marginLeft = Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px';
-    ws.style.marginTop = Math.round(atas - (p.top - mt)) + 'px';
-    ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : CM))) + 'px');
+    const bar = ws.querySelector(':scope > #bentoQuick'), tb = bar ? Math.round(bar.getBoundingClientRect().height) || 42 : 0;
+    pasangGaya(ws, 'margin-left', Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px');
+    pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
+    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - (tb ? tb + CELAH * 2 : CM))) + 'px');
     const nav = document.querySelector('#app .app-header .module-navigation');
     if (nav) {
       /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
       const t = getComputedStyle(nav).transform, geser = t && t !== 'none' && window.DOMMatrixReadOnly ? new DOMMatrixReadOnly(t).m41 : 0;
       const n = (nav.querySelector('.module-capsule') || nav).getBoundingClientRect();
-      app.style.setProperty('--sim-nav-x', Math.round(lebar / 2 - (n.left - geser + n.width / 2)) + 'px');
+      pasangGaya(app, '--sim-nav-x', Math.round(lebar / 2 - (n.left - geser + n.width / 2)) + 'px');
     }
   }
+  /* Ukur ulang di frame berikutnya, bukan di dalam callback ResizeObserver, supaya tidak memicu
+     galat "ResizeObserver loop completed with undelivered notifications". */
+  let antre = 0;
+  function jadwalUkur() { if (antre) return; antre = requestAnimationFrame(() => { antre = 0; ukur(); }); }
   /* Menu cepat ikon saja: nama menu tetap terbaca lewat tooltip dan pembaca layar. */
   function beriJudul(bar) {
     bar.querySelectorAll('.qm-item').forEach(b => {
@@ -72,7 +77,7 @@
     });
   }
   let ro = null;
-  addEventListener('resize', ukur);
+  addEventListener('resize', jadwalUkur);
 
   /* Kanan header: ikon akun; diklik membuka Nama dan Logout (Logout memakai tombol keluar asli). */
   function akun() {
@@ -155,7 +160,7 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
-    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(ukur); ro.observe(panggung); const nav = document.querySelector('#app .app-header .module-navigation'); if (nav) ro.observe(nav); if (bar) ro.observe(bar); }
+    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); const nav = document.querySelector('#app .app-header .module-navigation'); if (nav) ro.observe(nav); if (bar) ro.observe(bar); }
   }
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */
