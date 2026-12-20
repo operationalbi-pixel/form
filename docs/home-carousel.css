@@ -1,0 +1,135 @@
+/* Kartu Beranda (home-carousel.js).
+   Informasi, Tasks dan Kalender tersusun seperti coverflow 3D dengan pantulan di bawahnya.
+   Latar halaman memakai warna yang sama dengan header. */
+@media screen{
+  /* Latar halaman senada dengan header (warna kanvas tema terang). */
+  #app.is-dashboard:has(.hc-panggung){background:var(--canvas,#f5f5f4);min-height:100dvh}
+  #app.is-dashboard:has(.hc-panggung) .main{background:transparent;overflow-x:clip}
+
+  /* Kotak ucapan disembunyikan; panggung kartu memenuhi lebar dan berada di tengah layar, menu cepat tepat di bawahnya. */
+  #workspace.hc-ws{display:flex;flex-direction:column;align-items:center;gap:16px}
+  #workspace.hc-ws>.dash-bento.rail{display:none}
+  #workspace.hc-ws>.hc-panggung{align-self:stretch;flex:none}
+
+  /* #workspace memakai animasi masuk contentIn dengan fill-mode both (transform). Selama animasi itu "mengisi",
+     browser menjadikan #workspace patokan posisi untuk elemen position:fixed di dalamnya, sehingga menu cepat
+     ikut bergeser bersama #workspace (tidak sejajar tombol chat, tidak di tengah). Setelah animasi selesai, isian dilepas. */
+  #workspace.hc-ws{animation-fill-mode:backwards}
+  /* Menu cepat (pilihan B): ikon saja, tersusun tegak di tepi kanan layar, tepat di tengah (atas-bawah) layar.
+     Jarak dari tepi kanan sama dengan tombol chat (api-client.js #biChatFloat: max(18px, safe-area)). Ditengahkan dengan
+     top/bottom + margin auto, bukan transform, supaya tidak tergeser oleh aturan transform lain.
+     3 menu pilihan lalu pensil ubah. Bingkai membulat (kapsul); tiap ikon merah di lingkaran abu-abu muda 40 px, pensil abu-abu. Jarak kiri dan kanan sama (8 px).
+     app-shell.css memberi .qm-item justify-content:flex-start; di sini ditimpa center supaya ikon tepat di tengah lingkaran.
+     Elemennya tetap #bentoQuick di dalam #workspace supaya quick-menu.js masih menemukannya. */
+  #workspace.hc-ws>#bentoQuick.hc-bar{position:fixed;z-index:40;inset:0 max(18px,env(safe-area-inset-right)) 0 auto;height:fit-content;margin-block:auto!important;transform:none;translate:none;order:2;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-section{display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box;width:auto;margin:0;padding:8px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(28,25,23,.1);backdrop-filter:none}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-grid{order:1;display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:0;grid-template-columns:none}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-head{order:2;display:flex;justify-content:center;width:100%;margin:0;padding:8px 0 0;border:0;border-top:1px solid #f0efed}
+  #workspace.hc-ws>#bentoQuick.hc-bar :is(.qm-head h2,.qm-label){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  #workspace.hc-ws>#bentoQuick.hc-bar :is(.qm-item,.qm-edit){position:relative;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:center;place-content:center;text-align:center;flex:none;gap:0;width:40px;min-width:0;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;corner-shape:round;box-shadow:none;transform:none;cursor:pointer;transition:background-color .2s,color .2s}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-item{background:var(--canvas,#f5f5f4)}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-item:is(:hover,:focus-visible){background:#e7e5e4}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-icon.material-symbols-rounded{display:block;width:auto;height:auto;margin:0;padding:0;border-radius:0;background:transparent!important;box-shadow:none;color:var(--action,#c8102e);font-size:20px;line-height:1}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-edit{background:transparent;color:#78716c}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-edit .material-symbols-rounded{font-size:20px;line-height:1;color:inherit}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-edit:is(:hover,:focus-visible){background:var(--canvas,#f5f5f4);color:#1c1917}
+  #workspace.hc-ws>#bentoQuick.hc-bar :is(.qm-item,.qm-edit):focus-visible{outline:2px solid #1c1917;outline-offset:2px}
+  #workspace.hc-ws>#bentoQuick.hc-bar .qm-empty{max-width:40px;margin:0;padding:4px 0;color:#78716c;font-size:11px;line-height:1.3;text-align:center}
+
+  .hc-panggung{position:relative;flex:1;min-width:0;height:var(--hc-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
+  .hc-panggung:focus-visible{outline:2px solid var(--action,#c8102e);outline-offset:-4px}
+  .hc-rel{position:absolute;inset:0;transform-style:preserve-3d;
+    /* Kartu diperbesar 10% lalu 5% lagi (tinggi 88% panggung menjadi 101,64%; sedikit melewati panggung ke ruang pantulan). */
+    --tinggi:101.64cqh;--h:var(--tinggi);--w:min(73.92cqw,calc(var(--h) / 1.1),947px);
+    /* Ukuran per kartu: Tasks tegak (1 : 1,1), Informasi melebar 1,45 : 1, Kalender melebar 1,54 : 1. */
+    --w-task:var(--w);--h-task:var(--h);
+    --w-news:min(71.61cqw,calc(var(--tinggi) * 1.45));--h-news:calc(var(--w-news) / 1.45);
+    --w-kal:min(71.61cqw,calc(var(--tinggi) * 1.54));--h-kal:calc(var(--w-kal) / 1.54);
+    --wu:var(--w-task)}
+  .hc-rel[data-utama="bento-news"]{--wu:var(--w-news)}
+  .hc-rel[data-utama="kal"]{--wu:var(--w-kal)}
+  .hc-slot[data-jenis="bento-task"]{--sw:var(--w-task);--sh:var(--h-task)}
+  .hc-slot[data-jenis="bento-news"]{--sw:var(--w-news);--sh:var(--h-news)}
+  .hc-slot[data-jenis="kal"]{--sw:var(--w-kal);--sh:var(--h-kal)}
+
+  /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
+  .hc-slot{--sw:var(--w);--sh:var(--h);position:absolute;left:50%;top:calc((var(--tinggi) - var(--sh)) / 2);width:var(--sw);height:var(--sh);margin-left:calc(var(--sw) / -2);transform-style:preserve-3d;
+    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
+  .hc-slot>.hc-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 0 0 1px rgba(28,25,23,.06),0 24px 48px -22px rgba(28,25,23,.32)!important}
+  .hc-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%)}
+  .hc-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+  .hc-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
+  .hc-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.93)}
+  .hc-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.93)}
+  .hc-slot:not([data-pos="0"]):hover{filter:brightness(.98)}
+  /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
+  .hc-slot:not([data-pos="0"]) .hc-kartu *{pointer-events:none}
+  /* Informasi: gambar menyatu dengan tulisan, tanpa garis batas; bagian bawah gambar memudar ke warna kartu. */
+  .hc-slot>.bento-news{border-radius:0!important;corner-shape:initial}
+  .hc-slot>.bento-news .bento-news-media{position:relative;border-radius:0;background:transparent}
+  .hc-slot>.bento-news .bento-news-media::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surface,#fff));pointer-events:none}
+  .hc-slot>.bento-news .bento-news-body{position:relative;z-index:1;margin-top:-28px;border:0;background:transparent;box-shadow:none}
+  .hc-slot .bento-news :is(.bento-news-media,.bento-news-media img){transform:none;border-radius:0}
+  .hc-slot .kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
+  /* Isi kartu sedikit diperkecil secara merata, jadi urutan ukuran huruf tetap sama dan tidak ada yang terlipat. */
+  .hc-slot :is(.kal,.bento-task)>*{zoom:.88}
+
+  @media(prefers-reduced-motion:reduce){.hc-slot{transition:none}}
+}
+
+/* Header diam di semua halaman (layar lebar, sama dengan batas carousel di home-carousel.js).
+   Halaman tidak lagi digulir sebagai satu kesatuan: hanya area di bawah header (.hc-gulir, pembungkus .main)
+   yang punya bilah gulir, jadi header tidak pernah menyempit atau bergeser. Beranda tidak punya bilah gulir sama sekali. */
+@media screen and (min-width:1401px),screen and (min-width:1025px) and (hover:hover),screen and (min-width:1025px) and (pointer:fine),screen and (min-width:1025px) and (pointer:none){
+  html:has(#app:not(.hidden)),html:has(#app:not(.hidden)) body{height:100%;overflow:hidden}
+  #app:not(.hidden):has(>.hc-gulir){height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #app:not(.hidden):has(>.hc-gulir)>.app-header{flex:none;position:relative}
+  #app>.hc-gulir{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  #app.is-dashboard>.hc-gulir:has(.hc-panggung){overflow:hidden}
+}
+
+
+/* Siapa yang bisa melihat memo, acara dan Task (home-carousel.js buatLihat). Tombol pil di samping Batal (memo, acara)
+   atau menggantikan "Task for" (Task). Menu dan daftar outlet memakai popover, jadi tampil di atas kartu dan tidak terpotong. */
+#homeTasks #ht-who-btn{display:none!important}
+/* Menyempit (teks dipotong) supaya Batal dan Simpan tetap di dalam kartu. */
+.kal .ev-more{grid-template-columns:minmax(0,1fr)}
+.kal .ev-act>.hc-lihat{flex:0 1 auto;margin:0 auto 0 0}
+.kal .ev-act>.hc-lihat>.hc-lihat-btn{max-width:100%}
+.kal .ev-act>:is(#ev-no,#ev-ok){flex:none}
+.hc-lihat{position:relative;flex:none;min-width:0}
+.hc-lihat-btn{display:inline-flex;align-items:center;gap:6px;max-width:240px;height:36px;padding:0 12px 0 14px;border:1px solid #e7e5e4;border-radius:18px;background:#fff;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}
+#ht-add .hc-lihat-btn{height:30px;padding:0 10px 0 11px;border-color:#d6d3d1;border-radius:15px;font-size:12.5px}
+.hc-lihat-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-lihat-btn svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hc-lihat-btn:hover{border-color:#a8a29e}
+.hc-lihat-btn:focus-visible{outline:2px solid #1c1917;outline-offset:1px}
+.hc-lihat-menu,.hc-lihat-sub{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid #e7e5e4;border-radius:12px;background:#fff;color:#1c1917;box-shadow:0 12px 32px rgba(28,25,23,.18);font:500 13px Inter,sans-serif}
+.hc-lihat-menu{width:200px}
+.hc-lihat-menu>button{display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hc-lihat-menu>button:hover,.hc-lihat-menu>button:focus-visible{background:#f5f5f4;outline:0}
+.hc-lihat-menu>button[aria-checked="true"]{font-weight:600}
+.hc-lihat-menu>button[aria-checked="true"]::after{content:"\2713";color:#c8102e}
+.hc-lihat-menu>.hc-lihat-lanjut{margin-top:4px;border-top:1px solid #f0efed;border-radius:0 0 8px 8px}
+.hc-lihat-menu>.hc-lihat-lanjut::after,.hc-lihat-menu>.hc-lihat-lanjut[aria-checked="true"]::after{content:"\203A";color:#78716c;font-size:18px}
+.hc-lihat-sub{width:220px}
+.hc-lihat-list{display:grid;max-height:260px;overflow:auto;color:#57534e}
+.hc-lihat-list label{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 8px;border-radius:8px;cursor:pointer}
+.hc-lihat-list label:hover{background:#f5f5f4}
+.hc-lihat-list input{width:16px;height:16px;margin:0;accent-color:#c8102e}
+.hc-lihat-pakai{width:100%;height:34px;margin-top:6px;border:0;border-radius:8px;background:#c8102e;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+.hc-lihat-pakai:disabled{background:#e7e5e4;color:#a8a29e;cursor:default}
+
+/* HP dan tablet (sama dengan batas SEMPIT di home-carousel.js, tanpa carousel): urutan Menu cepat, Informasi, Task.
+   Sapaan disembunyikan sehingga kotak atas hanya berisi menu cepat; Kalender memang tidak tampil di layar ini. */
+@media screen and (max-width:1024px),screen and (max-width:1400px) and (hover:none) and (pointer:coarse){
+  #app .dash-bento.rail>.bento-side>.bento-greet{display:none}
+  #app .dash-bento.rail>.bento-side::before{display:none}
+  #app .dash-bento.rail>.bento-side{order:1}
+  #app .dash-bento.rail>.bento-news{order:2}
+  #app .dash-bento.rail>.bento-task{order:3}
+  #app .dash-bento.rail>.kal{display:none}
+  #app .dash-bento.rail>.bento-side .bento-quick{padding:16px 20px}
+  #app .dash-bento.rail>.bento-side .bento-quick .qm-section{margin:0}
+}

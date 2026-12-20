@@ -333,7 +333,7 @@
   function closeForm() { const f = $('add'); f.reset(); draft = { start: '', time: '' }; preset(); drawDate(); f.classList.remove('on'); }
   function save(again) {
     const title = clean($('text').value).slice(0, 50); if (!title) return false;
-    /* Pilihan siapa yang melihat, bila halaman menyediakannya (saat ini hanya simulasi Beranda): ONLY_ME, ONLY_LOC, ALL, STORES (BIHQ). */
+    /* Pilihan siapa yang melihat, bila halaman menyediakannya (home-carousel.js): ONLY_ME, ONLY_LOC, ALL, STORES (BIHQ). */
     const vis = typeof window.BI_TASK_VISIBILITY === 'function' ? window.BI_TASK_VISIBILITY() : null, v = vis && vis.visibility || '';
     const to = v === 'ONLY_ME' ? [] : v === 'ONLY_LOC' ? (hq() ? [] : [me]) : v === 'ALL' ? (hq() ? outlets.slice() : [me]) : v === 'STORES' ? outlets.filter(o => (vis.outlets || []).includes(o)) : hq() ? outlets.filter(o => picked.has(o)) : [me];
     const all = v === 'ALL' || hq() && to.length > 1 && to.length === outlets.length, person = v === 'ONLY_ME';

@@ -1,18 +1,17 @@
-/* Simulasi Beranda 3D (dipakai simulasi-beranda.html saja).
+/* Kartu Beranda (carousel 3D) dan pilihan siapa yang bisa melihat memo, acara dan Task.
    Setelah Beranda digambar (data asli dari home-tasks.js dan home-calendar.js), kartu Informasi, Tasks dan Kalender
    dipindahkan ke panggung 3D: kartu aktif di tengah menghadap depan, kartu kiri dan kanan miring ke tengah dan mundur.
    Setiap kartu punya pantulan (salinan kartu yang dibalik) yang ikut bergerak bersama kartunya.
    Geser dengan klik di kiri atau kanan kotak utama (termasuk kartu samping), panah kiri/kanan, atau swipe sentuh.
-   Logo header pindah ke atas ucapan selamat, menu header lurus di atas kotak utama, dan header menyatu dengan latar.
-   Kotak ucapan berjarak 1 cm dari header, kiri dan bawah layar.
-   Di ponsel dan tablet tidak ada perubahan (sama seperti Beranda asli). */
+   Kotak ucapan disembunyikan dan menu cepat menjadi ikon di tepi kanan layar.
+   Di ponsel dan tablet kartu tetap tersusun ke bawah tanpa carousel; hanya pilihan siapa yang melihat yang dipasang. */
 (function () {
   'use strict';
   const SEMPIT = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
   const JENIS = ['bento-news', 'bento-task', 'kal'];
   let aktif = 'bento-task', panggung = null, pengamat = [];
 
-  const slot = () => panggung ? [...panggung.querySelectorAll('.sim-slot')] : [];
+  const slot = () => panggung ? [...panggung.querySelectorAll('.hc-slot')] : [];
   const jenis = s => JENIS.find(c => s.firstElementChild.classList.contains(c));
   function susun() {
     const list = slot(), n = list.length; if (!n) return;
@@ -31,7 +30,7 @@
      jadi kode yang mencari elemen lewat id tetap menemukan kartu asli. */
   function salin(s) {
     const asli = s.firstElementChild, c = asli.cloneNode(true);
-    c.classList.remove('sim-kartu');
+    c.classList.remove('hc-kartu');
     c.querySelectorAll('dialog,[popover]').forEach(x => x.remove());
     c.querySelectorAll('input,textarea,select,button,a').forEach(x => x.setAttribute('tabindex', '-1'));
     s.lastElementChild.replaceChildren(c);
@@ -57,15 +56,15 @@
     pasangGaya(ws, 'margin-left', Math.round(lebar / 2 - (p.left - ml + p.width / 2)) + 'px');
     pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
     /* Menu cepat ada di tepi kanan, jadi di bawah kartu hanya disisakan 74 px untuk pantulan. */
-    pasangGaya(ws, '--sim-h', Math.max(360, Math.round(innerHeight - atas - 74)) + 'px');
+    pasangGaya(ws, '--hc-h', Math.max(360, Math.round(innerHeight - atas - 74)) + 'px');
   }
   /* Ukur ulang di frame berikutnya, bukan di dalam callback ResizeObserver, supaya tidak memicu
      galat "ResizeObserver loop completed with undelivered notifications". */
   let antre = 0;
   function jadwalUkur() { if (antre) return; antre = requestAnimationFrame(() => { antre = 0; ukur(); }); }
   /* Menu cepat ikon saja: nama menu tetap terbaca lewat tooltip dan pembaca layar. */
-  /* Ikon pengganti di simulasi: Analisa Sales Overview dan Analisa Sales Harian memakai ikon yang sama,
-     jadi Overview memakai ikon dashboard. (Di aplikasi asli ikon ini berasal dari data task.) */
+  /* Ikon menu berasal dari data task. Analisa Sales Overview dan Analisa Sales Harian memakai ikon yang sama,
+     jadi Overview diganti ikon dashboard supaya bisa dibedakan tanpa tulisan. */
   const IKON_GANTI = [[/sales.*overview|overview.*sales/i, 'dashboard']];
   function beriJudul(bar) {
     bar.querySelectorAll('.qm-item').forEach(b => {
@@ -79,22 +78,40 @@
   addEventListener('resize', jadwalUkur);
 
 
-  function pasang() {
+  /* Dipanggil sebelum halaman apa pun digambar: gaya dan posisi Beranda tidak boleh terbawa ke halaman lain. */
+  function lepas() {
     pengamat.forEach(o => o.disconnect()); pengamat = [];
+    if (ro) { ro.disconnect(); ro = null; }
     panggung = null;
-    if (SEMPIT.matches) return;
+    const ws = document.getElementById('workspace'); if (!ws) return;
+    ws.classList.remove('hc-ws');
+    ['margin-left', 'margin-top', '--hc-h'].forEach(n => ws.style.removeProperty(n));
+  }
+  /* Formulir digambar ulang oleh home-tasks.js dan home-calendar.js, jadi pilihannya dipasang lagi bila hilang. */
+  function jagaLihat() {
+    pasangLihat();
+    ['homeCalendar', 'homeTasks'].forEach(id => {
+      const k = document.getElementById(id);
+      if (k) { const ol = new MutationObserver(pasangLihat); ol.observe(k, { childList: true, subtree: true }); pengamat.push(ol); }
+    });
+  }
+  function pasang() {
+    lepas();
+    if (SEMPIT.matches) { jagaLihat(); return; }
     const ws = document.getElementById('workspace'), rail = ws && ws.querySelector('.dash-bento.rail');
     if (!rail) return;
     const list = JENIS.map(c => rail.querySelector(':scope > .' + c)).filter(Boolean);
     if (!list.length) return;
+    /* Memindahkan kartu melepas fokus. Tanpa ini, ketikan task yang belum selesai dianggap ditinggalkan dan langsung tersimpan. */
+    const fokus = document.activeElement;
     panggung = document.createElement('section');
-    panggung.className = 'sim-panggung'; panggung.tabIndex = 0;
+    panggung.className = 'hc-panggung'; panggung.tabIndex = 0;
     panggung.setAttribute('aria-roledescription', 'carousel'); panggung.setAttribute('aria-label', 'Kartu Beranda');
-    const rel = document.createElement('div'); rel.className = 'sim-rel';
+    const rel = document.createElement('div'); rel.className = 'hc-rel';
     list.forEach(k => {
-      const s = document.createElement('div'); s.className = 'sim-slot'; s.dataset.jenis = JENIS.find(c => k.classList.contains(c)) || '';
-      const p = document.createElement('div'); p.className = 'sim-pantul'; p.setAttribute('aria-hidden', 'true'); p.inert = true;
-      k.classList.add('sim-kartu'); s.append(k, p); rel.append(s);
+      const s = document.createElement('div'); s.className = 'hc-slot'; s.dataset.jenis = JENIS.find(c => k.classList.contains(c)) || '';
+      const p = document.createElement('div'); p.className = 'hc-pantul'; p.setAttribute('aria-hidden', 'true'); p.inert = true;
+      k.classList.add('hc-kartu'); s.append(k, p); rel.append(s);
     });
     panggung.append(rel);
     /* Menu cepat keluar dari kotak ucapan (yang disembunyikan) menjadi deretan ikon di tepi kanan layar.
@@ -102,24 +119,21 @@
     const bar = rail.querySelector('#bentoQuick');
     if (bar) {
       ws.querySelectorAll(':scope > #bentoQuick').forEach(x => { if (x !== bar) x.remove(); });
-      bar.classList.add('sim-bar'); beriJudul(bar);
+      bar.classList.add('hc-bar'); beriJudul(bar);
       const ob = new MutationObserver(() => beriJudul(bar)); ob.observe(bar, { childList: true, subtree: true }); pengamat.push(ob);
     }
     /* Kartu yang sudah dipindahkan tidak lagi digeser oleh deretan kartu asli. */
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
-    ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
+    ws.classList.add('hc-ws'); ws.append(panggung); if (bar) ws.append(bar);
+    if (fokus && fokus !== document.activeElement && panggung.contains(fokus)) fokus.focus({ preventScroll: true });
     slot().forEach(pantulkan);
-    pasangLihat();
-    ['homeCalendar', 'homeTasks'].forEach(id => {
-      const k = document.getElementById(id);
-      if (k) { const ol = new MutationObserver(pasangLihat); ol.observe(k, { childList: true, subtree: true }); pengamat.push(ol); }
-    });
-    /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu simulasi
+    jagaLihat();
+    /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu carousel
        dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
     slot().forEach(s => {
       const o = new MutationObserver(() => {
         const k = s.firstElementChild;
-        if (k && !k.classList.contains('sim-kartu') && !k.classList.contains('sim-pantul')) { k.classList.add('sim-kartu'); pantulkan(s); }
+        if (k && !k.classList.contains('hc-kartu') && !k.classList.contains('hc-pantul')) { k.classList.add('hc-kartu'); pantulkan(s); }
       });
       o.observe(s, { childList: true });
       pengamat.push(o);
@@ -127,9 +141,9 @@
 
     /* Klik di kiri kotak utama = sebelumnya, di kanannya = berikutnya. Kartu samping tidak menjalankan isinya. */
     panggung.addEventListener('click', e => {
-      const s = e.target.closest('.sim-slot');
+      const s = e.target.closest('.hc-slot');
       if (s && s.dataset.pos === '0') return;
-      const tengah = panggung.querySelector('.sim-slot[data-pos="0"]'); if (!tengah) return;
+      const tengah = panggung.querySelector('.hc-slot[data-pos="0"]'); if (!tengah) return;
       const r = tengah.firstElementChild.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || s) { e.preventDefault(); e.stopPropagation(); langkah(s ? +s.dataset.pos : e.clientX < r.left ? -1 : 1); }
     }, true);
@@ -138,7 +152,7 @@
     panggung.addEventListener('pointerdown', e => {
       x0 = null;
       if (e.pointerType === 'mouse') return;
-      if (e.target.closest('.bento-news') && panggung.querySelector('.bento-news .bento-dots') && e.target.closest('.sim-slot[data-pos="0"]')) return;
+      if (e.target.closest('.bento-news') && panggung.querySelector('.bento-news .bento-dots') && e.target.closest('.hc-slot[data-pos="0"]')) return;
       x0 = e.clientX; y0 = e.clientY;
     });
     panggung.addEventListener('pointerup', e => {
@@ -148,23 +162,29 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
-    if (window.ResizeObserver) { if (ro) ro.disconnect(); ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); }
+    if (window.ResizeObserver) { ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); }
   }
+
+  /* Jendela melewati batas laptop dan tablet: Beranda digambar ulang dengan susunan yang sesuai. */
+  SEMPIT.addEventListener('change', () => {
+    const st = window.BAKERZIN_STATE;
+    if (st && st.page === 'dashboard' && document.querySelector('#workspace .dash-bento') && typeof window.renderPage === 'function') window.renderPage();
+  });
 
   /* Panah kiri/kanan, kecuali saat sedang mengetik atau memakai kartu tengah (misalnya memilih tanggal kalender). */
   document.addEventListener('keydown', e => {
     if (!panggung || !panggung.isConnected || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
     const a = document.activeElement;
-    if (a && a !== document.body && (!panggung.contains(a) || a.closest('.sim-kartu'))) return;
+    if (a && a !== document.body && (!panggung.contains(a) || a.closest('.hc-kartu'))) return;
     e.preventDefault(); langkah(e.key === 'ArrowRight' ? 1 : -1);
   });
 
-  /* Header diam: .main dibungkus .sim-gulir, satu-satunya area yang bisa digulir (gaya di simulasi-beranda.css).
+  /* Header diam: .main dibungkus .hc-gulir, satu-satunya area yang bisa digulir (gaya di home-carousel.css).
      Saat pindah halaman, posisi gulir kembali ke atas; saat halaman yang sama digambar ulang, posisinya dibiarkan. */
   function bungkusGulir() {
     const app = document.getElementById('app'), main = app && app.querySelector(':scope > .main');
-    if (!main || app.querySelector(':scope > .sim-gulir')) return;
-    const g = document.createElement('div'); g.className = 'sim-gulir';
+    if (!main || app.querySelector(':scope > .hc-gulir')) return;
+    const g = document.createElement('div'); g.className = 'hc-gulir';
     main.before(g); g.append(main);
     const ws = document.getElementById('workspace');
     let halaman = window.BAKERZIN_STATE && BAKERZIN_STATE.page;
@@ -190,11 +210,11 @@
   const PANAH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   function buatLihat() {
     const st = { v: 'ONLY_ME', o: [] };
-    const wrap = document.createElement('div'); wrap.className = 'sim-lihat';
-    const tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'sim-lihat-btn';
+    const wrap = document.createElement('div'); wrap.className = 'hc-lihat';
+    const tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'hc-lihat-btn';
     tombol.setAttribute('aria-haspopup', 'menu'); tombol.setAttribute('aria-expanded', 'false'); tombol.title = 'Siapa yang bisa melihat';
-    const menu = document.createElement('div'); menu.className = 'sim-lihat-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('popover', 'auto');
-    const sub = document.createElement('div'); sub.className = 'sim-lihat-sub'; sub.setAttribute('role', 'group'); sub.setAttribute('aria-label', 'Pilih outlet'); sub.setAttribute('popover', 'auto');
+    const menu = document.createElement('div'); menu.className = 'hc-lihat-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('popover', 'auto');
+    const sub = document.createElement('div'); sub.className = 'hc-lihat-sub'; sub.setAttribute('role', 'group'); sub.setAttribute('aria-label', 'Pilih outlet'); sub.setAttribute('popover', 'auto');
     wrap.append(tombol, menu);
     const teks = () => {
       if (st.v !== 'STORES') return (PILIH_LIHAT.find(p => p[0] === st.v) || PILIH_LIHAT[0])[1];
@@ -206,8 +226,8 @@
     const pilih = (v, o) => { st.v = v; st.o = o || []; tulis(); tutup(); tombol.focus(); };
     function bukaSub(dari) {
       const daftar = outletAktif(), dipilih = new Set(st.v === 'STORES' ? st.o : []);
-      const isi = document.createElement('div'); isi.className = 'sim-lihat-list';
-      const pakai = document.createElement('button'); pakai.type = 'button'; pakai.className = 'sim-lihat-pakai'; pakai.textContent = 'Pakai';
+      const isi = document.createElement('div'); isi.className = 'hc-lihat-list';
+      const pakai = document.createElement('button'); pakai.type = 'button'; pakai.className = 'hc-lihat-pakai'; pakai.textContent = 'Pakai';
       const cek = () => { pakai.disabled = !dipilih.size; };
       daftar.forEach(o => {
         const l = document.createElement('label'), c = document.createElement('input');
@@ -220,7 +240,8 @@
       const r = dari.getBoundingClientRect(), m = menu.getBoundingClientRect();
       buka(sub, m.right + 4, r.top);
       const s = sub.getBoundingClientRect();
-      if (s.right > innerWidth - 8) sub.style.left = Math.round(m.left - s.width - 4) + 'px';
+      /* Di layar sempit tidak ada tempat di kanan maupun kiri menu: daftar menempel di tepi kanan layar. */
+      if (s.right > innerWidth - 8) sub.style.left = Math.round(m.left - s.width - 4 >= 8 ? m.left - s.width - 4 : Math.max(8, innerWidth - 8 - s.width)) + 'px';
       if (s.bottom > innerHeight - 8) sub.style.top = Math.max(8, Math.round(innerHeight - 8 - s.height)) + 'px';
       const c = sub.querySelector('input'); if (c) c.focus();
     }
@@ -230,7 +251,7 @@
         b.textContent = t; b.onclick = () => pilih(v); return b;
       });
       if (isHQ()) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'sim-lihat-lanjut'; b.setAttribute('role', 'menuitemradio');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hc-lihat-lanjut'; b.setAttribute('role', 'menuitemradio');
         b.setAttribute('aria-checked', String(st.v === 'STORES')); b.setAttribute('aria-haspopup', 'true'); b.textContent = 'Specified Store';
         b.onclick = () => bukaSub(b); isi.push(b);
       }
@@ -261,7 +282,7 @@
   }
   function pasangSatu(sel, depan) {
     const box = document.querySelector(sel);
-    if (!box || box.querySelector(':scope > .sim-lihat')) return;
+    if (!box || box.querySelector(':scope > .hc-lihat')) return;
     const x = buatLihat(); if (depan) box.prepend(x.node); else box.append(x.node);
     const form = box.closest('form'); if (form) form.addEventListener('reset', () => x.reset());
   }
@@ -269,12 +290,12 @@
     pasangSatu('#homeCalendar #ev-add .ev-act', true);
     pasangSatu('#homeTasks #ht-add .nf-c', false);
   }
-  const nilaiDari = sel => { const n = document.querySelector(sel + ' .sim-lihat'), x = n && LIHAT.get(n); return x ? x.value() : null; };
+  const nilaiDari = sel => { const n = document.querySelector(sel + ' .hc-lihat'), x = n && LIHAT.get(n); return x ? x.value() : null; };
   window.BI_CAL_VISIBILITY = () => nilaiDari('#homeCalendar #ev-add');
   window.BI_TASK_VISIBILITY = () => nilaiDari('#homeTasks #ht-add');
 
   /* "ResizeObserver loop completed with undelivered notifications" hanya peringatan browser yang tidak merusak apa pun.
-     Di simulasi, deretan kartu asli disembunyikan, tetapi pengamat ukuran milik home-calendar.js masih menyetel
+     Deretan kartu asal disembunyikan, tetapi pengamat ukuran milik home-calendar.js masih menyetel
      --tepi pada deretan itu setiap kali ukurannya berubah, sehingga browser melaporkannya. Pesan ini disaring sebelum
      sampai ke kotak "JavaScript Error" (pendengar fase capture berjalan lebih dulu); galat lain tetap tampil. */
   addEventListener('error', e => {
@@ -283,5 +304,7 @@
     }
   }, true);
 
-  window.SIM_BERANDA = { pasang: pasang };
+  window.BI_HOME_CAROUSEL = { pasang: pasang, lepas: lepas };
+  /* Beranda bisa sudah digambar (dari cache, atau server menjawab cepat) sebelum berkas ini selesai dimuat. */
+  if (window.BAKERZIN_STATE && BAKERZIN_STATE.page === 'dashboard' && document.querySelector('#workspace > .dash-bento.rail')) pasang();
 }());

@@ -84,6 +84,7 @@
 <link rel="stylesheet" href="app-shell.css?v=20261219-home1" media="screen">
 <link rel="stylesheet" href="home-tasks.css?v=20261220-2" media="screen">
 <link rel="stylesheet" href="home-calendar.css?v=20261220-9" media="screen">
+<link rel="stylesheet" href="home-carousel.css?v=20261221-1" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -402,6 +403,7 @@
     });
     function navigate(page){if(page==='project-timeline'){BAKERZIN_STATE.page=page;history.pushState(null,'','#form='+encodeURIComponent(new URL('project-timeline.html',location.href).pathname));syncTopNavigation();closeTopMenus(true);renderPage();return}if(location.hash === '#internal-dashboard' || location.hash.indexOf('#form=') === 0) history.replaceState(null,'',location.pathname+location.search);BAKERZIN_STATE.page=page;syncTopNavigation();closeTopMenus(true);renderPage();}
     function renderPage(){
+      if(window.BI_HOME_CAROUSEL)BI_HOME_CAROUSEL.lepas();
       var reportOpen = location.hash === '#internal-dashboard';
       bakerzinById('app').classList.remove('is-dashboard');
       var formUrl = currentWorkspaceForm();
@@ -456,7 +458,7 @@
       bakerzinById('app').classList.toggle('is-dashboard',BAKERZIN_STATE.page==='dashboard');
       if(BAKERZIN_STATE.page==='dashboard'){
         var displayName=BAKERZIN_STATE.user?BAKERZIN_STATE.user.name:'Rekan Bakerzin';
-        // Sapaan dan menu cepat tetap di kiri; Informasi, Tasks dan Kalender bisa digeser. Di ponsel dan tablet tersusun ke bawah tanpa Kalender (home-calendar.js/.css).
+        // Di laptop home-carousel.js memindahkan Informasi, Tasks dan Kalender ke carousel dan menu cepat ke tepi kanan. Di ponsel dan tablet tersusun ke bawah tanpa Kalender (home-calendar.js/.css).
         dashboard='<div class="dash-bento rail">'+renderDashboardGreeting(displayName)+'<i class="rail-sep" aria-hidden="true"></i><button type="button" class="rail-edge kiri ujung" id="rail-edge-l" aria-label="Geser ke kartu sebelumnya" title="Geser"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>'+renderDashboardNews()+'<section id="homeTasks" class="bento-tile bento-task" aria-label="Tasks"></section><section id="homeCalendar" class="bento-tile kal" aria-label="Kalender"></section><button type="button" class="rail-edge" id="rail-edge" aria-label="Geser ke kartu berikutnya" title="Geser"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></div>';
       }
       // Bila Beranda digambar ulang (misalnya data server tiba setelah tampilan dari cache), kartu yang sedang dilihat tetap dipertahankan.
@@ -464,6 +466,7 @@
       bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard:taskCard(list,freq||'ALL');
       if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_TASKS)BI_HOME_TASKS.mount();
       if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_CALENDAR)BI_HOME_CALENDAR.mount(geserBeranda);
+      if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_CAROUSEL)BI_HOME_CAROUSEL.pasang();
     }
     function renderCustomPage(id){var page=(BAKERZIN_STATE.pages||[]).filter(function(item){return item.id===id})[0];if(!page){navigate('dashboard');toast('Halaman tidak ditemukan.',true);return}var list=BAKERZIN_STATE.tasks.filter(function(task){return task.pageId===id});bakerzinById('pageKicker').textContent='Workspace';bakerzinById('pageTitle').textContent=page.title;bakerzinById('workspace').innerHTML=taskCard(list,'PAGE:'+id)}
     function renderDashboardNews(){var list=BAKERZIN_STATE.news||[];if(!list.length)return'';BAKERZIN_STATE.dashboardNewsIndex=Math.max(0,Math.min(Number(BAKERZIN_STATE.dashboardNewsIndex||0),list.length-1));var index=BAKERZIN_STATE.dashboardNewsIndex,item=list[index]||{},imageUrl=newsDisplayImageUrl(item.imageUrl),hubLink=newsOrderHampersUrl(item),link=item.linkUrl?'<a class="bento-cta" href="'+escAttr(hubLink||item.linkUrl)+'" '+(hubLink?'target="_top" onclick="return openWorkspaceForm(event)"':'target="_blank" rel="noopener noreferrer"')+'>'+esc(item.buttonLabel||'Baca selengkapnya')+' <span aria-hidden="true">→</span></a>':'',navigation='';if(list.length>1){navigation='<div class="bento-dots" aria-label="Pilih berita">'+list.map(function(row,i){return'<button class="'+(i===index?'active':'')+'" type="button" onclick="selectDashboardNews('+i+')" aria-label="Berita '+(i+1)+' dari '+list.length+'" aria-current="'+(i===index?'true':'false')+'"></button>'}).join('')+'</div>'}return '<section id="dashboardNews" class="bento-tile bento-news'+(imageUrl?'':' no-image')+'" aria-label="Berita dan informasi Bakerzin" ontouchstart="dashboardNewsTouchStart(event)" ontouchend="dashboardNewsTouchEnd(event)">'+(imageUrl?'<div class="bento-news-media"><img src="'+escAttr(imageUrl)+'" alt="'+escAttr(item.title||'Gambar berita Bakerzin')+'" onerror="this.closest(&quot;.bento-news&quot;).classList.add(&quot;no-image&quot;);this.parentNode.remove()"></div>':'')+'<div class="bento-news-body"><div class="bento-news-copy"><p class="bento-kicker">Informasi terbaru</p><h2>'+esc(item.title||'Informasi Bakerzin')+'</h2>'+(item.content?'<p class="bento-news-text">'+esc(item.content)+'</p>':'')+'</div>'+(link||navigation?'<div class="bento-news-actions">'+link+navigation+'</div>':'')+'</div></section>'}
@@ -638,7 +641,8 @@
     window.addEventListener('error',function(event){showLoading(false);toast('Halaman mengalami error: '+(event.message||'Tidak diketahui'),true)});
     try{init()}catch(error){showLoading(false);toast('Gagal menyiapkan halaman: '+error.message,true)}
   </script>
-<script src="home-tasks.js?v=20261220-2"></script>
-<script src="home-calendar.js?v=20261220-12"></script>
+<script src="home-tasks.js?v=20261221-1"></script>
+<script src="home-calendar.js?v=20261221-1"></script>
+<script src="home-carousel.js?v=20261221-1"></script>
 </body>
 </html>

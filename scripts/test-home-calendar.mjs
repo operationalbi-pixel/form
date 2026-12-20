@@ -120,13 +120,13 @@ assert.deepEqual(['Memo pribadi', 'Acara outlet A', 'Acara semua', 'Pilihan aneh
 assert.equal(view('A1').find(item => item.title === 'Memo pribadi').visibility, 'ONLY_ME');
 assert.equal(view('A2').find(item => item.title === 'Acara outlet A').visibility, 'ONLY_LOC');
 assert.equal(view('B1').find(item => item.title === 'Pilihan aneh').visibility, 'ALL');
-// Tanpa pilihan (Beranda asli saat ini) tetap untuk semua orang.
+// Permintaan tanpa pilihan tetap untuk semua orang.
 ok(ctx.saveCalendarItem('B1', { id: uuid(24), kind: 'MEMO', title: 'Memo tanpa pilihan', date: '2026-12-21' }));
 assert.equal(sees('A1', 'Memo tanpa pilihan'), true);
-const simJs = await readFile('docs/simulasi-beranda.js', 'utf8');
-assert.match(simJs, /window\.BI_CAL_VISIBILITY = /);
-assert.match(simJs, /\['ONLY_ME', 'Only Me'\], \['ONLY_LOC', 'Your Location'\], \['ALL', 'All'\]/);
-assert.match(simJs, /b\.textContent = 'Specified Store'/);
+const carousel = (await readFile('docs/home-carousel.js', 'utf8')).replace(/\r\n/g,'\n');
+assert.match(carousel, /window\.BI_CAL_VISIBILITY = /);
+assert.match(carousel, /\['ONLY_ME', 'Only Me'\], \['ONLY_LOC', 'Your Location'\], \['ALL', 'All'\]/);
+assert.match(carousel, /b\.textContent = 'Specified Store'/);
 // Specified Store: hanya akun BIHQ, outlet yang dicentang saja yang melihat.
 ok(ctx.saveCalendarItem('HQ1', { id: uuid(25), kind: 'EVENT', title: 'Acara toko B', date: '2026-12-21', visibility: 'STORES', outlets: ['b'] }));
 assert.deepEqual(['A1', 'A2', 'B1', 'HQ1'].map(nik => sees(nik, 'Acara toko B')), [false, false, true, true]);
@@ -178,9 +178,16 @@ const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
 
-// Simulasi Beranda 3D hanya dipakai salinannya; Beranda asli tidak memuatnya.
-const sim = await readFile('docs/simulasi-beranda.html','utf8');
-assert.doesNotMatch(home, /simulasi-beranda/);
-assert.match(sim, /simulasi-beranda\.css/); assert.match(sim, /simulasi-beranda\.js/); assert.match(sim, /SIM_BERANDA\.pasang\(\)/);
+// Carousel dipakai Beranda utama: dilepas sebelum halaman apa pun digambar, dipasang setelah Tasks dan Kalender.
+assert.match(home, /home-carousel\.css\?v=/); assert.match(home, /home-carousel\.js\?v=/);
+assert.match(home, /function renderPage\(\)\{\s*if\(window\.BI_HOME_CAROUSEL\)BI_HOME_CAROUSEL\.lepas\(\);/);
+assert.ok(home.indexOf('BI_HOME_CALENDAR.mount(geserBeranda)') < home.indexOf('BI_HOME_CAROUSEL.pasang()'));
+// Batas laptop/tablet sama, dan pilihan siapa yang melihat juga ada di ponsel dan tablet.
+const carouselCss = await readFile('docs/home-carousel.css','utf8');
+assert.ok(carousel.includes("matchMedia('" + sempit + "')"));
+assert.ok(carouselCss.includes('@media ' + sempit.split(',').map(q => 'screen and ' + q).join(',') + '{'));
+assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
+// Alamat simulasi lama hanya mengarahkan ke Beranda.
+assert.match(await readFile('docs/simulasi-beranda.html','utf8'), /location\.replace\('index\.html'\)/);
 
 console.log('Home calendar: events and memos reach everyone, only the creating outlet deletes, and Publish follows Project Timeline access and data.');
