@@ -11,6 +11,10 @@
   #workspace.sim-ws>.dash-bento.rail{display:none}
   #workspace.sim-ws>.sim-panggung{align-self:stretch;flex:none}
 
+  /* #workspace memakai animasi masuk contentIn dengan fill-mode both (transform). Selama animasi itu "mengisi",
+     browser menjadikan #workspace patokan posisi untuk elemen position:fixed di dalamnya, sehingga menu cepat
+     ikut bergeser bersama #workspace (tidak sejajar tombol chat, tidak di tengah). Setelah animasi selesai, isian dilepas. */
+  #workspace.sim-ws{animation-fill-mode:backwards}
   /* Menu cepat (pilihan B): ikon saja, tersusun tegak di tepi kanan layar, tepat di tengah (atas-bawah) area bawah header.
      Jarak dari tepi kanan sama dengan tombol chat (api-client.js #biChatFloat: max(18px, safe-area)). Ditengahkan dengan
      top/bottom + margin auto, bukan transform, supaya tidak tergeser oleh aturan transform lain.
