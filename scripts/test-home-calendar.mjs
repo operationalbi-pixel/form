@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const backend = (await readFile('docs/Code.gs','utf8')).replace(/\r\n/g,'\n');
+const pick = name => {
+  const start = backend.indexOf('function ' + name + '(');
+  assert.ok(start >= 0, name);
+  return backend.slice(start, backend.indexOf('\n}', start) + 2);
+};
+const constant = name => { const start = backend.indexOf('const ' + name + ' ='); assert.ok(start >= 0, name); return backend.slice(start, backend.indexOf(';\n', start) + 2); };
+const source = [constant('CALENDAR_HEADERS'), constant('CALENDAR_ICONS')].concat(['cleanText_','projectTimelineContext_','projectTimelineCanAccess_','calendarSheet_','calendarRows_','calendarDate_','calendarText_','calendarOutletList_','calendarCanSee_',
+  'calendarProjectActivities_','calendarView_','getCalendar','saveCalendarItem','deleteCalendarItem','getCalendarPublished','publishProjectTimelineActivity'].map(pick)).join('\n');
+
+const calendar = [[]];
+const users = [['NIK','Name','Outlet','','Role'],['A1','Rani','A','',''],['B1','Bayu','B','',''],['HQ1','Sinta','BIHQ','','ALL']];
+const projects = [['ID','Project Name','Outlet','Date Start','Date End','To Do','PIC','Status','Note','Timestamp','',''],
+  ['p1','Launch','A','2026-12-20','2026-12-22','Display cake','Ayu','On Progress','','','',''],
+  ['p2','Launch','B','2026-12-21','2026-12-21','Display B','Budi','Pending','','','',''],
+  ['p3','Draft','A','','','Belum bertanggal','','Pending','','','','']];
+const people = { A1: { nik: 'A1', name: 'Rani', outlet: 'A' }, A2: { nik: 'A2', name: 'Dewi', outlet: 'A' }, B1: { nik: 'B1', name: 'Bayu', outlet: 'B' }, HQ1: { nik: 'HQ1', name: 'Sinta', outlet: 'BIHQ' } };
+const sheet = data => ({
+  getLastRow: () => data.length, getMaxRows: () => 1000, getDataRange: () => ({ getValues: () => data.map(row => row.slice()) }),
+  appendRow: row => { data.push(row.slice()); },
+  getRange: (r, c, nr = 1, nc = 1) => ({
+    getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (data[r - 1 + i] || [])[c - 1 + j] ?? '')),
+    setValue: value => { data[r - 1][c - 1] = value; }, setNumberFormat() {}
+  })
+});
+const chatBook = { getSheetByName: name => name === 'CALENDAR' ? sheet(calendar) : null };
+const ptBook = { getSheetByName: name => name === 'Projects' ? sheet(projects) : name === 'Data Base' ? sheet(users) : null };
+let ids = 0, now = 0, cache = {};
+const ctx = vm.createContext({
+  console: { warn() {} },
+  safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { assert.notEqual(error.name, 'ReferenceError', error.message); return { ok: false, error: error.message }; } },
+  requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },
+  findEmployee_: nik => people[nik], assertEmployeeActive_() {}, normalizeNik_: value => String(value || '').trim().toUpperCase(),
+  chatSpreadsheet_: () => chatBook, ensureChatSheet_: (ss, name) => ss.getSheetByName(name), chatNow_: () => '2026-12-20T0' + (++now % 10) + ':00:00.000Z',
+  readActiveOutlets_: () => ['A','B','BIHQ'],
+  CacheService: { getScriptCache: () => ({ get: key => cache[key] || null, put: (key, value) => { cache[key] = value; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: () => '' }) },
+  SpreadsheetApp: { openById: () => ptBook, flush() {} },
+  Utilities: { getUuid: () => 'cal-' + ++ids, formatDate: date => new Date(date.getTime() + 7 * 3600000).toISOString().slice(0, 10) }
+});
+vm.runInContext(source, ctx);
+const ok = result => { assert.equal(result.ok, true, result.error); return result.data; };
+const fails = result => { assert.equal(result.ok, false); return result.error; };
+const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const view = nik => ok(ctx.getCalendar(nik)).items;
+const titles = nik => view(nik).map(item => item.title).sort().join(',');
+calendar[0] = ctx.CALENDAR_HEADERS ? ctx.CALENDAR_HEADERS.slice() : vm.runInContext('CALENDAR_HEADERS', ctx).slice();
+
+// Outlet events stay with that outlet and BIHQ, whatever the payload asks for.
+ok(ctx.saveCalendarItem('A1', { id: uuid(1), kind: 'EVENT', title: 'Ulang tahun A', date: '2026-12-22', icon: '🎉', audience: 'ALL', outlets: ['B'] }));
+assert.equal(titles('A2'), 'Ulang tahun A');
+assert.equal(titles('B1'), '');
+assert.equal(titles('HQ1'), 'Ulang tahun A');
+assert.equal(view('A2')[0].canDelete, true);
+assert.equal(view('HQ1')[0].canDelete, false);
+// Sending the same id again never duplicates the event.
+assert.equal(ok(ctx.saveCalendarItem('A1', { id: uuid(1), kind: 'EVENT', title: 'Ulang tahun A', date: '2026-12-22' })).existing, true);
+assert.equal(calendar.length, 2);
+
+// BIHQ chooses: some outlets, all outlets, or BIHQ only.
+ok(ctx.saveCalendarItem('HQ1', { id: uuid(2), kind: 'EVENT', title: 'Promo B', date: '2026-12-23', icon: '📣', audience: 'OUTLETS', outlets: ['b'] }));
+ok(ctx.saveCalendarItem('HQ1', { id: uuid(3), kind: 'EVENT', title: 'Launching', date: '2026-12-19', icon: '🚀', audience: 'OUTLETS', outlets: ['A','B'] }));
+ok(ctx.saveCalendarItem('HQ1', { id: uuid(4), kind: 'EVENT', title: 'Rapat HQ', date: '2026-12-24', icon: 'x', audience: 'HQ' }));
+assert.equal(titles('A1'), 'Launching,Ulang tahun A');
+assert.equal(titles('B1'), 'Launching,Promo B');
+assert.equal(view('HQ1').find(item => item.title === 'Launching').audience, 'ALL');
+assert.equal(view('HQ1').find(item => item.title === 'Rapat HQ').icon, '🚀');
+assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(5), kind: 'EVENT', title: 'Kosong', date: '2026-12-24', audience: 'OUTLETS', outlets: [] })), /minimal satu outlet/);
+assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(5), kind: 'EVENT', title: 'Tutup', date: '2026-12-24', audience: 'OUTLETS', outlets: ['Z'] })), /tidak aktif/);
+
+// Memos are read by everyone; bad input is refused.
+ok(ctx.saveCalendarItem('B1', { id: uuid(6), kind: 'MEMO', title: 'Teknisi datang jam 14.00', date: '2026-12-20' }));
+assert.ok(titles('A1').includes('Teknisi'));
+assert.match(fails(ctx.saveCalendarItem('A1', { id: uuid(7), kind: 'MEMO', title: '=HYPERLINK("x")', date: '2026-12-20' })), /rumus/);
+assert.match(fails(ctx.saveCalendarItem('A1', { id: uuid(7), kind: 'EVENT', title: 'x'.repeat(51), date: '2026-12-20' })), /maksimal 50/);
+assert.match(fails(ctx.saveCalendarItem('A1', { id: uuid(7), kind: 'EVENT', title: 'Tanggal', date: '2026-02-30' })), /Tanggal/);
+assert.match(fails(ctx.saveCalendarItem('A1', { id: 'abc', kind: 'EVENT', title: 'Kode', date: '2026-12-20' })), /Kode/);
+assert.match(fails(ctx.saveCalendarItem('A1', { id: uuid(7), kind: 'PROJECT', title: 'Kode', date: '2026-12-20' })), /Jenis/);
+
+// Only the creating outlet deletes; deleted items disappear for everyone.
+assert.match(fails(ctx.deleteCalendarItem('B1', uuid(1))), /pembuatnya/);
+ok(ctx.deleteCalendarItem('A2', uuid(1)));
+assert.equal(titles('HQ1').includes('Ulang tahun A'), false);
+assert.equal(ok(ctx.deleteCalendarItem('A1', uuid(1))).removed, true);
+
+// Publish: needs Project Timeline access and a date; everyone sees it; the latest activity data is shown.
+assert.match(fails(ctx.publishProjectTimelineActivity('A1', 'p2', true)), /berhak/);
+assert.match(fails(ctx.publishProjectTimelineActivity('A1', 'p3', true)), /tanggal/);
+assert.match(fails(ctx.publishProjectTimelineActivity('A1', 'nope', true)), /tidak ditemukan/);
+ok(ctx.publishProjectTimelineActivity('A1', 'p1', true));
+assert.equal(ok(ctx.publishProjectTimelineActivity('A1', 'p1', true)).existing, true);
+assert.deepEqual([...ok(ctx.getCalendarPublished('B1')).ids], ['p1']);
+let pt = view('B1').find(item => item.kind === 'PROJECT');
+assert.equal(pt.title + '|' + pt.date + '|' + pt.end + '|' + pt.project + '|' + pt.outlet + '|' + pt.status + '|' + pt.canDelete, 'Display cake|2026-12-20|2026-12-22|Launch|A|On Progress|false');
+projects[1][5] = 'Display Christmas cake'; projects[1][4] = '2026-12-25'; projects[1][7] = 'Done';
+pt = view('A1').find(item => item.kind === 'PROJECT');
+assert.equal(pt.title + '|' + pt.end + '|' + pt.status, 'Display Christmas cake|2026-12-25|Done');
+assert.match(fails(ctx.deleteCalendarItem('A1', pt.id)), /pembuatnya/);
+// An activity removed from Project Timeline no longer shows.
+const removed = projects.splice(1, 1)[0];
+assert.equal(view('A1').some(item => item.kind === 'PROJECT'), false);
+projects.splice(1, 0, removed);
+// BIHQ (ALL access) unpublishes; publishing again works.
+ok(ctx.publishProjectTimelineActivity('HQ1', 'p1', false));
+assert.equal(ok(ctx.getCalendarPublished('A1')).ids.length, 0);
+assert.equal(view('A1').some(item => item.kind === 'PROJECT'), false);
+ok(ctx.publishProjectTimelineActivity('HQ1', 'p2', true));
+assert.equal(view('A1').find(item => item.kind === 'PROJECT').title, 'Display B');
+
+console.log('Home calendar: events follow outlet visibility, memos reach everyone, and Publish follows Project Timeline access and data.');

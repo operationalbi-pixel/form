@@ -446,6 +446,7 @@
       nodes.push(full(b)); if (openDone) nodes.push(...done.map(item));
     }
     box.replaceChildren(...nodes); box.scrollTop = y;
+    window.dispatchEvent(new CustomEvent('bi:home-tasks'));
   }
 
   /* ---------- Pasang ---------- */
@@ -521,6 +522,11 @@
     } else draw();
     if (!queue.length) load();
   }
-  window.BI_HOME_TASKS = { mount: mount };
+  /* Untuk kalender Beranda: task yang punya tanggal dikerjakan atau deadline, dilihat dari akun yang login. */
+  const forCalendar = () => tasks.filter(t => t.start || t.due).map(t => ({
+    id: t.id, title: t.title, start: t.start, time: t.time, due: t.due, done: isDone(t), late: late(t),
+    to: !hq() ? '' : onlyHQ(t) ? 'BIHQ' : t.everyone ? 'Semua outlet' : t.targets.length > 2 ? t.targets.length + ' outlet' : t.targets.map(x => x.label).join(', ')
+  }));
+  window.BI_HOME_TASKS = { mount: mount, forCalendar: forCalendar };
   mount();
 }());

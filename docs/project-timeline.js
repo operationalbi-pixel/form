@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const state = { user:null, projects:[], archives:[], selected:'', draft:null, busy:false, month:new Date(new Date().getFullYear(),new Date().getMonth(),1), highlighted:'' };
+  const state = { user:null, projects:[], archives:[], published:new Set(), selected:'', draft:null, busy:false, month:new Date(new Date().getFullYear(),new Date().getMonth(),1), highlighted:'' };
   function token() { try { return localStorage.getItem('bakerzin_session') || ''; } catch (error) { return ''; } }
   async function call(action, args) {
     const response = await BAKERZIN_API.call(action, [token()].concat(args || []));
@@ -106,6 +106,32 @@
     });
     return select;
   }
+  // Publish menampilkan kegiatan di kalender Beranda semua outlet dan BIHQ. Klik lagi untuk menariknya kembali.
+  function publishButton(row) {
+    const button = make('button','publish-button');
+    button.type = 'button';
+    const paint = () => {
+      const on = state.published.has(row.id);
+      button.classList.toggle('on',on); button.setAttribute('aria-pressed',String(on));
+      button.replaceChildren(icon(on ? 'M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z' : 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zm-8-8h2v3h3v2h-3v3h-2v-3H8v-2h3z'),make('span','',on ? 'Published' : 'Publish'));
+      button.title = on ? 'Tampil di kalender Beranda. Klik untuk menarik kembali.' : 'Tampilkan di kalender Beranda semua outlet dan BIHQ';
+      button.setAttribute('aria-label',(on ? 'Tarik dari kalender Beranda: ' : 'Publish ke kalender Beranda: ') + row.todo);
+    };
+    paint();
+    if (!validDay(row.start)) { button.disabled = true; button.title = 'Tambahkan tanggal kegiatan sebelum Publish'; }
+    button.addEventListener('click',async () => {
+      const on = !state.published.has(row.id);
+      button.disabled = true;
+      try {
+        await call('projectTimelinePublish',[row.id,on]);
+        if (on) state.published.add(row.id); else state.published.delete(row.id);
+        paint();
+        message(on ? '"' + row.todo + '" tampil di kalender Beranda.' : '"' + row.todo + '" ditarik dari kalender Beranda.');
+      } catch (error) { message((on ? 'Belum bisa Publish: ' : 'Belum bisa menarik: ') + error.message,true); }
+      finally { button.disabled = false; }
+    });
+    return button;
+  }
   function renderActivities(rows, archived) {
     const list = $('activity-list'); list.replaceChildren();
     $('empty-activities').hidden = !!rows.length;
@@ -121,7 +147,9 @@
       const status = make('td','activity-status');
       if (archived) { const badge = make('span','status-badge',statusLabel(row.status)); badge.classList.add(statusClass(row.status)); status.appendChild(badge); }
       else status.appendChild(statusSelect(row));
-      tr.append(date,details,status); list.appendChild(tr);
+      const publish = make('td','activity-publish');
+      if (!archived && row.id) publish.appendChild(publishButton(row));
+      tr.append(date,details,status,publish); list.appendChild(tr);
     });
   }
   const TONES = [['done','Done'],['progress','In Progress'],['late','Terlambat'],['pending','Pending'],['cancel','Cancel']];
@@ -250,8 +278,9 @@
     renderCalendar(rows); renderActivities(rows,archived);
   }
   async function load() {
-    const data = await call('projectTimelineBootstrap');
-    state.user = data.user; state.projects = data.projects || []; state.archives = data.archives || []; render();
+    // Status Publish dimuat bersamaan; bila gagal, daftar tetap tampil dan tombol mulai dari Publish.
+    const [data, published] = await Promise.all([call('projectTimelineBootstrap'),call('calendarPublished').catch(() => null)]);
+    state.user = data.user; state.projects = data.projects || []; state.archives = data.archives || []; state.published = new Set(published && published.ids || []); render();
   }
   // Server menyimpan Project sebagai kumpulan kegiatan, jadi Project baru baru tersimpan bersama kegiatan pertamanya.
   function draftSelected() { return !!state.draft && !$('archive-toggle').checked && key(state.draft) === state.selected; }

@@ -1,0 +1,447 @@
+/* Kalender di Beranda (kartu ketiga yang bisa digeser) dan pengatur geser kartu Beranda.
+   Isi kalender: Acara dan Memo (aksi calendar* di Code.gs), kegiatan Project Timeline yang di-Publish,
+   dan Task Beranda yang punya tanggal dikerjakan atau deadline (dibaca dari home-tasks.js). */
+(function () {
+  'use strict';
+  const HQ = 'BIHQ', WIB = 7 * 36e5, DAY = 864e5, HOLD = 5000;
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const ic = name => { const s = el('span', 'material-symbols-rounded', name); s.setAttribute('aria-hidden', 'true'); return s; };
+  const btn = (cls, label, fn, text) => { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.onclick = fn; return b; };
+  const clean = v => String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  const hex = n => [...Array(n)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+  const uid = () => window.crypto && crypto.randomUUID ? crypto.randomUUID() : [hex(8), hex(4), '4' + hex(3), '8' + hex(3), hex(12)].join('-');
+  const today = () => new Date(Date.now() + WIB).toISOString().slice(0, 10);
+  const iso = n => new Date(n * DAY).toISOString().slice(0, 10), day = v => Date.parse(v + 'T00:00:00Z') / DAY;
+  const tglPanjang = (v, o) => new Date(v + 'T00:00:00Z').toLocaleDateString('id-ID', Object.assign({}, o, { timeZone: 'UTC' }));
+  const pendek = v => tglPanjang(v, { day: 'numeric', month: 'short' });
+  const rentang = (a, b) => a === b ? pendek(a) : a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) + '–' + pendek(b) : pendek(a) + ' – ' + pendek(b);
+  const pukul = v => String(v || '').replace(':', '.');
+  const diam = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hp = matchMedia('(max-width:760px)');
+
+  /* ---------- Data ---------- */
+  const IKON = [['🚀', 'Launching'], ['🎂', 'Kue'], ['🎁', 'Hadiah'], ['🎉', 'Pesta'], ['📣', 'Promo'], ['⭐', 'Spesial']];
+  const WARNA = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
+  let nik = '', me = '', OUT = [], items = [], status = 'loading', loading = false, lastLoad = 0;
+  /* Perubahan yang belum dikonfirmasi server: tetap tampil walau data server datang lebih dulu. */
+  const pending = new Map();
+  let TODAY = today(), pilih = TODAY, bln = TODAY.slice(0, 7), board = null, agA = null, agB = null;
+  const store = value => { const id = 'bi_home_calendar:' + nik; try { if (value === undefined) return JSON.parse(localStorage.getItem(id) || 'null'); localStorage.setItem(id, JSON.stringify(value)); } catch (error) { /* penyimpanan penuh atau diblokir */ } return null; };
+  const api = (action, args) => BAKERZIN_API.call(action, [BAKERZIN_STATE.token].concat(args || [])).then(r => {
+    if (r && r.ok) return r.data;
+    throw new Error(r && r.error || 'Server tidak merespons.');
+  });
+  const isHQ = () => me === HQ;
+  const semua = () => { const map = new Map(items.map(x => [x.id, x])); pending.forEach((op, id) => { if (op.type === 'delete') map.delete(id); else map.set(id, op.item); }); return [...map.values()]; };
+  const acara = () => semua().filter(x => x.kind === 'EVENT');
+  const memo = () => semua().filter(x => x.kind === 'MEMO');
+  const proyek = () => semua().filter(x => x.kind === 'PROJECT');
+  const warna = p => { let h = 0; for (const c of String(p.project || p.title)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WARNA[h % WARNA.length]; };
+  const statusPT = p => p.status === 'Done' ? ['Selesai', 'ok'] : p.status === 'Cancel' ? ['Batal', 'batal'] : p.end < TODAY ? ['Terlambat', 'late'] : p.status === 'On Progress' ? ['Berjalan', 'jalan'] : ['Pending', ''];
+  const untuk = e => e.audience === 'HQ' ? 'Hanya BIHQ' : e.audience === 'ALL' ? 'Semua outlet' : (e.outlets || []).join(', ');
+  const oleh = x => x.byName ? ' · oleh ' + x.byName + (x.byOutlet && x.byOutlet !== me ? ' (' + x.byOutlet + ')' : '') : '';
+  const tugas = () => window.BI_HOME_TASKS && BI_HOME_TASKS.forCalendar ? BI_HOME_TASKS.forCalendar() : [];
+  const tglTask = t => t.start || t.due;
+
+  function load(force) {
+    if (!nik || loading || !force && Date.now() - lastLoad < 30000) return;
+    loading = true; lastLoad = Date.now();
+    const owner = nik;
+    api('calendar').then(data => {
+      if (owner !== nik) return;
+      items = data.items || []; OUT = data.outlets || OUT; status = 'ready'; store({ items: items, outlets: OUT });
+      if (!using()) { ke = new Set(OUT); draw(); }
+    }).catch(error => {
+      if (owner === nik && status !== 'ready') { status = 'error'; draw(); }
+      console.warn('Kalender Beranda: ' + error.message);
+    }).then(() => { loading = false; });
+  }
+  const using = () => !!board && $('ev-add').classList.contains('on');
+
+  /* ---------- Kalender bertumpuk per bulan, bergulir ke atas-bawah mengikuti daftar di sampingnya ---------- */
+  function rentangSiap() { if (agA == null || day(pilih) < agA || day(pilih) > agB) { agA = day(pilih) - 14; agB = day(pilih) + 45; return true; } return false; }
+  const blnDari = n => iso(n).slice(0, 7), blnTambah = (m, k) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + k, 1)).toISOString().slice(0, 7);
+  function bulanNode(mb, pts, tks, evs, mms) {
+    const y = +mb.slice(0, 4), m = +mb.slice(5), awal = day(mb + '-01'), akhir = awal + new Date(Date.UTC(y, m, 0)).getUTCDate() - 1, mulai = awal - new Date(awal * DAY).getUTCDay(), minggu = Math.ceil((akhir - mulai + 1) / 7), cap = 3;
+    const blok = el('section', 'kal-m'); blok.dataset.m = mb; blok.append(el('h3', 'kal-mh', tglPanjang(mb + '-01', { month: 'long', year: 'numeric' })));
+    for (let w = 0; w < minggu; w++) {
+      const d0 = mulai + w * 7, a0 = Math.max(d0, awal), a6 = Math.min(d0 + 6, akhir), wk = el('div', 'kal-wk'), bars = el('div', 'kal-bars'), lajur = [];
+      const seg = pts.filter(x => day(x.date) <= a6 && day(x.end) >= a0).map(x => ({ x: x, a: Math.max(day(x.date), a0) - d0, b: Math.min(day(x.end), a6) - d0 })).sort((p, q) => p.a - q.a || (q.b - q.a) - (p.b - p.a));
+      seg.forEach(g => { let l = lajur.findIndex(z => z < g.a); if (l < 0) { l = lajur.length; lajur.push(-1); } lajur[l] = g.b; g.l = l; });
+      seg.forEach(g => {
+        if (g.l >= cap) return;
+        const b = el('div', 'kal-bar' + (day(g.x.date) < d0 + g.a ? ' cl' : '') + (day(g.x.end) > d0 + g.b ? ' cr' : '') + (/^(Done|Cancel)$/.test(g.x.status) ? ' ok' : ''));
+        b.style.cssText += ';--pt:' + warna(g.x) + ';grid-column:' + (g.a + 1) + ' / span ' + (g.b - g.a + 1) + ';grid-row:' + (g.l + 1);
+        bars.append(b);
+      });
+      for (let i = 0; i < 7; i++) {
+        const n = d0 + i;
+        if (n < awal || n > akhir) { wk.append(el('span', 'kal-e')); continue; }
+        const x = iso(n), mm = mms.filter(q => q.date === x), ev = evs.filter(e => e.date === x), tk = tks.filter(t => tglTask(t) === x), pt = pts.filter(p => p.date <= x && p.end >= x);
+        const jumlah = mm.length + ev.length + tk.length + pt.length, c = btn('kal-d' + (x === TODAY ? ' kini' : '') + (x === pilih ? ' pilih' : ''), tglPanjang(x, { dateStyle: 'full' }) + (jumlah ? ', ' + jumlah + ' jadwal' : ''), () => pilihTgl(x));
+        c.dataset.d = x; c.tabIndex = x === pilih ? 0 : -1; if (x === TODAY) c.setAttribute('aria-current', 'date'); c.setAttribute('aria-pressed', x === pilih);
+        c.append(el('span', 'kal-n', +x.slice(8)));
+        if (ev.length) { const g = el('span', 'kal-bdg'); ev.slice(-2).forEach(e => { const k = el('span', '', e.icon); k.dataset.ev = e.id; g.append(k); }); c.append(g); }
+        if (tk.length || mm.length) { const d = el('span', 'kal-dots'); if (mm.length) d.append(el('i', 'memo')); tk.slice(0, 3).forEach(t => d.append(el('i', t.done ? 'ok' : t.late && !t.start ? 'late' : ''))); c.append(d); }
+        wk.append(c);
+      }
+      wk.append(bars); blok.append(wk);
+    }
+    return blok;
+  }
+  function gambar(fokus) {
+    if (!board) return;
+    TODAY = today(); rentangSiap();
+    const G = $('kal-grid'), pts = proyek(), tks = tugas(), evs = acara(), mms = memo(), blok = [];
+    /* Simpan posisi: bulan dan jarak di dalamnya, supaya kalender tidak meloncat saat digambar ulang. */
+    const atas = [...G.querySelectorAll('.kal-m')].find(m => m.offsetTop + m.offsetHeight > G.scrollTop), jangkar = atas ? [atas.dataset.m, G.scrollTop - atas.offsetTop] : null;
+    for (let mb = blnDari(agA - 7); mb <= blnDari(agB + 7); mb = blnTambah(mb, 1)) blok.push(bulanNode(mb, pts, tks, evs, mms));
+    G.replaceChildren(...blok);
+    if (jangkar) { const m = G.querySelector('.kal-m[data-m="' + jangkar[0] + '"]'); if (m) G.scrollTop = m.offsetTop + jangkar[1]; }
+    judulBulan(); kepala(); agenda(true);
+    if (fokus) { const f = G.querySelector('[tabindex="0"]'); if (f) f.focus(); }
+  }
+  const draw = () => gambar();
+
+  /* ---------- Panel samping: tanggal terpilih, form, lalu daftar tanggal yang terus bergulir ---------- */
+  function kepala() {
+    $('ks-day').textContent = (pilih === TODAY ? 'Hari ini, ' : '') + tglPanjang(pilih, { weekday: 'long' });
+    $('ks-date').textContent = tglPanjang(pilih, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  const thn = x => x.slice(0, 4) !== TODAY.slice(0, 4) ? { year: 'numeric' } : {};
+  function hariNode(x, data) {
+    const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: data.tks.filter(t => tglTask(t) === x) };
+    const n = d.memo.length + d.ev.length + d.pt.length + d.tk.length;
+    if (!n) return null;
+    const sec = el('section', 'ag-d isi' + (x === pilih ? ' pilih' : '')); sec.dataset.d = x;
+    const h = btn('ag-h', 'Pilih ' + tglPanjang(x, { dateStyle: 'full' }), () => pilihTgl(x, false, true));
+    h.append(el('b', '', tglPanjang(x, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, thn(x)))));
+    if (x === TODAY) h.append(el('em', '', 'Hari ini'));
+    sec.append(h);
+    const u = el('ul', 'ks-list');
+    d.memo.forEach(m => {
+      const li = el('li', 'ks-i' + (pending.has(m.id) ? ' kirim' : '')), k = el('span', 'ks-memo', '📝'), t = el('div');
+      t.append(el('b', '', m.title), el('small', '', 'Memo untuk semua' + oleh(m))); li.append(k, t);
+      if (m.canDelete) { const hx = btn('ks-x', 'Hapus memo', () => hapus(m)); hx.append(ic('delete')); hx.title = 'Hapus'; li.append(hx); }
+      u.append(li);
+    });
+    d.ev.forEach(e => {
+      const li = el('li', 'ks-i' + (pending.has(e.id) ? ' kirim' : '')), k = btn('ks-emo', 'Putar animasi ' + e.title, () => terbang(e), e.icon), t = el('div'); k.title = 'Putar animasi';
+      t.append(el('b', '', e.title), el('small', '', untuk(e) + oleh(e))); li.append(k, t);
+      if (e.canDelete) { const hx = btn('ks-x', 'Hapus acara ' + e.title, () => hapus(e)); hx.append(ic('delete')); hx.title = 'Hapus'; li.append(hx); }
+      u.append(li);
+    });
+    d.pt.forEach(p => {
+      const li = el('li', 'ks-i'), t = el('div'), st = statusPT(p), g = el('span', 'ks-pt'); g.style.setProperty('--pt', warna(p));
+      const info = [p.date === p.end ? 'Sehari' : p.date === x ? 'Mulai' : 'Selesai', p.project, p.outlet, p.pic ? 'PIC ' + p.pic : '', rentang(p.date, p.end)].filter(Boolean);
+      t.append(el('b', '', p.title), el('small', '', info.join(' · '))); li.append(g, t, el('span', 'ks-st ' + st[1], st[0])); u.append(li);
+    });
+    d.tk.forEach(t => {
+      const li = el('li', 'ks-i' + (t.done ? ' ok' : '')), b = el('div'), info = [];
+      if (t.to) info.push(t.to);
+      if (t.start === x && t.time) info.push('Jam ' + pukul(t.time));
+      if (t.due) info.push(t.due === x ? 'Deadline hari ini' : 'Deadline ' + pendek(t.due));
+      if (t.late && !t.done) info.push('Terlambat');
+      if (!info.length) info.push('Dikerjakan');
+      b.append(el('b', '', t.title), el('small', '', info.join(' · '))); li.append(el('span', 'ks-tk' + (t.done ? ' ok' : '')), b); u.append(li);
+    });
+    sec.append(u);
+    return sec;
+  }
+  function agenda(jaga) {
+    const L = $('ks-list'), y = L.scrollTop, fr = document.createDocumentFragment(), data = { mms: memo(), evs: acara(), pts: proyek(), tks: tugas() };
+    for (let i = agA; i <= agB; i++) { const n = hariNode(iso(i), data); if (n) fr.append(n); }
+    if (!fr.childNodes.length) fr.append(el('p', 'ks-none', status === 'loading' && !items.length ? 'Memuat kalender...' : status === 'error' && !items.length ? 'Kalender belum bisa dimuat.' : 'Belum ada kegiatan.'));
+    L.replaceChildren(fr);
+    if (jaga) L.scrollTop = y; else keTgl(pilih, false);
+  }
+  let agOto = 0, agSibuk = false;
+  function keTgl(x, halus) {
+    agOto = Date.now() + 900;
+    const L = $('ks-list'), t = [...L.querySelectorAll('.ag-d')].find(s => s.dataset.d >= x);
+    if (t) L.scrollTo({ top: Math.max(0, t.offsetTop - 2), behavior: halus && !diam() ? 'smooth' : 'auto' });
+  }
+  /* Kalender ikut tergulir bersama daftar: posisinya mengikuti tanggal paling atas di daftar,
+     bergerak terus di antara dua tanggal, dan meluncur halus ke tujuannya. */
+  const G = () => $('kal-grid');
+  const yMinggu = x => { const c = G().querySelector('.kal-d[data-d="' + x + '"]'); return c ? c.parentNode.offsetTop + c.parentNode.parentNode.offsetTop : null; };
+  function judulBulan() {
+    const g = G(), m = [...g.querySelectorAll('.kal-m')].find(b => b.offsetTop + b.offsetHeight > g.scrollTop + 24);
+    if (m && (m.dataset.m !== bln || !$('kal-bln').textContent)) { bln = m.dataset.m; $('kal-bln').textContent = tglPanjang(bln + '-01', { month: 'long', year: 'numeric' }); }
+    $('kal-today').disabled = bln === TODAY.slice(0, 7) && pilih === TODAY;
+  }
+  let kalTuju = null, kalJalan = 0;
+  function kalKe(y, langsung) {
+    const g = G(); y = Math.max(0, Math.min(g.scrollHeight - g.clientHeight, y));
+    if (langsung || diam()) { cancelAnimationFrame(kalJalan); kalJalan = 0; kalTuju = null; g.scrollTop = y; judulBulan(); return; }
+    kalTuju = y; if (kalJalan) return;
+    const f = () => { const d = kalTuju - g.scrollTop; if (Math.abs(d) < .6) { g.scrollTop = kalTuju; kalJalan = 0; kalTuju = null; judulBulan(); return; } g.scrollTop += d * .16; judulBulan(); kalJalan = requestAnimationFrame(f); };
+    kalJalan = requestAnimationFrame(f);
+  }
+  function tujuanDaftar() {
+    const L = $('ks-list'), sec = [...L.querySelectorAll('.ag-d')], i = sec.findIndex(s => s.offsetTop + s.offsetHeight > L.scrollTop);
+    if (i < 0) return null;
+    const a = sec[i], b = sec[i + 1], ya = yMinggu(a.dataset.d); if (ya == null) return null;
+    const yb0 = b ? yMinggu(b.dataset.d) : null, yb = yb0 == null ? ya : yb0;
+    const f = Math.max(0, Math.min(1, (L.scrollTop - a.offsetTop) / Math.max(1, b ? b.offsetTop - a.offsetTop : a.offsetHeight)));
+    return ya + (yb - ya) * f - 24;
+  }
+  function pilihTgl(x, fokus, dariDaftar) {
+    pilih = x; const ulang = rentangSiap(); gambar(fokus); if (!dariDaftar) keTgl(x, true);
+    const g = G(), y = yMinggu(x);
+    if (y != null && (ulang || y < g.scrollTop || y + 56 > g.scrollTop + g.clientHeight)) kalKe(y - 24, ulang);
+    if (!fokus && hp.matches && $('ev-add').classList.contains('on')) $('ev-name').focus({ preventScroll: true });
+  }
+  const geser = k => {
+    const d = blnTambah(bln, k); pilih = d === TODAY.slice(0, 7) ? TODAY : d + '-01';
+    const ulang = rentangSiap(); gambar(); keTgl(pilih, true);
+    const m = G().querySelector('.kal-m[data-m="' + d + '"]'); if (m) kalKe(m.offsetTop, ulang);
+  };
+
+  /* ---------- Form Acara dan Memo ---------- */
+  let ikon = IKON[0][0], vis = 'out', ke = new Set(), jenis = 'acara';
+  function formAcara() {
+    const form = $('ev-add'), isMemo = jenis === 'memo', j = $('ev-jenis');
+    j.replaceChildren(...[['acara', 'Acara'], ['memo', 'Memo']].map(([k, n]) => { const b = btn('', '', () => { jenis = k; formAcara(); $('ev-name').focus(); }, n); b.removeAttribute('aria-label'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', jenis === k); return b; }));
+    $('ev-name').maxLength = isMemo ? 200 : 50;
+    $('ev-name').placeholder = form.classList.contains('on') ? (isMemo ? 'Tulis memo' : 'Nama acara') : 'Tambah acara atau memo';
+    $('ev-icons').parentNode.hidden = isMemo;
+    if (isMemo) { $('ev-vis').replaceChildren(el('p', 'ev-note', 'Terlihat oleh semua outlet dan BIHQ')); $('ev-ok').disabled = !clean($('ev-name').value); return; }
+    $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
+    const v = $('ev-vis');
+    if (!isHQ()) v.replaceChildren(el('p', 'ev-note', 'Terlihat oleh ' + me + ' dan BIHQ'));
+    else {
+      const lbl = el('p', 'ev-lbl', 'Terlihat oleh'), seg = el('div', 'ev-seg'), outs = el('div', 'ev-outs'); lbl.id = 'ev-vis-l'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-labelledby', 'ev-vis-l');
+      [['out', 'Outlet'], ['hq', 'Hanya BIHQ']].forEach(([k, n]) => { const b = btn('', '', () => { vis = k; formAcara(); }, n); b.removeAttribute('aria-label'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', vis === k); seg.append(b); });
+      const chip = (n, on, fn) => { const b = btn('', '', fn, n); b.removeAttribute('aria-label'); b.setAttribute('aria-pressed', on); outs.append(b); };
+      const penuh = OUT.length && ke.size === OUT.length;
+      chip('Semua outlet', penuh, () => { ke = new Set(penuh ? [] : OUT); formAcara(); });
+      OUT.forEach(o => chip(o, !penuh && ke.has(o), () => { if (penuh) ke = new Set(); if (ke.has(o)) ke.delete(o); else ke.add(o); formAcara(); }));
+      outs.hidden = vis !== 'out'; outs.setAttribute('aria-label', 'Pilih outlet'); v.replaceChildren(lbl, seg, outs);
+    }
+    $('ev-ok').disabled = !clean($('ev-name').value) || isHQ() && vis === 'out' && !ke.size;
+  }
+  function tutupForm() { const form = $('ev-add'); form.reset(); form.classList.remove('on'); ikon = IKON[0][0]; vis = 'out'; ke = new Set(OUT); jenis = 'acara'; formAcara(); }
+  function simpan(e) {
+    e.preventDefault();
+    const name = clean($('ev-name').value); if (!name) return;
+    const isMemo = jenis === 'memo';
+    if (!isMemo && isHQ() && vis === 'out' && !ke.size) return;
+    const to = isMemo ? [] : isHQ() ? (vis === 'hq' ? [] : OUT.filter(o => ke.has(o))) : [me];
+    const audience = isMemo ? 'ALL' : !isHQ() ? 'OUTLETS' : vis === 'hq' ? 'HQ' : to.length === OUT.length ? 'ALL' : 'OUTLETS';
+    const user = BAKERZIN_STATE.user || {};
+    const item = { id: uid(), kind: isMemo ? 'MEMO' : 'EVENT', title: name, date: pilih, end: pilih, icon: isMemo ? '' : ikon, audience: audience, outlets: audience === 'OUTLETS' ? to : [], byName: user.name || '', byOutlet: me, canDelete: true };
+    const payload = { id: item.id, kind: item.kind, title: item.title, date: item.date, icon: item.icon, audience: audience, outlets: to };
+    tutupForm(); $('ev-name').blur();
+    pending.set(item.id, { type: 'save', item: item }); gambar(); keTgl(pilih, true);
+    kabar(isMemo ? 'Memo tersimpan. Semua outlet dan BIHQ bisa membacanya.' : !isHQ() ? 'Acara tampil di kalender ' + me + ' dan BIHQ.' : audience === 'HQ' ? 'Acara tersimpan untuk BIHQ saja.' : 'Acara tampil di kalender ' + (audience === 'ALL' ? 'semua outlet' : to.join(', ')) + '.');
+    if (!isMemo) terbang(item);
+    const owner = nik;
+    api('calendarSave', [payload]).then(data => {
+      if (owner !== nik) return;
+      items = items.filter(x => x.id !== item.id).concat(data && data.item ? [data.item] : [item]);
+    }).catch(error => {
+      if (owner !== nik) return;
+      kabar((isMemo ? 'Memo' : 'Acara') + ' belum tersimpan: ' + error.message, null, true);
+    }).then(() => { if (owner !== nik) return; pending.delete(item.id); store({ items: items, outlets: OUT }); gambar(); });
+  }
+  /* Hapus menunggu beberapa detik supaya masih bisa diurungkan. */
+  function hapus(x) {
+    const owner = nik;
+    const op = { type: 'delete', item: x };
+    pending.set(x.id, op); gambar();
+    const jalan = setTimeout(() => {
+      api('calendarDelete', [x.id]).then(() => {
+        if (owner !== nik) return;
+        items = items.filter(y => y.id !== x.id); store({ items: items, outlets: OUT });
+      }).catch(error => { if (owner === nik) kabar('Belum bisa menghapus: ' + error.message, null, true); })
+        .then(() => { if (owner !== nik || pending.get(x.id) !== op) return; pending.delete(x.id); gambar(); });
+    }, HOLD);
+    kabar(x.kind === 'MEMO' ? 'Memo dihapus.' : '"' + x.title + '" dihapus.', () => { clearTimeout(jalan); if (pending.get(x.id) === op) pending.delete(x.id); gambar(); });
+  }
+
+  /* Pemberitahuan kecil di bawah layar, dengan Urungkan bila ada. */
+  let kabarNode = null, kabarJalan = 0;
+  function kabar(text, urung, salah) {
+    if (!kabarNode) { kabarNode = el('div', 'kal-toast'); kabarNode.setAttribute('role', 'status'); document.body.append(kabarNode); }
+    clearTimeout(kabarJalan);
+    kabarNode.replaceChildren(el('span', '', text));
+    kabarNode.classList.toggle('salah', !!salah);
+    if (urung) kabarNode.append(btn('', '', () => { urung(); kabarNode.classList.remove('on'); }, 'Urungkan'));
+    kabarNode.classList.add('on');
+    kabarJalan = setTimeout(() => kabarNode.classList.remove('on'), salah ? 6000 : HOLD);
+  }
+
+  /* ---------- Animasi: ikon melompat keluar dari kotak tanggal, memercikkan confetti, lalu kembali ---------- */
+  const WARNA_BIT = ['#c8102e', '#f59e0b', '#2563eb', '#16a34a', '#a855f7', '#ec4899'];
+  function terbang(e) {
+    const c = G().querySelector('.kal-d[data-d="' + e.date + '"]'); if (!c) return;
+    const src = c.querySelector('[data-ev="' + e.id + '"]') || c.querySelector('.kal-n'), r0 = c.getBoundingClientRect();
+    if (r0.top < 0 || r0.bottom > innerHeight) { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => lompat(c, src, e.icon), 550); return; }
+    lompat(c, src, e.icon);
+  }
+  function lompat(c, src, icon) {
+    const r = src.getBoundingClientRect(); if (!r.width || !c.animate) return;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2, tenang = diam(), f = el('div', 'ev-fly', icon);
+    f.style.left = x + scrollX + 'px'; f.style.top = y + scrollY + 'px'; f.style.fontSize = getComputedStyle(src).fontSize; document.body.append(f); src.style.visibility = 'hidden';
+    const selesai = () => { f.remove(); src.style.visibility = ''; if (!tenang) src.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' }); };
+    c.animate([{ boxShadow: 'inset 0 0 0 0 rgba(200,16,46,.35)' }, { boxShadow: 'inset 0 0 0 40px rgba(200,16,46,.08)', offset: .35 }, { boxShadow: 'inset 0 0 0 0 rgba(200,16,46,0)' }], { duration: 1600, easing: 'ease-out' });
+    if (tenang) { f.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.5)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 800 }).onfinish = selesai; return; }
+    const naik = -Math.max(24, Math.min(76, y - 30));
+    f.animate([
+      { transform: 'translate(-50%,-50%) scale(.6)', opacity: .4 },
+      { transform: 'translate(-50%,calc(-50% + ' + naik + 'px)) scale(2.7) rotate(-12deg)', opacity: 1, offset: .3, easing: 'ease-in-out' },
+      { transform: 'translate(-50%,calc(-50% + ' + (naik - 6) + 'px)) scale(2.4) rotate(9deg)', offset: .48, easing: 'ease-in-out' },
+      { transform: 'translate(-50%,calc(-50% + ' + naik + 'px)) scale(2.5) rotate(-4deg)', offset: .64, easing: 'cubic-bezier(.55,0,.8,.2)' },
+      { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 }
+    ], { duration: 1700, easing: 'cubic-bezier(.2,.85,.25,1)' }).onfinish = selesai;
+    setTimeout(() => percik(x, y + naik), 430);
+  }
+  function percik(x, y) {
+    for (let i = 0; i < 16; i++) {
+      const p = el('i', 'ev-bit'), a = i / 16 * Math.PI * 2 + Math.random() * .35, d = 44 + Math.random() * 44;
+      p.style.left = x + scrollX + 'px'; p.style.top = y + scrollY + 'px'; p.style.background = WARNA_BIT[i % WARNA_BIT.length];
+      if (i % 3 === 0) { p.style.width = p.style.height = '7px'; p.style.borderRadius = '50%'; }
+      document.body.append(p);
+      p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + (Math.cos(a) * d).toFixed(1) + 'px),calc(-50% + ' + (Math.sin(a) * d + 22).toFixed(1) + 'px)) rotate(' + (180 + Math.random() * 240 | 0) + 'deg)', opacity: 0 }], { duration: 900 + Math.random() * 350, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---------- Pasang kartu Kalender ---------- */
+  const panah = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  function build() {
+    board = el('div', 'kal-board'); board.id = 'kal-board';
+    board.innerHTML = '<div class="kal-main"><div class="kal-top"><h2 id="kal-bln" aria-live="polite"></h2><button type="button" id="kal-today">Hari ini</button>' +
+      '<button type="button" id="kal-prev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" id="kal-next" aria-label="Bulan berikutnya" title="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div>' +
+      '<div class="kal-hd" aria-hidden="true"><span title="Minggu">M</span><span title="Senin">S</span><span title="Selasa">S</span><span title="Rabu">R</span><span title="Kamis">K</span><span title="Jumat">J</span><span title="Sabtu">S</span></div>' +
+      '<div id="kal-grid" class="kal-grid" role="group" aria-label="Tanggal"></div></div>' +
+      '<aside class="kal-side" aria-labelledby="ks-date"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3>' +
+      '<form id="ev-add" class="ev-add" autocomplete="off"><div class="ev-line"><span class="material-symbols-rounded" aria-hidden="true">add</span><label class="kal-sr" for="ev-name">Acara baru</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Tambah acara atau memo"></div>' +
+      '<div class="ev-more"><div id="ev-jenis" class="ev-seg" role="radiogroup" aria-label="Jenis"></div><div><p class="ev-lbl" id="ev-ic-l">Ikon</p><div id="ev-icons" class="ev-icons" role="radiogroup" aria-labelledby="ev-ic-l"></div></div><div id="ev-vis"></div>' +
+      '<div class="ev-act"><button type="button" id="ev-no">Batal</button><button type="submit" id="ev-ok">Simpan</button></div></div></form><div id="ks-list"></div></aside>';
+  }
+  function wire() {
+    const form = $('ev-add'), L = $('ks-list'), g = G();
+    form.addEventListener('focusin', () => { if (!form.classList.contains('on')) { form.classList.add('on'); formAcara(); } });
+    $('ev-name').oninput = () => formAcara();
+    $('ev-no').onclick = () => { tutupForm(); $('ev-name').blur(); };
+    form.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); tutupForm(); if (document.activeElement) document.activeElement.blur(); } };
+    form.onsubmit = simpan;
+    $('ev-icons').addEventListener('keydown', e => {
+      const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!k) return; e.preventDefault();
+      const i = IKON.findIndex(([x]) => x === ikon); ikon = IKON[(i + k + IKON.length) % IKON.length][0]; formAcara(); $('ev-icons').querySelector('[aria-checked=true]').focus();
+    });
+    $('kal-prev').onclick = () => geser(-1); $('kal-next').onclick = () => geser(1); $('kal-today').onclick = () => pilihTgl(today());
+    g.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!k || !e.target.dataset || !e.target.dataset.d) return; e.preventDefault(); pilihTgl(iso(day(pilih) + k), true); });
+    let ikut = 0;
+    const ikutDaftar = () => { ikut = 0; if (Date.now() < agOto) return; const y = tujuanDaftar(); if (y != null) kalKe(y); };
+    L.addEventListener('scroll', () => { if (!ikut) ikut = requestAnimationFrame(ikutDaftar); }, { passive: true });
+    /* Gulir tanpa batas: tambah tanggal di atas atau di bawah saat mendekati ujung daftar. */
+    L.addEventListener('scroll', () => {
+      if (agSibuk) return;
+      if (L.scrollTop < 120 && L.scrollHeight > L.clientHeight) { agSibuk = true; const h = L.scrollHeight, y = L.scrollTop; agA -= 21; gambar(); L.scrollTop = y + (L.scrollHeight - h); agSibuk = false; }
+      else if (L.scrollHeight - L.scrollTop - L.clientHeight < 200) { agSibuk = true; agB += 30; gambar(); agSibuk = false; }
+    }, { passive: true });
+    /* Menggulir di atas kalender ikut menggulir daftar, jadi keduanya selalu bergerak bersama. */
+    g.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); L.scrollTop += e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY; }, { passive: false });
+    let yy = null;
+    g.addEventListener('touchstart', e => { yy = e.touches[0].clientY; }, { passive: true });
+    g.addEventListener('touchmove', e => { if (yy == null) return; const y = e.touches[0].clientY; L.scrollTop += yy - y; yy = y; e.preventDefault(); }, { passive: false });
+    g.addEventListener('touchend', () => { yy = null; });
+    hp.addEventListener('change', () => gambar());
+    window.addEventListener('bi:home-tasks', () => { if (board.isConnected) gambar(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && board.isConnected) load(); });
+    setInterval(() => { if (board.isConnected && !document.hidden && BAKERZIN_STATE.token) load(); }, 120000);
+  }
+
+  /* ---------- Kartu Beranda yang bisa digeser: tarik dengan mouse, swipe, trackpad, atau klik tepi ---------- */
+  let rel = null, terlihat = false, amati = null;
+  const maks = () => rel ? rel.scrollWidth - rel.clientWidth : 0;
+  const cek = () => { if (!rel || !rel.isConnected) return; const kanan = $('rail-edge'), kiri = $('rail-edge-l'); if (kanan) kanan.classList.toggle('ujung', rel.scrollLeft >= maks() - 2); if (kiri) kiri.classList.toggle('ujung', rel.scrollLeft <= 2); };
+  const tengahTask = () => {
+    const garis = rel.querySelector('.rail-sep'), task = rel.querySelector('.bento-task'); if (!task) return 0;
+    const r = rel.getBoundingClientRect(), gr = garis ? garis.getBoundingClientRect() : { width: 0 }, t = task.getBoundingClientRect(), awal = gr.width ? gr.right - r.left + 12 : 0, x = t.left - r.left + rel.scrollLeft;
+    return Math.max(0, Math.min(maks(), Math.round(x + t.width / 2 - (awal + rel.clientWidth) / 2)));
+  };
+  /* Geser halus. Ke posisi tengah ada sedikit pantulan; ke ujung kiri atau kanan berhenti lembut tanpa pantulan. */
+  let anim = 0, tujuAkhir = null;
+  const lenting = t => { const c = 1.15, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+  function gulir(tuju) {
+    cancelAnimationFrame(anim); if (diam()) { rel.scrollLeft = tuju; return; }
+    const dari = rel.scrollLeft, jarak = tuju - dari, lama = Math.min(900, Math.max(560, Math.abs(jarak) * .9)), t0 = performance.now(), ujung = tuju <= 0 || tuju >= maks() - 1;
+    tujuAkhir = tuju;
+    const f = now => { const t = Math.min(1, (now - t0) / lama); rel.scrollLeft = dari + jarak * (ujung ? 1 - Math.pow(1 - t, 3) : lenting(t)); if (t < 1) anim = requestAnimationFrame(f); else { anim = 0; tujuAkhir = null; rel.scrollLeft = tuju; } };
+    anim = requestAnimationFrame(f);
+  }
+  const henti = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; tujuAkhir = null; } };
+  /* Panah kanan: klik 1 = Task di tengah, klik 2 = mentok kanan. Panah kiri kebalikannya. */
+  const langkah = k => {
+    const p = [0, tengahTask(), maks()], s = tujuAkhir != null ? tujuAkhir : rel.scrollLeft;
+    const tuju = k > 0 ? p.find(x => x > s + 2) : p.slice().reverse().find(x => x < s - 2);
+    if (tuju != null) gulir(tuju);
+  };
+  const CM = 40;
+  const zona = (x, y) => {
+    if (!rel || !rel.isConnected || hp.matches) return 0;
+    const r = rel.getBoundingClientRect(); if (y < r.top || y > r.bottom || maks() <= 0) return 0;
+    if (x >= r.right - CM && rel.scrollLeft < maks() - 1) return 1;
+    const garis = rel.querySelector('.rail-sep'), g = garis ? garis.getBoundingClientRect() : { width: 0 };
+    if (g.width && x >= g.left - CM / 2 && x <= g.left + CM && rel.scrollLeft > 1) return -1;
+    return 0;
+  };
+  let x0 = 0, s0 = 0, tarik = false, turun = false;
+  function pasangRel() {
+    const r = document.querySelector('.dash-bento.rail');
+    if (!r || r === rel) return;
+    rel = r;
+    rel.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,textarea,select,[contenteditable],.bento-side,.kal,#ht-board')) return; turun = true; tarik = false; x0 = e.clientX; s0 = rel.scrollLeft; });
+    rel.addEventListener('wheel', henti, { passive: true }); rel.addEventListener('pointerdown', henti);
+    rel.addEventListener('scroll', cek, { passive: true });
+    [['rail-edge', 1], ['rail-edge-l', -1]].forEach(([id, k]) => { const t = $(id); if (t) t.addEventListener('click', e => { if (e.pointerType === 'mouse') return; langkah(k); }); });
+    if (window.ResizeObserver) new ResizeObserver(cek).observe(rel);
+    /* Di hari acara, ikonnya melompat saat kartu Kalender mulai terlihat penuh. */
+    if (amati) amati.disconnect();
+    const kartu = $('homeCalendar');
+    if (window.IntersectionObserver && kartu) {
+      terlihat = false;
+      amati = new IntersectionObserver(([en]) => {
+        const kini = en.intersectionRatio >= .6;
+        if (kini && !terlihat && bln === TODAY.slice(0, 7)) acara().filter(e => e.date === TODAY).forEach((e, i) => setTimeout(() => terbang(e), 350 + i * 500));
+        terlihat = kini;
+      }, { root: rel, threshold: [0, .6] });
+      amati.observe(kartu);
+    }
+    cek();
+  }
+  window.addEventListener('pointermove', e => {
+    if (!turun) return; const dx = e.clientX - x0;
+    if (!tarik && Math.abs(dx) > 6) { tarik = true; rel.classList.add('tarik'); }
+    if (tarik) { rel.scrollLeft = s0 - dx; e.preventDefault(); }
+  });
+  window.addEventListener('pointerup', () => {
+    if (!turun) return; turun = false; if (!tarik) return; rel.classList.remove('tarik');
+    /* Klik setelah menarik tidak dihitung sebagai klik. */
+    window.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }); setTimeout(() => { tarik = false; }, 0);
+  });
+  window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; const k = zona(e.clientX, e.clientY); if (!k) return; e.preventDefault(); e.stopPropagation(); langkah(k); }, { capture: true });
+  window.addEventListener('resize', cek);
+
+  function mount() {
+    const slot = $('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
+    if (!slot || !u || !state.token) return;
+    if (!board) { build(); slot.append(board); wire(); } else if (!slot.contains(board)) slot.append(board);
+    const id = String(u.nik || '').trim().toUpperCase();
+    if (nik !== id) {
+      nik = id; me = String(u.outlet || '').trim().toUpperCase();
+      const saved = store();
+      items = saved && saved.items || []; OUT = saved && saved.outlets || (isHQ() ? [] : [me]); status = saved ? 'ready' : 'loading';
+      pending.clear(); lastLoad = 0; TODAY = today(); pilih = TODAY; agA = agB = null; tutupForm();
+      gambar(); keTgl(pilih, false); const y = yMinggu(pilih); if (y != null) kalKe(y - 24, true);
+      load(true);
+    } else { gambar(); load(); }
+    pasangRel();
+  }
+  window.BI_HOME_CALENDAR = { mount: mount };
+  mount();
+}());

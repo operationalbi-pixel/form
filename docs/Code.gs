@@ -141,6 +141,11 @@ function apiActions_() {
     homeTaskUpdate: updateHomeTask,
     homeTaskAttach: attachHomeTaskFiles,
     homeTaskDetach: detachHomeTaskFile,
+    calendar: getCalendar,
+    calendarSave: saveCalendarItem,
+    calendarDelete: deleteCalendarItem,
+    calendarPublished: getCalendarPublished,
+    projectTimelinePublish: publishProjectTimelineActivity,
     chatTaskProgress: getChatTaskProgress,
     chatSearch: searchChatMessages,
     chatRoomDetails: getChatRoomDetails,
@@ -16923,6 +16928,187 @@ function getChatAttachment(token, attachmentId) {
     const file = DriveApp.getFileById(String(row[3])), blob = file.getBlob();
     if (blob.getBytes().length > 6 * 1024 * 1024) throw new Error('Lampiran terlalu besar untuk dibuka dari aplikasi.');
     return { id: String(row[0]), name: String(row[4]), mimeType: String(row[5]), base64: Utilities.base64Encode(blob.getBytes()) };
+  });
+}
+
+// ---------- Kalender Beranda ----------
+// Satu sheet CALENDAR di database chat menyimpan Acara, Memo, dan kegiatan Project Timeline yang di-Publish.
+// Acara: outlet membuat untuk outletnya sendiri (terlihat outlet itu dan BIHQ); BIHQ memilih outlet atau hanya BIHQ.
+// Memo selalu terlihat oleh semua outlet dan BIHQ. Kegiatan yang di-Publish terlihat oleh semua outlet dan BIHQ,
+// dan isinya selalu dibaca ulang dari sheet Projects supaya nama, tanggal, dan status tetap terbaru.
+
+const CALENDAR_HEADERS = ['ID', 'KIND', 'TITLE', 'DATE', 'END_DATE', 'ICON', 'AUDIENCE', 'OUTLETS', 'SOURCE_ID', 'CREATED_BY_NIK', 'CREATED_BY_NAME', 'CREATED_BY_OUTLET', 'CREATED_AT', 'DELETED_AT'];
+const CALENDAR_ICONS = ['🚀', '🎂', '🎁', '🎉', '📣', '⭐'];
+
+function calendarSheet_() {
+  const ss = chatSpreadsheet_();
+  let sheet = ss.getSheetByName('CALENDAR');
+  if (sheet && CacheService.getScriptCache().get('calendar-schema-v1') === 'ready') return sheet;
+  sheet = ensureChatSheet_(ss, 'CALENDAR', CALENDAR_HEADERS);
+  // Tanggal disimpan sebagai teks yyyy-MM-dd agar Spreadsheet tidak mengubahnya menjadi tanggal lokal.
+  if (sheet.getMaxRows() > 1) sheet.getRange(2, 4, sheet.getMaxRows() - 1, 2).setNumberFormat('@');
+  CacheService.getScriptCache().put('calendar-schema-v1', 'ready', 21600);
+  return sheet;
+}
+
+function calendarRows_(sheet) {
+  return sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, CALENDAR_HEADERS.length).getValues();
+}
+
+function calendarDate_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]' && !isNaN(value.getTime())) return Utilities.formatDate(value, 'Asia/Jakarta', 'yyyy-MM-dd');
+  const text = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+  const date = new Date(text + 'T00:00:00Z');
+  return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text ? text : '';
+}
+
+function calendarText_(value, max, label) {
+  const raw = String(value || '').replace(/\s+/g, ' ').trim(), text = cleanText_(raw, max);
+  if (!text) throw new Error(label + ' wajib diisi.');
+  if (raw.length > max) throw new Error(label + ' maksimal ' + max + ' karakter.');
+  if (/^[=+\-@]/.test(text)) throw new Error(label + ' tidak boleh dimulai dengan karakter rumus spreadsheet.');
+  return text;
+}
+
+function calendarOutletList_(value) {
+  return String(value || '').split(',').map(function (outlet) { return outlet.trim().toUpperCase(); }).filter(Boolean);
+}
+
+function calendarCanSee_(employee, row) {
+  const kind = String(row[1]), audience = String(row[6]);
+  if (kind !== 'EVENT' || employee.outlet === 'BIHQ') return true;
+  if (String(row[11]).toUpperCase() === employee.outlet) return true;
+  return audience === 'ALL' || audience === 'OUTLETS' && calendarOutletList_(row[7]).indexOf(employee.outlet) >= 0;
+}
+
+/** Kegiatan Project Timeline yang masih ada (belum dihapus atau diarsipkan), dibaca tanpa daftar akses Project Timeline. */
+function calendarProjectActivities_() {
+  const id = PropertiesService.getScriptProperties().getProperty('PROJECT_TIMELINE_SPREADSHEET_ID') || '1iq3Z8wd4JEdR-0AMTI20AD1p4DFnkToog0iyVQSkfVs';
+  const sheet = SpreadsheetApp.openById(id).getSheetByName('Projects'), byId = {};
+  if (!sheet) return null;
+  sheet.getDataRange().getValues().slice(1).forEach(function (row) {
+    const key = String(row[0] || '').trim();
+    if (key) byId[key] = { name: String(row[1] || ''), outlet: String(row[2] || '').toUpperCase(), start: calendarDate_(row[3]), end: calendarDate_(row[4]), todo: String(row[5] || ''), pic: String(row[6] || ''), status: String(row[7] || 'Pending') };
+  });
+  return byId;
+}
+
+function calendarView_(employee, row, activity) {
+  const kind = String(row[1]), creatorOutlet = String(row[11]).toUpperCase();
+  const item = { id: String(row[0]), kind: kind, title: String(row[2]), date: calendarDate_(row[3]), end: calendarDate_(row[4]) || calendarDate_(row[3]), icon: String(row[5] || ''),
+    audience: String(row[6] || ''), outlets: calendarOutletList_(row[7]), byName: String(row[10] || ''), byOutlet: creatorOutlet,
+    canDelete: kind !== 'PROJECT' && creatorOutlet === employee.outlet };
+  if (kind === 'PROJECT') {
+    const source = activity || {};
+    item.sourceId = String(row[8]);
+    item.title = source.todo || item.title;
+    item.date = source.start || item.date;
+    item.end = source.end && source.end >= item.date ? source.end : item.date;
+    item.project = source.name || '';
+    item.outlet = source.outlet || '';
+    item.pic = source.pic || '';
+    item.status = source.status || '';
+  }
+  return item;
+}
+
+function getCalendar(token) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const rows = calendarRows_(calendarSheet_()).filter(function (row) { return String(row[0]) && !row[13]; });
+    let activities = null;
+    if (rows.some(function (row) { return String(row[1]) === 'PROJECT'; })) {
+      try { activities = calendarProjectActivities_(); } catch (error) { console.warn('Kalender: Project Timeline tidak terbaca. ' + error.message); }
+    }
+    const items = [];
+    rows.forEach(function (row) {
+      if (!calendarCanSee_(employee, row)) return;
+      const kind = String(row[1]);
+      // Kegiatan yang sudah dihapus atau diarsipkan di Project Timeline tidak tampil lagi.
+      if (kind === 'PROJECT' && activities && !activities[String(row[8])]) return;
+      const item = calendarView_(employee, row, kind === 'PROJECT' && activities ? activities[String(row[8])] : null);
+      if (item.date) items.push(item);
+    });
+    const outlets = employee.outlet === 'BIHQ' ? readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; }) : [employee.outlet];
+    return { outlet: employee.outlet, outlets: outlets, items: items };
+  });
+}
+
+/** id dibuat di perangkat, jadi kiriman ulang karena koneksi putus tidak menggandakan acara atau memo. */
+function saveCalendarItem(token, payload) {
+  return safe_(function () {
+    payload = payload || {};
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const id = String(payload.id || '').toLowerCase(), kind = String(payload.kind || '').toUpperCase(), date = calendarDate_(payload.date);
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) throw new Error('Kode acara tidak valid.');
+    if (kind !== 'EVENT' && kind !== 'MEMO') throw new Error('Jenis kalender tidak dikenal.');
+    if (!date) throw new Error('Tanggal tidak valid.');
+    const title = calendarText_(payload.title, kind === 'MEMO' ? 200 : 50, kind === 'MEMO' ? 'Memo' : 'Nama acara');
+    let icon = '', audience = 'ALL', outlets = [];
+    if (kind === 'EVENT') {
+      icon = CALENDAR_ICONS.indexOf(String(payload.icon)) >= 0 ? String(payload.icon) : CALENDAR_ICONS[0];
+      if (employee.outlet !== 'BIHQ') { audience = 'OUTLETS'; outlets = [employee.outlet]; }
+      else if (String(payload.audience).toUpperCase() === 'HQ') audience = 'HQ';
+      else {
+        const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; });
+        const wanted = (Array.isArray(payload.outlets) ? payload.outlets : []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
+        if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
+        outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
+        if (!outlets.length) throw new Error('Pilih minimal satu outlet.');
+        audience = outlets.length === active.length ? 'ALL' : 'OUTLETS';
+        if (audience === 'ALL') outlets = [];
+      }
+    }
+    const sheet = calendarSheet_();
+    const existing = calendarRows_(sheet).filter(function (row) { return String(row[0]) === id; })[0];
+    const row = existing || [id, kind, title, date, date, icon, audience, outlets.join(','), '', employee.nik, employee.name, employee.outlet, chatNow_(), ''];
+    if (!existing) { sheet.appendRow(row); SpreadsheetApp.flush(); }
+    return { item: calendarView_(employee, row, null), existing: !!existing };
+  });
+}
+
+function deleteCalendarItem(token, id) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    const sheet = calendarSheet_(), rows = calendarRows_(sheet), index = rows.findIndex(function (row) { return String(row[0]) === String(id); });
+    if (index < 0 || rows[index][13]) return { removed: true };
+    if (String(rows[index][1]) === 'PROJECT' || String(rows[index][11]).toUpperCase() !== employee.outlet) throw new Error('Hanya pembuatnya yang bisa menghapus ini.');
+    sheet.getRange(index + 2, 14).setValue(chatNow_());
+    SpreadsheetApp.flush();
+    return { removed: true };
+  });
+}
+
+/** Daftar kegiatan Project Timeline yang sedang tampil di kalender Beranda. */
+function getCalendarPublished(token) {
+  return safe_(function () {
+    const employee = findEmployee_(requireSession_(token).nik); assertEmployeeActive_(employee);
+    return { ids: calendarRows_(calendarSheet_()).filter(function (row) { return String(row[1]) === 'PROJECT' && !row[13]; }).map(function (row) { return String(row[8]); }) };
+  });
+}
+
+/** Publish menampilkan kegiatan di kalender Beranda semua outlet dan BIHQ; publish=false menariknya kembali. */
+function publishProjectTimelineActivity(token, activityId, publish) {
+  return safe_(function () {
+    const context = projectTimelineContext_(token), employee = findEmployee_(requireSession_(token).nik);
+    const projects = context.spreadsheet.getSheetByName('Projects');
+    if (!projects) throw new Error('Sheet Projects Project Timeline tidak tersedia.');
+    const id = String(activityId || '').trim();
+    const source = projects.getDataRange().getValues().slice(1).filter(function (row) { return id && String(row[0]) === id; })[0];
+    if (!source) throw new Error('Kegiatan tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+    if (!projectTimelineCanAccess_(context, source[2])) throw new Error('Anda tidak berhak mengubah kegiatan ini.');
+    const sheet = calendarSheet_(), rows = calendarRows_(sheet);
+    const active = [];
+    rows.forEach(function (row, index) { if (String(row[1]) === 'PROJECT' && String(row[8]) === id && !row[13]) active.push(index + 2); });
+    if (publish !== false) {
+      if (active.length) return { published: true, existing: true };
+      const start = calendarDate_(source[3]);
+      if (!start) throw new Error('Tambahkan tanggal kegiatan sebelum Publish.');
+      sheet.appendRow([Utilities.getUuid(), 'PROJECT', String(source[5] || '').slice(0, 1000), start, calendarDate_(source[4]) || start, '', 'ALL', '', id, employee.nik, employee.name, employee.outlet, chatNow_(), '']);
+    } else active.forEach(function (rowNumber) { sheet.getRange(rowNumber, 14).setValue(chatNow_()); });
+    SpreadsheetApp.flush();
+    return { published: publish !== false };
   });
 }
 
