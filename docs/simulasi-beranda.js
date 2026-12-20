@@ -42,7 +42,8 @@
     pengamat.push(o);
   }
 
-  /* Kotak ucapan berjarak 1 cm dari header, dari kiri layar dan dari bawah layar; panggung setinggi kotak ucapan.
+  /* Panggung berjarak 1 cm dari header dan dari bawah layar. Kotak ucapan naik melewati header yang transparan,
+     jadi jaraknya 1 cm dari atas, kiri dan bawah layar (--sim-naik = tinggi header).
      Menu header digeser supaya lurus di atas kotak utama. */
   const CM = 37.8;
   function ukur() {
@@ -54,6 +55,7 @@
     ws.style.marginLeft = Math.round(CM - (r.left - ml)) + 'px';
     ws.style.marginTop = Math.round(atas - (r.top - mt)) + 'px';
     ws.style.setProperty('--sim-h', Math.max(360, Math.round(innerHeight - atas - CM)) + 'px');
+    ws.style.setProperty('--sim-naik', Math.max(0, Math.round(atas - CM)) + 'px');
     const nav = document.querySelector('#app .app-header .top-navigation');
     if (nav) {
       /* Posisi menu tanpa geseran yang sedang berjalan, supaya hitungannya tepat walau transisi belum selesai. */
