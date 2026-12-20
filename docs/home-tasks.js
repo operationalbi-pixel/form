@@ -237,7 +237,7 @@
       if (!t.start) a.push(['calendar_today', 'Tambah tanggal', () => askDate(t, 'start')]);
       a.push(['target', t.due ? 'Ubah deadline' : 'Tambah deadline', () => askDate(t, 'due')], ['subdirectory_arrow_right', 'Tambah subtask', () => { adding = t.id; draw(); $('sub').focus(); }], ['attach_file', 'Tambah lampiran', () => attach(t)]);
     }
-    if (t.roomId !== 'HQ') a.push(['chat', 'Lihat di chat', () => window.dispatchEvent(new CustomEvent('bi:open-chat', { detail: { roomId: room(t) } }))]);
+    if (t.roomId !== 'HQ' && t.roomId !== 'ME') a.push(['chat', 'Lihat di chat', () => window.dispatchEvent(new CustomEvent('bi:open-chat', { detail: { roomId: room(t) } }))]);
     if (t.canManage) a.push(['delete', 'Hapus', () => t.targets.length > 1 ? ask('Hapus task ini?', 'Task akan hilang dari ' + (t.everyone ? 'semua outlet' : t.person ? 'semua penerimanya' : t.targets.map(x => x.label).join(', ')) + ', juga dari chat.', 'Hapus', () => remove(t)) : remove(t), 'danger']);
     openMenu(b, a);
   }
@@ -333,14 +333,21 @@
   function closeForm() { const f = $('add'); f.reset(); draft = { start: '', time: '' }; preset(); drawDate(); f.classList.remove('on'); }
   function save(again) {
     const title = clean($('text').value).slice(0, 50); if (!title) return false;
-    const to = hq() ? outlets.filter(o => picked.has(o)) : [me], keys = to.length ? to : [HQ], all = hq() && to.length > 1 && to.length === outlets.length;
+    /* Pilihan siapa yang melihat, bila halaman menyediakannya (saat ini hanya simulasi Beranda): ONLY_ME, ONLY_LOC, ALL, STORES (BIHQ). */
+    const vis = typeof window.BI_TASK_VISIBILITY === 'function' ? window.BI_TASK_VISIBILITY() : null, v = vis && vis.visibility || '';
+    const to = v === 'ONLY_ME' ? [] : v === 'ONLY_LOC' ? (hq() ? [] : [me]) : v === 'ALL' ? (hq() ? outlets.slice() : [me]) : v === 'STORES' ? outlets.filter(o => (vis.outlets || []).includes(o)) : hq() ? outlets.filter(o => picked.has(o)) : [me];
+    const all = v === 'ALL' || hq() && to.length > 1 && to.length === outlets.length, person = v === 'ONLY_ME';
+    const keys = person ? [nik] : to.length ? to : [HQ];
     const t = {
-      id: uid(), order: tasks.reduce((n, x) => Math.max(n, x.order), 0) + 1, roomId: !to.length ? 'HQ' : all ? 'GENERAL' : to.length > 1 ? 'MULTI' : 'OUTLET:' + to[0],
-      title: title, description: $('detail').value.trim(), start: draft.start, time: draft.time, due: '', dueAt: '', person: false, everyone: all,
-      createdByNik: nik, createdByName: name, createdByOutlet: me, canManage: true, pinned: 0, targets: keys.map(k => ({ key: k, label: k, done: false, by: '', at: '' })), subs: [], files: []
+      id: uid(), order: tasks.reduce((n, x) => Math.max(n, x.order), 0) + 1, roomId: person ? 'ME' : !to.length ? 'HQ' : all ? 'GENERAL' : to.length > 1 ? 'MULTI' : 'OUTLET:' + to[0],
+      title: title, description: $('detail').value.trim(), start: draft.start, time: draft.time, due: '', dueAt: '', person: person, everyone: all,
+      createdByNik: nik, createdByName: name, createdByOutlet: me, canManage: true, pinned: 0, targets: keys.map(k => ({ key: k, label: person ? name : k, done: false, by: '', at: '' })), subs: [], files: []
     };
     tasks.push(t); closeForm(); if (drill && !inScope(t, drill)) { drill = ''; preset(); }
-    undoable(!to.length ? 'Tersimpan untuk BIHQ.' : hq() ? 'Terkirim ke ' + (all ? 'semua outlet' : to.join(', ')) + '.' : 'Tersimpan dan masuk ke chat ' + me + '.', () => { tasks = tasks.filter(x => x !== t); queue = queue.filter(op => op.args[0] !== t.id); }, send('homeTaskCreate', [{ id: t.id, title: t.title, description: t.description, start: t.start, time: t.time, outlets: to }], true));
+    const pesan = person ? 'Tersimpan untuk kamu saja.' : v === 'ALL' ? 'Terkirim ke semua outlet.' : !to.length ? 'Tersimpan untuk BIHQ.' : hq() ? 'Terkirim ke ' + (all ? 'semua outlet' : to.join(', ')) + '.' : 'Tersimpan dan masuk ke chat ' + me + '.';
+    const payload = { id: t.id, title: t.title, description: t.description, start: t.start, time: t.time, outlets: to };
+    if (v) payload.visibility = v;
+    undoable(pesan, () => { tasks = tasks.filter(x => x !== t); queue = queue.filter(op => op.args[0] !== t.id); }, send('homeTaskCreate', [payload], true));
     if (again) { $('add').classList.add('on'); $('text').focus(); }
     return true;
   }
@@ -534,5 +541,6 @@
     to: !hq() ? '' : onlyHQ(t) ? 'BIHQ' : t.everyone ? 'Semua outlet' : t.targets.length > 2 ? t.targets.length + ' outlet' : t.targets.map(x => x.label).join(', ')
   }));
   window.BI_HOME_TASKS = { mount: mount, forCalendar: forCalendar };
+  window.BI_HOME_TASKS.outlets = () => outlets.slice();
   mount();
 }());

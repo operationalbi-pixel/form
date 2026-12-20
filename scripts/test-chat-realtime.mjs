@@ -28,7 +28,7 @@ const sheet = name => ({
 });
 const book = { getSheetByName: name => sheet(name) };
 const ctx = vm.createContext({
-  console: { warn() {} }, CHAT_MULTI_ROOM: 'MULTI', CHAT_HQ_ROOM: 'HQ',
+  console: { warn() {} }, CHAT_MULTI_ROOM: 'MULTI', CHAT_HQ_ROOM: 'HQ', CHAT_ME_ROOM: 'ME',
   CHAT_DB: { MESSAGES: new Array(13).fill('x'), ROOMS: new Array(11).fill('x') },
   safe_: fn => { try { return { ok: true, data: fn() }; } catch (error) { return { ok: false, error: error.message }; } },
   requireSession_: token => { if (!token) throw new Error('Sesi tidak ditemukan'); return { nik: token }; },

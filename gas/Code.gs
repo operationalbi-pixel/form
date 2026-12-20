@@ -16177,10 +16177,12 @@ function chatTaskAttachmentMap_() {
 
 /** Task Beranda untuk beberapa outlet, dan task yang hanya untuk BIHQ. Keduanya bukan grup chat. */
 const CHAT_MULTI_ROOM = 'MULTI', CHAT_HQ_ROOM = 'HQ';
+/** Task pribadi (Only Me): hanya pembuatnya (dan BIHQ) yang melihat; tidak punya grup chat. */
+const CHAT_ME_ROOM = 'ME';
 
 /** Grup chat tempat sebuah task tampil. */
 function chatTaskRooms_(roomId, taskId, assignments) {
-  if (roomId === CHAT_HQ_ROOM) return [];
+  if (roomId === CHAT_HQ_ROOM || roomId === CHAT_ME_ROOM) return [];
   if (roomId !== CHAT_MULTI_ROOM) return [roomId];
   return (assignments || []).filter(function (row) { return String(row[1]) === String(taskId); }).map(function (row) { return 'OUTLET:' + String(row[3]).toUpperCase(); });
 }
@@ -16188,6 +16190,11 @@ function chatTaskRooms_(roomId, taskId, assignments) {
 /** Grup task yang boleh diakses akun ini. Menolak akun yang bukan penerima. */
 function requireChatTaskRooms_(employee, taskRow, assignments) {
   const roomId = String(taskRow[1]);
+  if (roomId === CHAT_ME_ROOM) {
+    const own = (assignments || []).some(function (row) { return String(row[1]) === String(taskRow[0]) && String(row[2]) === 'PERSON' && normalizeNik_(row[4]) === employee.nik; });
+    if (employee.outlet !== 'BIHQ' && !own) throw new Error('Anda tidak memiliki akses ke tugas ini.');
+    return [];
+  }
   if (roomId !== CHAT_HQ_ROOM && roomId !== CHAT_MULTI_ROOM) return [requireChatRoom_(employee, roomId)];
   const rooms = chatTaskRooms_(roomId, taskRow[0], assignments);
   if (employee.outlet === 'BIHQ') return rooms;
@@ -16212,7 +16219,7 @@ function chatPendingTasks_(employee) {
   const tasks = {}, assignments = chatSheetRows_('CHAT_ASSIGNMENTS'), rooms = chatRoomMetaMap_();
   chatSheetRows_('CHAT_TASKS').forEach(function (row) {
     // Task khusus BIHQ hanya tampil di Beranda, tidak punya grup chat.
-    if (String(row[6]) !== 'OPEN' || String(row[1]) === CHAT_HQ_ROOM) return;
+    if (String(row[6]) !== 'OPEN' || String(row[1]) === CHAT_HQ_ROOM || String(row[1]) === CHAT_ME_ROOM) return;
     if (rooms[String(row[1])] && !rooms[String(row[1])].active) return;
     const creatorNik = normalizeNik_(row[7]);
     tasks[String(row[0])] = { id: String(row[0]), roomId: String(row[1]), title: String(row[2]), description: String(row[3] || ''), dueAt: row[4] ? chatIso_(row[4]) : '', start: homeTaskExtra_(row[11]).start, time: homeTaskExtra_(row[11]).time, picType: String(row[5]), createdByNik: creatorNik, createdByName: String(row[8]), createdAt: chatIso_(row[9]), canManage: employee.outlet === 'BIHQ' || creatorNik === employee.nik };
@@ -16788,8 +16795,26 @@ function createHomeTask(token, payload) {
     const taskId = String(payload.id || '').toLowerCase(), title = homeTaskTitle_(payload.title, 'Nama task'), description = cleanText_(payload.description, 2000);
     const start = homeTaskDate_(payload.start), time = start ? homeTaskTime_(payload.time) : '', isHeadOffice = employee.outlet === 'BIHQ';
     if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(taskId)) throw new Error('Kode task tidak valid.');
-    let outlets = [employee.outlet], roomId = 'OUTLET:' + employee.outlet;
-    if (isHeadOffice) {
+    let outlets = [employee.outlet], roomId = 'OUTLET:' + employee.outlet, picType = 'OUTLET';
+    // Pilihan siapa yang melihat (simulasi Beranda). Tanpa pilihan, aturan lama di bawah tetap dipakai.
+    const visibility = String(payload.visibility || '').trim().toUpperCase();
+    if (visibility) {
+      const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; });
+      const roomFor = function (list) { return list.length === active.length && active.length > 1 ? 'GENERAL' : list.length === 1 ? 'OUTLET:' + list[0] : CHAT_MULTI_ROOM; };
+      if (visibility === 'ONLY_ME') { picType = 'PERSON'; outlets = []; roomId = CHAT_ME_ROOM; }
+      else if (visibility === 'ONLY_LOC') { outlets = [employee.outlet]; roomId = isHeadOffice ? CHAT_HQ_ROOM : 'OUTLET:' + employee.outlet; }
+      else if (visibility === 'ALL') {
+        if (!active.length) throw new Error('Belum ada outlet aktif.');
+        outlets = active; roomId = roomFor(active);
+      } else if (visibility === 'STORES') {
+        if (!isHeadOffice) throw new Error('Pilihan outlet tertentu hanya untuk akun BIHQ.');
+        const wanted = (payload.outlets || []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
+        if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
+        outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
+        if (!outlets.length) throw new Error('Pilih minimal satu outlet.');
+        roomId = roomFor(outlets);
+      } else throw new Error('Pilihan siapa yang melihat task tidak dikenal.');
+    } else if (isHeadOffice) {
       const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; }), wanted = (payload.outlets || []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
       outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
       if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
@@ -16797,14 +16822,16 @@ function createHomeTask(token, payload) {
       else if (outlets.length === active.length && active.length > 1) roomId = 'GENERAL';
       else roomId = outlets.length === 1 ? 'OUTLET:' + outlets[0] : CHAT_MULTI_ROOM;
     }
-    const assignments = outlets.map(function (outlet) { return [Utilities.getUuid(), taskId, 'OUTLET', outlet, '', 'Tim ' + outlet, 'OPEN', '', '', '']; });
+    const assignments = picType === 'PERSON'
+      ? [[Utilities.getUuid(), taskId, 'PERSON', '', employee.nik, employee.name, 'OPEN', '', '', '']]
+      : outlets.map(function (outlet) { return [Utilities.getUuid(), taskId, 'OUTLET', outlet, '', 'Tim ' + outlet, 'OPEN', '', '', '']; });
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
     try {
       const ss = ensureChatDatabase_(), taskSheet = ss.getSheetByName('CHAT_TASKS'), assignmentSheet = ss.getSheetByName('CHAT_ASSIGNMENTS');
       if (chatSheetRows_('CHAT_TASKS').some(function (row) { return String(row[0]) === taskId; })) return { taskId: taskId, existing: true };
       // Penerima ditulis lebih dulu: bila terputus di tengah, tidak ada task tanpa penerima.
       assignmentSheet.getRange(assignmentSheet.getLastRow() + 1, 1, assignments.length, assignments[0].length).setValues(assignments);
-      taskSheet.appendRow([taskId, roomId, title, description, '', 'OUTLET', 'OPEN', employee.nik, employee.name, chatNow_(), '', JSON.stringify({ start: start, time: time })]);
+      taskSheet.appendRow([taskId, roomId, title, description, '', picType, 'OPEN', employee.nik, employee.name, chatNow_(), '', JSON.stringify({ start: start, time: time })]);
       SpreadsheetApp.flush();
     } finally { lock.releaseLock(); }
     announceChatTask_(chatTaskRooms_(roomId, taskId, assignments), employee, 'TASK', title, [], taskId, 'Tugas baru · ' + title, description || ('Ditambahkan oleh ' + employee.name), taskId);
@@ -16923,7 +16950,7 @@ function getChatAttachment(token, attachmentId) {
       roomId = task ? String(task[1]) : '';
     }
     if (!roomId) throw new Error('Pemilik lampiran tidak dapat diverifikasi.');
-    if (roomId === CHAT_HQ_ROOM || roomId === CHAT_MULTI_ROOM) requireChatTaskRooms_(employee, task, chatSheetRows_('CHAT_ASSIGNMENTS'));
+    if (roomId === CHAT_HQ_ROOM || roomId === CHAT_MULTI_ROOM || roomId === CHAT_ME_ROOM) requireChatTaskRooms_(employee, task, chatSheetRows_('CHAT_ASSIGNMENTS'));
     else requireChatRoom_(employee, roomId, true);
     const file = DriveApp.getFileById(String(row[3])), blob = file.getBlob();
     if (blob.getBytes().length > 6 * 1024 * 1024) throw new Error('Lampiran terlalu besar untuk dibuka dari aplikasi.');
@@ -16974,8 +17001,22 @@ function calendarOutletList_(value) {
   return String(value || '').split(',').map(function (outlet) { return outlet.trim().toUpperCase(); }).filter(Boolean);
 }
 
+/** Siapa yang bisa melihat acara atau memo: ONLY_ME = pembuatnya saja, ONLY_LOC = satu outlet pembuatnya,
+ *  STORES = outlet yang dipilih akun BIHQ (kolom outlets), selain itu semua orang.
+ *  BIHQ selalu melihat semuanya. Nilai lama di kolom audience (HQ, OUTLETS, kosong) tetap terlihat oleh semua orang. */
+function calendarVisibility_(value) {
+  const text = String(value || '').trim().toUpperCase();
+  return text === 'ONLY_ME' || text === 'ONLY_LOC' || text === 'STORES' ? text : 'ALL';
+}
+
 function calendarCanSee_(employee, row) {
-  return !!employee && !!String(row[0]);
+  if (!employee || !String(row[0])) return false;
+  if (employee.outlet === 'BIHQ' || String(row[1]) === 'PROJECT') return true;
+  const visibility = calendarVisibility_(row[6]);
+  if (visibility === 'ONLY_ME') return normalizeNik_(row[9]) === normalizeNik_(employee.nik);
+  if (visibility === 'ONLY_LOC') return String(row[11] || '').toUpperCase() === String(employee.outlet || '').toUpperCase();
+  if (visibility === 'STORES') return calendarOutletList_(row[7]).indexOf(String(employee.outlet || '').toUpperCase()) >= 0;
+  return true;
 }
 
 /** Kegiatan Project Timeline yang masih ada (belum dihapus atau diarsipkan), dibaca tanpa daftar akses Project Timeline. */
@@ -16993,7 +17034,7 @@ function calendarProjectActivities_() {
 function calendarView_(employee, row, activity) {
   const kind = String(row[1]), creatorOutlet = String(row[11]).toUpperCase();
   const item = { id: String(row[0]), kind: kind, title: String(row[2]), date: calendarDate_(row[3]), end: calendarDate_(row[4]) || calendarDate_(row[3]), icon: String(row[5] || ''),
-    audience: String(row[6] || ''), outlets: calendarOutletList_(row[7]), byName: String(row[10] || ''), byOutlet: creatorOutlet,
+    audience: String(row[6] || ''), visibility: kind === 'PROJECT' ? 'ALL' : calendarVisibility_(row[6]), outlets: calendarOutletList_(row[7]), byName: String(row[10] || ''), byOutlet: creatorOutlet,
     canDelete: kind !== 'PROJECT' && creatorOutlet === employee.outlet };
   if (kind === 'PROJECT') {
     const source = activity || {};
@@ -17042,7 +17083,16 @@ function saveCalendarItem(token, payload) {
     if (!date) throw new Error('Tanggal tidak valid.');
     const title = calendarText_(payload.title, kind === 'MEMO' ? 200 : 50, kind === 'MEMO' ? 'Memo' : 'Nama acara');
     const icon = kind === 'EVENT' ? (CALENDAR_ICONS.indexOf(String(payload.icon)) >= 0 ? String(payload.icon) : CALENDAR_ICONS[0]) : '';
-    const audience = 'ALL', outlets = [];
+    // Tanpa pilihan (aplikasi lama), acara dan memo terlihat oleh semua orang seperti sebelumnya.
+    let audience = calendarVisibility_(payload.visibility), outlets = [];
+    if (audience === 'STORES') {
+      if (employee.outlet !== 'BIHQ') throw new Error('Pilihan outlet tertentu hanya untuk akun BIHQ.');
+      const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; });
+      const wanted = (payload.outlets || []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
+      if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
+      outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
+      if (!outlets.length) throw new Error('Pilih minimal satu outlet.');
+    }
     const sheet = calendarSheet_();
     const existing = calendarRows_(sheet).filter(function (row) { return String(row[0]) === id; })[0];
     const row = existing || [id, kind, title, date, date, icon, audience, outlets.join(','), '', employee.nik, employee.name, employee.outlet, chatNow_(), ''];

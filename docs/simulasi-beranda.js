@@ -104,6 +104,11 @@
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
     ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
     slot().forEach(pantulkan);
+    pasangLihat();
+    ['homeCalendar', 'homeTasks'].forEach(id => {
+      const k = document.getElementById(id);
+      if (k) { const ol = new MutationObserver(pasangLihat); ol.observe(k, { childList: true, subtree: true }); pengamat.push(ol); }
+    });
     /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu simulasi
        dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
     slot().forEach(s => {
@@ -164,6 +169,104 @@
     }).observe(ws, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bungkusGulir); else bungkusGulir();
+
+  /* Siapa yang bisa melihat memo, acara dan Task. Menu: Only Me (bawaan), Your Location, All, dan untuk akun BIHQ
+     Specified Store yang membuka daftar outlet di kanan untuk dicentang. Menu memakai popover supaya tidak terpotong kartu.
+     home-calendar.js dan home-tasks.js membaca pilihan lewat window.BI_CAL_VISIBILITY / window.BI_TASK_VISIBILITY saat Simpan;
+     form.reset() mengembalikannya ke Only Me. */
+  const PILIH_LIHAT = [['ONLY_ME', 'Only Me'], ['ONLY_LOC', 'Your Location'], ['ALL', 'All']];
+  const LIHAT = new WeakMap();
+  const isHQ = () => ((window.BAKERZIN_STATE && BAKERZIN_STATE.user) || {}).outlet === 'BIHQ';
+  const outletAktif = () => {
+    const a = window.BI_HOME_TASKS && BI_HOME_TASKS.outlets ? BI_HOME_TASKS.outlets() : [];
+    const b = window.BI_HOME_CALENDAR && BI_HOME_CALENDAR.outlets ? BI_HOME_CALENDAR.outlets() : [];
+    return [...new Set(a.concat(b))].filter(o => o && o !== 'BIHQ').sort();
+  };
+  const PANAH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function buatLihat() {
+    const st = { v: 'ONLY_ME', o: [] };
+    const wrap = document.createElement('div'); wrap.className = 'sim-lihat';
+    const tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'sim-lihat-btn';
+    tombol.setAttribute('aria-haspopup', 'menu'); tombol.setAttribute('aria-expanded', 'false'); tombol.title = 'Siapa yang bisa melihat';
+    const menu = document.createElement('div'); menu.className = 'sim-lihat-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('popover', 'auto');
+    const sub = document.createElement('div'); sub.className = 'sim-lihat-sub'; sub.setAttribute('role', 'group'); sub.setAttribute('aria-label', 'Pilih outlet'); sub.setAttribute('popover', 'auto');
+    wrap.append(tombol, menu);
+    const teks = () => {
+      if (st.v !== 'STORES') return (PILIH_LIHAT.find(p => p[0] === st.v) || PILIH_LIHAT[0])[1];
+      return 'Specified Store: ' + (st.o.length <= 2 ? st.o.join(', ') : st.o.length + ' outlet');
+    };
+    const tulis = () => { tombol.innerHTML = '<span></span>' + PANAH; tombol.firstChild.textContent = teks(); tombol.setAttribute('aria-label', 'Siapa yang bisa melihat: ' + teks()); };
+    const tutup = () => { [sub, menu].forEach(p => { if (typeof p.hidePopover === 'function') { try { if (p.matches(':popover-open')) p.hidePopover(); } catch (e) {} } else p.hidden = true; }); tombol.setAttribute('aria-expanded', 'false'); };
+    const buka = (p, x, y) => { if (typeof p.showPopover === 'function') { try { p.showPopover(); } catch (e) {} } else p.hidden = false; p.style.left = Math.round(x) + 'px'; p.style.top = Math.round(y) + 'px'; };
+    const pilih = (v, o) => { st.v = v; st.o = o || []; tulis(); tutup(); tombol.focus(); };
+    function bukaSub(dari) {
+      const daftar = outletAktif(), dipilih = new Set(st.v === 'STORES' ? st.o : []);
+      const isi = document.createElement('div'); isi.className = 'sim-lihat-list';
+      const pakai = document.createElement('button'); pakai.type = 'button'; pakai.className = 'sim-lihat-pakai'; pakai.textContent = 'Pakai';
+      const cek = () => { pakai.disabled = !dipilih.size; };
+      daftar.forEach(o => {
+        const l = document.createElement('label'), c = document.createElement('input');
+        c.type = 'checkbox'; c.checked = dipilih.has(o); c.onchange = () => { if (c.checked) dipilih.add(o); else dipilih.delete(o); cek(); };
+        l.append(c, document.createTextNode(o)); isi.append(l);
+      });
+      if (!daftar.length) isi.textContent = 'Daftar outlet belum termuat.';
+      pakai.onclick = () => pilih('STORES', daftar.filter(o => dipilih.has(o)));
+      cek(); sub.replaceChildren(isi, pakai);
+      const r = dari.getBoundingClientRect(), m = menu.getBoundingClientRect();
+      buka(sub, m.right + 4, r.top);
+      const s = sub.getBoundingClientRect();
+      if (s.right > innerWidth - 8) sub.style.left = Math.round(m.left - s.width - 4) + 'px';
+      if (s.bottom > innerHeight - 8) sub.style.top = Math.max(8, Math.round(innerHeight - 8 - s.height)) + 'px';
+      const c = sub.querySelector('input'); if (c) c.focus();
+    }
+    function isiMenu() {
+      const isi = PILIH_LIHAT.map(([v, t]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(st.v === v));
+        b.textContent = t; b.onclick = () => pilih(v); return b;
+      });
+      if (isHQ()) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'sim-lihat-lanjut'; b.setAttribute('role', 'menuitemradio');
+        b.setAttribute('aria-checked', String(st.v === 'STORES')); b.setAttribute('aria-haspopup', 'true'); b.textContent = 'Specified Store';
+        b.onclick = () => bukaSub(b); isi.push(b);
+      }
+      menu.replaceChildren(...isi, sub);
+      const r = tombol.getBoundingClientRect();
+      menu.style.left = Math.round(r.left) + 'px'; menu.style.top = Math.round(r.bottom + 6) + 'px';
+    }
+    function rapikanMenu() {
+      const r = tombol.getBoundingClientRect(), m = menu.getBoundingClientRect();
+      if (m.bottom > innerHeight - 8) menu.style.top = Math.max(8, Math.round(r.top - m.height - 6)) + 'px';
+      if (m.right > innerWidth - 8) menu.style.left = Math.round(innerWidth - 8 - m.width) + 'px';
+      const pertama = menu.querySelector('[aria-checked="true"]') || menu.querySelector('button'); if (pertama) pertama.focus();
+    }
+    const adaPopover = typeof tombol.showPopover === 'function' && 'popoverTargetElement' in tombol;
+    if (adaPopover) {
+      /* popovertarget: klik tombol membuka dan menutup menu tanpa bentrok dengan tutup-otomatis popover. */
+      tombol.popoverTargetElement = menu;
+      menu.addEventListener('beforetoggle', e => { if (e.newState === 'open') isiMenu(); });
+      menu.addEventListener('toggle', e => { tombol.setAttribute('aria-expanded', String(e.newState === 'open')); if (e.newState === 'open') rapikanMenu(); });
+    } else {
+      menu.hidden = sub.hidden = true;
+      tombol.onclick = () => { if (!menu.hidden) { tutup(); return; } isiMenu(); menu.hidden = false; tombol.setAttribute('aria-expanded', 'true'); rapikanMenu(); };
+    }
+    tulis();
+    const api = { node: wrap, value: () => ({ visibility: st.v, outlets: st.o.slice() }), reset: () => { st.v = 'ONLY_ME'; st.o = []; tulis(); tutup(); } };
+    LIHAT.set(wrap, api);
+    return api;
+  }
+  function pasangSatu(sel, depan) {
+    const box = document.querySelector(sel);
+    if (!box || box.querySelector(':scope > .sim-lihat')) return;
+    const x = buatLihat(); if (depan) box.prepend(x.node); else box.append(x.node);
+    const form = box.closest('form'); if (form) form.addEventListener('reset', () => x.reset());
+  }
+  function pasangLihat() {
+    pasangSatu('#homeCalendar #ev-add .ev-act', true);
+    pasangSatu('#homeTasks #ht-add .nf-c', false);
+  }
+  const nilaiDari = sel => { const n = document.querySelector(sel + ' .sim-lihat'), x = n && LIHAT.get(n); return x ? x.value() : null; };
+  window.BI_CAL_VISIBILITY = () => nilaiDari('#homeCalendar #ev-add');
+  window.BI_TASK_VISIBILITY = () => nilaiDari('#homeTasks #ht-add');
 
   /* "ResizeObserver loop completed with undelivered notifications" hanya peringatan browser yang tidak merusak apa pun.
      Di simulasi, deretan kartu asli disembunyikan, tetapi pengamat ukuran milik home-calendar.js masih menyetel
