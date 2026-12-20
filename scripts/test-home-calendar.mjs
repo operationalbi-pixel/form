@@ -112,10 +112,16 @@ const front = (await readFile('docs/home-calendar.js','utf8')).replace(/\r\n/g,'
 assert.match(front, /const draw = \(\) => \{ gambar\(\); if \(awal && board && board\.isConnected\) tampilPilih\(\); \};/);
 assert.match(front, /else if \(pasangLagi\) \{[\s\S]*?pilih = TODAY;[\s\S]*?awal = true; draw\(\);/);
 assert.match(front, /\['pointerdown', 'wheel', 'touchstart', 'keydown'\]\.forEach\(t => board\.addEventListener\(t, \(\) => \{ awal = false; \}/);
-assert.match(front, /if \(!n && x !== TODAY\) return null;/);
+assert.match(front, /if \(!n && x !== TODAY && x !== pilih\) return null;/);
+// Tombol Hari ini merah, selalu bisa diklik, dan daftar samping dibawa ke tanggal terpilih.
+assert.doesNotMatch(front, /'kal-today'\)\.disabled/);
+assert.match(front, /\$\('kal-today'\)\.onclick = \(\) => pilihTgl\(today\(\)\)/);
+assert.match(front, /el\('div', 'ag-sisa'\)/);
 // Simpan selalu merah; ikon Publish abu-abu muda sampai di-Publish, lalu merah.
 const calCss = await readFile('docs/home-calendar.css','utf8');
 assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
+assert.match(calCss, /#kal-today\{[^}]*background:#c8102e;color:#fff/);
+assert.doesNotMatch(calCss, /#kal-today:disabled/);
 const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
