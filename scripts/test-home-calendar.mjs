@@ -107,4 +107,17 @@ assert.equal(view('A1').some(item => item.kind === 'PROJECT'), false);
 ok(ctx.publishProjectTimelineActivity('HQ1', 'p2', true));
 assert.equal(view('A1').find(item => item.kind === 'PROJECT').title, 'Display B');
 
+// Beranda selalu dibuka di hari ini, juga saat kartu Kalender dipasang lagi setelah Beranda digambar ulang.
+const front = (await readFile('docs/home-calendar.js','utf8')).replace(/\r\n/g,'\n');
+assert.match(front, /const draw = \(\) => \{ gambar\(\); if \(awal && board && board\.isConnected\) tampilPilih\(\); \};/);
+assert.match(front, /else if \(pasangLagi\) \{[\s\S]*?pilih = TODAY;[\s\S]*?awal = true; draw\(\);/);
+assert.match(front, /\['pointerdown', 'wheel', 'touchstart', 'keydown'\]\.forEach\(t => board\.addEventListener\(t, \(\) => \{ awal = false; \}/);
+assert.match(front, /if \(!n && x !== TODAY\) return null;/);
+// Simpan selalu merah; ikon Publish abu-abu muda sampai di-Publish, lalu merah.
+const calCss = await readFile('docs/home-calendar.css','utf8');
+assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
+const ptCss = await readFile('docs/project-timeline.css','utf8');
+assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
+assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
+
 console.log('Home calendar: events and memos reach everyone, only the creating outlet deletes, and Publish follows Project Timeline access and data.');

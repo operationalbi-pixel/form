@@ -122,6 +122,7 @@
   #ks-list{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:10px -20px 0;padding:0 20px 16px}
   .ag-d .ks-list{margin:0 0 6px}
   #ks-list .ks-none{margin:14px 0 0;color:#78716c;font-size:13px}
+  #ks-list .ag-d .ks-none{margin:2px 0 10px}
   .kal .ag-h{display:flex;align-items:baseline;gap:8px;width:100%;margin:0;padding:5px 0;border:0;border-radius:0;background:transparent;color:#a8a29e;font:500 12.5px Inter,sans-serif;text-align:left;cursor:pointer}
   .kal .ag-h:hover{color:#57534e}
   .kal .ag-d.isi .ag-h{position:sticky;top:0;z-index:1;padding:12px 0 4px;background:#fcfcfb;color:#1c1917;font:700 14px Inter,sans-serif}
@@ -154,7 +155,8 @@
   .ev-note{margin:0;color:#57534e;font-size:12.5px}
   .ev-act{display:flex;justify-content:flex-end;gap:4px}
   .kal .ev-act button{height:36px;margin:0;padding:0 16px;border:0;border-radius:18px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}
-  .kal .ev-act #ev-ok{background:#c8102e;color:#fff}.kal .ev-act #ev-ok:disabled{background:#e7e5e4;color:#78716c;cursor:default}
+  /* Simpan selalu merah sesuai tema; sebelum nama diisi warnanya lebih pudar. */
+  .kal .ev-act #ev-ok{background:#c8102e;color:#fff}.kal .ev-act #ev-ok:hover:not(:disabled){background:#a50d26}.kal .ev-act #ev-ok:disabled{background:#c8102e;color:#fff;opacity:.45;cursor:default}
   .kal :is(.ev-icons,.ev-seg,.ev-outs,.ev-act) button:focus-visible,.kal .ks-emo:focus-visible,.kal .ks-x:focus-visible,.kal-top button:focus-visible{outline:2px solid #1c1917;outline-offset:1px}
 
   /* Ikon yang melompat keluar dari tanggal. */
