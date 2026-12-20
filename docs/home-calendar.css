@@ -1,0 +1,165 @@
+/* Beranda (home-calendar.js): kotak sapaan dan menu cepat tetap di kiri.
+   Informasi, Tasks dan Kalender melayang di sebelahnya dan bisa digeser: tarik, swipe, trackpad, atau klik tepi.
+   Kartu yang digeser bersudut siku dengan bayangan lembut ke kanan bawah, tingginya 80% kotak sapaan. */
+@media screen{
+  #app .dash-bento.rail{--h:clamp(500px,calc(100dvh - 110px),640px);--k:calc(var(--h) * .8);--side:clamp(270px,23%,340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px 0 -24px;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  #app .dash-bento.rail::-webkit-scrollbar{display:none}
+  #app .dash-bento.rail>*{flex:none;min-width:0;grid-area:auto}
+  #app .dash-bento.rail>.bento-side{order:0;align-self:stretch;position:sticky;left:0;z-index:5;width:var(--side);height:auto;flex-direction:column;align-items:stretch;box-shadow:0 0 0 25px var(--canvas,#f5f5f4)}
+  #app .dash-bento.rail>.bento-side>*{flex:none;min-width:0}
+  #app .dash-bento.rail>.bento-side>.bento-greet{flex:1}
+  #app .dash-bento.rail>.bento-side::before{align-self:auto;width:auto;height:1px;margin:0 28px;background:linear-gradient(90deg,transparent,#cfcac6 50%,transparent)}
+  #app .dash-bento.rail>.bento-side .bento-quick{padding:18px 28px 16px}
+  #app .dash-bento.rail>.rail-sep{order:1;position:sticky;left:calc(var(--side) + 12px);z-index:6;flex:0 0 1px;align-self:center;height:72%;margin:0 8px;background:linear-gradient(180deg,transparent,#cfcac6 50%,transparent)}
+  #app .dash-bento.rail>.bento-news{order:2;width:calc((var(--k) - 112px) * 845 / 450)}
+  #app .dash-bento.rail>.bento-news .bento-news-body{flex:none;height:112px;box-sizing:border-box}
+  #app .dash-bento.rail>.bento-news .bento-news-media{overflow:hidden}
+  /* Banner Informasi bisa punya sudut atas membulat di dalam file gambarnya. Sedikit diperbesar dari bawah supaya sudut itu terpotong. */
+  #app .dash-bento.rail>.bento-news .bento-news-media img{transform:scale(1.03);transform-origin:50% 100%}
+  #app .dash-bento.rail>.bento-task{order:3;width:max(380px,calc(100% - var(--side) - 29px - (var(--k) - 112px) * 845 / 450 + 90px));min-height:0}
+  #app .dash-bento.rail:not(:has(.bento-news))>.bento-task{width:max(380px,calc(100% - var(--side) - 29px - 90px))}
+  #app .dash-bento.rail>.kal{order:4;width:clamp(620px,56%,900px);margin-right:2px}
+  #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal),#app .dash-bento.rail>.bento-news :is(.bento-news-media,.bento-news-media img){border-radius:0;corner-shape:round}
+  #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal){height:var(--k);box-shadow:6px 8px 18px -4px rgba(28,25,23,.14),2px 3px 6px -2px rgba(28,25,23,.06)}
+  /* Tepi kanan dan kiri: gradasi gelap ke terang dengan panah merah yang bergerak pelan. */
+  #app .dash-bento.rail>.rail-edge{order:9;position:sticky;right:0;z-index:7;flex:0 0 64px;align-self:center;height:var(--k);display:grid;place-items:center;margin:0 0 0 -68px;padding:0 0 0 18px;border:0;border-radius:0;background:linear-gradient(90deg,rgba(28,25,23,0),rgba(28,25,23,.05) 45%,rgba(28,25,23,.16));color:#c8102e;cursor:pointer;box-shadow:none;transition:opacity .25s}
+  #app .dash-bento.rail>.rail-edge svg{filter:drop-shadow(0 1px 2px rgba(255,255,255,.8));animation:rail-nudge 2.4s ease-in-out infinite}
+  #app .dash-bento.rail>.rail-edge:hover{background:linear-gradient(90deg,rgba(28,25,23,0),rgba(28,25,23,.08) 45%,rgba(28,25,23,.22))}
+  #app .dash-bento.rail>.rail-edge:focus-visible{outline:2px solid #1c1917;outline-offset:-2px}
+  #app .dash-bento.rail>.rail-edge.ujung{opacity:0;pointer-events:none}
+  #app .dash-bento.rail>.rail-edge.kiri{order:1;right:auto;left:calc(var(--side) + 25px);margin:0 -68px 0 0;padding:0 18px 0 0;background:linear-gradient(270deg,rgba(28,25,23,0),rgba(28,25,23,.05) 45%,rgba(28,25,23,.16))}
+  #app .dash-bento.rail>.rail-edge.kiri:hover{background:linear-gradient(270deg,rgba(28,25,23,0),rgba(28,25,23,.08) 45%,rgba(28,25,23,.22))}
+  #app .dash-bento.rail>.rail-edge.kiri svg{animation-name:rail-nudge-l}
+  @keyframes rail-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+  @keyframes rail-nudge-l{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+  @media(prefers-reduced-motion:reduce){#app .dash-bento.rail>.rail-edge svg{animation:none}}
+  #app .dash-bento.rail.tarik{cursor:grabbing;user-select:none}#app .dash-bento.rail.tarik *{cursor:grabbing!important}
+  /* Ponsel: sapaan dan menu cepat di atas, tiga kartu di bawahnya digeser dengan swipe. */
+  @media(max-width:760px){
+    #app .dash-bento.rail{display:grid;grid-template-areas:none;grid-template-columns:repeat(3,calc(100% - 34px));grid-template-rows:auto min(560px,calc(100dvh - 150px));gap:10px 4px;height:auto;margin:-10px 0 -20px;padding:10px 0 20px;scroll-snap-type:x mandatory}
+    #app .dash-bento.rail>*{width:auto;height:auto;grid-row:2;align-self:stretch;scroll-snap-align:start}
+    #app .dash-bento.rail>.bento-side{grid-row:1;grid-column:1;width:calc(100vw - 24px);box-shadow:none;scroll-snap-align:none}
+    #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal,.rail-edge){width:auto}
+    #app .dash-bento.rail>.bento-news{grid-column:1;align-self:start}
+    #app .dash-bento.rail>.bento-task{grid-column:2}
+    #app .dash-bento.rail>.kal{grid-column:3;overflow-y:auto}
+    #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal){height:auto}
+    #app .dash-bento.rail>.bento-task #ht-list{overflow-y:auto}
+    #app .dash-bento.rail>.rail-sep{display:none}
+    #app .dash-bento.rail>.rail-edge{grid-row:2;grid-column:3;justify-self:end;width:40px;height:auto;margin:0;padding:0 0 0 8px;scroll-snap-align:none}
+    #app .dash-bento.rail>.rail-edge.kiri{grid-column:1;justify-self:start;left:0;margin:0;padding:0 8px 0 0}
+  }
+  /* Pemberitahuan Kalender, dengan Urungkan. */
+  .kal-toast{position:fixed;left:50%;bottom:24px;z-index:60;display:flex;align-items:center;gap:14px;max-width:min(520px,calc(100vw - 32px));padding:10px 10px 10px 18px;border-radius:14px;background:#1c1917;color:#fff;font:500 13.5px/1.4 Inter,sans-serif;box-shadow:0 10px 30px rgba(28,25,23,.3);opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .2s,transform .2s}
+  .kal-toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .kal-toast.salah{background:#9f172b}
+  .kal-toast button{flex:none;height:34px;margin:0;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#fca5a5;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:none}
+  .kal-toast button:hover{background:rgba(255,255,255,.1)}
+  .ks-i.kirim{opacity:.6}
+  .ks-st.batal{background:#f5f5f4;color:#78716c;text-decoration:line-through}
+}
+  /* Kalender: kartu sederhana yang tingginya sama dengan kartu Beranda. */
+  .kal{display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#1c1917}
+  .kal-board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr)}
+  .kal-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .kal button{font-family:Inter,sans-serif;transition:none}
+  .kal-main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:18px 18px 16px}
+  .kal-top{display:flex;align-items:center;gap:2px;margin:0 0 8px;padding-left:4px}
+  .kal-top h2{flex:1;margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
+  .kal-top button{display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#1c1917;cursor:pointer}
+  .kal-top button:hover{background:#f5f5f4}.kal-top #kal-today{width:auto;padding:0 14px;border-radius:18px;box-shadow:inset 0 0 0 1px #d6d3d1;font:600 13px Inter,sans-serif;margin-right:4px}
+  .kal-top #kal-today:disabled{color:#a8a29e;cursor:default;background:transparent}
+  .kal-hd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:4px;color:#78716c;font:600 12px Inter,sans-serif;text-align:center}
+  .kal-grid{position:relative;flex:1;min-height:0;overflow:hidden;overscroll-behavior:contain}
+  .kal-m{position:relative}
+  .kal-mh{margin:0;padding:10px 6px 4px;color:#57534e;font:700 12.5px Inter,sans-serif;letter-spacing:.01em}
+  .kal-m:first-child .kal-mh{padding-top:2px}
+  .kal-wk{height:58px}
+  .kal-e{display:block}
+  .kal-wk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .kal .kal-d{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:#1c1917;cursor:pointer;font:inherit}
+  .kal .kal-d:hover{background:#f5f5f4}.kal .kal-d:active{transform:none}
+  .kal .kal-d.luar .kal-n{color:#b5afa9}
+  .kal .kal-d.pilih{background:#f0efee}
+  .kal .kal-d:focus-visible{outline:2px solid #1c1917;outline-offset:-2px}
+  .kal-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:600 13px Inter,sans-serif}
+  .kal-d.kini .kal-n{background:#c8102e;color:#fff}
+  .kal-bdg{position:absolute;top:3px;right:4px;display:flex;font-size:14px;line-height:18px;pointer-events:none}
+  .kal-bars{position:absolute;left:0;right:0;top:34px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:4px;row-gap:2px;pointer-events:none}
+  .kal-bar{min-width:0;margin:0 3px;border-radius:2px;background:var(--pt)}
+  .kal-bar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kal-bar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+  .kal-bar.ok{opacity:.4}
+  .kal-dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:3px;pointer-events:none}.kal-dots i{width:5px;height:5px;border-radius:50%;background:#78716c}.kal-dots i.late{background:#c8102e}.kal-dots i.ok{background:#d6d3d1}
+
+  .kal-side{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:18px 20px 0;box-shadow:inset 1px 0 0 #ebe8e5;background:#fcfcfb}
+  .ks-day{margin:0;color:#78716c;font:500 13px Inter,sans-serif}
+  .kal-side h3{margin:2px 0 12px;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+  .ks-h{display:flex;align-items:center;gap:8px;margin:18px 0 2px;color:#78716c;font:700 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+  .ks-list{margin:0;padding:0;list-style:none}
+  .ks-i{display:flex;align-items:flex-start;gap:10px;padding:9px 0;min-width:0}.ks-i+.ks-i{border-top:1px solid #f0efee}
+  .ks-i>div{flex:1;min-width:0}
+  .ks-i b{display:block;font:600 14px/20px Inter,sans-serif;color:#1c1917;overflow-wrap:anywhere}
+  .ks-i small{display:block;margin-top:1px;font:400 12.5px/18px Inter,sans-serif;color:#57534e}
+  .ks-pt{flex:none;width:4px;align-self:stretch;margin:2px 0;border-radius:2px;background:var(--pt)}
+  .ks-st{flex:none;margin-top:2px;padding:0 8px;border-radius:10px;background:#f0efee;color:#57534e;font:600 11.5px/20px Inter,sans-serif;white-space:nowrap}
+  .ks-st.jalan{background:#dbeafe;color:#1e40af}.ks-st.ok{background:#dcfce7;color:#166534}.ks-st.late{background:#fee2e2;color:#b91c1c}
+  .ks-tk{flex:none;width:16px;height:16px;margin-top:2px;box-sizing:border-box;border:1.5px solid #8a837d;border-radius:50%}.ks-tk.ok{border-color:#16a34a;background:#16a34a}
+  .ks-i.ok b{color:#78716c;font-weight:400;text-decoration:line-through}
+  .kal .ks-emo{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-4px 0;padding:0;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #ebe8e5;font-size:20px;line-height:1;cursor:pointer}
+  .kal .ks-emo:hover{background:#f5f5f4}
+  .kal .ks-x{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-4px -6px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:#78716c;cursor:pointer}.kal .ks-x:hover{background:#f0efee;color:#c8102e}.ks-x .material-symbols-rounded{font-size:19px}
+  /* Daftar tanggal yang terus bergulir. */
+  #ks-list{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:10px -20px 0;padding:0 20px 16px}
+  .ag-d .ks-list{margin:0 0 6px}
+  #ks-list .ks-none{margin:14px 0 0;color:#78716c;font-size:13px}
+  .kal .ag-h{display:flex;align-items:baseline;gap:8px;width:100%;margin:0;padding:5px 0;border:0;border-radius:0;background:transparent;color:#a8a29e;font:500 12.5px Inter,sans-serif;text-align:left;cursor:pointer}
+  .kal .ag-h:hover{color:#57534e}
+  .kal .ag-d.isi .ag-h{position:sticky;top:0;z-index:1;padding:12px 0 4px;background:#fcfcfb;color:#1c1917;font:700 14px Inter,sans-serif}
+  .kal .ag-h em{font-style:normal;font-size:11.5px;font-weight:600;color:#c8102e}
+  .kal .ag-d.pilih .ag-h,.kal .ag-d.pilih.isi .ag-h{color:#c8102e}
+  .kal .ag-h:focus-visible{outline:2px solid #1c1917;outline-offset:-2px}
+  .ks-memo{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:-4px 0;border-radius:10px;background:#fef3c7;font-size:18px;line-height:1}
+  .kal-dots i.memo{background:#d97706;border-radius:1px}
+
+  /* Tambah acara langsung di tanggal yang dipilih. */
+  .ev-add{flex:none;margin:0;border-radius:12px;background:#f0efee;box-shadow:none}
+  .ev-add.on{background:#ebe9e7}
+  .kal #ev-name,.kal #ev-name:focus,.kal #ev-name:focus-visible{border:0!important;outline:0!important;box-shadow:none!important}
+  .ev-line{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px}.ev-line .material-symbols-rounded{font-size:20px;color:#c8102e}
+  .kal #ev-name{flex:1;min-width:0;height:44px;margin:0;padding:0;border:0;outline:0;background:transparent;box-shadow:none;color:#1c1917;font:500 14px Inter,sans-serif}
+  .kal #ev-name::placeholder{color:#6b645f;opacity:1}
+  .ev-more{display:none;gap:12px;padding:2px 12px 12px}.ev-add.on .ev-more{display:grid}
+  .ev-lbl{margin:0 0 6px;color:#57534e;font:600 12px Inter,sans-serif}
+  .ev-icons{display:flex;flex-wrap:wrap;gap:6px}
+  .kal .ev-icons button{display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:12px;background:#fff;font-size:21px;line-height:1;cursor:pointer}
+  .kal .ev-icons button:hover{background:#ebe8e5}.kal .ev-icons button[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px #1c1917}
+  .ev-seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#dfdcd9}
+  .ev-more [hidden]{display:none}
+  .kal .ev-seg button{flex:1;min-width:0;height:34px;margin:0;padding:0 6px;border:0;border-radius:8px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}
+  .kal .ev-seg button[aria-checked=true]{background:#fff;color:#1c1917;box-shadow:0 1px 3px rgba(28,25,23,.14)}
+  .ev-outs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ev-outs[hidden]{display:none}
+  .kal .ev-outs button{height:30px;margin:0;padding:0 11px;border:1px solid #d6d3d1;border-radius:15px;background:#fff;color:#44403c;font:500 12.5px Inter,sans-serif;cursor:pointer}
+  .kal .ev-outs button:hover{border-color:#78716c}.kal .ev-outs button[aria-pressed=true]{border-color:#1c1917;background:#1c1917;color:#fff}
+  .ev-note{margin:0;color:#57534e;font-size:12.5px}
+  .ev-act{display:flex;justify-content:flex-end;gap:4px}
+  .kal .ev-act button{height:36px;margin:0;padding:0 16px;border:0;border-radius:18px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}
+  .kal .ev-act #ev-ok{background:#c8102e;color:#fff}.kal .ev-act #ev-ok:disabled{background:#e7e5e4;color:#78716c;cursor:default}
+  .kal :is(.ev-icons,.ev-seg,.ev-outs,.ev-act) button:focus-visible,.kal .ks-emo:focus-visible,.kal .ks-x:focus-visible,.kal-top button:focus-visible{outline:2px solid #1c1917;outline-offset:1px}
+
+  /* Ikon yang melompat keluar dari tanggal. */
+  .ev-fly{position:absolute;z-index:40;font-size:18px;line-height:1;pointer-events:none;will-change:transform}
+  .ev-bit{position:absolute;z-index:39;width:7px;height:10px;border-radius:2px;pointer-events:none;will-change:transform}
+
+  @media(min-width:1500px){.kal-board{grid-template-columns:minmax(0,1fr) 340px}}
+  @media(max-width:760px){
+    .kal-board{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+    .kal-main{padding:14px 8px 10px}.kal-top{padding-left:8px;margin-bottom:4px}
+    .kal-grid{flex:none;height:340px;touch-action:none}.kal-wk{height:62px}.kal-bars{row-gap:2px}.kal-bdg{top:auto;bottom:3px;right:3px}.kal-dots{justify-content:flex-start;left:6px;bottom:8px}
+    .kal-side{overflow:visible;padding:16px 16px 0;box-shadow:inset 0 1px 0 #ebe8e5}
+    #ks-list{flex:none;max-height:380px;margin:10px -16px 0;padding:0 16px 16px}
+    .kal #ev-name{height:48px;font-size:16px}
+    .kal .ev-icons button{width:44px;height:44px}.kal .ev-outs button{height:36px;border-radius:18px;padding:0 13px;font-size:14px}.kal .ev-seg button{height:40px}
+    .kal .ev-act button{height:42px;border-radius:21px}
+    .kal .ks-x{width:40px;height:40px}
+  }
+}
