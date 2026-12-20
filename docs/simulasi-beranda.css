@@ -28,12 +28,12 @@
   .sim-panggung{position:relative;flex:1;min-width:0;height:var(--sim-h,clamp(414px,calc(100dvh - 116px),760px));container-type:size;perspective:1400px;perspective-origin:50% 30%;touch-action:pan-y;outline:none;cursor:pointer}
   .sim-panggung:focus-visible{outline:2px solid var(--action,#c8102e);outline-offset:-4px}
   .sim-rel{position:absolute;inset:0;transform-style:preserve-3d;
-    /* Kartu diperbesar 10% dari ukuran sebelumnya (tinggi 88% panggung menjadi 96,8%). */
-    --tinggi:96.8cqh;--h:var(--tinggi);--w:min(70.4cqw,calc(var(--h) / 1.1),902px);
+    /* Kartu diperbesar 10% lalu 5% lagi (tinggi 88% panggung menjadi 101,64%; sedikit melewati panggung ke ruang pantulan). */
+    --tinggi:101.64cqh;--h:var(--tinggi);--w:min(73.92cqw,calc(var(--h) / 1.1),947px);
     /* Ukuran per kartu: Tasks tegak (1 : 1,1), Informasi melebar 1,45 : 1, Kalender melebar 1,54 : 1. */
     --w-task:var(--w);--h-task:var(--h);
-    --w-news:min(68.2cqw,calc(var(--tinggi) * 1.45));--h-news:calc(var(--w-news) / 1.45);
-    --w-kal:min(68.2cqw,calc(var(--tinggi) * 1.54));--h-kal:calc(var(--w-kal) / 1.54);
+    --w-news:min(71.61cqw,calc(var(--tinggi) * 1.45));--h-news:calc(var(--w-news) / 1.45);
+    --w-kal:min(71.61cqw,calc(var(--tinggi) * 1.54));--h-kal:calc(var(--w-kal) / 1.54);
     --wu:var(--w-task)}
   .sim-rel[data-utama="bento-news"]{--wu:var(--w-news)}
   .sim-rel[data-utama="kal"]{--wu:var(--w-kal)}
