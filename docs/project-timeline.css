@@ -168,20 +168,20 @@
   .activity-note{color:#78716c;font-size:12.5px;line-height:1.45}
   .activity-row{cursor:pointer}.activity-row.highlighted{background:#f5f5f4}
   .activity-status{width:112px}
-  .activity-table td.activity-publish{width:118px;padding-right:16px}
+  .activity-table td.activity-publish{width:36px;padding-right:16px}
   .activity-table td.activity-status{padding-right:6px}
-  .publish-button{display:inline-flex;align-items:center;gap:5px;height:28px;margin:0;padding:0 11px 0 9px;border:1px solid #c8102e;border-radius:999px;background:#fff;color:#c8102e;font:600 12px Inter,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none}
-  .publish-button svg{width:15px;height:15px;fill:currentColor;flex:none}
+  .publish-button{display:grid;place-items:center;width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid #c8102e;border-radius:50%;background:#fff;color:#c8102e;cursor:pointer;box-shadow:none}
+  .publish-button svg{width:17px;height:17px;fill:currentColor;flex:none}
   .publish-button:hover{background:#fdecee}
-  .publish-button.on{border-color:transparent;background:#f5f5f4;color:#44403c}
-  .publish-button.on:hover{background:#ebe8e5}
+  .publish-button.on{border-color:#15803d;background:#dcfce7;color:#15803d}
+  .publish-button.on:hover{background:#bbf7d0}
   .publish-button:disabled{opacity:.55;cursor:default}
   .publish-button:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
 }
 @media screen and (max-width:900px){.timeline-layout{grid-template-columns:1fr!important}}
 @media screen and (max-width:700px){.calendar-head{padding:14px 14px 10px}.calendar-grid .cal-bar{height:20px;margin:0 2px 0 1px;padding:0 4px!important;font-size:10.5px;text-overflow:clip}.calendar-weekdays span{padding-left:8px}.activity-head{padding:16px 14px 12px}.calendar-head h3{font-size:19px}
   .activity-table,.activity-table tbody{display:block}.activity-table .activity-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-bottom:1px solid #f0efee}
-  .activity-table .activity-row td{width:auto;padding:0!important;border:0}.activity-details{order:1}.activity-status{order:2}.activity-date{order:3;white-space:normal}.activity-table td.activity-publish{order:4;width:auto;padding:0!important;justify-self:end}.publish-button{height:36px;padding:0 14px 0 12px;font-size:13px}
+  .activity-table .activity-row td{width:auto;padding:0!important;border:0}.activity-details{order:1}.activity-status{order:2}.activity-date{order:3;white-space:normal}.activity-table td.activity-publish{order:4;width:auto;padding:0!important;justify-self:end}.publish-button{width:40px;height:40px}
   .late-note{display:inline;margin-left:8px}}
 /* Cetak / PDF: satu lembar garis waktu seluruh Project. */
 @media print{

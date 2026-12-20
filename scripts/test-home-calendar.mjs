@@ -50,27 +50,23 @@ const view = nik => ok(ctx.getCalendar(nik)).items;
 const titles = nik => view(nik).map(item => item.title).sort().join(',');
 calendar[0] = ctx.CALENDAR_HEADERS ? ctx.CALENDAR_HEADERS.slice() : vm.runInContext('CALENDAR_HEADERS', ctx).slice();
 
-// Outlet events stay with that outlet and BIHQ, whatever the payload asks for.
-ok(ctx.saveCalendarItem('A1', { id: uuid(1), kind: 'EVENT', title: 'Ulang tahun A', date: '2026-12-22', icon: '🎉', audience: 'ALL', outlets: ['B'] }));
+// Everything on the calendar is for everyone, whatever the payload asks for.
+ok(ctx.saveCalendarItem('A1', { id: uuid(1), kind: 'EVENT', title: 'Ulang tahun A', date: '2026-12-22', icon: '🎉', audience: 'OUTLETS', outlets: ['B'] }));
 assert.equal(titles('A2'), 'Ulang tahun A');
-assert.equal(titles('B1'), '');
+assert.equal(titles('B1'), 'Ulang tahun A');
 assert.equal(titles('HQ1'), 'Ulang tahun A');
+assert.equal(view('B1')[0].audience + view('B1')[0].outlets.length, 'ALL0');
 assert.equal(view('A2')[0].canDelete, true);
 assert.equal(view('HQ1')[0].canDelete, false);
 // Sending the same id again never duplicates the event.
 assert.equal(ok(ctx.saveCalendarItem('A1', { id: uuid(1), kind: 'EVENT', title: 'Ulang tahun A', date: '2026-12-22' })).existing, true);
 assert.equal(calendar.length, 2);
-
-// BIHQ chooses: some outlets, all outlets, or BIHQ only.
-ok(ctx.saveCalendarItem('HQ1', { id: uuid(2), kind: 'EVENT', title: 'Promo B', date: '2026-12-23', icon: '📣', audience: 'OUTLETS', outlets: ['b'] }));
-ok(ctx.saveCalendarItem('HQ1', { id: uuid(3), kind: 'EVENT', title: 'Launching', date: '2026-12-19', icon: '🚀', audience: 'OUTLETS', outlets: ['A','B'] }));
 ok(ctx.saveCalendarItem('HQ1', { id: uuid(4), kind: 'EVENT', title: 'Rapat HQ', date: '2026-12-24', icon: 'x', audience: 'HQ' }));
-assert.equal(titles('A1'), 'Launching,Ulang tahun A');
-assert.equal(titles('B1'), 'Launching,Promo B');
-assert.equal(view('HQ1').find(item => item.title === 'Launching').audience, 'ALL');
-assert.equal(view('HQ1').find(item => item.title === 'Rapat HQ').icon, '🚀');
-assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(5), kind: 'EVENT', title: 'Kosong', date: '2026-12-24', audience: 'OUTLETS', outlets: [] })), /minimal satu outlet/);
-assert.match(fails(ctx.saveCalendarItem('HQ1', { id: uuid(5), kind: 'EVENT', title: 'Tutup', date: '2026-12-24', audience: 'OUTLETS', outlets: ['Z'] })), /tidak aktif/);
+assert.equal(titles('B1'), 'Rapat HQ,Ulang tahun A');
+assert.equal(view('B1').find(item => item.title === 'Rapat HQ').icon, '🚀');
+// Rows saved earlier for some outlets or BIHQ only are now shown to everyone too.
+calendar.push([uuid(9), 'EVENT', 'Lama', '2026-12-26', '2026-12-26', '🎁', 'HQ', '', '', 'HQ1', 'Sinta', 'BIHQ', 'x', '']);
+assert.ok(titles('A1').includes('Lama'));
 
 // Memos are read by everyone; bad input is refused.
 ok(ctx.saveCalendarItem('B1', { id: uuid(6), kind: 'MEMO', title: 'Teknisi datang jam 14.00', date: '2026-12-20' }));
@@ -111,4 +107,4 @@ assert.equal(view('A1').some(item => item.kind === 'PROJECT'), false);
 ok(ctx.publishProjectTimelineActivity('HQ1', 'p2', true));
 assert.equal(view('A1').find(item => item.kind === 'PROJECT').title, 'Display B');
 
-console.log('Home calendar: events follow outlet visibility, memos reach everyone, and Publish follows Project Timeline access and data.');
+console.log('Home calendar: events and memos reach everyone, only the creating outlet deletes, and Publish follows Project Timeline access and data.');

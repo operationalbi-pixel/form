@@ -113,9 +113,9 @@
     const paint = () => {
       const on = state.published.has(row.id);
       button.classList.toggle('on',on); button.setAttribute('aria-pressed',String(on));
-      button.replaceChildren(icon(on ? 'M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z' : 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zm-8-8h2v3h3v2h-3v3h-2v-3H8v-2h3z'),make('span','',on ? 'Published' : 'Publish'));
-      button.title = on ? 'Tampil di kalender Beranda. Klik untuk menarik kembali.' : 'Tampilkan di kalender Beranda semua outlet dan BIHQ';
-      button.setAttribute('aria-label',(on ? 'Tarik dari kalender Beranda: ' : 'Publish ke kalender Beranda: ') + row.todo);
+      button.replaceChildren(icon(on ? 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zm-8.6-1.6-2.9-2.9 1.4-1.4 1.5 1.5 3.9-3.9 1.4 1.4z' : 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zm-8-8h2v3h3v2h-3v3h-2v-3H8v-2h3z'));
+      button.title = on ? 'Published to Calendar. Klik untuk menarik kembali.' : 'Publish to Calendar';
+      button.setAttribute('aria-label',(on ? 'Published to Calendar, klik untuk menarik kembali: ' : 'Publish to Calendar: ') + row.todo);
     };
     paint();
     if (!validDay(row.start)) { button.disabled = true; button.title = 'Tambahkan tanggal kegiatan sebelum Publish'; }
