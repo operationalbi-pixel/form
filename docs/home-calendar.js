@@ -382,7 +382,9 @@
   /* ---------- Kartu Beranda yang bisa digeser: tarik dengan mouse, swipe, trackpad, atau klik tepi ---------- */
   let rel = null, terlihat = false, amati = null;
   const maks = () => rel ? rel.scrollWidth - rel.clientWidth : 0;
-  const cek = () => { if (!rel || !rel.isConnected) return; const kanan = $$('rail-edge'), kiri = $$('rail-edge-l'); if (kanan) kanan.classList.toggle('ujung', rel.scrollLeft >= maks() - 2); if (kiri) kiri.classList.toggle('ujung', rel.scrollLeft <= 2); };
+  /* Deretan kartu memanjang sampai menyentuh tepi kanan layar, berapa pun lebar isi halaman. */
+  const tepi = () => { const p = rel.parentElement, x = document.documentElement.clientWidth - p.getBoundingClientRect().right + parseFloat(getComputedStyle(p).paddingRight); rel.style.setProperty('--tepi', Math.max(0, x) + 'px'); };
+  const cek = () => { if (!rel || !rel.isConnected) return; tepi(); const kanan = $$('rail-edge'), kiri = $$('rail-edge-l'); if (kanan) kanan.classList.toggle('ujung', rel.scrollLeft >= maks() - 2); if (kiri) kiri.classList.toggle('ujung', rel.scrollLeft <= 2); };
   const tengahTask = () => {
     const garis = rel.querySelector('.rail-sep'), task = rel.querySelector('.bento-task'); if (!task) return 0;
     const r = rel.getBoundingClientRect(), gr = garis ? garis.getBoundingClientRect() : { width: 0 }, t = task.getBoundingClientRect(), awal = gr.width ? gr.right - r.left + 12 : 0, x = t.left - r.left + rel.scrollLeft;
