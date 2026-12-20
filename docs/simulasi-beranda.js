@@ -66,7 +66,7 @@
   /* Menu cepat ikon saja: nama menu tetap terbaca lewat tooltip dan pembaca layar. */
   /* Ikon pengganti di simulasi: Analisa Sales Overview dan Analisa Sales Harian memakai ikon yang sama,
      jadi Overview memakai ikon dashboard. (Di aplikasi asli ikon ini berasal dari data task.) */
-  const IKON_GANTI = [[/sales overview/i, 'dashboard']];
+  const IKON_GANTI = [[/sales.*overview|overview.*sales/i, 'dashboard']];
   function beriJudul(bar) {
     bar.querySelectorAll('.qm-item').forEach(b => {
       const l = b.querySelector('.qm-label'), t = l ? l.textContent.trim() : '';
