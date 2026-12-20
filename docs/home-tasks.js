@@ -432,6 +432,12 @@
     return li;
   }
   function go(key) { drill = key || ''; showAll = openDone = false; adding = editing = ''; preset(); draw(); $('list').scrollTop = 0; }
+  /* Kerangka berkilau berbentuk baris task selama data pertama dimuat. */
+  function kerangka() {
+    const n = el('div', 'bi-skel tk-skel'); n.setAttribute('role', 'status');
+    for (let i = 0; i < 5; i++) { const r = el('div'); r.setAttribute('aria-hidden', 'true'); r.append(el('span'), el('span'), el('span')); n.append(r); }
+    n.append(el('span', 'bi-skel-sr', 'Memuat task')); return n;
+  }
   function draw() {
     const box = $('list'), y = box.scrollTop, s = SORTS[sort][0], all = list(''), bad = all.filter(late).length, full = (...x) => { const li = el('li'); li.append(...x); return li; };
     /* Kolom yang sedang diketik akan diganti; jangan anggap sebagai selesai mengetik. */
@@ -439,7 +445,7 @@
     $('n').textContent = all.length || ''; $('late').textContent = bad ? bad + ' terlambat' : ''; $('drill').hidden = !drill; $('drill-name').textContent = drill;
     $('sort').title = 'Urutkan: ' + s; $('sort').setAttribute('aria-label', 'Urutkan: ' + s); box.classList.toggle('all', showAll);
     const shown = list(drill).sort((a, b) => b.pinned - a.pinned || SORTS[sort][1](a, b)), done = tasks.filter(t => inScope(t, drill) && isDone(t)).sort((a, b) => b.order - a.order), nodes = shown.map(item);
-    if (!shown.length) nodes.push(status === 'error' && !tasks.length ? full(el('p', 'tk-empty', 'Task belum bisa dimuat.'), btn('tk-retry', '', () => { status = 'loading'; draw(); load(true); }, 'Coba lagi')) : full(el('p', 'tk-empty', status === 'loading' && !tasks.length ? 'Memuat task...' : 'Tidak ada task yang berjalan.')));
+    if (!shown.length) nodes.push(status === 'error' && !tasks.length ? full(el('p', 'tk-empty', 'Task belum bisa dimuat.'), btn('tk-retry', '', () => { status = 'loading'; draw(); load(true); }, 'Coba lagi')) : full(status === 'loading' && !tasks.length ? kerangka() : el('p', 'tk-empty', 'Tidak ada task yang berjalan.')));
     if (shown.length > 5 && !showAll) nodes.push(full(btn('tk-all', '', () => { showAll = true; draw(); }, 'Lihat semua (' + shown.length + ')')));
     if (done.length) {
       const b = btn('tk-done', '', () => { openDone = !openDone; draw(); }); b.setAttribute('aria-expanded', openDone); b.append(icon('expand_more'), 'Selesai (' + done.length + ')');
