@@ -399,6 +399,20 @@
     const tuju = k > 0 ? p.find(x => x > s + 2) : p.slice().reverse().find(x => x < s - 2);
     if (tuju != null) gulir(tuju);
   };
+  /* Posisi kartu yang sedang dilihat, dibaca sebelum Beranda digambar ulang (misalnya saat data dari server tiba
+     setelah tampilan dari cache). Disimpan sebagai kartu (tengah = Tasks, akhir = Kalender), bukan piksel,
+     karena lebar kartu bisa berubah setelah data termuat. */
+  function posisiGeser() {
+    if (!rel || !rel.isConnected || maks() <= 0) return null;
+    const x = tujuAkhir != null ? tujuAkhir : rel.scrollLeft;
+    if (x <= 2) return null;
+    if (x >= maks() - 2) return { ke: 'akhir' };
+    return Math.abs(x - tengahTask()) <= 4 ? { ke: 'tengah' } : { ke: 'x', x: x };
+  }
+  function pulihkanGeser(p) {
+    if (!p || !rel || !rel.isConnected) return;
+    henti(); rel.scrollLeft = p.ke === 'akhir' ? maks() : p.ke === 'tengah' ? tengahTask() : Math.min(p.x, maks()); cek();
+  }
   const CM = 40;
   const zona = (x, y) => {
     if (!rel || !rel.isConnected || hp.matches) return 0;
@@ -445,7 +459,7 @@
   window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; const k = zona(e.clientX, e.clientY); if (!k) return; e.preventDefault(); e.stopPropagation(); langkah(k); }, { capture: true });
   window.addEventListener('resize', cek);
 
-  function mount() {
+  function mount(geser) {
     const slot = $$('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
     if (!slot || !u || !state.token) return;
     const pasangLagi = !!board && !slot.contains(board);
@@ -463,8 +477,8 @@
          dari halaman lain). Kartu dipasang lagi dengan posisi gulir kosong, jadi buka lagi di hari ini. */
       TODAY = today(); pilih = TODAY; agA = agB = null; awal = true; draw(); load();
     } else { draw(); load(); }
-    pasangRel();
+    pasangRel(); pulihkanGeser(geser);
   }
-  window.BI_HOME_CALENDAR = { mount: mount };
+  window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser };
   mount();
 }());
