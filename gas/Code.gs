@@ -16974,8 +16974,20 @@ function calendarOutletList_(value) {
   return String(value || '').split(',').map(function (outlet) { return outlet.trim().toUpperCase(); }).filter(Boolean);
 }
 
+/** Siapa yang bisa melihat acara atau memo: ONLY_ME = pembuatnya saja, ONLY_LOC = satu outlet pembuatnya, selain itu semua orang.
+ *  BIHQ selalu melihat semuanya. Nilai lama di kolom audience (HQ, OUTLETS, kosong) tetap terlihat oleh semua orang. */
+function calendarVisibility_(value) {
+  const text = String(value || '').trim().toUpperCase();
+  return text === 'ONLY_ME' || text === 'ONLY_LOC' ? text : 'ALL';
+}
+
 function calendarCanSee_(employee, row) {
-  return !!employee && !!String(row[0]);
+  if (!employee || !String(row[0])) return false;
+  if (employee.outlet === 'BIHQ' || String(row[1]) === 'PROJECT') return true;
+  const visibility = calendarVisibility_(row[6]);
+  if (visibility === 'ONLY_ME') return normalizeNik_(row[9]) === normalizeNik_(employee.nik);
+  if (visibility === 'ONLY_LOC') return String(row[11] || '').toUpperCase() === String(employee.outlet || '').toUpperCase();
+  return true;
 }
 
 /** Kegiatan Project Timeline yang masih ada (belum dihapus atau diarsipkan), dibaca tanpa daftar akses Project Timeline. */
@@ -16993,7 +17005,7 @@ function calendarProjectActivities_() {
 function calendarView_(employee, row, activity) {
   const kind = String(row[1]), creatorOutlet = String(row[11]).toUpperCase();
   const item = { id: String(row[0]), kind: kind, title: String(row[2]), date: calendarDate_(row[3]), end: calendarDate_(row[4]) || calendarDate_(row[3]), icon: String(row[5] || ''),
-    audience: String(row[6] || ''), outlets: calendarOutletList_(row[7]), byName: String(row[10] || ''), byOutlet: creatorOutlet,
+    audience: String(row[6] || ''), visibility: kind === 'PROJECT' ? 'ALL' : calendarVisibility_(row[6]), outlets: calendarOutletList_(row[7]), byName: String(row[10] || ''), byOutlet: creatorOutlet,
     canDelete: kind !== 'PROJECT' && creatorOutlet === employee.outlet };
   if (kind === 'PROJECT') {
     const source = activity || {};
@@ -17042,7 +17054,8 @@ function saveCalendarItem(token, payload) {
     if (!date) throw new Error('Tanggal tidak valid.');
     const title = calendarText_(payload.title, kind === 'MEMO' ? 200 : 50, kind === 'MEMO' ? 'Memo' : 'Nama acara');
     const icon = kind === 'EVENT' ? (CALENDAR_ICONS.indexOf(String(payload.icon)) >= 0 ? String(payload.icon) : CALENDAR_ICONS[0]) : '';
-    const audience = 'ALL', outlets = [];
+    // Tanpa pilihan (aplikasi lama), acara dan memo terlihat oleh semua orang seperti sebelumnya.
+    const audience = calendarVisibility_(payload.visibility), outlets = [];
     const sheet = calendarSheet_();
     const existing = calendarRows_(sheet).filter(function (row) { return String(row[0]) === id; })[0];
     const row = existing || [id, kind, title, date, date, icon, audience, outlets.join(','), '', employee.nik, employee.name, employee.outlet, chatNow_(), ''];

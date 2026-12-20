@@ -245,6 +245,9 @@
     const user = BAKERZIN_STATE.user || {};
     const item = { id: uid(), kind: isMemo ? 'MEMO' : 'EVENT', title: name, date: pilih, end: pilih, icon: isMemo ? '' : ikon, audience: 'ALL', outlets: [], byName: user.name || '', byOutlet: me, canDelete: true };
     const payload = { id: item.id, kind: item.kind, title: item.title, date: item.date, icon: item.icon };
+    /* Pilihan siapa yang bisa melihat, bila halaman menyediakannya (saat ini hanya simulasi Beranda). */
+    const vis = typeof window.BI_CAL_VISIBILITY === 'function' ? String(window.BI_CAL_VISIBILITY() || '') : '';
+    if (vis) { payload.visibility = vis; item.visibility = vis; }
     tutupForm(); $('ev-name').blur();
     pending.set(item.id, { type: 'save', item: item }); gambar(); keTgl(pilih, true);
     kabar(isMemo ? 'Memo tersimpan.' : 'Acara tersimpan.');

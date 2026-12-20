@@ -104,6 +104,9 @@
     rail.querySelectorAll('.rail-sep,.rail-edge').forEach(x => x.remove());
     ws.classList.add('sim-ws'); ws.append(panggung); if (bar) ws.append(bar);
     slot().forEach(pantulkan);
+    pasangLihat();
+    const kal = document.getElementById('homeCalendar');
+    if (kal) { const ol = new MutationObserver(pasangLihat); ol.observe(kal, { childList: true, subtree: true }); pengamat.push(ol); }
     /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu simulasi
        dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
     slot().forEach(s => {
@@ -164,6 +167,19 @@
     }).observe(ws, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bungkusGulir); else bungkusGulir();
+
+  /* Memo dan acara: pilihan siapa yang bisa melihat, di kiri bawah form (di samping Batal). Bawaan: Only Me.
+     home-calendar.js membaca pilihan ini lewat window.BI_CAL_VISIBILITY saat Simpan; form.reset() mengembalikannya ke Only Me. */
+  const PILIH_LIHAT = [['ONLY_ME', 'Only Me'], ['ONLY_LOC', 'Only Your Loc'], ['ALL', 'All']];
+  function pasangLihat() {
+    const act = document.querySelector('#homeCalendar #ev-add .ev-act');
+    if (!act || act.querySelector('.sim-lihat')) return;
+    const s = document.createElement('select');
+    s.id = 'ev-lihat'; s.className = 'sim-lihat'; s.title = 'Siapa yang bisa melihat'; s.setAttribute('aria-label', 'Siapa yang bisa melihat');
+    PILIH_LIHAT.forEach(([nilai, teks], i) => s.add(new Option(teks, nilai, i === 0, i === 0)));
+    act.prepend(s);
+  }
+  window.BI_CAL_VISIBILITY = () => { const s = document.querySelector('#homeCalendar #ev-lihat'); return s ? s.value : ''; };
 
   /* "ResizeObserver loop completed with undelivered notifications" hanya peringatan browser yang tidak merusak apa pun.
      Di simulasi, deretan kartu asli disembunyikan, tetapi pengamat ukuran milik home-calendar.js masih menyetel
