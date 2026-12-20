@@ -141,6 +141,9 @@ assert.match(calCss, /:is\(\.kal,\.rail-sep,\.rail-edge\)\{display:none\}/);
 // Judul kalender tetap "Calendar"; task di daftar memakai garis merah, bukan lingkaran.
 assert.match(front, /<h2>Calendar<\/h2>/);
 assert.match(calCss, /\.ks-tk\{[^}]*width:4px;[^}]*background:#c8102e\}/);
+// Di laptop deretan kartu menyentuh tepi kanan layar.
+assert.match(front, /rel\.style\.setProperty\('--tepi'/);
+assert.match(calCss, /margin:-14px calc\(-1 \* var\(--tepi,0px\)\) -24px 0/);
 const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);

@@ -3,7 +3,9 @@
    Kartu yang digeser bersudut siku dengan bayangan lembut ke kanan bawah, tingginya 80% kotak sapaan. */
 @media screen{
   @media (min-width:1401px),(min-width:1025px) and (hover:hover),(min-width:1025px) and (pointer:fine),(min-width:1025px) and (pointer:none){
-    #app .dash-bento.rail{--h:clamp(500px,calc(100dvh - 110px),640px);--k:calc(var(--h) * .8);--side:clamp(270px,23%,340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px 0 -24px;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+    /* --tepi: jarak dari isi halaman ke tepi kanan layar (diisi home-calendar.js), supaya kartu menyentuh tepi layar.
+       Ukuran kartu tetap dihitung dari lebar isi halaman (--isi). */
+    #app .dash-bento.rail{--h:clamp(500px,calc(100dvh - 110px),640px);--k:calc(var(--h) * .8);--isi:calc(100% - var(--tepi,0px));--side:clamp(270px,calc(var(--isi) * .23),340px);display:flex;align-items:center;gap:4px;height:var(--h);min-height:0;margin:-14px calc(-1 * var(--tepi,0px)) -24px 0;padding:14px 0 24px;box-sizing:content-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
     #app .dash-bento.rail::-webkit-scrollbar{display:none}
     #app .dash-bento.rail>*{flex:none;min-width:0;grid-area:auto}
     #app .dash-bento.rail>.bento-side{order:0;align-self:stretch;position:sticky;left:0;z-index:5;width:var(--side);height:auto;flex-direction:column;align-items:stretch;box-shadow:0 0 0 25px var(--canvas,#f5f5f4)}
@@ -17,9 +19,9 @@
     #app .dash-bento.rail>.bento-news .bento-news-media{overflow:hidden}
     /* Banner Informasi bisa punya sudut atas membulat di dalam file gambarnya. Sedikit diperbesar dari bawah supaya sudut itu terpotong. */
     #app .dash-bento.rail>.bento-news .bento-news-media img{transform:scale(1.03);transform-origin:50% 100%}
-    #app .dash-bento.rail>.bento-task{order:3;width:max(380px,calc(100% - var(--side) - 29px - (var(--k) - 112px) * 845 / 450 + 90px));min-height:0}
-    #app .dash-bento.rail:not(:has(.bento-news))>.bento-task{width:max(380px,calc(100% - var(--side) - 29px - 90px))}
-    #app .dash-bento.rail>.kal{order:4;width:clamp(620px,56%,900px);margin-right:2px}
+    #app .dash-bento.rail>.bento-task{order:3;width:max(380px,calc(var(--isi) - var(--side) - 29px - (var(--k) - 112px) * 845 / 450 + 90px));min-height:0}
+    #app .dash-bento.rail:not(:has(.bento-news))>.bento-task{width:max(380px,calc(var(--isi) - var(--side) - 29px - 90px))}
+    #app .dash-bento.rail>.kal{order:4;width:clamp(620px,calc(var(--isi) * .56),900px)}
     #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal),#app .dash-bento.rail>.bento-news :is(.bento-news-media,.bento-news-media img){border-radius:0;corner-shape:round}
     #app .dash-bento.rail>:is(.bento-news,.bento-task,.kal){height:var(--k);box-shadow:6px 8px 18px -4px rgba(28,25,23,.14),2px 3px 6px -2px rgba(28,25,23,.06)}
     /* Tepi kanan dan kiri: gradasi gelap ke terang dengan panah merah yang bergerak pelan. */
