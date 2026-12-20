@@ -4,7 +4,10 @@
 (function () {
   'use strict';
   const HQ = 'BIHQ', WIB = 7 * 36e5, DAY = 864e5, HOLD = 5000;
-  const $ = id => document.getElementById(id);
+  /* Kartu Kalender dibuat sekali dan dilepas dari halaman saat pindah dari Beranda (misalnya ke Project Timeline).
+     Pencarian elemen kartu tetap ke kartu itu sendiri, jadi balasan server yang datang terlambat tidak membuat error. */
+  const $ = id => board && !board.isConnected ? board.querySelector('#' + id) : document.getElementById(id);
+  const $$ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const ic = name => { const s = el('span', 'material-symbols-rounded', name); s.setAttribute('aria-hidden', 'true'); return s; };
   const btn = (cls, label, fn, text) => { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.onclick = fn; return b; };
@@ -39,8 +42,6 @@
   const proyek = () => semua().filter(x => x.kind === 'PROJECT');
   const warna = p => { let h = 0; for (const c of String(p.project || p.title)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WARNA[h % WARNA.length]; };
   const statusPT = p => p.status === 'Done' ? ['Selesai', 'ok'] : p.status === 'Cancel' ? ['Batal', 'batal'] : p.end < TODAY ? ['Terlambat', 'late'] : p.status === 'On Progress' ? ['Berjalan', 'jalan'] : ['Pending', ''];
-  const untuk = e => e.audience === 'HQ' ? 'Hanya BIHQ' : e.audience === 'ALL' ? 'Semua outlet' : (e.outlets || []).join(', ');
-  const oleh = x => x.byName ? ' · oleh ' + x.byName + (x.byOutlet && x.byOutlet !== me ? ' (' + x.byOutlet + ')' : '') : '';
   const tugas = () => window.BI_HOME_TASKS && BI_HOME_TASKS.forCalendar ? BI_HOME_TASKS.forCalendar() : [];
   const tglTask = t => t.start || t.due;
 
@@ -51,7 +52,7 @@
     api('calendar').then(data => {
       if (owner !== nik) return;
       items = data.items || []; OUT = data.outlets || OUT; status = 'ready'; store({ items: items, outlets: OUT });
-      if (!using()) { ke = new Set(OUT); draw(); }
+      if (!using()) draw();
     }).catch(error => {
       if (owner === nik && status !== 'ready') { status = 'error'; draw(); }
       console.warn('Kalender Beranda: ' + error.message);
@@ -91,7 +92,7 @@
     return blok;
   }
   function gambar(fokus) {
-    if (!board) return;
+    if (!board || !board.isConnected) return;
     TODAY = today(); rentangSiap();
     const G = $('kal-grid'), pts = proyek(), tks = tugas(), evs = acara(), mms = memo(), blok = [];
     /* Simpan posisi: bulan dan jarak di dalamnya, supaya kalender tidak meloncat saat digambar ulang. */
@@ -122,13 +123,13 @@
     const u = el('ul', 'ks-list');
     d.memo.forEach(m => {
       const li = el('li', 'ks-i' + (pending.has(m.id) ? ' kirim' : '')), k = el('span', 'ks-memo', '📝'), t = el('div');
-      t.append(el('b', '', m.title), el('small', '', 'Memo untuk semua' + oleh(m))); li.append(k, t);
+      t.append(el('b', '', m.title)); if (m.byName) t.append(el('small', '', m.byName)); li.append(k, t);
       if (m.canDelete) { const hx = btn('ks-x', 'Hapus memo', () => hapus(m)); hx.append(ic('delete')); hx.title = 'Hapus'; li.append(hx); }
       u.append(li);
     });
     d.ev.forEach(e => {
       const li = el('li', 'ks-i' + (pending.has(e.id) ? ' kirim' : '')), k = btn('ks-emo', 'Putar animasi ' + e.title, () => terbang(e), e.icon), t = el('div'); k.title = 'Putar animasi';
-      t.append(el('b', '', e.title), el('small', '', untuk(e) + oleh(e))); li.append(k, t);
+      t.append(el('b', '', e.title)); if (e.byName) t.append(el('small', '', e.byName)); li.append(k, t);
       if (e.canDelete) { const hx = btn('ks-x', 'Hapus acara ' + e.title, () => hapus(e)); hx.append(ic('delete')); hx.title = 'Hapus'; li.append(hx); }
       u.append(li);
     });
@@ -200,42 +201,31 @@
   };
 
   /* ---------- Form Acara dan Memo ---------- */
-  let ikon = IKON[0][0], vis = 'out', ke = new Set(), jenis = 'acara';
+  let ikon = IKON[0][0], jenis = 'acara';
   function formAcara() {
-    const form = $('ev-add'), isMemo = jenis === 'memo', j = $('ev-jenis');
-    j.replaceChildren(...[['acara', 'Acara'], ['memo', 'Memo']].map(([k, n]) => { const b = btn('', '', () => { jenis = k; formAcara(); $('ev-name').focus(); }, n); b.removeAttribute('aria-label'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', jenis === k); return b; }));
+    const isMemo = jenis === 'memo';
     $('ev-name').maxLength = isMemo ? 200 : 50;
-    $('ev-name').placeholder = form.classList.contains('on') ? (isMemo ? 'Tulis memo' : 'Nama acara') : 'Tambah acara atau memo';
+    $('ev-name').placeholder = isMemo ? 'Tulis memo' : 'Nama acara';
     $('ev-icons').parentNode.hidden = isMemo;
-    if (isMemo) { $('ev-vis').replaceChildren(el('p', 'ev-note', 'Terlihat oleh semua outlet dan BIHQ')); $('ev-ok').disabled = !clean($('ev-name').value); return; }
-    $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
-    const v = $('ev-vis');
-    if (!isHQ()) v.replaceChildren(el('p', 'ev-note', 'Terlihat oleh ' + me + ' dan BIHQ'));
-    else {
-      const lbl = el('p', 'ev-lbl', 'Terlihat oleh'), seg = el('div', 'ev-seg'), outs = el('div', 'ev-outs'); lbl.id = 'ev-vis-l'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-labelledby', 'ev-vis-l');
-      [['out', 'Outlet'], ['hq', 'Hanya BIHQ']].forEach(([k, n]) => { const b = btn('', '', () => { vis = k; formAcara(); }, n); b.removeAttribute('aria-label'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', vis === k); seg.append(b); });
-      const chip = (n, on, fn) => { const b = btn('', '', fn, n); b.removeAttribute('aria-label'); b.setAttribute('aria-pressed', on); outs.append(b); };
-      const penuh = OUT.length && ke.size === OUT.length;
-      chip('Semua outlet', penuh, () => { ke = new Set(penuh ? [] : OUT); formAcara(); });
-      OUT.forEach(o => chip(o, !penuh && ke.has(o), () => { if (penuh) ke = new Set(); if (ke.has(o)) ke.delete(o); else ke.add(o); formAcara(); }));
-      outs.hidden = vis !== 'out'; outs.setAttribute('aria-label', 'Pilih outlet'); v.replaceChildren(lbl, seg, outs);
-    }
-    $('ev-ok').disabled = !clean($('ev-name').value) || isHQ() && vis === 'out' && !ke.size;
+    if (!isMemo) $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
+    $('ev-ok').disabled = !clean($('ev-name').value);
   }
-  function tutupForm() { const form = $('ev-add'); form.reset(); form.classList.remove('on'); ikon = IKON[0][0]; vis = 'out'; ke = new Set(OUT); jenis = 'acara'; formAcara(); }
+  function bukaForm(k) {
+    jenis = k; tutupMenu(); const form = $('ev-add'); form.hidden = false; form.classList.add('on'); formAcara(); $('ev-name').focus();
+  }
+  function tutupForm() { const form = $('ev-add'); form.reset(); form.classList.remove('on'); form.hidden = true; ikon = IKON[0][0]; jenis = 'acara'; formAcara(); }
+  function bukaMenu() { $('ev-menu').hidden = false; $('ev-plus').setAttribute('aria-expanded', 'true'); const b = $('ev-menu').querySelector('button'); if (b) b.focus(); }
+  function tutupMenu() { $('ev-menu').hidden = true; $('ev-plus').setAttribute('aria-expanded', 'false'); }
   function simpan(e) {
     e.preventDefault();
     const name = clean($('ev-name').value); if (!name) return;
     const isMemo = jenis === 'memo';
-    if (!isMemo && isHQ() && vis === 'out' && !ke.size) return;
-    const to = isMemo ? [] : isHQ() ? (vis === 'hq' ? [] : OUT.filter(o => ke.has(o))) : [me];
-    const audience = isMemo ? 'ALL' : !isHQ() ? 'OUTLETS' : vis === 'hq' ? 'HQ' : to.length === OUT.length ? 'ALL' : 'OUTLETS';
     const user = BAKERZIN_STATE.user || {};
-    const item = { id: uid(), kind: isMemo ? 'MEMO' : 'EVENT', title: name, date: pilih, end: pilih, icon: isMemo ? '' : ikon, audience: audience, outlets: audience === 'OUTLETS' ? to : [], byName: user.name || '', byOutlet: me, canDelete: true };
-    const payload = { id: item.id, kind: item.kind, title: item.title, date: item.date, icon: item.icon, audience: audience, outlets: to };
+    const item = { id: uid(), kind: isMemo ? 'MEMO' : 'EVENT', title: name, date: pilih, end: pilih, icon: isMemo ? '' : ikon, audience: 'ALL', outlets: [], byName: user.name || '', byOutlet: me, canDelete: true };
+    const payload = { id: item.id, kind: item.kind, title: item.title, date: item.date, icon: item.icon };
     tutupForm(); $('ev-name').blur();
     pending.set(item.id, { type: 'save', item: item }); gambar(); keTgl(pilih, true);
-    kabar(isMemo ? 'Memo tersimpan. Semua outlet dan BIHQ bisa membacanya.' : !isHQ() ? 'Acara tampil di kalender ' + me + ' dan BIHQ.' : audience === 'HQ' ? 'Acara tersimpan untuk BIHQ saja.' : 'Acara tampil di kalender ' + (audience === 'ALL' ? 'semua outlet' : to.join(', ')) + '.');
+    kabar(isMemo ? 'Memo tersimpan.' : 'Acara tersimpan.');
     if (!isMemo) terbang(item);
     const owner = nik;
     api('calendarSave', [payload]).then(data => {
@@ -309,6 +299,7 @@
   }
 
   /* ---------- Pasang kartu Kalender ---------- */
+  const garis = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   const panah = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   function build() {
     board = el('div', 'kal-board'); board.id = 'kal-board';
@@ -316,16 +307,25 @@
       '<button type="button" id="kal-prev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" id="kal-next" aria-label="Bulan berikutnya" title="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div>' +
       '<div class="kal-hd" aria-hidden="true"><span title="Minggu">M</span><span title="Senin">S</span><span title="Selasa">S</span><span title="Rabu">R</span><span title="Kamis">K</span><span title="Jumat">J</span><span title="Sabtu">S</span></div>' +
       '<div id="kal-grid" class="kal-grid" role="group" aria-label="Tanggal"></div></div>' +
-      '<aside class="kal-side" aria-labelledby="ks-date"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3>' +
-      '<form id="ev-add" class="ev-add" autocomplete="off"><div class="ev-line"><span class="material-symbols-rounded" aria-hidden="true">add</span><label class="kal-sr" for="ev-name">Acara baru</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Tambah acara atau memo"></div>' +
-      '<div class="ev-more"><div id="ev-jenis" class="ev-seg" role="radiogroup" aria-label="Jenis"></div><div><p class="ev-lbl" id="ev-ic-l">Ikon</p><div id="ev-icons" class="ev-icons" role="radiogroup" aria-labelledby="ev-ic-l"></div></div><div id="ev-vis"></div>' +
+      '<aside class="kal-side" aria-labelledby="ks-date"><div class="ks-head"><div class="ks-when"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3></div>' +
+      '<button type="button" id="ev-plus" class="ev-plus" aria-label="Tambah acara atau memo di tanggal ini" title="Tambah acara atau memo" aria-haspopup="menu" aria-expanded="false">' + garis('M12 5v14M5 12h14') + '</button>' +
+      '<div id="ev-menu" class="ev-menu" role="menu" hidden><button type="button" role="menuitem" data-j="acara">' + garis('M4 7h16v13H4zM4 11h16M8 3v4M16 3v4') + 'Acara</button><button type="button" role="menuitem" data-j="memo">' + garis('M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5') + 'Memo</button></div></div>' +
+      '<form id="ev-add" class="ev-add" autocomplete="off" hidden><label class="kal-sr" for="ev-name">Nama acara atau memo</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Nama acara">' +
+      '<div class="ev-more"><div><p class="ev-lbl" id="ev-ic-l">Ikon</p><div id="ev-icons" class="ev-icons" role="radiogroup" aria-labelledby="ev-ic-l"></div></div>' +
       '<div class="ev-act"><button type="button" id="ev-no">Batal</button><button type="submit" id="ev-ok">Simpan</button></div></div></form><div id="ks-list"></div></aside>';
   }
   function wire() {
     const form = $('ev-add'), L = $('ks-list'), g = G();
-    form.addEventListener('focusin', () => { if (!form.classList.contains('on')) { form.classList.add('on'); formAcara(); } });
+    $('ev-plus').onclick = () => { if ($('ev-menu').hidden) bukaMenu(); else tutupMenu(); };
+    $('ev-menu').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) bukaForm(b.dataset.j); });
+    $('ev-menu').addEventListener('keydown', e => {
+      const list = [...$('ev-menu').querySelectorAll('button')], i = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); tutupMenu(); $('ev-plus').focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus(); }
+    });
+    document.addEventListener('pointerdown', e => { if (board.isConnected && !$('ev-menu').hidden && !e.target.closest('#ev-menu,#ev-plus')) tutupMenu(); });
     $('ev-name').oninput = () => formAcara();
-    $('ev-no').onclick = () => { tutupForm(); $('ev-name').blur(); };
+    $('ev-no').onclick = () => { tutupForm(); $('ev-plus').focus(); };
     form.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); tutupForm(); if (document.activeElement) document.activeElement.blur(); } };
     form.onsubmit = simpan;
     $('ev-icons').addEventListener('keydown', e => {
@@ -358,7 +358,7 @@
   /* ---------- Kartu Beranda yang bisa digeser: tarik dengan mouse, swipe, trackpad, atau klik tepi ---------- */
   let rel = null, terlihat = false, amati = null;
   const maks = () => rel ? rel.scrollWidth - rel.clientWidth : 0;
-  const cek = () => { if (!rel || !rel.isConnected) return; const kanan = $('rail-edge'), kiri = $('rail-edge-l'); if (kanan) kanan.classList.toggle('ujung', rel.scrollLeft >= maks() - 2); if (kiri) kiri.classList.toggle('ujung', rel.scrollLeft <= 2); };
+  const cek = () => { if (!rel || !rel.isConnected) return; const kanan = $$('rail-edge'), kiri = $$('rail-edge-l'); if (kanan) kanan.classList.toggle('ujung', rel.scrollLeft >= maks() - 2); if (kiri) kiri.classList.toggle('ujung', rel.scrollLeft <= 2); };
   const tengahTask = () => {
     const garis = rel.querySelector('.rail-sep'), task = rel.querySelector('.bento-task'); if (!task) return 0;
     const r = rel.getBoundingClientRect(), gr = garis ? garis.getBoundingClientRect() : { width: 0 }, t = task.getBoundingClientRect(), awal = gr.width ? gr.right - r.left + 12 : 0, x = t.left - r.left + rel.scrollLeft;
@@ -398,11 +398,11 @@
     rel.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,textarea,select,[contenteditable],.bento-side,.kal,#ht-board')) return; turun = true; tarik = false; x0 = e.clientX; s0 = rel.scrollLeft; });
     rel.addEventListener('wheel', henti, { passive: true }); rel.addEventListener('pointerdown', henti);
     rel.addEventListener('scroll', cek, { passive: true });
-    [['rail-edge', 1], ['rail-edge-l', -1]].forEach(([id, k]) => { const t = $(id); if (t) t.addEventListener('click', e => { if (e.pointerType === 'mouse') return; langkah(k); }); });
+    [['rail-edge', 1], ['rail-edge-l', -1]].forEach(([id, k]) => { const t = $$(id); if (t) t.addEventListener('click', e => { if (e.pointerType === 'mouse') return; langkah(k); }); });
     if (window.ResizeObserver) new ResizeObserver(cek).observe(rel);
     /* Di hari acara, ikonnya melompat saat kartu Kalender mulai terlihat penuh. */
     if (amati) amati.disconnect();
-    const kartu = $('homeCalendar');
+    const kartu = $$('homeCalendar');
     if (window.IntersectionObserver && kartu) {
       terlihat = false;
       amati = new IntersectionObserver(([en]) => {
@@ -428,7 +428,7 @@
   window.addEventListener('resize', cek);
 
   function mount() {
-    const slot = $('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
+    const slot = $$('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
     if (!slot || !u || !state.token) return;
     if (!board) { build(); slot.append(board); wire(); } else if (!slot.contains(board)) slot.append(board);
     const id = String(u.nik || '').trim().toUpperCase();

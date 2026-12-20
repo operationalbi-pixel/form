@@ -16933,9 +16933,8 @@ function getChatAttachment(token, attachmentId) {
 
 // ---------- Kalender Beranda ----------
 // Satu sheet CALENDAR di database chat menyimpan Acara, Memo, dan kegiatan Project Timeline yang di-Publish.
-// Acara: outlet membuat untuk outletnya sendiri (terlihat outlet itu dan BIHQ); BIHQ memilih outlet atau hanya BIHQ.
-// Memo selalu terlihat oleh semua outlet dan BIHQ. Kegiatan yang di-Publish terlihat oleh semua outlet dan BIHQ,
-// dan isinya selalu dibaca ulang dari sheet Projects supaya nama, tanggal, dan status tetap terbaru.
+// Semua isi kalender terlihat oleh semua outlet dan BIHQ (permintaan Dara, 20 Des 2026).
+// Isi kegiatan yang di-Publish selalu dibaca ulang dari sheet Projects supaya nama, tanggal, dan status tetap terbaru.
 
 const CALENDAR_HEADERS = ['ID', 'KIND', 'TITLE', 'DATE', 'END_DATE', 'ICON', 'AUDIENCE', 'OUTLETS', 'SOURCE_ID', 'CREATED_BY_NIK', 'CREATED_BY_NAME', 'CREATED_BY_OUTLET', 'CREATED_AT', 'DELETED_AT'];
 const CALENDAR_ICONS = ['🚀', '🎂', '🎁', '🎉', '📣', '⭐'];
@@ -16976,10 +16975,7 @@ function calendarOutletList_(value) {
 }
 
 function calendarCanSee_(employee, row) {
-  const kind = String(row[1]), audience = String(row[6]);
-  if (kind !== 'EVENT' || employee.outlet === 'BIHQ') return true;
-  if (String(row[11]).toUpperCase() === employee.outlet) return true;
-  return audience === 'ALL' || audience === 'OUTLETS' && calendarOutletList_(row[7]).indexOf(employee.outlet) >= 0;
+  return !!employee && !!String(row[0]);
 }
 
 /** Kegiatan Project Timeline yang masih ada (belum dihapus atau diarsipkan), dibaca tanpa daftar akses Project Timeline. */
@@ -17045,21 +17041,8 @@ function saveCalendarItem(token, payload) {
     if (kind !== 'EVENT' && kind !== 'MEMO') throw new Error('Jenis kalender tidak dikenal.');
     if (!date) throw new Error('Tanggal tidak valid.');
     const title = calendarText_(payload.title, kind === 'MEMO' ? 200 : 50, kind === 'MEMO' ? 'Memo' : 'Nama acara');
-    let icon = '', audience = 'ALL', outlets = [];
-    if (kind === 'EVENT') {
-      icon = CALENDAR_ICONS.indexOf(String(payload.icon)) >= 0 ? String(payload.icon) : CALENDAR_ICONS[0];
-      if (employee.outlet !== 'BIHQ') { audience = 'OUTLETS'; outlets = [employee.outlet]; }
-      else if (String(payload.audience).toUpperCase() === 'HQ') audience = 'HQ';
-      else {
-        const active = readActiveOutlets_().filter(function (outlet) { return outlet !== 'BIHQ'; });
-        const wanted = (Array.isArray(payload.outlets) ? payload.outlets : []).map(function (outlet) { return String(outlet || '').trim().toUpperCase(); });
-        if (wanted.some(function (outlet) { return active.indexOf(outlet) < 0; })) throw new Error('Salah satu outlet tidak aktif.');
-        outlets = active.filter(function (outlet) { return wanted.indexOf(outlet) >= 0; });
-        if (!outlets.length) throw new Error('Pilih minimal satu outlet.');
-        audience = outlets.length === active.length ? 'ALL' : 'OUTLETS';
-        if (audience === 'ALL') outlets = [];
-      }
-    }
+    const icon = kind === 'EVENT' ? (CALENDAR_ICONS.indexOf(String(payload.icon)) >= 0 ? String(payload.icon) : CALENDAR_ICONS[0]) : '';
+    const audience = 'ALL', outlets = [];
     const sheet = calendarSheet_();
     const existing = calendarRows_(sheet).filter(function (row) { return String(row[0]) === id; })[0];
     const row = existing || [id, kind, title, date, date, icon, audience, outlets.join(','), '', employee.nik, employee.name, employee.outlet, chatNow_(), ''];
