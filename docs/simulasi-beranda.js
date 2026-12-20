@@ -80,6 +80,7 @@
 
 
   function pasang() {
+    sambut();
     pengamat.forEach(o => o.disconnect()); pengamat = [];
     panggung = null;
     if (SEMPIT.matches) return;
@@ -282,6 +283,36 @@
       e.stopImmediatePropagation(); e.preventDefault();
     }
   }, true);
+
+  /* Sambutan setelah login: teks "Welcome" lalu nama lengkap, tanpa kotak, dengan foto user bulat miring di kanan atas
+     (inisial bila belum ada foto). Sekitar 2 detik: muncul 0,4 detik, diam 1 detik, lalu memudar saat carousel tampil.
+     Hanya sekali per login (ditandai dengan token sesi), bukan setiap muat ulang atau pindah halaman. Klik di mana saja
+     untuk melewati. */
+  const KUNCI_SAMBUT = 'sim_sambutan_token';
+  function sambut() {
+    const st = window.BAKERZIN_STATE || {}, u = st.user || {}, token = st.token || '';
+    const nama = String(u.name || '').trim();
+    if (!token || !nama || document.getElementById('simSambut')) return;
+    try { if (localStorage.getItem(KUNCI_SAMBUT) === token) return; localStorage.setItem(KUNCI_SAMBUT, token); } catch (e) { return; }
+    const el = document.createElement('div'); el.id = 'simSambut'; el.className = 'sim-sambut'; el.setAttribute('role', 'status');
+    const isi = document.createElement('div'); isi.className = 'sim-sambut-isi';
+    const w = document.createElement('p'); w.className = 'sim-sambut-hai'; w.textContent = 'Welcome';
+    const n = document.createElement('p'); n.className = 'sim-sambut-nama'; n.textContent = nama;
+    const f = document.createElement('div'); f.className = 'sim-sambut-foto'; f.setAttribute('aria-hidden', 'true');
+    const foto = String(u.photo || u.photoUrl || '');
+    if (/^https:\/\//i.test(foto)) { const img = document.createElement('img'); img.src = foto; img.alt = ''; f.append(img); }
+    else f.textContent = nama.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    isi.append(f, w, n); el.append(isi); document.body.append(el);
+    let selesai = false;
+    const tutup = () => {
+      if (selesai) return; selesai = true;
+      el.classList.add('keluar');
+      setTimeout(() => el.remove(), 600);
+    };
+    el.addEventListener('click', tutup);
+    addEventListener('keydown', function lewati(e) { if (e.key === 'Escape') { removeEventListener('keydown', lewati); tutup(); } });
+    setTimeout(tutup, 1400);
+  }
 
   window.SIM_BERANDA = { pasang: pasang };
 }());

@@ -129,3 +129,16 @@
   #app .dash-bento.rail>.bento-side .bento-quick{padding:16px 20px}
   #app .dash-bento.rail>.bento-side .bento-quick .qm-section{margin:0}
 }
+
+/* Sambutan setelah login (simulasi-beranda.js sambut): tanpa kotak, hanya teks di atas latar halaman. */
+.sim-sambut{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:var(--canvas,#f5f5f4);cursor:pointer}
+.sim-sambut.keluar{animation:sim-sambut-pergi .6s ease forwards;pointer-events:none}
+.sim-sambut-isi{position:relative;padding:28px 72px 0 0;text-align:left}
+.sim-sambut-hai{margin:0;color:#78716c;font:500 clamp(18px,2.2vw,26px)/1.2 Inter,sans-serif;letter-spacing:.02em;animation:sim-sambut-naik .4s cubic-bezier(.2,.8,.2,1) both}
+.sim-sambut-nama{margin:6px 0 0;color:#1c1917;font:700 clamp(30px,4.6vw,56px)/1.1 Inter,sans-serif;letter-spacing:-.02em;animation:sim-sambut-naik .45s cubic-bezier(.2,.8,.2,1) .12s both}
+.sim-sambut-foto{position:absolute;top:-12px;right:0;display:grid;place-items:center;width:clamp(56px,6vw,76px);aspect-ratio:1;overflow:hidden;border:3px solid #fff;border-radius:50%;background:#c8102e;color:#fff;font:700 clamp(18px,2vw,24px)/1 Inter,sans-serif;box-shadow:0 8px 24px rgba(28,25,23,.18);transform:rotate(8deg);animation:sim-sambut-foto .45s cubic-bezier(.2,.8,.2,1) .12s both}
+.sim-sambut-foto img{width:100%;height:100%;object-fit:cover}
+@keyframes sim-sambut-naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sim-sambut-foto{from{opacity:0;transform:rotate(8deg) scale(.8)}to{opacity:1;transform:rotate(8deg)}}
+@keyframes sim-sambut-pergi{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.sim-sambut-hai,.sim-sambut-nama,.sim-sambut-foto{animation:none}}
