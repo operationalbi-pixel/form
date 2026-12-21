@@ -386,7 +386,7 @@
     if (t.start) date('start', 'kj' + (!done && t.start <= today() ? ' now' : ''), 'Dikerjakan ' + tgl(t.start) + (t.time ? ', jam ' + pukul(t.time) : ''), waktu(t));
     if (t.due) {
       const bad = late(t) && !done, at = wibClock(t.dueAt), clock = at && at !== '23:59' ? ', ' + pukul(at) : '', n = day(today()) - day(t.due);
-      date('due', 'dl' + (bad ? ' late' : ''), 'Deadline ' + tgl(t.due) + clock + (bad ? n > 0 ? ', lewat ' + n + ' hari' : ', sudah lewat' : ''), icon('target'), pendek(t.due) + clock);
+      date('due', 'dl' + (bad ? ' late' : ''), 'Deadline ' + tgl(t.due) + clock + (bad ? n > 0 ? ', lewat ' + n + ' hari' : ', sudah lewat' : ''), icon('target'), el('span', 'tk-dl-w', 'Deadline'), pendek(t.due) + clock);
     }
     if (!scopeKey(t) && t.targets.length > 1 && t.subs.length) { const b = el('span', 'tk-chip'); b.append(icon('subdirectory_arrow_right'), t.subs.length + ' subtask'); c.append(b); }
     t.files.forEach(f => {

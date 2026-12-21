@@ -91,6 +91,8 @@
   #ht-list .tk-chip.kj.now { color: #1c1917; font-weight: 600; }
   #ht-list .tk-chip.dl { color: #44403c; font-weight: 500; }
   #ht-list .tk-chip.dl .material-symbols-rounded { color: #57534e; }
+  /* Kata "Deadline" di samping ikon; di kartu yang sempit cukup ikonnya. */
+  @container (max-width: 300px) { #ht-list .tk-dl-w { display: none; } }
   #ht-list .tk-chip.late, #ht-list .tk-chip.late .material-symbols-rounded { color: #c8102e; font-weight: 600; }
   #ht-list .tk-file { max-width: 140px; min-height: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: inherit; font-size: inherit; text-overflow: ellipsis; white-space: nowrap; }
   #ht-list .tk-x { display: grid; place-items: center; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #78716c; }

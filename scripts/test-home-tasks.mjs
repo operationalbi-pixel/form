@@ -168,6 +168,8 @@ sheets.CHAT_ASSIGNMENTS.push(['x','old','PERSON','A','A1','Rani','OPEN','','',''
 const has = (nik, id) => board(nik).some(task => task.id === id);
 assert.ok(has('A1','old') && !has('A2','old') && has('HQ1','old') && has('A1','priv') && !has('HQ1','priv'));
 assert.equal(board('A1').find(task => task.id === 'old').targets[0].key,'A1');
+// Chip deadline memuat kata "Deadline" di samping ikon target.
+assert.match(await readFile('docs/home-tasks.js', 'utf8'), /icon\('target'\), el\('span', 'tk-dl-w', 'Deadline'\)/);
 // Visibility. Only Me: a personal task, only its creator (and BIHQ) sees and ticks it, never in a chat.
 ok(create('A1',20,{ visibility: 'ONLY_ME' }));
 assert.equal(sent.length + notes.length,0);
