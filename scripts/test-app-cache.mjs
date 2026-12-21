@@ -42,7 +42,7 @@ const ctx = vm.createContext({
   normalizeEmployeePosition_: value => String(value || '').toUpperCase()
 });
 vm.runInContext(source, ctx);
-const run = expr => JSON.parse(JSON.stringify(vm.runInContext(expr, ctx)));
+const run = expr => { const value = vm.runInContext(expr, ctx); return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); };
 
 // Bacaan pertama dari Sheet, bacaan kedua dari cache.
 assert.deepEqual(run('readAllActiveTasks_()').map(t => t.id), ['t1']);
