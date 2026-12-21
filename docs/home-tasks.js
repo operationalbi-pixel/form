@@ -3,7 +3,7 @@
    sehingga tidak hilang saat koneksi putus atau halaman ditutup. */
 (function () {
   'use strict';
-  const HQ = 'BIHQ', HOLD = 5000, DAY = 864e5, WIB = 7 * 36e5, REFRESH = 90000;
+  const HQ = 'BIHQ', HOLD = 5000, DAY = 864e5, WIB = 7 * 36e5, REFRESH = 30000;
   const $ = id => document.getElementById('ht-' + id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const icon = name => { const s = el('span', 'material-symbols-rounded', name); s.setAttribute('aria-hidden', 'true'); return s; };
