@@ -76,7 +76,9 @@ const context={
  },
  truthy_(v){return v===true||String(v).toLowerCase()==='true';},
  normalizeEmployeePosition_(v){return String(v).trim().toUpperCase();},
- ensureSubpageVisibilitySheet_(){return sheet;}
+ ensureSubpageVisibilitySheet_(){return sheet;},
+ // Simpanan berhasil menghapus cache data bersama Beranda.
+ clearSharedAppCache_(){context.cacheCleared=(context.cacheCleared||0)+1;}
 };
 vm.createContext(context);
 vm.runInContext(code,context);
