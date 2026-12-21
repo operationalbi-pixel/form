@@ -598,7 +598,7 @@ function mobileJsonOutput_(response) {
 function getAppData(token, requestedOutlet) {
   return safe_(function () {
     const session = requireSession_(token);
-    const employee = findEmployee_(session.nik);
+    const employee = findEmployeeProfile_(session.nik);
     assertEmployeeActive_(employee);
     const allowedOutlets = employee.outlet === 'BIHQ' ? readActiveOutlets_() : [employee.outlet];
     const preferredOutlet = String(requestedOutlet || '').trim().toUpperCase();
@@ -919,6 +919,7 @@ function adminAddNews(token, payload) {
       const sheet = ensureNewsSheet_();
       const imageUrl = resolveNewsImage_(payload, '', newsId);
       sheet.appendRow([newsId, title, content, imageUrl, linkUrl, new Date(), true, employee.nik, buttonLabel]);
+      clearSharedAppCache_();
       sendRealtimeMobilePush_({}, {
         id: 'NEWS:' + newsId,
         type: 'NEWS',
@@ -1241,6 +1242,7 @@ function adminUpdateNews(token, payload) {
       const imageUrl = resolveNewsImage_(payload, String(current[3] || ''), id);
       sheet.getRange(row, 2, 1, 4).setValues([[title, content, imageUrl, linkUrl]]);
       sheet.getRange(row, 9).setValue(buttonLabel);
+      clearSharedAppCache_();
       return { news: readNews_(false), newsId: id };
     } finally { lock.releaseLock(); }
   });
@@ -1259,6 +1261,7 @@ function adminDeleteNews(token, newsId) {
       const row = findNewsRow_(sheet, id);
       if (!row || !truthy_(sheet.getRange(row, 7).getValue())) throw new Error('Berita tidak ditemukan atau sudah dihapus.');
       sheet.getRange(row, 7).setValue(false);
+      clearSharedAppCache_();
       return { news: readNews_(false), deletedId: id };
     } finally { lock.releaseLock(); }
   });
@@ -1300,6 +1303,7 @@ function adminAddItem(token, payload) {
       frequency, cleanAudience_(payload.audience), cleanText_(payload.dueLabel, 80),
       true, new Date(), employee.nik, icon, pageId
     ]);
+    clearSharedAppCache_();
     return { tasks: readTasksForEmployee_(employee) };
   });
 }
@@ -1318,6 +1322,7 @@ function adminAddPage(token, payload) {
     const icon = cleanTaskIcon_(payload.icon || 'description', 'PAGE', '');
     const sheet = ensurePageSheet_();
     sheet.appendRow([Utilities.getUuid(), title, icon, true, new Date(), employee.nik]);
+    clearSharedAppCache_();
     return { pages: readPagesForEmployee_(employee) };
   });
 }
@@ -1415,6 +1420,7 @@ function saveAdminPageVisibility(token, payload) {
         }
         throw new Error('Penyimpanan pengaturan gagal. Perubahan belum dapat dikonfirmasi: ' + writeError.message);
       }
+      clearSharedAppCache_();
       return { saved: true, subpageCount: subpages.length, positionCount: positions.length,
         revision: adminPageVisibilityRevision_(sheet) };
     } finally { lock.releaseLock(); }
@@ -15417,15 +15423,19 @@ function resolveNewsImage_(payload, existingUrl, newsId) {
 }
 
 function readNews_(publicOnly) {
-  const sheet = ensureNewsSheet_();
-  if (sheet.getLastRow() < 2) return [];
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues()
-    .filter(function (r) { return truthy_(r[6]); })
-    .map(function (r) {
-      const item = { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), buttonLabel: String(r[8] || ''), publishedAt: dateIso_(r[5]) };
-      if (!publicOnly) item.createdBy = String(r[7] || '');
-      return item;
-    }).sort(function (a, b) { return b.publishedAt.localeCompare(a.publishedAt); }).slice(0, publicOnly ? 20 : 100);
+  let news = readScriptJsonCache_(SHARED_APP_CACHE_.news);
+  if (!Array.isArray(news)) {
+    const sheet = ensureNewsSheet_();
+    news = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues()
+      .filter(function (r) { return truthy_(r[6]); })
+      .map(function (r) {
+        return { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), buttonLabel: String(r[8] || ''), publishedAt: dateIso_(r[5]), createdBy: String(r[7] || '') };
+      }).sort(function (a, b) { return b.publishedAt.localeCompare(a.publishedAt); }).slice(0, 100);
+    writeScriptJsonCache_(SHARED_APP_CACHE_.news, news, SHARED_APP_CACHE_TTL_);
+  }
+  if (!publicOnly) return news;
+  // Pengunjung yang belum login tidak menerima nama pembuat berita.
+  return news.slice(0, 20).map(function (item) { const copy = Object.assign({}, item); delete copy.createdBy; return copy; });
 }
 
 function ensurePageSheet_() {
@@ -15443,6 +15453,14 @@ function ensurePageSheet_() {
 }
 
 function readNavigationPages_() {
+  const cached = readScriptJsonCache_(SHARED_APP_CACHE_.pages);
+  if (Array.isArray(cached)) return cached;
+  const pages = readNavigationPagesFromSheet_();
+  writeScriptJsonCache_(SHARED_APP_CACHE_.pages, pages, SHARED_APP_CACHE_TTL_);
+  return pages;
+}
+
+function readNavigationPagesFromSheet_() {
   const sheet = ensurePageSheet_();
   if (sheet.getLastRow() < 2) return [];
   return sheet.getRange(2, 1, sheet.getLastRow() - 1, 6).getValues().map(function (row) {
@@ -15490,6 +15508,14 @@ function ensureSubpageVisibilitySheet_() {
 }
 
 function readSubpageVisibilityState_() {
+  const cached = readScriptJsonCache_(SHARED_APP_CACHE_.visibility);
+  if (cached && cached.configured && cached.allowed) return cached;
+  const state = readSubpageVisibilityStateFromSheet_();
+  writeScriptJsonCache_(SHARED_APP_CACHE_.visibility, state, SHARED_APP_CACHE_TTL_);
+  return state;
+}
+
+function readSubpageVisibilityStateFromSheet_() {
   const sheet = ensureSubpageVisibilitySheet_(), state = { configured: {}, allowed: {} };
   if (sheet.getLastRow() < 2) return state;
   sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getDisplayValues().forEach(function (row) {
@@ -15503,13 +15529,39 @@ function readSubpageVisibilityState_() {
 
 function readPagesForEmployee_(employee) { return readNavigationPages_(); }
 
+// Data bersama Beranda (task, halaman, berita, visibilitas sub halaman) jarang berubah tetapi dibaca
+// setiap kali aplikasi dibuka. Simpan 5 menit di CacheService; fungsi admin yang mengubahnya
+// menghapus cache ini, jadi perubahan lewat aplikasi langsung terlihat. Edit langsung di Sheet
+// terlihat paling lama 5 menit kemudian.
+const SHARED_APP_CACHE_ = { tasks: 'app-shared-tasks-v1', pages: 'app-shared-pages-v1', news: 'app-shared-news-v1', visibility: 'app-shared-visibility-v1' };
+const SHARED_APP_CACHE_TTL_ = 300;
+
+function clearSharedAppCache_() {
+  try { CacheService.getScriptCache().removeAll(Object.keys(SHARED_APP_CACHE_).map(function (k) { return SHARED_APP_CACHE_[k]; })); } catch (error) { /* Cache bersifat opsional. */ }
+}
+
+// Profil ringan (tanpa password) untuk membuka aplikasi; login tetap membaca EMP_LIST langsung.
+function findEmployeeProfile_(nik) {
+  const key = 'emp-profile-v1-' + nik, cached = readScriptJsonCache_(key);
+  if (cached && cached.nik === nik) return cached;
+  const employee = findEmployee_(nik);
+  const profile = { nik: employee.nik, name: employee.name, outlet: employee.outlet, position: employee.position, grade: employee.grade, section: employee.section, status: employee.status };
+  writeScriptJsonCache_(key, profile, 600);
+  return profile;
+}
+
 function readAllActiveTasks_() {
+  const cached = readScriptJsonCache_(SHARED_APP_CACHE_.tasks);
+  // periodKey bergantung pada tanggal, jadi selalu dihitung ulang.
+  if (Array.isArray(cached)) return cached.map(function (task) { task.periodKey = currentPeriodKey_(task.frequency); return task; });
   const sheet = ensureTaskSheet_();
   if (sheet.getLastRow() < 2) return [];
   const frequencyOrder = { DAILY: 1, WEEKLY: 2, MONTHLY: 3, YEARLY: 4 };
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 13).getValues().map(taskFromRow_)
+  const tasks = sheet.getRange(2, 1, sheet.getLastRow() - 1, 13).getValues().map(taskFromRow_)
     .filter(function (task) { return task.active; })
     .sort(function (a, b) { return Number(frequencyOrder[a.frequency] || 99) - Number(frequencyOrder[b.frequency] || 99) || a.title.localeCompare(b.title); });
+  writeScriptJsonCache_(SHARED_APP_CACHE_.tasks, tasks, SHARED_APP_CACHE_TTL_);
+  return tasks;
 }
 
 function taskVisibleForEmployeePosition_(task, employee, stateOverride) {
@@ -15558,6 +15610,7 @@ function copyTaskVisibility_(sourceTaskId, destinationTaskIds) {
     });
   });
   if (additions.length) sheet.getRange(sheet.getLastRow() + 1, 1, additions.length, 5).setValues(additions);
+  clearSharedAppCache_();
 }
 
 function splitCombinedMppScheduleTipTask_(sheet) {
