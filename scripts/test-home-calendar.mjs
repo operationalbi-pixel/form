@@ -190,6 +190,10 @@ assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
 assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
+// Ikon Meeting tersedia di formulir dan diterima server.
+assert.match(front, /\['🤝', 'Meeting'\]/);
+ok(ctx.saveCalendarItem('A1', { id: uuid(40), kind: 'EVENT', title: 'Rapat outlet', date: '2026-12-22', icon: '🤝' }));
+assert.equal(view('A1').find(item => item.title === 'Rapat outlet').icon, '🤝');
 // Alamat simulasi lama hanya mengarahkan ke Beranda.
 assert.match(await readFile('docs/simulasi-beranda.html','utf8'), /location\.replace\('index\.html'\)/);
 

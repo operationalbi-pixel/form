@@ -26,7 +26,7 @@
   const hp = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
 
   /* ---------- Data ---------- */
-  const IKON = [['🚀', 'Launching'], ['🎂', 'Kue'], ['🎁', 'Hadiah'], ['🎉', 'Pesta'], ['📣', 'Promo'], ['⭐', 'Spesial']];
+  const IKON = [['🚀', 'Launching'], ['🤝', 'Meeting'], ['🎂', 'Kue'], ['🎁', 'Hadiah'], ['🎉', 'Pesta'], ['📣', 'Promo'], ['⭐', 'Spesial']];
   const WARNA = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
   let nik = '', me = '', OUT = [], items = [], status = 'loading', loading = false, lastLoad = 0;
   /* Perubahan yang belum dikonfirmasi server: tetap tampil walau data server datang lebih dulu. */
