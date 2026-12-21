@@ -16964,7 +16964,7 @@ function getChatAttachment(token, attachmentId) {
 // Isi kegiatan yang di-Publish selalu dibaca ulang dari sheet Projects supaya nama, tanggal, dan status tetap terbaru.
 
 const CALENDAR_HEADERS = ['ID', 'KIND', 'TITLE', 'DATE', 'END_DATE', 'ICON', 'AUDIENCE', 'OUTLETS', 'SOURCE_ID', 'CREATED_BY_NIK', 'CREATED_BY_NAME', 'CREATED_BY_OUTLET', 'CREATED_AT', 'DELETED_AT'];
-const CALENDAR_ICONS = ['🚀', '🎂', '🎁', '🎉', '📣', '⭐'];
+const CALENDAR_ICONS = ['🚀', '🎂', '🤝', '🎓', '📹', '📣', '⭐'];
 
 function calendarSheet_() {
   const ss = chatSpreadsheet_();

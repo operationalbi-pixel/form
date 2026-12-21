@@ -26,7 +26,9 @@
   const hp = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
 
   /* ---------- Data ---------- */
-  const IKON = [['🚀', 'Launching'], ['🎂', 'Kue'], ['🎁', 'Hadiah'], ['🎉', 'Pesta'], ['📣', 'Promo'], ['⭐', 'Spesial']];
+  const IKON = [['🎂', 'Ulang Tahun'], ['🤝', 'Meeting'], ['🎓', 'Training'], ['📹', 'Zoom'], ['🚀', 'Launching'], ['📣', 'Pengumuman'], ['⭐', 'Star']];
+  /* Pilihan awal di formulir tetap Launching, walau urutannya kelima. */
+  const IKON_AWAL = '🚀';
   const WARNA = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
   let nik = '', me = '', OUT = [], items = [], status = 'loading', loading = false, lastLoad = 0;
   /* Perubahan yang belum dikonfirmasi server: tetap tampil walau data server datang lebih dulu. */
@@ -223,7 +225,7 @@
   };
 
   /* ---------- Form Acara dan Memo ---------- */
-  let ikon = IKON[0][0], jenis = 'acara';
+  let ikon = IKON_AWAL, jenis = 'acara';
   function formAcara() {
     const isMemo = jenis === 'memo';
     $('ev-name').maxLength = isMemo ? 200 : 50;
@@ -235,7 +237,7 @@
   function bukaForm(k) {
     jenis = k; tutupMenu(); const form = $('ev-add'); form.hidden = false; form.classList.add('on'); formAcara(); $('ev-name').focus();
   }
-  function tutupForm() { const form = $('ev-add'); form.reset(); form.classList.remove('on'); form.hidden = true; ikon = IKON[0][0]; jenis = 'acara'; formAcara(); }
+  function tutupForm() { const form = $('ev-add'); form.reset(); form.classList.remove('on'); form.hidden = true; ikon = IKON_AWAL; jenis = 'acara'; formAcara(); }
   function bukaMenu() { $('ev-menu').hidden = false; $('ev-plus').setAttribute('aria-expanded', 'true'); const b = $('ev-menu').querySelector('button'); if (b) b.focus(); }
   function tutupMenu() { $('ev-menu').hidden = true; $('ev-plus').setAttribute('aria-expanded', 'false'); }
   function simpan(e) {
