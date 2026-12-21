@@ -190,8 +190,17 @@ assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
 assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
-// Ikon Meeting tersedia di formulir dan diterima server.
-assert.match(front, /\['🤝', 'Meeting'\]/);
+// Tujuh ikon acara di formulir sama persis dengan yang diterima server; ikon lama jatuh ke Launching.
+const ikonForm = [...front.match(/const IKON = \[(.*)\];/)[1].matchAll(/\['(.+?)', '(.+?)'\]/g)];
+assert.deepEqual(ikonForm.map(m => m[2]), ['Ulang Tahun', 'Meeting', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'Star']);
+assert.deepEqual(ikonForm.map(m => m[1]).sort(), [...vm.runInContext('CALENDAR_ICONS', ctx)].sort());
+assert.match(front, /let ikon = IKON_AWAL,/);
+ok(ctx.saveCalendarItem('A1', { id: uuid(41), kind: 'EVENT', title: 'Ikon lama', date: '2026-12-22', icon: '🎁' }));
+assert.equal(view('A1').find(item => item.title === 'Ikon lama').icon, '🚀');
+for (const [i, [, e]] of ikonForm.entries()) {
+  ok(ctx.saveCalendarItem('A1', { id: uuid(50 + i), kind: 'EVENT', title: 'Ikon ' + i, date: '2026-12-23', icon: e }));
+  assert.equal(view('A1').find(item => item.title === 'Ikon ' + i).icon, e);
+}
 ok(ctx.saveCalendarItem('A1', { id: uuid(40), kind: 'EVENT', title: 'Rapat outlet', date: '2026-12-22', icon: '🤝' }));
 assert.equal(view('A1').find(item => item.title === 'Rapat outlet').icon, '🤝');
 // Alamat simulasi lama hanya mengarahkan ke Beranda.
