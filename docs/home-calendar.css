@@ -115,7 +115,10 @@
   .kal-bar{min-width:0;margin:0 3px;border-radius:2px;background:var(--pt)}
   .kal-bar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.kal-bar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
   .kal-bar.ok{opacity:.4}
-  .kal-dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:3px;pointer-events:none}.kal-dots i{width:5px;height:5px;border-radius:50%;background:#78716c}.kal-dots i.late{background:#c8102e}.kal-dots i.ok{background:#d6d3d1}
+  .kal-dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;align-items:center;gap:3px;height:12px;pointer-events:none}.kal-dots i{width:5px;height:5px;border-radius:50%;background:#78716c}.kal-dots i.ok{background:#d6d3d1}
+  /* Deadline: ikon target, sama dengan di Tasks. */
+  .kal-dots .material-symbols-rounded{font-size:12px;line-height:1;color:#c8102e}.ks-i>.material-symbols-rounded{flex:none;width:16px;margin:2px -5px 0 -7px;font-size:16px;line-height:1;color:#c8102e}
+  .kal-dots .material-symbols-rounded.ok{color:#d6d3d1}.ks-i.ok>.material-symbols-rounded{opacity:.4}
 
   .kal-side{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:18px 20px 0;box-shadow:inset 1px 0 0 #ebe8e5;background:#fcfcfb}
   .ks-head{position:relative;display:flex;align-items:flex-start;gap:8px;margin:0 0 12px}
