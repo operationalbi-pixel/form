@@ -180,7 +180,7 @@ assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c810
 
 // Task dengan dua tanggal tampil di keduanya; tanggal deadline memakai ikon target.
 assert.match(front, /tks\.filter\(t => t\.start === x \|\| t\.due === x\)/);
-assert.match(front, /t\.due === x \? ic\('target'\)/);
+assert.match(front, /if \(n > 1\) k\.append\(el\('b', '', n\)\)/, 'satu ikon target dengan jumlah deadline');
 assert.match(front, /el\('b', '', 'Deadline'\), isi\); li\.append\(ic\('target'\), b\)/, 'daftar kegiatan mengelompokkan deadline');
 
 // Carousel dipakai Beranda utama: dilepas sebelum halaman apa pun digambar, dipasang setelah Tasks dan Kalender.
