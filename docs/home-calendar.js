@@ -51,7 +51,8 @@
   const warna = p => { let h = 0; for (const c of String(p.project || p.title)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WARNA[h % WARNA.length]; };
   const statusPT = p => p.status === 'Done' ? ['Selesai', 'ok'] : p.status === 'Cancel' ? ['Batal', 'batal'] : p.end < TODAY ? ['Terlambat', 'late'] : p.status === 'On Progress' ? ['Berjalan', 'jalan'] : ['Pending', ''];
   const tugas = () => window.BI_HOME_TASKS && BI_HOME_TASKS.forCalendar ? BI_HOME_TASKS.forCalendar() : [];
-  const tglTask = t => t.start || t.due;
+  /* Task tampil di tanggal dikerjakan (titik, garis merah) dan di tanggal deadline (ikon target). */
+  const taskDi = (tks, x) => tks.filter(t => t.start === x || t.due === x);
 
   function load(force) {
     if (!nik || loading || !force && Date.now() - lastLoad < 30000) return;
@@ -91,12 +92,12 @@
       for (let i = 0; i < 7; i++) {
         const n = d0 + i;
         if (n < awal || n > akhir) { wk.append(el('span', 'kal-e')); continue; }
-        const x = iso(n), mm = mms.filter(q => q.date === x), ev = evs.filter(e => e.date === x), tk = tks.filter(t => tglTask(t) === x), pt = pts.filter(p => p.date <= x && p.end >= x);
+        const x = iso(n), mm = mms.filter(q => q.date === x), ev = evs.filter(e => e.date === x), tk = taskDi(tks, x), pt = pts.filter(p => p.date <= x && p.end >= x);
         const jumlah = mm.length + ev.length + tk.length + pt.length, c = btn('kal-d' + (x === TODAY ? ' kini' : '') + (x === pilih ? ' pilih' : ''), tglPanjang(x, { dateStyle: 'full' }) + (jumlah ? ', ' + jumlah + ' jadwal' : ''), () => pilihTgl(x));
         c.dataset.d = x; c.tabIndex = x === pilih ? 0 : -1; if (x === TODAY) c.setAttribute('aria-current', 'date'); c.setAttribute('aria-pressed', x === pilih);
         c.append(el('span', 'kal-n', +x.slice(8)));
         if (ev.length) { const g = el('span', 'kal-bdg'); ev.slice(-2).forEach(e => { const k = el('span', '', e.icon); k.dataset.ev = e.id; g.append(k); }); c.append(g); }
-        if (tk.length || mm.length) { const d = el('span', 'kal-dots'); if (mm.length) d.append(el('i', 'memo')); tk.slice(0, 3).forEach(t => d.append(el('i', t.done ? 'ok' : t.late && !t.start ? 'late' : ''))); c.append(d); }
+        if (tk.length || mm.length) { const d = el('span', 'kal-dots'); if (mm.length) d.append(el('i', 'memo')); tk.slice(0, 3).forEach(t => { const k = t.due === x ? ic('target') : el('i'); if (t.done) k.classList.add('ok'); d.append(k); }); c.append(d); }
         wk.append(c);
       }
       wk.append(bars); blok.append(wk);
@@ -126,7 +127,7 @@
   }
   const thn = x => x.slice(0, 4) !== TODAY.slice(0, 4) ? { year: 'numeric' } : {};
   function hariNode(x, data) {
-    const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: data.tks.filter(t => tglTask(t) === x) };
+    const d = { memo: data.mms.filter(m => m.date === x), ev: data.evs.filter(e => e.date === x), pt: data.pts.filter(p => p.date === x || p.end === x), tk: taskDi(data.tks, x) };
     const n = d.memo.length + d.ev.length + d.pt.length + d.tk.length;
     /* Tanggal terpilih selalu tampil (kosong pun), tanpa judul hari dan tanggal karena sudah ada di atas panel.
        Tanggal lain, termasuk hari ini saat tanggal lain dipilih, hanya tampil bila ada kegiatan. */
@@ -164,7 +165,7 @@
       if (t.due) info.push(t.due === x ? 'Deadline hari ini' : 'Deadline ' + pendek(t.due));
       if (t.late && !t.done) info.push('Terlambat');
       if (!info.length) info.push('Dikerjakan');
-      b.append(el('b', '', t.title), el('small', '', info.join(' · '))); li.append(el('span', 'ks-tk' + (t.done ? ' ok' : '')), b); u.append(li);
+      b.append(el('b', '', t.title), el('small', '', info.join(' · '))); li.append(t.due === x ? ic('target') : el('span', 'ks-tk' + (t.done ? ' ok' : '')), b); u.append(li);
     });
     sec.append(u);
     return sec;

@@ -178,6 +178,10 @@ const ptCss = await readFile('docs/project-timeline.css','utf8');
 assert.match(ptCss, /\.publish-button\{[^}]*border:1px solid #d6d3d1;[^}]*color:#a8a29e/);
 assert.match(ptCss, /\.publish-button\.on\{border-color:#c8102e;[^}]*color:#c8102e\}/);
 
+// Task dengan dua tanggal tampil di keduanya; tanggal deadline memakai ikon target.
+assert.match(front, /tks\.filter\(t => t\.start === x \|\| t\.due === x\)/);
+assert.equal(front.split("t.due === x ? ic('target')").length - 1, 2, 'ikon target di kotak tanggal dan di daftar');
+
 // Carousel dipakai Beranda utama: dilepas sebelum halaman apa pun digambar, dipasang setelah Tasks dan Kalender.
 assert.match(home, /home-carousel\.css\?v=/); assert.match(home, /home-carousel\.js\?v=/);
 assert.match(home, /function renderPage\(\)\{\s*if\(window\.BI_HOME_CAROUSEL\)BI_HOME_CAROUSEL\.lepas\(\);/);
