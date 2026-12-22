@@ -151,7 +151,7 @@ function dashboard() {
 const elements = new Map();
 const handlers = new Map();
 function element(id) {
-  if (!elements.has(id)) elements.set(id, { value:'', style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){}},
+  if (!elements.has(id)) elements.set(id, { value:'', style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){},contains:()=>false},
     addEventListener(type, callback) { handlers.set(`${id}:${type}`, callback); } });
   return elements.get(id);
 }
