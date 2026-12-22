@@ -158,15 +158,25 @@
       const info = [p.date === p.end ? 'Sehari' : p.date === x ? 'Mulai' : 'Selesai', p.project, p.outlet, p.pic ? 'PIC ' + p.pic : '', rentang(p.date, p.end)].filter(Boolean);
       t.append(el('b', '', p.title), el('small', '', info.join(' · '))); li.append(g, t, el('span', 'ks-st ' + st[1], st[0])); u.append(li);
     });
-    d.tk.forEach(t => {
+    d.tk.filter(t => t.due !== x).forEach(t => {
       const li = el('li', 'ks-i' + (t.done ? ' ok' : '')), b = el('div'), info = [];
       if (t.to) info.push(t.to);
       if (t.start === x && t.time) info.push('Jam ' + pukul(t.time));
-      if (t.due) info.push(t.due === x ? 'Deadline hari ini' : 'Deadline ' + pendek(t.due));
+      if (t.due) info.push('Deadline ' + pendek(t.due));
       if (t.late && !t.done) info.push('Terlambat');
       if (!info.length) info.push('Dikerjakan');
-      b.append(el('b', '', t.title), el('small', '', info.join(' · '))); li.append(t.due === x ? ic('target') : el('span', 'ks-tk' + (t.done ? ' ok' : '')), b); u.append(li);
+      b.append(el('b', '', t.title), el('small', '', info.join(' · '))); li.append(el('span', 'ks-tk' + (t.done ? ' ok' : '')), b); u.append(li);
     });
+    /* Semua deadline tanggal ini dalam satu kelompok: judul Deadline, lalu daftar kegiatannya. */
+    const dl = d.tk.filter(t => t.due === x);
+    if (dl.length) {
+      const li = el('li', 'ks-i ks-dl'), b = el('div'), isi = el('ul');
+      dl.forEach(t => {
+        const k = el('li', t.done ? 'ok' : ''), info = [t.to, t.start === x && t.time ? 'Jam ' + pukul(t.time) : '', t.late && !t.done ? 'Terlambat' : ''].filter(Boolean);
+        k.append(el('span', '', t.title)); if (info.length) k.append(el('small', '', info.join(' · '))); isi.append(k);
+      });
+      b.append(el('b', '', 'Deadline'), isi); li.append(ic('target'), b); u.append(li);
+    }
     sec.append(u);
     return sec;
   }
