@@ -151,7 +151,7 @@ function dashboard() {
 const elements = new Map();
 const handlers = new Map();
 function element(id) {
-  if (!elements.has(id)) elements.set(id, { value:'', style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){}},
+  if (!elements.has(id)) elements.set(id, { value:'', style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){},contains:()=>false},
     addEventListener(type, callback) { handlers.set(`${id}:${type}`, callback); } });
   return elements.get(id);
 }
@@ -166,7 +166,7 @@ const client = {
   localStorage:{getItem:key=>key==='bakerzin_session'?'account':storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
   setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id),
   document: { getElementById: element,querySelectorAll:()=>[] },
-  state: {year:2026,month:10,day:6,scope:'day',outletFilter:'BISS',dash:dashboard(),targetsCache:{'2026-10':{}},defaultTarget:0},
+  state: {year:2026,month:10,day:6,scope:'day',outletFilter:'BISS',dash:dashboard(),dashKey:'2026|10|BISS',targetsCache:{'2026-10':{}},defaultTarget:0},
   session: {role:'store',outlet_code:'BISS',token:'session'},
   pad2: value => String(value).padStart(2,'0'),
   fmtIDR: value => String(value), fmtShort: value => String(value),

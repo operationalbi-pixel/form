@@ -696,6 +696,22 @@
   /* Sub header: tanpa subjudul outlet dan status sinkron; bulan dan tahun dinavigasi terpisah. */
   body.sales-analysis-page .brand-app .nm span,body.sales-analysis-page .meta .sync-item {display:none}
   body.sales-analysis-page .month-title {gap:14px}
+  body.sales-analysis-page .month-sync {font-size:12px;color:var(--mute);white-space:nowrap}
+  @media (max-width:768px){body.sales-analysis-page .topbar {position:relative} body.sales-analysis-page .month-sync {position:absolute;right:16px;top:4px}}
+  /* Bulan yang datanya belum datang: kerangka di kotak kalender dan panel kanan. */
+  .sk {display:block;width:62%;height:10px;margin-top:5px;border-radius:5px;background:#e3e1df;animation:sjPulse 1.2s ease-in-out infinite}
+  .sk-s {width:38%;height:8px}
+  @keyframes sjPulse {50%{opacity:.45}}
+  .sj-wait .pane-right {pointer-events:none}
+  .sj-wait .pane-right > * {position:relative}
+  .sj-wait .pane-right > * > *,.sj-wait #legendBar > * {visibility:hidden}
+  .sj-wait #dpTitle {visibility:visible}
+  .sj-wait .pane-right > *::after {content:"";position:absolute;left:18px;right:40%;top:48px;height:10px;border-radius:5px;background:#e3e1df;box-shadow:0 22px 0 #eeecea;animation:sjPulse 1.2s ease-in-out infinite}
+  .sj-wait .pane-right > .kpi-month::after {top:18px}
+  .sj-error {grid-column:1/-1;align-self:center;justify-self:center;text-align:center;padding:40px 16px}
+  .sj-error p {margin:0 0 12px;font-size:14px;color:var(--ink)}
+  .sj-error button {border:0;border-radius:999px;background:var(--accent);color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:11px 20px;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){.sk,.sj-wait .pane-right > *::after {animation:none}}
   body.sales-analysis-page .month-title .nav-group {display:inline-flex;align-items:center;gap:6px}
   body.sales-analysis-page .month-title h2 {min-width:84px;text-align:center}
   body.sales-analysis-page .month-title .yr {min-width:40px;text-align:center}
@@ -826,6 +842,7 @@
           </span>
         </div>
       </div>
+      <span class="month-sync" id="monthSync" role="status"></span>
       <div class="item item-extra">Hari ini <b id="todayLabel">—</b></div>
       <div class="item sync-item"><span class="live" id="syncStatus">Sinkron</span></div>
     </div>
@@ -838,7 +855,7 @@
     </div>
   </header>
 
-  <main class="main">
+  <main class="main" id="salesMain">
 
     <section class="pane-left">
       <div class="monthhead">
@@ -1090,6 +1107,13 @@ const TARGET_ICON = '<svg class="target-label target-icon" viewBox="0 0 16 16" a
 const salesViewVersions=new Map();
 const salesViewKey=(year,month,outlet)=>[year,month,outlet].join('|');
 let salesSavePending = false;
+/* Bulan yang sudah dibuka diingat selama halaman terbuka (tidak ditulis ke perangkat). */
+const SALES_MONTH_FRESH=60000, SALES_MONTH_LIMIT=24, SALES_NAV_WAIT=220, SALES_NEIGHBOUR_WAIT=800;
+const salesMonthCache=new Map();
+const salesMonthRequests=new Map();
+let salesDataEpoch=0;
+let salesNeighbourTimer=0;
+let salesRefreshDeferred=false;
 const salesEditorDrafts = new Map();
 
 function salesEditorKey(field){
@@ -1275,6 +1299,7 @@ document.getElementById('dailyTargetFile').addEventListener('change', async even
     }
     if(!result || !result.ok) throw new Error(result&&result.error||'Upload target harian gagal.');
     delete state.targetsCache[state.year+'-'+pad2(state.month)];
+    forgetSalesMonths();
     toast(result.savedRows+' target harian tersimpan');
     if(result.missingOutlets && result.missingOutlets.length){
       window.alert('Upload berhasil untuk '+result.uploadedOutlets.length+' outlet.\n\nOutlet tanpa target bulan ini: '+result.missingOutlets.join(', ')+'.\nOutlet tersebut tidak akan masuk ranking maupun total Daily Report.');
@@ -1339,47 +1364,127 @@ function enterApp(initialDashboard){
     state.outletFilter = session.outlet_code;
   }
   if(initialDashboard && initialDashboard.year===state.year && initialDashboard.monthNumber===state.month && initialDashboard.outlet===state.outletFilter){
-    state.dash=initialDashboard;
-    state.targetsCache[state.year+'-'+pad2(state.month)]=initialDashboard.targets||{};
-    state.defaultTarget=initialDashboard.defaultTarget||0;
+    showSalesMonth(state.year,state.month,state.outletFilter,rememberSalesMonth(state.year,state.month,state.outletFilter,{dash:initialDashboard,targets:{targets:initialDashboard.targets,defaultTarget:initialDashboard.defaultTarget}},salesDataEpoch));
     render();
+    scheduleSalesNeighbours(monthLoadId);
     document.getElementById('syncStatus').textContent=initialDashboard.fromCache?'Sinkron · cache':'Sinkron';
   } else loadMonth(state.year, state.month);
 }
 
-async function loadMonth(year, month, silent){
+async function loadMonth(year, month, force){
   if(salesSavePending) return;
   refreshSalesOutletPickers(year,month);
   const requestId=++monthLoadId;
-  const outlet=state.outletFilter;
-  const versionKey=salesViewKey(year,month,outlet),version=salesViewVersions.get(versionKey)||0;
+  const outlet=state.outletFilter, key=salesViewKey(year,month,outlet);
   const isCurrent=()=>requestId===monthLoadId && state.year===year && state.month===month && state.outletFilter===outlet;
-  if(!silent) showLoader(true);
-  const ss = document.getElementById('syncStatus');
-  if(!silent){ ss.classList.add('sync'); ss.textContent='Sync · loading'; } else { ss.classList.add('sync'); ss.textContent='Sync · background'; }
+  const ss=document.getElementById('syncStatus');
+  const remembered=salesMonthCache.get(key);
+  if(!(state.dash && state.dashKey===key)){
+    // Bulan yang diingat langsung tampil; selain itu kalender pindah dulu, angkanya menyusul.
+    if(remembered) showSalesMonth(year,month,outlet,remembered);
+    else { state.dash=null; state.dashKey=''; }
+  }
+  if(!force || !state.dash) render();
+  setMonthSync('');
+  if(!force && state.dash && remembered && remembered.epoch===salesDataEpoch && Date.now()-remembered.at<SALES_MONTH_FRESH){
+    ss.classList.remove('sync'); ss.textContent='Sinkron';
+    scheduleSalesNeighbours(requestId); return;
+  }
+  ss.classList.add('sync'); ss.textContent='Sync · loading';
+  if(state.dash) setMonthSync('Memperbarui');
   try {
-    const periodKey = year + '-' + pad2(month);
-    const dash = await call('getMonthDashboard', session.token, year, month, outlet);
-    // New backends include targets in the dashboard. Older deployments keep working.
-    const tgtData = dash.targets ? {targets:dash.targets,defaultTarget:dash.defaultTarget} :
-      state.targetsCache[periodKey] ? null : await call('getTargets', session.token, year, month);
-    if(!isCurrent()) return;
-    if((salesViewVersions.get(versionKey)||0)!==version){ss.classList.remove('sync');ss.textContent='Tersimpan · Google Sheets';return;}
-    state.dash = dash;
-    if (tgtData) {
-      state.targetsCache[periodKey] = tgtData.targets || {};
-      state.defaultTarget = tgtData.defaultTarget || 0;
-    }
-    render();
+    // Panah diklik berkali-kali: hanya bulan terakhir yang diminta ke server.
+    if(!force){ await new Promise(done=>setTimeout(done,SALES_NAV_WAIT)); if(!isCurrent()) return; }
+    let entry, version;
+    do {
+      version=salesViewVersions.get(key)||0;
+      entry=await fetchSalesMonth(year,month,outlet,force);
+      if(!isCurrent()) return;
+      // Jawaban yang diminta sebelum penyimpanan tidak boleh menimpa hasil simpan.
+      if((salesViewVersions.get(key)||0)!==version && state.dash){ setMonthSync(''); ss.classList.remove('sync'); ss.textContent='Tersimpan · Google Sheets'; return; }
+    } while((salesViewVersions.get(key)||0)!==version);
+    setMonthSync('');
+    if(state.dash && salesModalOpen()){ salesRefreshDeferred=true; return; }
+    if(state.dash && sameSalesMonth(state.dash,entry.dash)) entry.dash=state.dash;
+    else { showSalesMonth(year,month,outlet,entry); render(); }
+    if(entry.targets) applySalesTargets(year,month,entry);
     ss.classList.remove('sync');
-    const src = dash.dataSource ? (' · ' + dash.dataSource) : '';
-    ss.textContent = dash.fromCache ? ('Sinkron · cache' + src) : ('Sinkron' + src);
-    ss.title = 'Dashboard dan penyimpanan Sales Analysis menggunakan database Google Sheets.';
+    const src=entry.dash.dataSource ? (' · '+entry.dash.dataSource) : '';
+    ss.textContent=(entry.dash.fromCache?'Sinkron · cache':'Sinkron')+src;
+    ss.title='Dashboard dan penyimpanan Sales Analysis menggunakan database Google Sheets.';
+    scheduleSalesNeighbours(requestId);
   } catch(e){
     if(!isCurrent()) return;
-    toast('Gagal memuat: '+(e.message||e), true);
-    if(String(e.message||'').indexOf('SESSION')!==-1){ sessionStorage.removeItem('bz_session'); location.reload(); }
-  } finally { if(isCurrent() && !silent) showLoader(false); }
+    if(String(e.message||'').indexOf('SESSION')!==-1){ sessionStorage.removeItem('bz_session'); location.reload(); return; }
+    if(state.dash){ setMonthSync('Belum diperbarui'); toast('Gagal memperbarui: '+(e.message||e), true); }
+    else renderMonthError(e.message||e);
+  }
+}
+
+// Satu permintaan per bulan: pramuat dan klik pengguna memakai jawaban yang sama.
+function fetchSalesMonth(year,month,outlet,force){
+  const key=salesViewKey(year,month,outlet), epoch=salesDataEpoch, running=salesMonthRequests.get(key);
+  if(running && !force && running.epoch===epoch) return running.promise;
+  const request={epoch};
+  request.promise=(async()=>{
+    try{
+      const dash=await call('getMonthDashboard', session.token, year, month, outlet);
+      // New backends include targets in the dashboard. Older deployments keep working.
+      const targets=dash.targets ? {targets:dash.targets,defaultTarget:dash.defaultTarget} :
+        state.targetsCache[year+'-'+pad2(month)] ? null : await call('getTargets', session.token, year, month);
+      const entry={dash,targets};
+      // Hanya permintaan terbaru yang boleh diingat.
+      return salesMonthRequests.get(key)===request && epoch===salesDataEpoch ? rememberSalesMonth(year,month,outlet,entry,epoch) : entry;
+    } finally { if(salesMonthRequests.get(key)===request) salesMonthRequests.delete(key); }
+  })();
+  salesMonthRequests.set(key,request);
+  return request.promise;
+}
+function rememberSalesMonth(year,month,outlet,entry,epoch){
+  const key=salesViewKey(year,month,outlet);
+  entry.at=Date.now(); entry.epoch=epoch;
+  salesMonthCache.delete(key); salesMonthCache.set(key,entry);
+  if(salesMonthCache.size>SALES_MONTH_LIMIT) salesMonthCache.delete(salesMonthCache.keys().next().value);
+  return entry;
+}
+function applySalesTargets(year,month,entry){
+  state.targetsCache[year+'-'+pad2(month)]=entry.targets.targets||{};
+  state.defaultTarget=entry.targets.defaultTarget||0;
+}
+function showSalesMonth(year,month,outlet,entry){
+  state.dash=entry.dash; state.dashKey=salesViewKey(year,month,outlet);
+  if(entry.targets) applySalesTargets(year,month,entry);
+}
+function sameSalesMonth(a,b){
+  const plain=dash=>JSON.stringify(Object.assign({},dash,{fromCache:null,dataSource:null,today:null,user:null}));
+  return plain(a)===plain(b);
+}
+// Target atau analisa global berubah: lupakan bulan lain, pertahankan yang sedang tampil.
+function forgetSalesMonths(){
+  const shown=state.dash && salesMonthCache.get(state.dashKey);
+  salesDataEpoch+=1; salesMonthCache.clear();
+  if(!state.dash) return;
+  if(shown) salesMonthCache.set(state.dashKey,shown);
+  salesViewVersions.set(state.dashKey,(salesViewVersions.get(state.dashKey)||0)+1);
+}
+function salesModalOpen(){ return ['dayModal','targetModal'].some(id=>document.getElementById(id).classList.contains('show')); }
+function runDeferredSalesRefresh(){ if(salesRefreshDeferred){ salesRefreshDeferred=false; refreshMonthInBackground(); } }
+function setMonthSync(text){ document.getElementById('monthSync').textContent=text; }
+
+// Siapkan bulan sebelum, sesudah, dan bulan yang sama tahun lalu, satu per satu.
+function scheduleSalesNeighbours(requestId){
+  clearTimeout(salesNeighbourTimer);
+  salesNeighbourTimer=setTimeout(()=>loadSalesNeighbours(requestId),SALES_NEIGHBOUR_WAIT);
+}
+async function loadSalesNeighbours(requestId){
+  const {year,month,outletFilter:outlet}=state, limit=today.getFullYear()*12+today.getMonth();
+  for(const index of [year*12+month-2,year*12+month,year*12+month-13]){
+    if(requestId!==monthLoadId || document.hidden || (salesRealtime&&salesRealtime.busy())) return;
+    const y=Math.floor(index/12), m=index%12+1;
+    if(index>limit || salesMonthCache.has(salesViewKey(y,m,outlet))) continue;
+    // Pramuat yang gagal tidak mengganggu; bulan itu diambil lagi saat dibuka.
+    try{ await fetchSalesMonth(y,m,outlet); }catch(e){ return; }
+  }
 }
 
 function refreshMonthInBackground(){
@@ -1399,7 +1504,8 @@ function isTargetCustom(oc, year, month){
 
 /* RENDER */
 function render(){
-  if(!state.dash) return;
+  document.getElementById('salesMain').classList.toggle('sj-wait',!state.dash);
+  if(!state.dash){ renderMonthSkeleton(); return; }
   const {year, month, day, scope} = state;
   const isHQ = state.dash.isAggregate;
   const dim = state.dash.daysInMonth;
@@ -1732,7 +1838,41 @@ function renderHQDetail(){
   meta.textContent = `${allOutlets.length} outlet · ${done} sudah analisa`;
 }
 
+// Kerangka bulan yang datanya belum datang: tanggal dulu, angka menyusul.
+function renderMonthSkeleton(){
+  const {year,month,day}=state, first=new Date(year,month-1,1), offset=(first.getDay()+6)%7;
+  const dim=new Date(year,month,0).getDate(), prevDim=new Date(year,month-1,0).getDate();
+  const dt=new Date(year,month-1,day), cells=[];
+  document.getElementById('monthName').textContent=ID_MONTHS_LONG[month-1];
+  document.getElementById('yearName').textContent=year;
+  document.getElementById('dpTitle').textContent=`${ID_DOW_LONG[dt.getDay()]}, ${pad2(day)} ${ID_MONTHS_SHORT[month-1]}`;
+  for(let i=0;i<Math.ceil((dim+offset)/7)*7;i++){
+    const n=i-offset+1, out=n<1||n>dim, cell=document.createElement('div');
+    cell.className='cell'+(out?' out':'')+(!out&&n===day?' selected':'');
+    cell.innerHTML=`<div class="date"><span class="n">${pad2(n<1?prevDim+n:n>dim?n-dim:n)}</span></div>`+(out?'':'<i class="sk"></i><i class="sk sk-s"></i>');
+    if(!out) cell.addEventListener('click',()=>{ state.day=n; render(); });
+    cells.push(cell);
+    if(i%7===6){
+      const week=document.createElement('div'), start=new Date(year,month-1,Math.max(1,n-6));
+      week.className='wkcell';
+      week.innerHTML=`<div><div class="wlbl">Week</div><div class="wnum">W-${weekOfYear(start.getFullYear(),start.getMonth()+1,start.getDate())}</div></div><i class="sk"></i>`;
+      cells.push(week);
+    }
+  }
+  document.getElementById('calGrid').replaceChildren(...cells);
+}
+function renderMonthError(message){
+  const box=document.createElement('div'), text=document.createElement('p'), retry=document.createElement('button');
+  box.className='sj-error'; box.setAttribute('role','alert');
+  text.textContent=`Data ${ID_MONTHS_LONG[state.month-1]} ${state.year} belum bisa dimuat.`; text.title=String(message);
+  retry.type='button'; retry.textContent='Coba lagi';
+  retry.addEventListener('click',()=>loadMonth(state.year,state.month));
+  box.append(text,retry);
+  document.getElementById('calGrid').replaceChildren(box);
+}
+
 function renderCalendar(){
+  if(!state.dash){ renderMonthSkeleton(); return; }
   const grid = document.getElementById('calGrid');
   grid.innerHTML='';
   const {year, month, day, dash} = state;
@@ -2211,14 +2351,17 @@ function applySalesConfirmation(request,result){
   const snap=request.snapshot,p=request.payload;
   // Daily Report includes MTD; invalidate even if the user navigated during saving.
   if(Object.hasOwn(p,'sales')){dailyReportCopyCache.clear();dailyReportDataVersion+=1;}
+  // Bulan lain ikut dianggap lama karena memuat pembanding dan YTD.
+  salesDataEpoch+=1;
   for(const outlet of new Set([snap.outlet,'ALL'])){
     const key=salesViewKey(snap.year,snap.month,outlet);salesViewVersions.set(key,(salesViewVersions.get(key)||0)+1);
+    if(key!==state.dashKey)salesMonthCache.delete(key);
   }
   const matchesView=state.year===snap.year&&state.month===snap.month&&state.outletFilter===(snap.viewOutlet||snap.outlet);
   if(Object.hasOwn(p,'sales'))clearSavedDraft(snap.salesKey,snap.salesInput);
   if(Object.hasOwn(p,'analisa'))clearSavedDraft(snap.analysisKey,p.analisa);
   if(request.fn==='saveDaily')applySavedDaily(snap,result);
-  else if(state.year===snap.year&&state.month===snap.month&&state.outletFilter===snap.outlet){
+  else if(state.dash&&state.year===snap.year&&state.month===snap.month&&state.outletFilter===snap.outlet){
     const period=request.fn==='saveWeekly'?state.dash.weeks.find(w=>w.w===snap.week):state.dash.month;
     if(period){period.analysis=result.analisa??p.analisa;period.status=result.status;}
   }
@@ -2416,6 +2559,7 @@ async function addGlobalDailyItemFromPanel(day, wrap){
   try{
     const r = await call('addGlobalDailyAnalysisItem', session.token, { date, analysis_type:type, note });
     if(!r || !r.ok) throw new Error((r && r.error) || 'Gagal menambah analisa global.');
+    forgetSalesMonths();
     if(state.dash && state.dash.days && state.dash.days[day-1]){
       state.dash.days[day-1].global = r.global;
       if(!state.dash.globalAnalysisByDate) state.dash.globalAnalysisByDate = {};
@@ -2439,6 +2583,7 @@ async function deleteGlobalDailyItem(day, itemId){
   try{
     const r = await call('deleteGlobalDailyAnalysisItem', session.token, { date, item_id:itemId });
     if(!r || !r.ok) throw new Error((r && r.error) || 'Gagal menghapus analisa global.');
+    forgetSalesMonths();
     if(state.dash && state.dash.days && state.dash.days[day-1]){
       state.dash.days[day-1].global = r.global;
       if(!state.dash.globalAnalysisByDate) state.dash.globalAnalysisByDate = {};
@@ -2533,7 +2678,7 @@ function escapeHtml(s){
   return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 }
 
-function closeDayModal(){ document.getElementById('dayModal').classList.remove('show'); }
+function closeDayModal(){ document.getElementById('dayModal').classList.remove('show'); runDeferredSalesRefresh(); }
 document.getElementById('dmClose').addEventListener('click', closeDayModal);
 document.getElementById('dayModal').addEventListener('click', e=>{ if(e.target.id==='dayModal') closeDayModal(); });
 
@@ -2643,6 +2788,7 @@ async function saveTargetUpdates(year, month, updates){
     if (!r.ok){ toast(r.error||'Gagal simpan target', true); return; }
     // refresh cache
     delete state.targetsCache[year+'-'+pad2(month)];
+    forgetSalesMonths();
     toast('Target tersimpan');
     await loadMonth(state.year, state.month);
   } catch(e){ toast('Gagal simpan target', true); }
@@ -2836,6 +2982,7 @@ function closeDailyTargetModal(){
   document.getElementById('targetModal').classList.remove('show');
   dailyTargetModalDay=0;
   dailyTargetDraft={};
+  runDeferredSalesRefresh();
 }
 document.getElementById('closeModal').addEventListener('click',closeDailyTargetModal);
 document.getElementById('modalCancel').addEventListener('click',closeDailyTargetModal);
@@ -2847,13 +2994,15 @@ document.getElementById('modalSave').addEventListener('click',async()=>{
   const updates=Object.assign({},dailyTargetDraft);
   const button=document.getElementById('modalSave');
   button.disabled=true; button.textContent='Menyimpan…';
+  const dash=state.dash;
   try{
     const result=await call('saveDailyTargets',session.token,{date,updates});
     if(!result || !result.ok) throw new Error(result&&result.error||'Gagal menyimpan target harian.');
-    const dayInfo=state.dash.days[day-1];
+    const dayInfo=dash.days[day-1];
     dayInfo.targetsByOutlet=Object.assign({},dayInfo.targetsByOutlet||{},updates);
     dayInfo.dailyTarget=Object.keys(dayInfo.targetsByOutlet).reduce((sum,code)=>sum+(Number(dayInfo.targetsByOutlet[code])||0),0);
     delete state.targetsCache[state.year+'-'+pad2(state.month)];
+    forgetSalesMonths();
     closeDailyTargetModal();
     renderCalendar();
     toast('Target harian tersimpan');
@@ -2870,9 +3019,9 @@ window.addEventListener('keydown', e=>{
   if(document.getElementById('appView').style.display==='none') return;
   if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName)) return;
   if(e.key==='ArrowLeft'){ state.day=Math.max(1,state.day-1); render(); }
-  if(e.key==='ArrowRight'){ state.day=Math.min(state.dash.daysInMonth,state.day+1); render(); }
+  if(e.key==='ArrowRight'){ state.day=Math.min(new Date(state.year,state.month,0).getDate(),state.day+1); render(); }
   if(e.key==='ArrowUp'){ state.day=Math.max(1,state.day-7); render(); }
-  if(e.key==='ArrowDown'){ state.day=Math.min(state.dash.daysInMonth,state.day+7); render(); }
+  if(e.key==='ArrowDown'){ state.day=Math.min(new Date(state.year,state.month,0).getDate(),state.day+7); render(); }
 });
 
 /* BOOT */

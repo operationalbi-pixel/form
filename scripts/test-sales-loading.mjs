@@ -65,18 +65,46 @@ assert.throws(()=>boot.getSalesAnalysisBootstrap('session',2026,13),/Periode/);
 
 // New dashboard responses eliminate the separate targets request; old servers fall back.
 const calls=[];
-const elements=new Map();
-const ui={state:{year:2026,month:10,outletFilter:'BISS',targetsCache:{}},session:{token:'session'},salesSavePending:false,monthLoadId:0,salesViewVersions:new Map(),salesViewKey:(y,m,o)=>[y,m,o].join('|'),
-  document:{getElementById:id=>{if(!elements.has(id))elements.set(id,{classList:{add(){},remove(){}},textContent:''});return elements.get(id);}},
+const elements=new Map(),neighbours=[];
+const ui={state:{year:2026,month:10,outletFilter:'BISS',targetsCache:{}},session:{token:'session'},today:new Date(2026,9,6),salesRealtime:null,sessionStorage:{},location:{},
+  setTimeout:(fn,ms)=>{if(ms===800)neighbours.push(fn);else queueMicrotask(fn);return 1;},clearTimeout(){neighbours.length=0;},
+  document:{getElementById:id=>{if(!elements.has(id))elements.set(id,{classList:{add(){},remove(){},contains:()=>false},textContent:''});return elements.get(id);}},
   pad2:v=>String(v).padStart(2,'0'),showLoader(){},render(){},toast(){},
   call:async fn=>{calls.push(fn);return fn==='getMonthDashboard'?{targets:{BISS:1200},defaultTarget:1000}:{targets:{BISS:1300},defaultTarget:1000};}};
-vm.createContext(ui);vm.runInContext(between(html,'function salesOutlets(', '/* ENTER APP */')+between(html,'async function loadMonth(','function refreshMonthInBackground('),ui);
+vm.createContext(ui);vm.runInContext(between(html,'let monthLoadId =','function salesEditorKey(')+between(html,'function salesOutlets(', '/* ENTER APP */')+between(html,'async function loadMonth(','function refreshMonthInBackground('),ui);
 await ui.loadMonth(2026,10);
 assert.deepEqual(calls,['getMonthDashboard']);assert.equal(ui.state.targetsCache['2026-10'].BISS,1200);
-ui.state.targetsCache={};calls.length=0;
+vm.runInContext('salesMonthCache.clear()',ui);ui.state.targetsCache={};calls.length=0;
 ui.call=async fn=>{calls.push(fn);return fn==='getMonthDashboard'?{}:{targets:{BISS:1300},defaultTarget:1000};};
 await ui.loadMonth(2026,10);
 assert.deepEqual(calls,['getMonthDashboard','getTargets']);assert.equal(ui.state.targetsCache['2026-10'].BISS,1300);
+
+// Remembered months appear at once; only stale or unknown months reach the server.
+const asked=[],go=(y,m)=>{ui.state.year=y;ui.state.month=m;return ui.loadMonth(y,m);};
+const run=code=>vm.runInContext(code,ui);
+run('salesMonthCache.clear();monthLoadId=0');ui.state.dash=null;ui.state.dashKey='';
+ui.call=async(fn,_token,y,m)=>{asked.push(y+'-'+m);return {id:y+'-'+m,targets:{}};};
+await go(2026,9);assert.deepEqual(asked,['2026-9']);
+await neighbours.at(-1)();
+assert.deepEqual(asked,['2026-9','2026-8','2026-10','2025-9'],'both neighbours and last year are prepared one by one');
+asked.length=0;
+const instant=go(2026,10);assert.equal(ui.state.dash.id,'2026-10','a prepared month is visible before any request');await instant;
+assert.deepEqual(asked,[],'a fresh month is not requested again');
+await neighbours.at(-1)();assert.deepEqual(asked,['2025-10'],'future months and remembered months are skipped');
+asked.length=0;
+const quick=[go(2025,3),go(2025,2),go(2025,1)];assert.equal(ui.state.dash,null,'an unknown month never shows another month\'s numbers');
+await Promise.all(quick);assert.deepEqual(asked,['2025-1'],'rapid clicks request only the final month');
+// A save makes every remembered month stale: shown at once, then refreshed.
+run('salesDataEpoch+=1');asked.length=0;
+const stale=go(2026,10);assert.equal(ui.state.dash.id,'2026-10');assert.equal(elements.get('monthSync').textContent,'Memperbarui');
+await stale;assert.deepEqual(asked,['2026-10']);assert.equal(elements.get('monthSync').textContent,'');
+// A response requested before a save is never remembered.
+let release;ui.call=()=>new Promise(done=>release=done);
+const before=ui.fetchSalesMonth(2024,5,'BISS');run('salesDataEpoch+=1');release({id:'old',targets:{}});await before;
+assert.equal(run("salesMonthCache.has('2024|5|BISS')"),false);
+// Changed targets forget other months but keep the visible one.
+run('forgetSalesMonths()');assert.equal(run('salesMonthCache.size'),1);assert.equal(ui.state.dash.id,'2026-10');
+assert.ok(!/localStorage[^\n]*salesMonth|salesMonth[^\n]*localStorage/.test(html),'sales figures are never written to the device');
 
 // Boot renders its bundled dashboard without issuing another dashboard request.
 let loads=0,renders=0;
@@ -84,9 +112,9 @@ const entry={...ui,BOOT:{outlets:[]},today:new Date('2026-10-06'),ID_DOW_SHORT:A
  state:{year:2026,month:10,targetsCache:{}},session:{role:'store',outlet_code:'BISS'},
  render:()=>renders++,loadMonth:()=>loads++};
 entry.document={getElementById:id=>({style:{},classList:{toggle(){}},textContent:''})};
-vm.createContext(entry);vm.runInContext(between(html,'function enterApp(','async function loadMonth('),entry);
+vm.createContext(entry);vm.runInContext(between(html,'let monthLoadId =','function salesEditorKey(')+between(html,'function fetchSalesMonth(','function refreshMonthInBackground(')+between(html,'function enterApp(','async function loadMonth('),entry);
 entry.enterApp({year:2026,monthNumber:10,outlet:'BISS',targets:{BISS:900},defaultTarget:0});
-assert.equal(loads,0);assert.equal(renders,1);
+assert.equal(loads,0);assert.equal(renders,1);assert.equal(entry.state.targetsCache['2026-10'].BISS,900);assert.equal(entry.state.dashKey,'2026|10|BISS');
 entry.enterApp();assert.equal(loads,1,'bootstrap without bundled data remains compatible');
 
 // Cold dashboard prepares only unique daily-row pointers for the subsequent save.
