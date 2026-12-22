@@ -112,9 +112,9 @@ const entry={...ui,BOOT:{outlets:[]},today:new Date('2026-10-06'),ID_DOW_SHORT:A
  state:{year:2026,month:10,targetsCache:{}},session:{role:'store',outlet_code:'BISS'},
  render:()=>renders++,loadMonth:()=>loads++};
 entry.document={getElementById:id=>({style:{},classList:{toggle(){}},textContent:''})};
-vm.createContext(entry);vm.runInContext(between(html,'function enterApp(','async function loadMonth('),entry);
+vm.createContext(entry);vm.runInContext(between(html,'let monthLoadId =','function salesEditorKey(')+between(html,'function fetchSalesMonth(','function refreshMonthInBackground(')+between(html,'function enterApp(','async function loadMonth('),entry);
 entry.enterApp({year:2026,monthNumber:10,outlet:'BISS',targets:{BISS:900},defaultTarget:0});
-assert.equal(loads,0);assert.equal(renders,1);
+assert.equal(loads,0);assert.equal(renders,1);assert.equal(entry.state.targetsCache['2026-10'].BISS,900);assert.equal(entry.state.dashKey,'2026|10|BISS');
 entry.enterApp();assert.equal(loads,1,'bootstrap without bundled data remains compatible');
 
 // Cold dashboard prepares only unique daily-row pointers for the subsequent save.
