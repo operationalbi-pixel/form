@@ -97,7 +97,7 @@
         c.dataset.d = x; c.tabIndex = x === pilih ? 0 : -1; if (x === TODAY) c.setAttribute('aria-current', 'date'); c.setAttribute('aria-pressed', x === pilih);
         c.append(el('span', 'kal-n', +x.slice(8)));
         if (ev.length) { const g = el('span', 'kal-bdg'); ev.slice(-2).forEach(e => { const k = el('span', '', e.icon); k.dataset.ev = e.id; g.append(k); }); c.append(g); }
-        if (tk.length || mm.length) { const d = el('span', 'kal-dots'); if (mm.length) d.append(el('i', 'memo')); tk.slice(0, 3).forEach(t => { const k = t.due === x ? ic('target') : el('i'); if (t.done) k.classList.add('ok'); d.append(k); }); c.append(d); }
+        if (tk.length || mm.length) { const d = el('span', 'kal-dots'); if (mm.length) d.append(el('i', 'memo')); tk.filter(t => t.due !== x).slice(0, 3).forEach(t => d.append(el('i', t.done ? 'ok' : ''))); const dl = tk.filter(t => t.due === x), sisa = dl.filter(t => !t.done).length, n = sisa || dl.length; /* Satu ikon target; angkanya deadline yang belum selesai. */ if (n) { const k = el('span', 'kal-dl' + (sisa ? '' : ' ok')); k.append(ic('target')); if (n > 1) k.append(el('b', '', n)); d.append(k); } c.append(d); }
         wk.append(c);
       }
       wk.append(bars); blok.append(wk);
