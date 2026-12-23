@@ -62,6 +62,7 @@
       if (owner !== nik) return;
       items = data.items || []; OUT = data.outlets || OUT; status = 'ready'; store({ items: items, outlets: OUT });
       if (!using()) draw();
+      if (hp.matches) window.dispatchEvent(new CustomEvent('bi:home-calendar'));
     }).catch(error => {
       if (owner === nik && status !== 'ready') { status = 'error'; draw(); }
       console.warn('Kalender Beranda: ' + error.message);
@@ -113,7 +114,8 @@
     for (let mb = blnDari(agA - 7); mb <= blnDari(agB + 7); mb = blnTambah(mb, 1)) blok.push(bulanNode(mb, pts, tks, evs, mms));
     G.replaceChildren(...blok);
     if (jangkar) { const m = G.querySelector('.kal-m[data-m="' + jangkar[0] + '"]'); if (m) G.scrollTop = m.offsetTop + jangkar[1]; }
-    judulBulan(); kepala(); agenda(true);
+    judulBulan(); kepala(); hitungMundur(); agenda(true);
+    window.dispatchEvent(new CustomEvent('bi:home-calendar'));
     if (fokus) { const f = G.querySelector('[tabindex="0"]'); if (f) f.focus(); }
   }
   /* Daftar dan kalender digulir ke tanggal terpilih. */
@@ -124,6 +126,14 @@
   function kepala() {
     $('ks-day').textContent = (pilih === TODAY ? 'Hari ini, ' : '') + tglPanjang(pilih, { weekday: 'long' });
     $('ks-date').textContent = tglPanjang(pilih, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  /* Acara terdekat sesudah hari ini, paling jauh 30 hari. Tampil selama tanggal terpilih masih hari ini. */
+  function hitungMundur() {
+    const b = $('ks-maju'), e = acara().filter(x => x.date > TODAY && day(x.date) - day(TODAY) <= 30).sort((p, q) => p.date.localeCompare(q.date))[0];
+    b.hidden = !e || pilih !== TODAY; if (b.hidden) return;
+    const n = day(e.date) - day(TODAY);
+    b.replaceChildren(el('span', 'ks-maju-n', e.title), el('b', '', n === 1 ? 'besok' : n + ' hari lagi'));
+    b.title = 'Lihat ' + e.title; b.onclick = () => pilihTgl(e.date);
   }
   const thn = x => x.slice(0, 4) !== TODAY.slice(0, 4) ? { year: 'numeric' } : {};
   function hariNode(x, data) {
@@ -345,7 +355,7 @@
       '<button type="button" id="kal-prev" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" id="kal-next" aria-label="Bulan berikutnya" title="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div>' +
       '<div class="kal-hd" aria-hidden="true"><span title="Minggu">M</span><span title="Senin">S</span><span title="Selasa">S</span><span title="Rabu">R</span><span title="Kamis">K</span><span title="Jumat">J</span><span title="Sabtu">S</span></div>' +
       '<div id="kal-grid" class="kal-grid" role="group" aria-label="Tanggal"></div></div>' +
-      '<aside class="kal-side" aria-labelledby="ks-date"><div class="ks-head"><div class="ks-when"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3></div>' +
+      '<aside class="kal-side" aria-labelledby="ks-date"><div class="ks-head"><div class="ks-when"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3><button type="button" id="ks-maju" class="ks-maju" hidden></button></div>' +
       '<button type="button" id="ev-plus" class="ev-plus" aria-label="Tambah acara atau memo di tanggal ini" title="Tambah acara atau memo" aria-haspopup="menu" aria-expanded="false">' + garis('M12 5v14M5 12h14') + '</button>' +
       '<div id="ev-menu" class="ev-menu" role="menu" hidden><button type="button" role="menuitem" data-j="acara">' + garis('M4 7h16v13H4zM4 11h16M8 3v4M16 3v4') + 'Acara</button><button type="button" role="menuitem" data-j="memo">' + garis('M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5') + 'Memo</button></div></div>' +
       '<form id="ev-add" class="ev-add" autocomplete="off" hidden><label class="kal-sr" for="ev-name">Nama acara atau memo</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Nama acara">' +
@@ -486,17 +496,25 @@
   window.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; const k = zona(e.clientX, e.clientY); if (!k) return; e.preventDefault(); e.stopPropagation(); langkah(k); }, { capture: true });
   window.addEventListener('resize', cek);
 
+  function akun(u) {
+    const id = String(u.nik || '').trim().toUpperCase();
+    if (nik === id) return false;
+    nik = id; me = String(u.outlet || '').trim().toUpperCase();
+    const saved = store();
+    items = saved && saved.items || []; OUT = saved && saved.outlets || (isHQ() ? [] : [me]); status = saved ? 'ready' : 'loading';
+    pending.clear(); lastLoad = 0; TODAY = today(); pilih = TODAY; agA = agB = null;
+    return true;
+  }
+  /* Ponsel dan tablet tidak menampilkan kalender. Acaranya tetap dimuat, paling sering 10 menit sekali, untuk sapaan SOPi. */
+  function ringan(u) { if (akun(u)) load(true); else if (Date.now() - lastLoad > 6e5) load(); }
   function mount(geser) {
     const slot = $$('homeCalendar'), state = window.BAKERZIN_STATE, u = state && state.user;
-    if (!slot || !u || !state.token || hp.matches) return;
+    if (!slot || !u || !state.token) return;
+    if (hp.matches) { ringan(u); return; }
     const pasangLagi = !!board && !slot.contains(board);
     if (!board) { build(); slot.append(board); wire(); } else if (pasangLagi) slot.append(board);
-    const id = String(u.nik || '').trim().toUpperCase();
-    if (nik !== id) {
-      nik = id; me = String(u.outlet || '').trim().toUpperCase();
-      const saved = store();
-      items = saved && saved.items || []; OUT = saved && saved.outlets || (isHQ() ? [] : [me]); status = saved ? 'ready' : 'loading';
-      pending.clear(); lastLoad = 0; TODAY = today(); pilih = TODAY; agA = agB = null; tutupForm();
+    if (akun(u)) {
+      tutupForm();
       awal = true; draw();
       load(true);
     } else if (pasangLagi) {
@@ -508,7 +526,7 @@
   }
   /* Jendela dilebarkan atau tablet diputar: pasang kalender begitu tampilannya kembali melebar. */
   hp.addEventListener('change', () => { if (hp.matches) return; awal = true; mount(); });
-  window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser };
+  window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser, tampil: () => { if (awal && board && board.isConnected && !hp.matches) tampilPilih(); }, hariIni: () => acara().filter(e => e.date === today()).map(e => ({ id: e.id, judul: e.title, ikon: e.icon })) };
   /* Outlet aktif yang boleh dipilih akun ini (BIHQ: semua outlet). */
   window.BI_HOME_CALENDAR.outlets = () => OUT.slice();
   mount();
