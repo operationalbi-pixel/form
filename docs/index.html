@@ -81,10 +81,10 @@
     @media(max-width:650px){.report-frame{height:calc(100dvh - 68px - env(safe-area-inset-top))}}
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
-<link rel="stylesheet" href="app-shell.css?v=20261219-home1" media="screen">
-<link rel="stylesheet" href="home-tasks.css?v=20261221-2" media="screen">
+<link rel="stylesheet" href="app-shell.css?v=20261223-1" media="screen">
+<link rel="stylesheet" href="home-tasks.css?v=20261223-1" media="screen">
 <link rel="stylesheet" href="home-calendar.css?v=20261222-3" media="screen">
-<link rel="stylesheet" href="home-carousel.css?v=20261221-1" media="screen">
+<link rel="stylesheet" href="home-carousel.css?v=20261223-1" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -122,7 +122,7 @@
   <section id="app" class="screen app hidden">
     <header class="app-header"><div class="app-header-inner"><a class="top-brand" href="#" onclick="navigate('dashboard');return false"><span class="brand-mark">B</span><span class="top-brand-copy"><strong>BAKERZIN</strong><small>Tasks & Forms</small></span></a><nav id="moduleNavigation" class="module-navigation" aria-label="Navigasi modul"></nav><nav id="topNavigation" class="top-navigation" aria-label="Periode task" hidden></nav><div class="top-user"><div id="sideAvatar" class="user-avatar">BZ</div><div class="user-copy"><strong id="sideName">—</strong><span id="sideMeta">—</span></div><button class="logout-icon-button" type="button" aria-label="Keluar dari akun" title="Keluar dari akun" onclick="doLogout()"><span class="material-symbols-rounded" aria-hidden="true">logout</span></button></div></div><div id="megaPanel" class="mega-panel" aria-hidden="true"><div id="megaPanelInner" class="mega-panel-inner"></div></div></header>
     <main class="main">
-      <header class="topbar"><div><div id="pageKicker" class="page-kicker">Overview</div><h1 id="pageTitle" class="page-title">Dashboard</h1></div><div id="today" class="date-chip"></div></header>
+      <header class="topbar"><div><div id="pageKicker" class="page-kicker">Overview</div><h1 id="pageTitle" class="page-title">Home</h1></div><div id="today" class="date-chip"></div></header>
       <div id="workspace"></div>
     </main>
     <nav id="appDock" class="app-dock" aria-label="Navigasi modul"></nav>
@@ -134,7 +134,7 @@
     <div id="adminManagePanel" class="admin-grid">
       <form id="newsAdmin" class="card admin-card">
         <input id="newsId" name="id" type="hidden">
-        <h3 id="newsFormTitle">Tambah Berita</h3><p>Berita aktif akan tampil pada halaman login dan di bawah ucapan selamat datang pada Dashboard.</p>
+        <h3 id="newsFormTitle">Tambah Berita</h3><p>Berita aktif akan tampil pada halaman login dan di bawah ucapan selamat datang pada Home.</p>
         <div class="field"><label>JUDUL</label><input name="title" required maxlength="120"></div>
         <div class="field"><label>ISI BERITA</label><textarea name="content" required maxlength="1000"></textarea></div>
         <div class="field"><label>GAMBAR BERITA (OPSIONAL)</label>
@@ -218,7 +218,7 @@
     function renderTopNavigation(){renderAppDock();renderModuleCapsule();placeTopNavigation();renderPeriodCapsule(true);syncTopNavigation()}
     function dockIconName(value,fallback){var icon=String(value||'').toLowerCase().replace(/[^a-z0-9_]/g,'');return icon||fallback}
     function appDockItems(){
-      var items=[{page:'dashboard',icon:'home',label:'Dashboard'},{page:'TASKS',icon:'task_alt',label:'Task'}];
+      var items=[{page:'dashboard',icon:'home',label:'Home'},{page:'TASKS',icon:'task_alt',label:'Task'}];
       (BAKERZIN_STATE.pages||[]).forEach(function(page){items.push({page:'PAGE:'+page.id,icon:dockIconName(page.icon,'folder'),label:page.title||'Halaman'})});
       if(BAKERZIN_STATE.user&&BAKERZIN_STATE.user.isAdmin)items.push({page:'admin',icon:'settings',label:'Admin'});
       return items;
@@ -227,12 +227,21 @@
       var dock=bakerzinById('appDock'),sheet=bakerzinById('appDockSheet');if(!dock||!sheet)return;
       var items=appDockItems();
       dock.classList.toggle('has-overflow',items.length>5);
-      dock.innerHTML=items.map(function(item,index){return '<button class="dock-item'+(index>=4?' dock-overflow':'')+'" type="button" data-dock-page="'+escAttr(item.page)+'" aria-label="'+escAttr(item.label)+'"><span class="material-symbols-rounded" aria-hidden="true">'+esc(item.icon)+'</span><span class="dock-label" aria-hidden="true">'+esc(item.label)+'</span></button>'}).join('')+'<button class="dock-item dock-more" type="button" data-dock-more aria-label="Menu lainnya" aria-haspopup="true" aria-expanded="false" aria-controls="appDockSheet"><span class="material-symbols-rounded" aria-hidden="true">more_horiz</span></button>';
+      dock.innerHTML=items.map(function(item,index){return '<button class="dock-item'+(index>=4?' dock-overflow':'')+'" type="button" data-dock-page="'+escAttr(item.page)+'" aria-label="'+escAttr(item.label)+'"><span class="material-symbols-rounded" aria-hidden="true">'+esc(item.icon)+'</span><span class="dock-label" aria-hidden="true">'+esc(item.label)+'</span></button>'}).join('')+'<button class="dock-item dock-more" type="button" data-dock-more aria-label="Menu lainnya" aria-haspopup="true" aria-expanded="false" aria-controls="appDockSheet"><span class="material-symbols-rounded" aria-hidden="true">more_horiz</span></button><span class="dock-indicator" aria-hidden="true"></span>';
       sheet.innerHTML=items.slice(4).map(function(item){return '<button class="dock-sheet-item" type="button" data-dock-page="'+escAttr(item.page)+'"><span class="material-symbols-rounded" aria-hidden="true">'+esc(item.icon)+'</span><span>'+esc(item.label)+'</span></button>'}).join('');
       document.querySelectorAll('#appDock [data-dock-page],#appDockSheet [data-dock-page]').forEach(function(button){button.addEventListener('click',function(event){event.stopPropagation();openDockPage(button.dataset.dockPage)})});
       dock.querySelector('[data-dock-more]').addEventListener('click',function(event){event.stopPropagation();toggleMenu()});
       document.body.classList.add('has-app-dock');
     }
+    // Latar menu aktif di dock (HP dan tablet) bergeser ke menu yang dipilih. Penempatan pertama tanpa gerakan.
+    function placeDockIndicator(){
+      var dock=bakerzinById('appDock'),mark=dock&&dock.querySelector('.dock-indicator');if(!mark)return;
+      var on=[].filter.call(dock.querySelectorAll('.dock-item.active'),function(item){return item.offsetWidth})[0];
+      if(!on){mark.style.opacity='0';mark.classList.remove('ready');return}
+      mark.style.width=on.offsetWidth+'px';mark.style.height=on.offsetHeight+'px';mark.style.transform='translate('+on.offsetLeft+'px,'+on.offsetTop+'px)';mark.style.opacity='1';
+      if(!mark.classList.contains('ready')){mark.getBoundingClientRect();mark.classList.add('ready')}
+    }
+    window.addEventListener('resize',placeDockIndicator);
     function openDockPage(page){closeTopMenus(true);navigate(page==='TASKS'?(BAKERZIN_STATE.lastFrequency||'DAILY'):page)}
     function activeDockPage(){
       var activePage=BAKERZIN_STATE.page;
@@ -360,7 +369,7 @@
     function isMppScheduleTask(task){var title=String(task&&task.title||'').trim(),value=title+' '+String(task&&task.target||'');return /^(?:mpp|schedule|(?:uang\s*)?tip)$/i.test(title)||/mpp(?:\s+outlet)?|uang\s*tip|schedule\s*-?\s*uang/i.test(value)||/^mpp-schedule(?:\.html)?$/i.test(String(task&&task.target||''))}
     function mppScheduleView(task){var title=String(task&&task.title||'').trim();if(/^schedule$/i.test(title))return'schedule';if(/^(?:uang\s*)?tip$/i.test(title))return'tip';return'mpp'}
     function megaTaskRow(task){var done=isDone(task),destination=taskDestination(task);return '<a class="mega-task '+(done?'done':'')+'" href="'+escAttr(destination.url)+'" '+destination.attrs+' role="menuitem"><span class="mega-task-status"><span class="material-symbols-rounded" aria-hidden="true">'+esc(taskIcon(task))+'</span></span><span class="mega-task-title">'+esc(task.title)+'</span></a>'}
-    function syncTopNavigation(){if(BAKERZIN_PERIODS.indexOf(BAKERZIN_STATE.page)>=0)BAKERZIN_STATE.lastFrequency=BAKERZIN_STATE.page;var active=activeDockPage(),overflowActive=false;document.querySelectorAll('#appDock [data-dock-page],#appDockSheet [data-dock-page]').forEach(function(button){var on=button.dataset.dockPage===active;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');if(on&&button.classList.contains('dock-sheet-item'))overflowActive=true});var more=document.querySelector('#appDock [data-dock-more]');if(more)more.classList.toggle('active',overflowActive);syncModuleCapsule();renderPeriodCapsule(false)}
+    function syncTopNavigation(){if(BAKERZIN_PERIODS.indexOf(BAKERZIN_STATE.page)>=0)BAKERZIN_STATE.lastFrequency=BAKERZIN_STATE.page;var active=activeDockPage(),overflowActive=false;document.querySelectorAll('#appDock [data-dock-page],#appDockSheet [data-dock-page]').forEach(function(button){var on=button.dataset.dockPage===active;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');if(on&&button.classList.contains('dock-sheet-item'))overflowActive=true});var more=document.querySelector('#appDock [data-dock-more]');if(more)more.classList.toggle('active',overflowActive);placeDockIndicator();syncModuleCapsule();renderPeriodCapsule(false)}
     function closeTopMenus(closeNavigation){var sheet=bakerzinById('appDockSheet'),more=document.querySelector('#appDock [data-dock-more]');if(sheet)sheet.hidden=true;if(more)more.setAttribute('aria-expanded','false');if(closeNavigation)closeMegaPanel(true)}
     // A full page visit (bookmark or WebView) and an in-app click use the same report route.
     if (new URLSearchParams(location.search).get('view') === 'internal-dashboard') {
@@ -450,7 +459,7 @@
       if(String(BAKERZIN_STATE.page).indexOf('PAGE:')===0){renderCustomPage(String(BAKERZIN_STATE.page).slice(5));return}
       if(BAKERZIN_STATE.page==='admin'){renderAdmin();return}
       var freq=BAKERZIN_STATE.page==='dashboard'?null:BAKERZIN_STATE.page;
-      var titles={dashboard:['Overview','Dashboard'],DAILY:['Today','Daily Task'],WEEKLY:['This Week','Weekly Task'],MONTHLY:['This Month','Monthly Task'],YEARLY:['This Year','Yearly Task']};
+      var titles={dashboard:['Overview','Home'],DAILY:['Today','Daily Task'],WEEKLY:['This Week','Weekly Task'],MONTHLY:['This Month','Monthly Task'],YEARLY:['This Year','Yearly Task']};
       bakerzinById('pageKicker').textContent=titles[BAKERZIN_STATE.page][0];
       bakerzinById('pageTitle').textContent=titles[BAKERZIN_STATE.page][1];
       var list=freq?BAKERZIN_STATE.tasks.filter(function(t){return t.frequency===freq&&!t.pageId}):BAKERZIN_STATE.tasks;
@@ -620,7 +629,7 @@
       bakerzinById('newsDots').innerHTML=list.slice(0,6).map(function(item,i){return '<button class="'+(i===BAKERZIN_STATE.newsIndex?'active':'')+'" aria-label="Berita '+(i+1)+'" onclick="BAKERZIN_STATE.newsIndex='+i+';renderNews()"></button>'}).join('');
     }
     function doLogout(){const token=BAKERZIN_STATE.token;clearSession();call('logout',[token],()=>location.reload(),()=>location.reload());}
-    function clearSession(){removeStoredToken();removeAppCache();BAKERZIN_STATE.token='';}
+    function clearSession(){removeStoredToken();try{sessionStorage.removeItem('bi_home_buka')}catch(error){}removeAppCache();BAKERZIN_STATE.token='';}
     function backToNik(){bakerzinById('passwordStep').classList.add('hidden');bakerzinById('nikStep').classList.remove('hidden');bakerzinById('password').value='';bakerzinById('confirmPassword').value='';}
     function togglePassword(id,btn){var input=bakerzinById(id);var revealed=input.type==='password';input.type=revealed?'text':'password';btn.classList.toggle('revealed',revealed);btn.setAttribute('aria-label',revealed?'Sembunyikan password':'Tampilkan password');btn.setAttribute('title',revealed?'Sembunyikan password':'Tampilkan password');}
     function toggleMenu(){var sheet=bakerzinById('appDockSheet'),more=document.querySelector('#appDock [data-dock-more]');if(!sheet||!more)return;var opening=sheet.hidden;sheet.hidden=!opening;more.setAttribute('aria-expanded',String(opening))}
@@ -641,8 +650,8 @@
     window.addEventListener('error',function(event){showLoading(false);toast('Halaman mengalami error: '+(event.message||'Tidak diketahui'),true)});
     try{init()}catch(error){showLoading(false);toast('Gagal menyiapkan halaman: '+error.message,true)}
   </script>
-<script src="home-tasks.js?v=20261221-3"></script>
+<script src="home-tasks.js?v=20261223-1"></script>
 <script src="home-calendar.js?v=20261222-3"></script>
-<script src="home-carousel.js?v=20261221-2"></script>
+<script src="home-carousel.js?v=20261223-1"></script>
 </body>
 </html>

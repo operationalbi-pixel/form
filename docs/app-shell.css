@@ -146,6 +146,7 @@
   }
   #app .dock-item {
     position: relative;
+    z-index: 1;
     flex: 0 0 auto;
     width: 44px;
     height: 44px;
@@ -162,7 +163,10 @@
   }
   #app .dock-item .material-symbols-rounded { font-size: 23px; }
   #app .dock-item:hover { color: var(--fg); transform: translateY(-3px); }
-  #app .dock-item.active { color: var(--action); background: var(--maroon-tint, #fdecee); }
+  #app .dock-item.active { color: var(--action); }
+  .dock-indicator { position: absolute; z-index: 0; top: 0; left: 0; width: 0; height: 0; border-radius: 14px; background: var(--maroon-tint, #fdecee); opacity: 0; pointer-events: none; }
+  .dock-indicator.ready { transition: transform .28s cubic-bezier(.2, .8, .2, 1), width .28s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+  @media (prefers-reduced-motion: reduce) { .dock-indicator.ready { transition: none; } }
   #app .dock-item:active:not(:disabled) { transform: scale(.94); }
   .dock-label {
     position: absolute;

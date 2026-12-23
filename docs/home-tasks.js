@@ -158,7 +158,7 @@
   /* Tampilkan perubahan lebih dulu, kirim setelah masa Urungkan lewat. */
   function undoable(text, restore, op) {
     draw();
-    toast(text, () => { if (cancel(op)) { restore(); persist(); draw(); } else toast('Sudah terkirim, tidak bisa diurungkan.'); });
+    toast(text, () => { if (cancel(op)) { const ada = new Set([...$('list').children].map(x => x.dataset.id)); restore(); persist(); draw(); [...$('list').children].filter(x => x.dataset.id && !ada.has(x.dataset.id)).forEach(x => masuk(x)); } else toast('Sudah terkirim, tidak bisa diurungkan.'); });
   }
   function place(pop, anchor, start) {
     openPop(pop);
@@ -183,11 +183,60 @@
     $('ask-yes').onclick = () => { d.close(); fn(); }; $('ask-no').onclick = () => d.close(); d.showModal();
   }
 
+  /* ---------- Gerakan kecil ---------- */
+  const diam = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+  const HALUS = 'cubic-bezier(.2,.8,.2,1)', baris = id => [...$('list').children].find(x => x.dataset.id === id);
+  /* Baris membuka tempatnya sendiri di daftar. */
+  function masuk(li, cari) {
+    if (!li) return;
+    const box = $('list');
+    if (cari && box.scrollHeight > box.clientHeight) {
+      const a = li.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += (a.top - b.top) - b.height / 3;
+    }
+    if (diam()) return;
+    const h = getComputedStyle(li).height; if (!parseFloat(h)) return;
+    li.classList.add('tk-masuk');
+    li.animate([{ height: '0px', opacity: 0 }, { height: h, opacity: 1 }], { duration: 250, easing: HALUS }).onfinish = () => li.classList.remove('tk-masuk');
+  }
+  /* Task selesai: salinan barisnya tinggal sebentar (lingkaran terisi, centang tergambar, judul tercoret), lalu menutup. */
+  function pergi(lama, urut) {
+    if (!lama || diam()) return;
+    const box = $('list'), g = lama.cloneNode(true), c = g.querySelector('.tk-check'), n = g.querySelector('.tk-name');
+    g.className = 'tk-pergi'; g.removeAttribute('data-id'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    if (c) c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m6 12.5 4 4 8-9"/></svg>';
+    if (n) n.replaceChildren(el('span', 'tk-coret', n.textContent));
+    box.insertBefore(g, box.children[urut] || null);
+    if (c) {
+      c.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+      c.querySelector('path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 180, delay: 40, fill: 'backwards', easing: 'ease-out' });
+    }
+    if (n) n.firstChild.animate([{ backgroundSize: '0% 1.5px', color: '#1c1917' }, { backgroundSize: '100% 1.5px', color: '#78716c' }], { duration: 200, delay: 120, fill: 'backwards', easing: 'ease-out' });
+    g.animate([{ height: getComputedStyle(g).height, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, delay: 340, fill: 'forwards', easing: HALUS }).onfinish = () => {
+      /* Di ponsel hanya lima task yang tampil: task berikutnya ikut masuk dengan halus. */
+      const sembunyi = [...box.children].filter(x => x.dataset.id && !x.offsetHeight);
+      g.remove(); masuk(sembunyi.find(x => x.offsetHeight));
+    };
+  }
+  /* Angka bergulir ke nilai baru, hanya bila nilainya berubah. */
+  function angka(n, nilai, kata) {
+    const v = String(nilai || ''), dulu = n.dataset.v || '';
+    if (v && v === dulu) return;
+    n.dataset.v = v; if (!v) { n.textContent = ''; return; }
+    const r = el('span', 'tk-roll'), baru = el('span', '', v); r.append(baru); n.replaceChildren(r, kata || '');
+    if (!dulu || diam()) return;
+    const lama = el('span', 'tk-roll-lama', dulu), k = +v > +dulu ? 1 : -1, o = { duration: 320, easing: HALUS }; lama.setAttribute('aria-hidden', 'true'); r.append(lama);
+    baru.animate([{ transform: 'translateY(' + 100 * k + '%)' }, { transform: 'none' }], o);
+    lama.animate([{ transform: 'none' }, { transform: 'translateY(' + -100 * k + '%)' }], Object.assign({ fill: 'forwards' }, o)).onfinish = () => lama.remove();
+  }
+
   /* ---------- Aksi ---------- */
   function complete(t, keys, only) {
-    const before = t.targets.map(x => Object.assign({}, x));
+    const before = t.targets.map(x => Object.assign({}, x)), lama = baris(t.id), urut = lama ? [...$('list').children].indexOf(lama) : -1;
     t.targets.forEach(x => { if (keys.includes(x.key)) Object.assign(x, { done: true, by: name, at: new Date().toISOString() }); });
     undoable(only && t.targets.length > 1 ? 'Selesai untuk ' + only + '.' : 'Task selesai.', () => { t.targets = before; }, send('chatCompleteTask', only ? [t.id, only] : [t.id], true));
+    if (!list(drill).includes(t)) pergi(lama, urut);
   }
   function tick(t) {
     const k = scopeKey(t);
@@ -348,6 +397,7 @@
     const payload = { id: t.id, title: t.title, description: t.description, start: t.start, time: t.time, outlets: to };
     if (v) payload.visibility = v;
     undoable(pesan, () => { tasks = tasks.filter(x => x !== t); queue = queue.filter(op => op.args[0] !== t.id); }, send('homeTaskCreate', [payload], true));
+    masuk(baris(t.id), true);
     if (again) { $('add').classList.add('on'); $('text').focus(); }
     return true;
   }
@@ -422,6 +472,7 @@
   }
   function item(t) {
     const done = isDone(t), key = scopeKey(t) || (t.targets.length === 1 ? t.targets[0].key : ''), li = el('li', 'tk-item' + (t.pinned && !done ? ' top' : '')), main = el('div', 'tk-main');
+    if (!done) li.dataset.id = t.id;
     main.append(nameNode(t, t.canManage && !done));
     const c = chips(t, done); if (c) main.append(c);
     if (done) { const x = key ? t.targets.find(y => y.key === key) : [...t.targets].sort((a, b) => b.at.localeCompare(a.at))[0]; if (x && x.at) main.append(el('small', 'tk-by', 'Selesai ' + finished(x.at) + (x.by ? ' oleh ' + first(x.by) : ''))); }
@@ -449,7 +500,7 @@
     const box = $('list'), y = box.scrollTop, s = SORTS[sort][0], all = list(''), bad = all.filter(late).length, full = (...x) => { const li = el('li'); li.append(...x); return li; };
     /* Kolom yang sedang diketik akan diganti; jangan anggap sebagai selesai mengetik. */
     box.querySelectorAll('textarea,input').forEach(x => { x.onblur = null; });
-    $('n').textContent = all.length || ''; $('late').textContent = bad ? bad + ' terlambat' : ''; $('drill').hidden = !drill; $('drill-name').textContent = drill;
+    angka($('n'), all.length); angka($('late'), bad, ' terlambat'); $('drill').hidden = !drill; $('drill-name').textContent = drill;
     $('sort').title = 'Urutkan: ' + s; $('sort').setAttribute('aria-label', 'Urutkan: ' + s); box.classList.toggle('all', showAll);
     const shown = list(drill).sort((a, b) => b.pinned - a.pinned || SORTS[sort][1](a, b)), done = tasks.filter(t => inScope(t, drill) && isDone(t)).sort((a, b) => b.order - a.order), nodes = shown.map(item);
     if (!shown.length) nodes.push(status === 'error' && !tasks.length ? full(el('p', 'tk-empty', 'Task belum bisa dimuat.'), btn('tk-retry', '', () => { status = 'loading'; draw(); load(true); }, 'Coba lagi')) : full(status === 'loading' && !tasks.length ? kerangka() : el('p', 'tk-empty', 'Tidak ada task yang berjalan.')));
@@ -458,7 +509,9 @@
       const b = btn('tk-done', '', () => { openDone = !openDone; draw(); }); b.setAttribute('aria-expanded', openDone); b.append(icon('expand_more'), 'Selesai (' + done.length + ')');
       nodes.push(full(b)); if (openDone) nodes.push(...done.map(item));
     }
-    box.replaceChildren(...nodes); box.scrollTop = y;
+    /* Baris yang sedang menutup dipertahankan, supaya mencentang beberapa task berturut-turut tetap halus. */
+    const sisa = [...box.children].map((x, i) => [x, i]).filter(([x]) => x.classList.contains('tk-pergi'));
+    box.replaceChildren(...nodes); sisa.forEach(([x, i]) => box.insertBefore(x, box.children[i] || null)); box.scrollTop = y;
     window.dispatchEvent(new CustomEvent('bi:home-tasks'));
   }
 
@@ -531,7 +584,7 @@
       tasks = saved && saved.tasks || []; outlets = saved && saved.outlets || (me === HQ ? [] : [me]); status = saved ? 'ready' : 'loading'; sort = SORTS[kept] ? kept : 2;
       queue = (store('queue') || []).map(op => Object.assign(op, { until: 0, tries: 0 }));
       tasks.forEach(t => { t.files = t.files.filter(f => f.id); });
-      lastLoad = 0; busy = loading = waiting = false; expanded.clear(); closeForm(); go(); run();
+      lastLoad = 0; busy = loading = waiting = false; expanded.clear(); closeForm(); [$('n'), $('late')].forEach(x => { x.dataset.v = ''; }); $('list').replaceChildren(); go(); run();
     } else draw();
     if (!queue.length) load();
   }
