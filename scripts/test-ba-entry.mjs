@@ -83,6 +83,6 @@ warm.scheduleBeritaAcaraWarmup({tasks:[{target:'berita-acara'}]});assert.equal(s
 // Quota exhaustion offers an explanation instead of a futile reload loop.
 h=await harness();h.calls[0].reject(new Error('Layanan terlalu sering diminta di hari yang sama: urlfetch.'));await tick();
 assert.match(h.state.innerHTML,/Batas pemakaian harian/);assert.doesNotMatch(h.state.innerHTML,/location.reload/);
-assert.match(h.state.innerHTML,/Kembali ke Dashboard/);
+assert.match(h.state.innerHTML,/Kembali ke Home/);
 new vm.Script(source);
 console.log('OK: BA resumes with identity revalidation, rejects forged replies, disables background handoffs and explains daily quotas.');
