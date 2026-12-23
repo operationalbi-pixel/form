@@ -107,6 +107,19 @@
       if (k) { const ol = new MutationObserver(pasangLihat); ol.observe(k, { childList: true, subtree: true }); pengamat.push(ol); }
     });
   }
+  /* Kartu samping membuka dari belakang kartu tengah, sekali setiap login (penandanya dihapus clearSession di index.html).
+     Bila Beranda digambar ulang di tengah gerakan, gerakannya dilanjutkan dari posisi yang sama. */
+  const LAMA_BUKA = 700; let mulaiBuka = 0;
+  function buka() {
+    let sudah = !!mulaiBuka;
+    try { sudah = !!sessionStorage.getItem('bi_home_buka'); sessionStorage.setItem('bi_home_buka', '1'); } catch (e) { /* penyimpanan diblokir: cukup sekali per halaman */ }
+    if (!sudah) mulaiBuka = performance.now();
+    const lewat = performance.now() - mulaiBuka;
+    if (!mulaiBuka || lewat >= LAMA_BUKA || !Element.prototype.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    slot().filter(s => s.dataset.pos !== '0').forEach(s => {
+      s.animate([{ transform: 'translateX(0) translateZ(-300px) rotateY(0deg) scale(.6)', offset: 0 }], { duration: LAMA_BUKA, easing: 'cubic-bezier(.22,.61,.36,1)' }).currentTime = lewat;
+    });
+  }
   function pasang() {
     lepas();
     if (SEMPIT.matches) { jagaLihat(); return; }
@@ -174,6 +187,7 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
+    buka();
     if (window.ResizeObserver) { ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); }
   }
 

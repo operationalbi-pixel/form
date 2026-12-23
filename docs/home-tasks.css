@@ -54,6 +54,18 @@
   /* ---------- Daftar ---------- */
   #ht-list { flex: 1; min-height: 0; margin: 0; padding: 0 8px 10px; overflow-y: auto; list-style: none; scrollbar-width: thin; scrollbar-color: #d6d3d1 transparent; }
   #ht-list .tk-item + .tk-item { border-top: 1px solid #f5f5f4; }
+  /* Gerakan kecil: baris masuk, baris selesai, dan angka yang bergulir. */
+  #ht-list .tk-masuk { overflow: hidden; }
+  #ht-list .tk-pergi { overflow: hidden; pointer-events: none; }
+  #ht-list :is(.tk-pergi + .tk-item, .tk-item + .tk-pergi) { border-top: 1px solid #f5f5f4; }
+  #ht-list .tk-pergi .tk-row { background: transparent; }
+  #ht-list .tk-pergi > .tk-row > .tk-check { border-color: #c8102e; background: #c8102e; }
+  #ht-list .tk-pergi > .tk-row > .tk-check svg { width: 14px; height: 14px; }
+  #ht-list .tk-pergi path { stroke-dasharray: 1; }
+  #ht-list .tk-coret { color: #78716c; background: linear-gradient(#78716c, #78716c) 0 55% / 100% 1.5px no-repeat; }
+  #ht-board .tk-roll { position: relative; display: inline-block; clip-path: inset(0 -2px); }
+  #ht-board .tk-roll > span { display: inline-block; }
+  #ht-board .tk-roll > .tk-roll-lama { position: absolute; right: 0; top: 0; }
   #ht-list .tk-item.top + .tk-item:not(.top) { border-top-color: #d6d3d1; }
   #ht-list .tk-row { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 0 6px 0 8px; border-radius: 10px; }
   #ht-list .tk-row:hover { background: #fafaf9; }

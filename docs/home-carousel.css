@@ -63,6 +63,14 @@
   .hc-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.93)}
   .hc-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.93)}
   .hc-slot:not([data-pos="0"]):hover{filter:brightness(.98)}
+  /* Disorot mouse: kartu samping sedikit menoleh ke depan. */
+  /* Bidang .hc-rel berada di depan kartu samping (yang mundur 300px), jadi tidak boleh menangkap mouse. */
+  .hc-rel{pointer-events:none}.hc-slot{pointer-events:auto}
+  @media(hover:hover){
+    .hc-slot:not([data-pos="0"]):hover{transition-duration:.35s}
+    .hc-slot[data-pos="-1"]:hover{transform:translateX(calc(var(--wu) * -.5)) translateZ(-300px) rotateY(43deg)}
+    .hc-slot[data-pos="1"]:hover{transform:translateX(calc(var(--wu) * .5)) translateZ(-300px) rotateY(-43deg)}
+  }
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .hc-slot:not([data-pos="0"]) .hc-kartu *{pointer-events:none}
   /* Informasi: gambar menyatu dengan tulisan, tanpa garis batas; bagian bawah gambar memudar ke warna kartu. */

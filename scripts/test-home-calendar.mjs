@@ -192,6 +192,15 @@ const carouselCss = await readFile('docs/home-carousel.css','utf8');
 assert.ok(carousel.includes("matchMedia('" + sempit + "')"));
 assert.ok(carouselCss.includes('@media ' + sempit.split(',').map(q => 'screen and ' + q).join(',') + '{'));
 assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
+// Menu Beranda bernama Home; kartu samping membuka sekali setiap login dan bisa disorot mouse.
+assert.match(home, /page:'dashboard',icon:'home',label:'Home'/); assert.match(home, /dashboard:\['Overview','Home'\]/);
+assert.match(home, /function clearSession\(\)\{[^\n]*sessionStorage\.removeItem\('bi_home_buka'\)/);
+assert.match(carousel, /sessionStorage\.getItem\('bi_home_buka'\)/); assert.match(carousel, /ukur\(\);\n    buka\(\);/);
+assert.match(carouselCss, /\.hc-rel\{pointer-events:none\}\.hc-slot\{pointer-events:auto\}/, 'bidang panggung tidak menutupi kartu samping');
+// Gerakan mati bila perangkat memilih kurangi gerakan.
+const homeTasksJs = await readFile('docs/home-tasks.js', 'utf8');
+assert.equal((homeTasksJs.match(/\bdiam\(\)/g) || []).length, 3, 'baris masuk, baris selesai dan angka memeriksa kurangi gerakan');
+assert.match(carousel, /matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\) return;/);
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
 assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
