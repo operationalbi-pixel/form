@@ -155,7 +155,7 @@ assert.match(home, /var geserBeranda=[^;]*BI_HOME_CALENDAR\.posisiGeser\(\)/);
 assert.ok(home.indexOf('var geserBeranda=') < home.indexOf("bakerzinById('workspace').innerHTML=BAKERZIN_STATE.page==='dashboard'?dashboard"));
 assert.match(home, /BI_HOME_CALENDAR\.mount\(geserBeranda\)/);
 assert.match(front, /pasangRel\(\); pulihkanGeser\(geser\);/);
-assert.match(front, /window\.BI_HOME_CALENDAR = \{ mount: mount, posisiGeser: posisiGeser \};/);
+assert.match(front, /window\.BI_HOME_CALENDAR = \{ mount: mount, posisiGeser: posisiGeser, /);
 // Simpan selalu merah; ikon Publish abu-abu muda sampai di-Publish, lalu merah.
 const calCss = await readFile('docs/home-calendar.css','utf8');
 assert.match(calCss, /#ev-ok:disabled\{background:#c8102e;/);
@@ -164,7 +164,9 @@ assert.doesNotMatch(calCss, /#kal-today:disabled/);
 // Ponsel dan tablet: tersusun ke bawah tanpa Kalender; batas di CSS dan JS harus sama.
 const sempit = '(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)';
 assert.ok(front.includes("matchMedia('" + sempit + "')") && calCss.includes('@media ' + sempit + '{'));
-assert.match(front, /!state\.token \|\| hp\.matches\) return;/);
+// Kalender tidak digambar di sana; acaranya saja yang dimuat, paling sering 10 menit sekali, untuk sapaan SOPi.
+assert.match(front, /if \(hp\.matches\) \{ ringan\(u\); return; \}\n\s*const pasangLagi/);
+assert.match(front, /function ringan\(u\) \{ if \(akun\(u\)\) load\(true\); else if \(Date\.now\(\) - lastLoad > 6e5\) load\(\); \}/);
 assert.match(calCss, /:is\(\.kal,\.rail-sep,\.rail-edge\)\{display:none\}/);
 // Judul kalender tetap "Calendar"; task di daftar memakai garis merah, bukan lingkaran.
 assert.match(front, /<h2>Calendar<\/h2>/);
@@ -195,11 +197,11 @@ assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
 // Menu Beranda bernama Home; kartu samping membuka sekali setiap login dan bisa disorot mouse.
 assert.match(home, /page:'dashboard',icon:'home',label:'Home'/); assert.match(home, /dashboard:\['Overview','Home'\]/);
 assert.match(home, /function clearSession\(\)\{[^\n]*sessionStorage\.removeItem\('bi_home_buka'\)/);
-assert.match(carousel, /sessionStorage\.getItem\('bi_home_buka'\)/); assert.match(carousel, /ukur\(\);\n    buka\(\);/);
+assert.match(carousel, /sessionStorage\.getItem\('bi_home_buka'\)/); assert.match(carousel, /ukur\(\);\n[^\n]*\n    if \(window\.BI_HOME_CALENDAR && BI_HOME_CALENDAR\.tampil\) BI_HOME_CALENDAR\.tampil\(\);\n    buka\(\);/);
 assert.match(carouselCss, /\.hc-rel\{pointer-events:none\}\.hc-slot\{pointer-events:auto\}/, 'bidang panggung tidak menutupi kartu samping');
 // Gerakan mati bila perangkat memilih kurangi gerakan.
 const homeTasksJs = await readFile('docs/home-tasks.js', 'utf8');
-assert.equal((homeTasksJs.match(/\bdiam\(\)/g) || []).length, 3, 'baris masuk, baris selesai dan angka memeriksa kurangi gerakan');
+assert.equal((homeTasksJs.match(/\bdiam\(\)/g) || []).length, 5, 'baris masuk, baris selesai, angka, jempol dan centang besar memeriksa kurangi gerakan');
 assert.match(carousel, /matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\) return;/);
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);

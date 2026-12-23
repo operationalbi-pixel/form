@@ -187,6 +187,8 @@
     panggung.addEventListener('pointercancel', () => { x0 = null; });
     susun();
     ukur();
+    /* Memindahkan kartu menghapus posisi gulir kalender: buka lagi di hari ini. */
+    if (window.BI_HOME_CALENDAR && BI_HOME_CALENDAR.tampil) BI_HOME_CALENDAR.tampil();
     buka();
     if (window.ResizeObserver) { ro = new ResizeObserver(jadwalUkur); ro.observe(panggung); }
   }
@@ -219,7 +221,8 @@
       if (kini !== halaman) { halaman = kini; g.scrollTop = 0; }
     }).observe(ws, { childList: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bungkusGulir); else bungkusGulir();
+  /* Langsung, sebelum kartu disusun: membungkus belakangan menghapus posisi gulir kalender. */
+  if (document.querySelector('#app > .main') || document.readyState !== 'loading') bungkusGulir(); else document.addEventListener('DOMContentLoaded', bungkusGulir);
 
   /* Siapa yang bisa melihat memo, acara dan Task. Menu: Only Me (bawaan), Your Location, All, dan untuk akun BIHQ
      Specified Store yang membuka daftar outlet di kanan untuk dicentang. Menu memakai popover supaya tidak terpotong kartu.

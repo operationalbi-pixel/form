@@ -127,6 +127,13 @@
   .ks-when{flex:1;min-width:0}
   .ks-day{margin:0;color:#78716c;font:500 13px Inter,sans-serif}
   .kal-side h3{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+  /* Hitung mundur acara terdekat. */
+  .kal .ks-maju{display:flex;align-items:baseline;gap:6px;max-width:100%;margin:6px 0 0;padding:0;border:0;background:transparent;color:#57534e;font:400 13px/20px Inter,sans-serif;text-align:left;cursor:pointer}
+  .kal .ks-maju[hidden]{display:none}
+  .ks-maju-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ks-maju b{flex:none;color:#c8102e;font-weight:600;font-variant-numeric:tabular-nums}
+  .kal .ks-maju:hover .ks-maju-n{color:#1c1917;text-decoration:underline;text-underline-offset:3px}
+  .kal .ks-maju:focus-visible{outline:2px solid #1c1917;outline-offset:3px;border-radius:2px}
   .kal .ev-plus{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:2px -6px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:#c8102e;cursor:pointer}
   .kal .ev-plus:hover,.kal .ev-plus[aria-expanded=true]{background:#fdecee}
   .kal .ev-plus svg{width:22px;height:22px;stroke-width:2.2}

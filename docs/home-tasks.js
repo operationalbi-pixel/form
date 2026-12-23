@@ -199,6 +199,28 @@
     li.classList.add('tk-masuk');
     li.animate([{ height: '0px', opacity: 0 }, { height: h, opacity: 1 }], { duration: 250, easing: HALUS }).onfinish = () => li.classList.remove('tk-masuk');
   }
+  /* Jempol membal di dekat lingkaran centang, dengan satu kata santai. Satu elemen dipakai ulang, jadi tidak menumpuk.
+     Task terakhir: lebih besar, di tengah kartu, lalu disusul centang "Semua beres". */
+  const KATA = ['Good job!', 'Mantap!', 'Sip!', 'Keren!', 'Nice!']; let jp = null, kataKe = -1;
+  const kartu = () => $('list').closest('#homeTasks'), relatif = r => { const c = kartu().getBoundingClientRect(); return { x: r.left - c.left, y: r.top - c.top, l: r.width, t: r.height }; };
+  function jempol(titik, besar) {
+    window.dispatchEvent(new CustomEvent('bi:task-selesai'));
+    if (diam()) return;
+    if (jp) jp.remove();
+    kataKe = (kataKe + 1 + Math.floor(Math.random() * (KATA.length - 1))) % KATA.length;
+    const n = jp = el('div', 'tk-jempol' + (besar ? ' besar' : '')), t = el('span', 'jp-ikon', '👍'), k = el('span', 'jp-kata', KATA[kataKe]);
+    n.setAttribute('aria-hidden', 'true'); n.append(t, k); (matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)').matches ? kartu() : document.body).append(n);
+    /* Menempel ke kartu Tasks, bukan ke layar: di ponsel halaman bergeser saat daftar memendek. */
+    n.style.left = n.style.top = '0'; const a = n.getBoundingClientRect(), c = kartu().getBoundingClientRect();
+    n.style.left = c.left + titik.x - a.left + 'px'; n.style.top = c.top + titik.y - a.top + 'px';
+    const z = besar ? 1.5 : 1, y = v => 'translateY(' + v * z + 'px) ';
+    t.animate([
+      { offset: 0, transform: y(10) + 'scale(.2) rotate(-28deg)', opacity: 0 }, { offset: .15, transform: y(-20) + 'scale(1.22) rotate(6deg)', opacity: 1 },
+      { offset: .3, transform: y(0) + 'scale(1.14,.84)' }, { offset: .44, transform: y(-15) + 'scale(.96,1.06) rotate(-5deg)' }, { offset: .57, transform: y(0) + 'scale(1.08,.92)' },
+      { offset: .66, transform: y(-4) + 'scale(1)' }, { offset: .78, transform: y(0) + 'scale(1)', opacity: 1 }, { offset: 1, transform: y(-34) + 'scale(.7)', opacity: 0 }
+    ], { duration: 1250, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { n.remove(); if (jp === n) jp = null; };
+    k.animate([{ offset: 0, transform: 'scale(.4)', opacity: 0 }, { offset: .14, transform: 'scale(.4)', opacity: 0 }, { offset: .28, transform: 'scale(1.1)', opacity: 1 }, { offset: .36, transform: 'none' }, { offset: .78, transform: 'none', opacity: 1 }, { offset: .95, transform: y(-18), opacity: 0 }, { offset: 1, opacity: 0 }], { duration: 1250, fill: 'both' });
+  }
   /* Task selesai: salinan barisnya tinggal sebentar (lingkaran terisi, centang tergambar, judul tercoret), lalu menutup. */
   function pergi(lama, urut) {
     if (!lama || diam()) return;
@@ -233,10 +255,12 @@
 
   /* ---------- Aksi ---------- */
   function complete(t, keys, only) {
-    const before = t.targets.map(x => Object.assign({}, x)), lama = baris(t.id), urut = lama ? [...$('list').children].indexOf(lama) : -1;
+    const before = t.targets.map(x => Object.assign({}, x)), lama = baris(t.id), urut = lama ? [...$('list').children].indexOf(lama) : -1, bulat = lama && relatif(lama.querySelector('.tk-check').getBoundingClientRect());
     t.targets.forEach(x => { if (keys.includes(x.key)) Object.assign(x, { done: true, by: name, at: new Date().toISOString() }); });
     undoable(only && t.targets.length > 1 ? 'Selesai untuk ' + only + '.' : 'Task selesai.', () => { t.targets = before; }, send('chatCompleteTask', only ? [t.id, only] : [t.id], true));
     if (!list(drill).includes(t)) pergi(lama, urut);
+    if (!list('').length) { const r = relatif($('list').getBoundingClientRect()); jempol({ x: r.x + r.l / 2 - 48, y: r.y + 52 }, true); }
+    else if (bulat) jempol({ x: bulat.x + bulat.l / 2 - 14, y: bulat.y + bulat.t / 2 - 34 });
   }
   function tick(t) {
     const k = scopeKey(t);
@@ -496,14 +520,33 @@
     for (let i = 0; i < 5; i++) { const r = el('div'); r.setAttribute('aria-hidden', 'true'); r.append(el('span'), el('span'), el('span')); n.append(r); }
     n.append(el('span', 'bi-skel-sr', 'Memuat task')); return n;
   }
+  /* Semua task habis: centang besar dan jumlah yang diselesaikan hari ini. Digambar bergerak hanya saat task terakhir
+     baru saja diselesaikan; saat Home dibuka lagi, centangnya langsung utuh. */
+  let sisaDulu = -1, rayakan = 0;
+  const diselesaikan = t => t.targets.map(x => x.done && x.at || '').sort().pop();
+  const beres = () => tasks.filter(t => isDone(t) && diselesaikan(t) && new Date(Date.parse(diselesaikan(t)) + WIB).toISOString().slice(0, 10) === today()).length;
+  function tuntas() {
+    const n = beres(), d = el('div', 'tk-tuntas'); d.setAttribute('role', 'status');
+    d.innerHTML = '<svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="36" cy="36" r="33" pathLength="1"/><path pathLength="1" d="m22 37.5 10 10 19-22"/></svg>';
+    d.append(el('b', '', 'Semua beres'), el('span', '', n + ' task selesai hari ini'));
+    const lewat = performance.now() - rayakan;
+    if (rayakan && lewat < 1500 && !diam()) {
+      const [c, p] = d.querySelectorAll('circle,path'), garis = [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }];
+      /* Menunggu baris terakhir menutup dulu. Bila digambar ulang di tengah gerakan, dilanjutkan dari posisi yang sama. */
+      [[c, garis, 420, 480], [p, garis, 260, 860]].concat([...d.children].slice(1).map((x, i) => [x, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 260, 1020 + i * 60]))
+        .forEach(([x, k, lama, tunda]) => { x.animate(k, { duration: lama, delay: tunda, fill: 'backwards', easing: HALUS }).currentTime = lewat; });
+    }
+    return d;
+  }
   function draw() {
+    if (status === 'ready') { const kini = list('').length; if (!kini && sisaDulu > 0) rayakan = performance.now() + 700; sisaDulu = kini; }
     const box = $('list'), y = box.scrollTop, s = SORTS[sort][0], all = list(''), bad = all.filter(late).length, full = (...x) => { const li = el('li'); li.append(...x); return li; };
     /* Kolom yang sedang diketik akan diganti; jangan anggap sebagai selesai mengetik. */
     box.querySelectorAll('textarea,input').forEach(x => { x.onblur = null; });
     angka($('n'), all.length); angka($('late'), bad, ' terlambat'); $('drill').hidden = !drill; $('drill-name').textContent = drill;
     $('sort').title = 'Urutkan: ' + s; $('sort').setAttribute('aria-label', 'Urutkan: ' + s); box.classList.toggle('all', showAll);
     const shown = list(drill).sort((a, b) => b.pinned - a.pinned || SORTS[sort][1](a, b)), done = tasks.filter(t => inScope(t, drill) && isDone(t)).sort((a, b) => b.order - a.order), nodes = shown.map(item);
-    if (!shown.length) nodes.push(status === 'error' && !tasks.length ? full(el('p', 'tk-empty', 'Task belum bisa dimuat.'), btn('tk-retry', '', () => { status = 'loading'; draw(); load(true); }, 'Coba lagi')) : full(status === 'loading' && !tasks.length ? kerangka() : el('p', 'tk-empty', 'Tidak ada task yang berjalan.')));
+    if (!shown.length) nodes.push(status === 'error' && !tasks.length ? full(el('p', 'tk-empty', 'Task belum bisa dimuat.'), btn('tk-retry', '', () => { status = 'loading'; draw(); load(true); }, 'Coba lagi')) : full(status === 'loading' && !tasks.length ? kerangka() : !drill && beres() ? tuntas() : el('p', 'tk-empty', 'Tidak ada task yang berjalan.')));
     if (shown.length > 5 && !showAll) nodes.push(full(btn('tk-all', '', () => { showAll = true; draw(); }, 'Lihat semua (' + shown.length + ')')));
     if (done.length) {
       const b = btn('tk-done', '', () => { openDone = !openDone; draw(); }); b.setAttribute('aria-expanded', openDone); b.append(icon('expand_more'), 'Selesai (' + done.length + ')');
@@ -593,7 +636,17 @@
     id: t.id, title: t.title, start: t.start, time: t.time, due: t.due, done: isDone(t), late: late(t),
     to: !hq() ? '' : onlyHQ(t) ? 'BIHQ' : t.everyone ? 'Semua outlet' : t.targets.length > 2 ? t.targets.length + ' outlet' : t.targets.map(x => x.label).join(', ')
   }));
-  window.BI_HOME_TASKS = { mount: mount, forCalendar: forCalendar };
+  /* Untuk sapaan SOPi: yang harus dikerjakan sendiri hari ini, terlambat dulu lalu menurut jam. Akun BIHQ juga melihat
+     task yang dititipkan ke outlet; itu tidak ikut disebut karena bukan pekerjaannya. */
+  const ringkas = () => {
+    if (status !== 'ready') return null;
+    const all = list(''), milik = all.filter(t => t.targets.some(x => x.key === mineKey(t) && !x.done));
+    return { jumlah: all.length, selesai: beres(), hariIni: milik.filter(t => late(t) || t.due === today() || t.start === today()).map(t => {
+      const telat = late(t), jam = t.start === today() && t.time || '';
+      return { id: t.id, judul: t.title, sendiri: t.createdByNik === nik, telat: telat, deadline: !telat && t.due === today(), jam: jam, ket: telat ? 'terlambat' : jam ? pukul(jam) : '' };
+    }).sort((p, q) => q.telat - p.telat || (p.jam || '99').localeCompare(q.jam || '99')) };
+  };
+  window.BI_HOME_TASKS = { mount: mount, forCalendar: forCalendar, ringkas: ringkas };
   window.BI_HOME_TASKS.outlets = () => outlets.slice();
   mount();
 }());

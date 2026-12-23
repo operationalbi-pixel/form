@@ -11,7 +11,7 @@
   <script>(function(){try{if(window.localStorage.getItem('bakerzin_session'))document.documentElement.classList.add('has-stored-session')}catch(error){}}());</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Nunito:wght@400;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&amp;icon_names=add,add_link,add_photo_alternate,add_to_drive,analytics,archive,arrow_back,assignment,attach_file,bakery_dining,barcode_scanner,calendar_month,calendar_today,category,chat,check,checklist,close,cloud,dashboard,dataset,delete,description,download,edit,edit_document,event,expand_more,fact_check,folder,grade,grid_view,group,home,inventory,inventory_2,kitchen,link,list_alt,local_dining,local_shipping,location_on,logout,monitoring,more_horiz,more_vert,move_to_inbox,newspaper,package_2,payments,point_of_sale,print,qr_code,receipt_long,restaurant,scale,schedule,search,settings,shopping_basket,shopping_cart,storage,store,storefront,subdirectory_arrow_right,swap_vert,target,task_alt,unarchive,upload,vertical_align_top,view_list,warehouse,widgets,work&amp;display=block" rel="stylesheet">
   <script src="config.js"></script>
   <script src="api-client.js?v=20261219-home1"></script>
@@ -82,9 +82,10 @@
   </style>
 <link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
 <link rel="stylesheet" href="app-shell.css?v=20261223-1" media="screen">
-<link rel="stylesheet" href="home-tasks.css?v=20261223-1" media="screen">
-<link rel="stylesheet" href="home-calendar.css?v=20261222-3" media="screen">
+<link rel="stylesheet" href="home-tasks.css?v=20261223-2" media="screen">
+<link rel="stylesheet" href="home-calendar.css?v=20261223-1" media="screen">
 <link rel="stylesheet" href="home-carousel.css?v=20261223-1" media="screen">
+<link rel="stylesheet" href="home-sapaan.css?v=20261223-1" media="screen">
 </head>
 <body class="dashboard-page">
   <div id="loading" class="loading hidden"><div class="spinner"></div></div>
@@ -476,6 +477,7 @@
       if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_TASKS)BI_HOME_TASKS.mount();
       if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_CALENDAR)BI_HOME_CALENDAR.mount(geserBeranda);
       if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_CAROUSEL)BI_HOME_CAROUSEL.pasang();
+      if(BAKERZIN_STATE.page==='dashboard'&&window.BI_HOME_SAPAAN)BI_HOME_SAPAAN.pasang();
     }
     function renderCustomPage(id){var page=(BAKERZIN_STATE.pages||[]).filter(function(item){return item.id===id})[0];if(!page){navigate('dashboard');toast('Halaman tidak ditemukan.',true);return}var list=BAKERZIN_STATE.tasks.filter(function(task){return task.pageId===id});bakerzinById('pageKicker').textContent='Workspace';bakerzinById('pageTitle').textContent=page.title;bakerzinById('workspace').innerHTML=taskCard(list,'PAGE:'+id)}
     function renderDashboardNews(){var list=BAKERZIN_STATE.news||[];if(!list.length)return'';BAKERZIN_STATE.dashboardNewsIndex=Math.max(0,Math.min(Number(BAKERZIN_STATE.dashboardNewsIndex||0),list.length-1));var index=BAKERZIN_STATE.dashboardNewsIndex,item=list[index]||{},imageUrl=newsDisplayImageUrl(item.imageUrl),hubLink=newsOrderHampersUrl(item),link=item.linkUrl?'<a class="bento-cta" href="'+escAttr(hubLink||item.linkUrl)+'" '+(hubLink?'target="_top" onclick="return openWorkspaceForm(event)"':'target="_blank" rel="noopener noreferrer"')+'>'+esc(item.buttonLabel||'Baca selengkapnya')+' <span aria-hidden="true">→</span></a>':'',navigation='';if(list.length>1){navigation='<div class="bento-dots" aria-label="Pilih berita">'+list.map(function(row,i){return'<button class="'+(i===index?'active':'')+'" type="button" onclick="selectDashboardNews('+i+')" aria-label="Berita '+(i+1)+' dari '+list.length+'" aria-current="'+(i===index?'true':'false')+'"></button>'}).join('')+'</div>'}return '<section id="dashboardNews" class="bento-tile bento-news'+(imageUrl?'':' no-image')+'" aria-label="Berita dan informasi Bakerzin" ontouchstart="dashboardNewsTouchStart(event)" ontouchend="dashboardNewsTouchEnd(event)">'+(imageUrl?'<div class="bento-news-media"><img src="'+escAttr(imageUrl)+'" alt="'+escAttr(item.title||'Gambar berita Bakerzin')+'" onerror="this.closest(&quot;.bento-news&quot;).classList.add(&quot;no-image&quot;);this.parentNode.remove()"></div>':'')+'<div class="bento-news-body"><div class="bento-news-copy"><p class="bento-kicker">Informasi terbaru</p><h2>'+esc(item.title||'Informasi Bakerzin')+'</h2>'+(item.content?'<p class="bento-news-text">'+esc(item.content)+'</p>':'')+'</div>'+(link||navigation?'<div class="bento-news-actions">'+link+navigation+'</div>':'')+'</div></section>'}
@@ -650,8 +652,10 @@
     window.addEventListener('error',function(event){showLoading(false);toast('Halaman mengalami error: '+(event.message||'Tidak diketahui'),true)});
     try{init()}catch(error){showLoading(false);toast('Gagal menyiapkan halaman: '+error.message,true)}
   </script>
-<script src="home-tasks.js?v=20261223-1"></script>
-<script src="home-calendar.js?v=20261222-3"></script>
-<script src="home-carousel.js?v=20261223-1"></script>
+<script src="home-tasks.js?v=20261223-2"></script>
+<script src="home-calendar.js?v=20261223-1"></script>
+<script src="home-carousel.js?v=20261223-2"></script>
+<script src="home-peduli.js?v=20261223-1"></script>
+<script src="home-sapaan.js?v=20261223-1"></script>
 </body>
 </html>

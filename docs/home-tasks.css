@@ -139,6 +139,12 @@
   #ht-list .tk-skel > div > span:nth-child(3) { grid-column: 2; width: 44%; height: 10px; }
   #ht-list .tk-skel > div:nth-child(even) > span:nth-child(2) { width: 56%; }
   #ht-list .tk-skel > div:nth-child(even) > span:nth-child(3) { width: 34%; }
+  /* Semua task selesai. */
+  #ht-list .tk-tuntas { display: grid; justify-items: center; gap: 4px; padding: 56px 16px 48px; text-align: center; }
+  #ht-list .tk-tuntas svg { width: 72px; height: 72px; margin-bottom: 14px; stroke: #c8102e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+  .tk-tuntas path { stroke-width: 4; }
+  .tk-tuntas b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #1c1917; }
+  .tk-tuntas span { font-size: 14px; color: #57534e; }
   #ht-list .tk-empty { margin: 0; padding: 28px 8px; font-size: 13.5px; text-align: center; color: #57534e; }
   #ht-list .tk-all { display: none; }
   #ht-list :is(.tk-all, .tk-retry) { padding: 10px 8px; border: 0; background: transparent; color: #c8102e; font-size: 13px; font-weight: 600; }
@@ -269,3 +275,9 @@
     #ht-times button, #ht-date .ht-act button { height: 42px; }
   }
 }
+/* Jempol saat task selesai. */
+.tk-jempol{position:absolute;z-index:2147482000;display:flex;align-items:center;gap:8px;pointer-events:none}
+.jp-ikon{display:block;font-size:48px;line-height:1;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(80,50,20,.28))}
+.jp-kata{padding:6px 14px 7px;border-radius:18px 18px 18px 6px;background:#c8102e;color:#fff;font:700 16px/1.2 Nunito,Inter,sans-serif;white-space:nowrap;transform-origin:0 100%;box-shadow:0 8px 18px rgba(200,16,46,.28)}
+.tk-jempol.besar{width:96px;flex-direction:column;gap:12px}.besar .jp-ikon{font-size:88px}.besar .jp-kata{font-size:20px;border-radius:20px;transform-origin:50% 0}
+html body .tk-jempol .jp-kata.jp-kata.jp-kata{font-family:Nunito,Inter,sans-serif!important}
