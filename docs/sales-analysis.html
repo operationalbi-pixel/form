@@ -398,14 +398,6 @@
   .actions button.primary:hover{background:var(--accent);border-color:var(--accent)}
   .actions button:disabled{opacity:.35;cursor:not-allowed}
 
-  .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding-top:2px}
-  .legend .lg{display:inline-flex;align-items:center;gap:5px}
-  .legend .lg .b{width:11px;height:11px;font-size:7px}
-  .legend .lg .c{width:6px;height:6px;border-radius:50%;background:var(--ok)}
-  .legend .lg .c.due{background:var(--accent)}
-  .legend .lg .c.na{background:#d6d3d1}
-  .legend strong{color:var(--ink);font-weight:700;font-size:9px}
-
   /* responsive */
   @media (max-width: 1280px){
     .pane-right{padding:10px}
@@ -610,16 +602,6 @@
   body.sales-analysis-page .daily-target .tbar i {display:block;height:100%;background:var(--mute)}
   body.sales-analysis-page .daily-target.has-sales strong {font-size:11px;font-weight:600;min-width:28px;text-align:right}
 
-  /* Legenda */
-  body.sales-analysis-page .legend {font-size:11px;letter-spacing:0;text-transform:none;gap:16px;padding:0 4px}
-  body.sales-analysis-page .legend .lg {gap:5px}
-  body.sales-analysis-page .legend .target-icon {width:12px;height:12px}
-  body.sales-analysis-page .legend .sw {width:12px;height:12px;border-radius:4px;display:inline-block}
-  body.sales-analysis-page .legend .sw.under {background:#fcebeb}
-  body.sales-analysis-page .legend .sw.hit {background:#eaf3de}
-  body.sales-analysis-page .legend .up {color:var(--ok)}
-  body.sales-analysis-page .legend .dn {color:var(--accent)}
-
   /* Panel detail tanggal */
   body.sales-analysis-page .day-panel {padding:12px 14px;gap:0}
   body.sales-analysis-page .dp-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -704,7 +686,7 @@
   @keyframes sjPulse {50%{opacity:.45}}
   .sj-wait .pane-right {pointer-events:none}
   .sj-wait .pane-right > * {position:relative}
-  .sj-wait .pane-right > * > *,.sj-wait #legendBar > * {visibility:hidden}
+  .sj-wait .pane-right > * > * {visibility:hidden}
   .sj-wait #dpTitle {visibility:visible}
   .sj-wait .pane-right > *::after {content:"";position:absolute;left:18px;right:40%;top:48px;height:10px;border-radius:5px;background:#e3e1df;box-shadow:0 22px 0 #eeecea;animation:sjPulse 1.2s ease-in-out infinite}
   .sj-wait .pane-right > .kpi-month::after {top:18px}
@@ -877,7 +859,6 @@
         <div class="calgrid" id="calGrid"></div>
       </div>
 
-      <div class="legend" id="legendBar"></div>
     </section>
 
     <aside class="pane-right">
@@ -1102,7 +1083,7 @@ const dailyReportCopyCache = new Map();
 let dailyReportPrepareId = 0;
 let dailyReportDataVersion = 0;
 let monthLoadId = 0;
-// Ikon target (◎) untuk kalender, legenda dan panel detail.
+// Ikon target (◎) untuk kalender dan panel detail.
 const TARGET_ICON = '<svg class="target-label target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg>';
 const salesViewVersions=new Map();
 const salesViewKey=(year,month,outlet)=>[year,month,outlet].join('|');
@@ -1631,19 +1612,6 @@ function render(){
       document.getElementById('ctaText').innerHTML = `<b>Akhir bulan.</b> Lengkapi <b>Analisa Bulanan (${ID_MONTHS_LONG[month-1]})</b>.`;
     } else cta.style.display='none';
   } else cta.style.display='none';
-
-  // legend
-  const legendBar=document.getElementById('legendBar');
-  legendBar.style.display='flex';
-  legendBar.innerHTML = `
-    <span class="lg"><b class="up">▲</b>/<b class="dn">▼</b> vs hari sama minggu lalu</span>
-    <span class="lg">${TARGET_ICON} target harian</span>
-    <span class="lg"><span class="sw under"></span> di bawah 85% target</span>
-    <span class="lg"><span class="sw hit"></span> target tercapai</span>
-    ${isHQ ? '<span class="lg"><span class="status-dot wait"></span> analisa belum lengkap</span>' : `
-    <span class="lg"><span class="b on">D</span><span class="b on">W</span><span class="b on">M</span> laporan harian/mingguan/bulanan</span>
-    <span class="lg"><span class="b due">!</span> belum</span>`}
-  `;
 
   renderCalendar();
   refreshSalesInlineStatus();
@@ -2239,7 +2207,6 @@ function startSalesRealtime(mainToken,owner,legacyRetired=false){
     isOnline:()=>navigator.onLine!==false,onConflict:()=>refreshMonthInBackground(),
     onStatus:updateSalesSaveStatus,onSaved:(request,result)=>{if(localStorage.getItem('bakerzin_session')===mainToken)applySalesConfirmation(request,result);}});
   for(const [,request] of salesRealtime.drafts())restoreSalesDraft(request);
-  if(salesRealtime.hasDrafts())updateSalesSaveStatus('','dirty','Ada draf belum tersimpan. Buka tanggal/outlet terkait dan tekan Simpan.');
   window.addEventListener('online',()=>salesRealtime.resume());
   window.addEventListener('beforeunload',event=>{if(salesRealtime.hasDrafts()||salesRealtime.busy()){event.preventDefault();event.returnValue='';}});
 }
