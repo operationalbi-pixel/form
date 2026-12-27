@@ -123,7 +123,7 @@
     var a = list[0], one = list.every(function (i) { return i.order === a.order; }), open = list.find(function (i) { return i.st !== 'Delivered'; }) || a;
     // Saat mencari, hasil selalu terbuka supaya tidak ada yang tersembunyi.
     var k = senderKey(a), shut = !!S.hide[k] && !S.q, n = all.filter(function (i) { return senderKey(i) === k; }), q = n.reduce(function (x, i) { return x + i.qty; }, 0);
-    return '<section class="pk-group' + (shut ? ' is-shut' : '') + '"><div class="pk-from"><h4><button type="button" data-do="fold" data-k="' + esc(k) + '" aria-expanded="' + !shut + '">' + icon('expand_more') + '<span class="pk-sender"><span class="pk-sname">' + esc(a.pengirim || 'Pengirim belum diisi') + '</span><span class="pk-count"><b>' + n.length + '</b> alamat <b>' + q + '</b> paket</span>' + (a.dari ? '<small>' + esc(a.dari) + '</small>' : '') + '</span></button></h4>' + (one ? shipHtml(open) : '') + '</div>'
+    return '<section class="pk-group' + (shut ? ' is-shut' : '') + '"><div class="pk-from"><h4><button type="button" data-do="fold" data-k="' + esc(k) + '" aria-expanded="' + !shut + '">' + icon('expand_more') + '<span class="pk-sender"><span class="pk-sname">' + esc(a.pengirim || 'Pengirim belum diisi') + '</span><span class="pk-count"><b>' + n.length + '</b> alamat <b>' + q + '</b> item</span>' + (a.dari ? '<small>' + esc(a.dari) + '</small>' : '') + '</span></button></h4>' + (one ? shipHtml(open) : '') + '</div>'
       + (shut ? '' : '<div class="pk-kids">' + list.map(function (i) { return rowHtml(i, !one); }).join('') + '</div>') + '</section>';
   }
   function rowHtml(it, ship) {
