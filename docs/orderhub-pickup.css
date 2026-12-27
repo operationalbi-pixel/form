@@ -5,7 +5,10 @@
 #sec-orders #order-submenu #mf-pending-count { background: #1f5bff !important; color: #fff !important; }
 #sec-orders #order-submenu #pickup-tab { background: var(--pk-y) !important; color: var(--pk-yt) !important; }
 #sec-orders #order-submenu #pickup-tab:hover { background: #ffeeb0 !important; }
-#sec-orders #order-submenu #pickup-tab.active { background: var(--pk-y2) !important; color: #4a3600 !important; box-shadow: inset 0 -3px #dba617 !important; }
+/* Tab yang sedang dibuka: satu tanda yang sama untuk semua tab, merah aksen dengan teks putih. */
+#sec-orders #order-submenu .sub-item.active, #sec-orders #order-submenu .sub-item.active:hover,
+#sec-orders #order-submenu #pickup-tab.active, #sec-orders #order-submenu #pickup-tab.active:hover { background: #c8102e !important; color: #fff !important; font-weight: 700 !important; box-shadow: none !important; }
+#sec-orders #order-submenu .sub-item.active #badge-sidebar-new, #sec-orders #order-submenu .sub-item.active #mf-pending-count { background: #fff !important; color: #c8102e !important; }
 
 #pickup-set { display: none; }
 #sec-orders.pickup-open #pickup-set { display: flex; flex: 1 1 0; min-height: 0; gap: 12px; }
