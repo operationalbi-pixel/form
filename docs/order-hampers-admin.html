@@ -136,9 +136,7 @@ body>div[id$="-modal"]{padding:0!important;align-items:flex-end!important;box-si
 </style>
 <style>@media(max-width:767px){#od-edit-address-type,#od-edit-address-value,#od-edit-address-reason{font-size:16px;min-height:44px}#edit-delivery-address-modal>div{padding:18px!important}}</style>
 <style>
-#sec-orders #order-submenu #manifest-tab{background:#d9f3e4!important;color:#196344!important}
 :root{--delivery-active-green:#248256}
-#sec-orders #order-submenu #manifest-tab.active{background:var(--delivery-active-green)!important;color:white!important;box-shadow:inset 0 -3px #64d7a1!important}
 #sec-orders.manifest-open #admin-order-actions>button[onclick="openExportModal()"]{display:flex!important}
 #mf-export{margin:auto;padding:22px;border:1px solid #e7e5e4;border-radius:20px;width:min(420px,94vw);color:#203c31}
 #mf-export::backdrop{background:#12251f66}
@@ -210,8 +208,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #sec-orders .oh-order-no{display:inline-block;border:1px solid #e7e5e4;background:#f5f5f4;color:#44403c;padding:3px 6px;border-radius:5px;font:700 12px/1.5 var(--order-font);max-width:100%;box-sizing:border-box;white-space:nowrap;overflow-wrap:normal}
 </style><style>
 #mf-pending-count{background:var(--delivery-active-green);color:white;border-radius:999px;padding:1px 5px;font:700 9px/1.35 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#manifest-tab.active #mf-pending-count{background:white;color:var(--delivery-active-green)}
-</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=8"><style id="od-search-style">
+</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=8"><link rel="stylesheet" href="orderhub-pickup.css?v=1"><style id="od-search-style">
   #order-delivery-modal .od-head{position:sticky;top:-20px;z-index:5;background:#fff;margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:1px solid #f1f5f9}
   @media(min-width:768px){#order-delivery-modal .od-head{top:-28px;margin:-28px -28px 16px;padding:28px 28px 14px}}
   #order-delivery-modal .od-search{display:flex;align-items:center;gap:8px;width:260px;height:38px;padding:0 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#94a3b8;transition:border-color .15s,background .15s}
@@ -468,7 +465,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
               <a href="javascript:void(0)" onclick="filterOrders('Selesai', this)" class="sub-item relative block py-2 px-8 rounded-lg text-xs font-medium text-slate-500 hover:text-blue-600 hover:bg-slate-50 transition-all">Selesai</a>
               <a href="javascript:void(0)" onclick="filterOrders('Rejected', this)" class="sub-item relative block py-2 px-8 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all">Ditolak</a>
               <a href="javascript:void(0)" onclick="filterOrders('all', this)" class="sub-item relative block py-2 px-8 rounded-lg text-xs font-medium text-slate-500 hover:text-blue-600 hover:bg-slate-50 transition-all">Semua</a>
-              <button id="manifest-tab" type="button" class="sub-item" onclick="filterOrders('manifest',this)">Delivery Set <span id="mf-pending-count" hidden></span></button><button id="tab-calendar" type="button" class="sub-item oh-section-tab" onclick="ohOpenSection('calendar',this)">Jadwal Kirim</button><button id="tab-products" type="button" class="sub-item oh-section-tab" onclick="ohOpenSection('products',this)">Produk &amp; Stock</button><div class="progress-rings" aria-label="Progres bulan ini"><button type="button" data-group="Pesanan" onclick="filterOrders('New Order',document.getElementById('new-orders-tab'))"><span class="month-ring"><b>–</b></span>Pesanan</button><button type="button" data-group="Delivery" onclick="filterOrders('manifest',document.getElementById('manifest-tab'))"><span class="month-ring"><b>–</b></span>Delivery</button></div>
+              <button id="manifest-tab" type="button" class="sub-item" onclick="filterOrders('manifest',this)">Delivery Set <span id="mf-pending-count" hidden></span></button><button id="pickup-tab" type="button" class="sub-item" onclick="filterOrders('pickup',this)">Pickup Set For Kurir</button><button id="tab-calendar" type="button" class="sub-item oh-section-tab" onclick="ohOpenSection('calendar',this)">Jadwal Kirim</button><button id="tab-products" type="button" class="sub-item oh-section-tab" onclick="ohOpenSection('products',this)">Produk &amp; Stock</button><div class="progress-rings" aria-label="Progres bulan ini"><button type="button" data-group="Pesanan" onclick="filterOrders('New Order',document.getElementById('new-orders-tab'))"><span class="month-ring"><b>–</b></span>Pesanan</button><button type="button" data-group="Delivery" onclick="filterOrders('manifest',document.getElementById('manifest-tab'))"><span class="month-ring"><b>–</b></span>Delivery</button></div>
             </div>
           <div class="flex flex-wrap gap-3 items-center justify-between mb-4 shrink-0">
             <div class="flex items-center gap-3">
@@ -491,6 +488,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
             </div>
           </div>
 
+          <section id="pickup-set" aria-label="Pickup Set For Kurir"></section>
           <!-- Orders Table with Sticky Header -->
           <div class="bg-white shadow-sm border border-slate-200 rounded-xl flex flex-col min-h-0 flex-1 relative z-0">
             <section id="manifest-list" aria-label="Daftar alamat Delivery Set"></section>
@@ -1094,6 +1092,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           if(activeTab!==tab&&ohUsesOrderMonth(tab))ohOrderMonth=ohCurrentOrderMonth();
           activeTab = tab;
           document.getElementById('sec-orders').classList.toggle('manifest-open', tab === 'manifest');
+          document.getElementById('sec-orders').classList.toggle('pickup-open', tab === 'pickup');
           document.querySelectorAll('.sub-item').forEach(item => item.classList.remove('active'));
           if(el) el.classList.add('active');
           showSection('orders');
@@ -1106,7 +1105,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
               'Terkirim': 'Sudah Disiapkan', 
               'Selesai': 'Riwayat Selesai', 
               'Rejected': 'Pesanan Ditolak', 
-              'manifest': 'Delivery Set', 'all': 'Semua Pesanan' 
+              'manifest': 'Delivery Set', 'pickup': 'Pickup Set For Kurir', 'all': 'Semua Pesanan' 
           };
           document.getElementById('page-title').innerText = titles[tab] || 'Pesanan Masuk';
           renderOrders();
@@ -1182,6 +1181,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 
       function loadOrders(refreshOrders = false) {
         if(!refreshOrders && activeTab === 'manifest') { loadManifest(true); return; }
+        if(!refreshOrders && activeTab === 'pickup') { OH_PICKUP.load(true); return; }
         const request = ++ordersRequest;
         google.script.run.withSuccessHandler((data) => {
           if(request !== ordersRequest) return;
@@ -1282,7 +1282,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
                 filterOrders('New Order', document.querySelector('.sub-item'));
             }
         }
-        if(id === 'orders') { if(activeTab === 'manifest') loadManifest(); else loadOrders(); }
+        if(id === 'orders') { if(activeTab === 'manifest') loadManifest(); else if(activeTab === 'pickup') OH_PICKUP.load(); else loadOrders(); }
         if(id === 'products') loadProducts();
         if(id === 'calendar') renderCalendar();
       }
@@ -1305,7 +1305,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
       function renderOrders() {
         renderMonthlyProgress();
         ohUpdateOrderMonthNav();
-        if(activeTab === 'manifest') return;
+        if(activeTab === 'manifest' || activeTab === 'pickup') return;
         const tbody = document.getElementById('orders-tbody');
         let filtered = orders;
         
@@ -3261,7 +3261,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           if (!rows.length) html += '<p class="text-amber-700 bg-amber-50 rounded-lg p-3">Detail pengiriman belum tersedia. Periksa sinkronisasi spreadsheet.</p>';
           rows.forEach((r,i) => {
             html += `<div id="od-address-${i}" class="border rounded-xl p-4 mb-3"><div class="flex items-start justify-between gap-3 mb-2"><b class="min-w-0 break-words">${i+1}. ${odEsc(r.penerima || 'Penerima belum diisi')}</b><div class="flex shrink-0 items-center justify-end gap-3"><span class="od-row-status text-xs font-bold ${r.status==='Selesai'?'text-emerald-700':'text-amber-700'}">${odEsc(r.status)}</span>${odEditAddressButton(i,o.status)}${odPrintButtons(i)}</div></div>
-            <p data-od-address-text class="text-xs text-slate-600">${odEsc(r.alamat || 'Alamat belum diisi')} • ${odEsc(r.telp || '-')}</p><p class="text-xs text-slate-500 mt-1">${odEsc(r.item)} × ${odEsc(r.qty)} • ${odEsc(r.delivDate)}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mt-3 p-3 rounded-lg bg-slate-50"><div><span class="text-slate-500">Jenis Alamat</span><p data-od-address-type class="font-semibold mt-1">${odEsc(r.addrType || "-")}</p></div><div><span class="text-slate-500">Jenis Kartu Ucapan</span><p class="font-semibold mt-1">${odEsc(r.cardType || "-")}</p></div><div class="sm:col-span-2"><span class="text-slate-500">Tulisan Pada Kartu Ucapan</span><p class="mt-1 whitespace-pre-wrap break-words">${odEsc(r.cardText || "-")}</p></div></div>
+            <p data-od-address-text class="text-xs text-slate-600">${odEsc(r.alamat || 'Alamat belum diisi')} • ${odEsc(r.telp || '-')}</p><p class="text-xs text-slate-500 mt-1">${odEsc(r.item)} × ${odEsc(r.qty)} • ${odEsc(r.delivDate)}</p>${OH_PICKUP.inline(r.awb,r.statusKurir)}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mt-3 p-3 rounded-lg bg-slate-50"><div><span class="text-slate-500">Jenis Alamat</span><p data-od-address-type class="font-semibold mt-1">${odEsc(r.addrType || "-")}</p></div><div><span class="text-slate-500">Jenis Kartu Ucapan</span><p class="font-semibold mt-1">${odEsc(r.cardType || "-")}</p></div><div class="sm:col-span-2"><span class="text-slate-500">Tulisan Pada Kartu Ucapan</span><p class="mt-1 whitespace-pre-wrap break-words">${odEsc(r.cardText || "-")}</p></div></div>
             <div data-od-handover="${i}" class="flex justify-between items-start gap-3 mt-3">${odHandoverMarkup(r,i)}</div>
             ${isMany && r.status !== 'Selesai' && o.status !== 'Rejected' ? `<div class="od-confirm mt-3 p-4 rounded-xl"><label class="block text-xs font-semibold mb-2">Diterima oleh</label><input id="od-recv-${i}" class="border rounded-lg px-3 py-2 text-xs w-full bg-white" placeholder="Diterima oleh">${odTimeFields('od-row-'+i)}<label class="block text-xs font-semibold mb-2">Bukti Penerimaan</label><input id="od-photo-${i}" aria-label="Bukti penerimaan" title="Bukti penerimaan" type="file" onchange="odPreviewPhoto(this)" accept="image/*" class="text-xs block w-full mb-3"><button onclick="completeOdRow(${i})" class="bg-emerald-600 text-white rounded-lg px-3 py-2 text-xs font-bold">Selesai</button></div>` : ''}</div>`;
           });
@@ -3961,11 +3961,11 @@ function applyProofEdit(result, photo) {
     odRefreshHandover(i);
   });
   odLoadProofPreviews();
-  mfRows.forEach(r => { if (r[0] === result.orderId && ids.has(r[1])) { r[18] = result.receiver; r[19] = result.proof; } });
+  mfRows.forEach(r => { if (r[0] === result.orderId && ids.has(r[1])) { r[18] = result.receiver; r[19] = result.proof; } }); OH_PICKUP.sync();
   [orders.find(o => o.id === result.orderId), odActiveOrder].forEach(o => { if (o && o.id === result.orderId) { o.changeNotes = result.changeNotes; o.details = result.details; } });
   if (document.getElementById('manifest-detail').open && mfSelected) {
     const index = mfRows.findIndex(r => r[0] === mfSelected[0] && r[1] === mfSelected[1]);
-    if (index >= 0) openManifestDetail(index);
+    if (index >= 0) openManifestDetail(index, mfGroup);
   }
   // Buang jawaban daftar lama yang masih di jalan agar perubahan tidak tertimpa.
   mfRequest++; mfPending = false;
@@ -3997,6 +3997,9 @@ const mfLabels = ['No Order','ID Order','Nama Pengirim','Company Pengirim','Telp
 const mfKeys = ['indukOrderId','idOrder','senderName','senderComp','senderPhone','item','qty','penerima','recvComp','telp','addrType','alamat','cardType','cardText','delivDate','status','tglDiantar','jamDiantar','diterimaOleh','bukti','assignTo'];
 const mfSummary = [0,14,2,3,7,8,9,11,15];
 let mfRows = [], mfRequest = 0, mfSelected = null;
+// Dari Pickup Set For Kurir satu detail mewakili satu alamat, jadi bisa berisi beberapa barang (baris).
+let mfGroup = null;
+function mfDetailRows() { return mfGroup ? mfRows.filter(r => r[0] === mfGroup.order && mfGroup.ids.includes(r[1])) : [mfSelected]; }
 let mfSession = '', mfLoadedAt = 0, mfPending = false;
 function refreshVisibleManifest() {
   if (document.visibilityState !== 'visible' || !adminSessionToken || activeTab !== 'manifest') return;
@@ -4116,14 +4119,14 @@ function renderManifest() {
       const value = String(row[column] || '').trim().toLocaleLowerCase();
       return column === 15 ? value === term : value.includes(term);
     })) return '';
-    const cells = mfSummary.map(i => '<span><small>'+mfLabels[i]+'</small>'+(i===0 ? '<b class="oh-order-no">'+ odEsc(row[i] || '—') +'</b>' : odEsc(row[i] || '—'))+'</span>').join('');
+    const cells = mfSummary.map(i => '<span><small>'+mfLabels[i]+'</small>'+(i===0 ? '<b class="oh-order-no">'+ odEsc(row[i] || '—') +'</b>' : odEsc(row[i] || '—'))+(i===15 && row[23] && row[23] !== 'Delivered' ? '<br><i class="pk-st '+OH_PICKUP.cls(row[23])+'" style="font-style:normal">'+odEsc(row[23])+'</i>' : '')+'</span>').join('');
     return '<button type="button" class="mf-line" onclick="openManifestDetail('+index+')">'+cells+'</button>';
   }).join('');
   document.getElementById('mf-results').innerHTML = items || '<p class="mf-note">'+(mfRows.length?'Tidak ada pengiriman yang cocok dengan pencarian.':'Belum ada alamat di Delivery Set.')+'</p>';
 }
-function openManifestDetail(index) {
+function openManifestDetail(index, group) {
   const row = mfRows[index];
-  mfSelected = row;
+  mfSelected = row; mfGroup = group || null;
   const v = i => String(row[i] == null ? '' : row[i]).trim();
   const status = v(15), key = status.toLowerCase();
   const done = key === 'selesai', rejected = ['ditolak','rejected'].includes(key);
@@ -4142,9 +4145,11 @@ function openManifestDetail(index) {
   const recipient = '<section class="mf-sec"><p class="mf-sec-title">Penerima</p>'
     + '<p class="mf-recipient">' + odEsc(v(7) || '—') + '</p>' + (v(8) ? '<p class="mf-recipient-sub">' + odEsc(v(8)) + '</p>' : '')
     + '<dl class="mf-fields">' + info('Telp penerima',9) + info('Jenis alamat',10) + info('Alamat',11,true) + '</dl></section>';
-  const order = '<section class="mf-sec"><p class="mf-sec-title">Pesanan</p><div class="mf-order"><span class="mf-qty">' + odEsc(v(6) || '1') + '×</span><span class="mf-item">' + odEsc(v(5) || '—') + '</span>'
-    + (v(12) ? '<span class="mf-card-type">Kartu: ' + odEsc(v(12)) + '</span>' : '') + '</div>'
+  const order = '<section class="mf-sec"><p class="mf-sec-title">Pesanan</p>' + mfDetailRows().map((r, n) => '<div class="mf-order"><span class="mf-qty">' + odEsc(r[6] || '1') + '×</span><span class="mf-item">' + odEsc(r[5] || '—') + '</span>'
+    + (v(12) && !n ? '<span class="mf-card-type">Kartu: ' + odEsc(v(12)) + '</span>' : '') + '</div>').join('')
     + (v(13) ? '<p class="mf-card-text">' + odEsc(v(13)) + '</p>' : '') + '</section>';
+  const kurir = OH_PICKUP.inline(row[22],row[23]);
+  const courier = kurir ? '<section class="mf-sec"><p class="mf-sec-title">Kurir</p>' + kurir + (v(24) ? '<p class="mf-recipient-sub">' + odEsc(v(24)) + '</p>' : '') + '</section>' : '';
   let handover = '';
   if (done) {
     const photo = /^https?:\/\//i.test(v(19))
@@ -4156,10 +4161,10 @@ function openManifestDetail(index) {
     handover = '<form id="mf-confirm" class="mf-sec mf-handover" onsubmit="saveManifestRow(event)"><p class="mf-sec-title">Konfirmasi serah terima</p>'
       + '<label class="mf-label">Diterima oleh<input name="receiver" required maxlength="120" placeholder="Nama penerima di lokasi" class="border rounded-lg block w-full p-2 mt-1"></label>'
       + odTimeFields('mf-stamp')
-      + '<label class="mf-drop"><span class="material-icons" aria-hidden="true">photo_camera</span><span>Foto validasi · pilih atau ambil foto</span><input id="mf-photo" type="file" accept="image/*" onchange="odPreviewPhoto(this)"></label>'
-      + '<div class="mf-submit"><button type="submit">Tandai selesai</button></div></form>';
+      + '<label class="mf-drop"><span class="material-icons" aria-hidden="true">photo_camera</span><span>Foto validasi' + (mfGroup ? ' (wajib)' : '') + ' · pilih atau ambil foto</span><input id="mf-photo" type="file" accept="image/*" onchange="odPreviewPhoto(this)"></label>'
+      + '<p class="pk-err" role="alert"></p><div class="mf-submit"><button type="submit">Tandai selesai</button></div></form>';
   }
-  document.getElementById('mf-content').innerHTML = recipient + order + handover;
+  document.getElementById('mf-content').innerHTML = recipient + order + courier + handover;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   document.getElementById('mf-content').scrollTop = 0;
@@ -4186,7 +4191,7 @@ function editManifestDetail() {
   const form = root.querySelector('form');
   function showCurrent() {
     const i = mfRows.findIndex(r=>r[0]===row[0] && r[1]===row[1]);
-    if (i>=0) openManifestDetail(i); else document.getElementById('manifest-detail').close();
+    if (i>=0) openManifestDetail(i, mfGroup); else document.getElementById('manifest-detail').close();
   }
   form.querySelector('[type=button]').onclick = showCurrent;
   form.onsubmit = event => {
@@ -4200,21 +4205,30 @@ function editManifestDetail() {
     }
     if (!changes.length) {showCurrent();return;}
     save.disabled = true; save.textContent='Menyimpan…';
-    google.script.run.withFailureHandler(error=>{
+    // Semua barang di alamat yang sama ikut diubah, supaya alamatnya tidak terpecah.
+    const targets = mfDetailRows();
+    const saveRow = target => new Promise((done, failed) => {
+      const own = changes.map(c => ({col:c.col, before:target[c.col-1], value:c.value})).filter(c => c.value !== (target[c.col===15 ? 21 : c.col-1] || ''));
+      if (!own.length) {done(null);return;}
+      google.script.run.withFailureHandler(failed).withSuccessHandler(done).editManifestFields(target[0],target[1],own,adminSessionToken);
+    }).then(result => {
+      if (!result) return;
+      const index = mfRows.findIndex(r=>r[0]===target[0] && r[1]===target[1]);
+      if(index>=0) mfRows[index]=result.row.length > 22 ? result.row : result.row.concat(target.slice(22));
+    });
+    targets.reduce((chain, target) => chain.then(() => saveRow(target)), Promise.resolve()).catch(error=>{
       save.disabled=false;save.textContent='Simpan';form.querySelector('[role=status]').textContent=error.message || String(error);
-    }).withSuccessHandler(result=>{
+      throw error;
+    }).then(()=>{
       mfRequest++; mfPending=false;
-      const index = mfRows.findIndex(r=>r[0]===row[0] && r[1]===row[1]);
-      if(index>=0) mfRows[index]=result.row;
-      sortManifest();renderManifest();
+      sortManifest();renderManifest(); OH_PICKUP.sync();
       if(form.isConnected && document.getElementById('manifest-detail').open) showCurrent();
       loadManifest(true);
-    }).editManifestFields(row[0],row[1],changes,adminSessionToken);
+    }).catch(()=>{});
   };
 }
 function printManifestRow(kind,button) {
-  const row = Object.fromEntries(mfKeys.map((key,i) => [key,mfSelected[i]]));
-  odPrint(kind,0,button,[row]);
+  odPrint(kind,0,button,mfDetailRows().map(row => Object.fromEntries(mfKeys.map((key,i) => [key,row[i]]))));
 }
 async function saveManifestRow(event) {
   event.preventDefault();
@@ -4223,9 +4237,15 @@ async function saveManifestRow(event) {
   const receiver = form.elements.receiver.value.trim();
   if (!receiver) {form.elements.receiver.focus();return;}
   button.disabled = true; button.textContent = 'Menyimpan…';
-  const fail = e => {button.disabled=false;button.textContent='Tandai selesai';alert(e.message || e);};
+  const fail = e => {button.disabled=false;button.textContent='Tandai selesai';form.querySelector('.pk-err').textContent=e.message || String(e);};
+  form.querySelector('.pk-err').textContent = '';
   try {
     const stamp = odGetReceivedTime('mf-stamp');
+    if (mfGroup) {
+      await OH_PICKUP.deliver(mfGroup.key, receiver, stamp.date, stamp.time, form.querySelector('[type=file]'));
+      if (mfSelected === row) document.getElementById('manifest-detail').close();
+      return;
+    }
     const photo = await odReadFile(form.querySelector('[type=file]').files[0]);
     google.script.run.withFailureHandler(fail).withSuccessHandler(result => {
       if (!result.success) {fail(result.message);return;}
@@ -4249,5 +4269,6 @@ async function saveManifestRow(event) {
   } catch(error) {fail(error);}
 }
 </script>
+<script src="orderhub-pickup.js?v=1"></script>
 </body>
   </html>
