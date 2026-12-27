@@ -44,7 +44,6 @@
 .pk-ic > .material-icons { flex: none; font-size: 16px; color: #a39c96; }
 .pk-sum { font-size: 13px; color: #8a837d; white-space: nowrap; }
 .pk-sum b { font-size: 13px; font-weight: 600; color: #57534e; font-variant-numeric: tabular-nums; }
-.pk-sum button { margin: -6px -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: #b00c28; font: inherit; font-weight: 500; cursor: pointer; } .pk-sum button b { color: inherit; } .pk-sum button:hover { background: #fdecee; }
 .pk-tools { display: flex; align-items: center; gap: 4px; }
 .pk-grow { flex: 1; min-width: 0; }
 .pk-head .pk-ib { margin-left: -12px; }
@@ -61,10 +60,12 @@
 .pk-week { position: sticky; top: 0; z-index: 2; height: 26px; padding: 0 6px; background: #fff; }
 .pk-week span { padding-top: 8px; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; color: #78716c; text-align: center; }
 /* Baris minggu mengisi tinggi kartu; ruang di ujung gulir membuat baris terakhir bisa naik dari balik kapsul. */
-.pk-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; container-type: size; scrollbar-width: none; }
+.pk-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden auto; container-type: size; scrollbar-width: none; }
 .pk-scroll::-webkit-scrollbar { display: none; }
-.pk-grid { grid-auto-rows: 90px; grid-auto-rows: max(90px, calc((100cqh - 26px) / var(--r))); padding: 0 6px 68px; }
-/* Susunan Google Calendar tanpa garis kotak: tanggal di tengah, lalu batang alamat dan item agak di bawah tanggal. */
+.pk-grid { grid-auto-rows: 78px; grid-auto-rows: max(78px, calc((100cqh - 26px) / var(--r))); padding: 0 6px 68px; }
+.pk-grid.is-old { position: absolute; left: 0; right: 0; pointer-events: none; }
+.pk-split > :first-child h3 { flex: 1; }
+/* Susunan Google Calendar tanpa garis kotak: tanggal di tengah, hitungan dan batang di dasar kolom. */
 .pk-day { position: relative; min-width: 0; min-height: 0; padding: 4px 5px 6px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; border: 0; border-radius: 12px; background: #fff; text-align: left; }
 .pk-day.has:hover { background: #fafaf9; }
 .pk-day.is-on.is-on { background: #fffaea; box-shadow: inset 0 0 0 1.5px #dba617; }
@@ -72,17 +73,16 @@
 .pk-day.is-out .pk-num { color: #b5aea8; }
 .pk-day.has:not(.is-out) .pk-num { color: #1c1917; }
 .pk-day.is-today.is-today .pk-num { background: #292524; color: #fff; font-weight: 600; }
-.pk-addr, .pk-hamp { display: flex; align-items: baseline; gap: 4px; padding: 0 6px; white-space: nowrap; font-size: 12px; line-height: 16px; color: #6f6862; font-variant-numeric: tabular-nums; }
-.pk-addr b { font-size: 14px; font-weight: 700; color: #1c1917; } .pk-hamp b { font-weight: 600; }
-.pk-hamp.is-bad { color: #b00c28; } .pk-hamp.is-bad i { font-weight: 600; }
+/* Hitungan kecil tepat di atas batang, di tengah kolom. */
+.pk-addr { margin-top: auto; text-align: center; white-space: nowrap; font-size: 11px; line-height: 14px; color: #78716c; font-variant-numeric: tabular-nums; }
+.pk-addr b { font-weight: 600; color: #44403c; }
 /* Batang di dasar sel: hijau = Delivered, merah = selain Delivered, abu-abu = hari pickup belum tiba. */
-.pk-prog { display: block; height: 6px; margin: auto 6px 2px; border-radius: 3px; overflow: hidden; background: #d8384f; }
+.pk-prog { display: block; height: 6px; margin: 0 6px 3px; border-radius: 3px; overflow: hidden; background: #d8384f; }
 .pk-day.is-next .pk-prog { background: #dcd8d4; }
-.pk-hamp u { text-decoration: none; } .pk-hamp s { display: none; }
 .pk-prog span { display: block; height: 100%; background: #2f9e68; }
 .pk-day i { font-style: normal; font-weight: 500; }
 .pk-day.is-done .pk-addr b { color: #17653f; }
-.pk-day.is-out .pk-addr, .pk-day.is-out .pk-hamp, .pk-day.is-out .pk-prog { opacity: .55; }
+.pk-day.is-out .pk-addr, .pk-day.is-out .pk-prog { opacity: .55; }
 
 /* Daftar alamat tanggal terpilih */
 .pk-search { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px 6px; padding: 0 12px; height: 36px; border: 1px solid transparent; border-radius: 10px; color: #8a837d; background: #f5f5f4; }
@@ -258,10 +258,10 @@
   .pk-card { flex: none; }
   .pk-stage > .pk-card { flex: 1 1 0 !important; }
   .pk-split { display: flex; flex-direction: column; }
-  .pk-scroll { flex: none; overflow: visible; container-type: normal; }
+  .pk-scroll { flex: none; overflow: hidden; container-type: normal; }
   .pk-week { position: static; }
   .pk-list::after { display: none; }
-  .pk-grid { grid-auto-rows: 94px; padding-bottom: 6px; }
+  .pk-grid { grid-auto-rows: 80px; padding-bottom: 6px; }
   .pk-filter.is-hp { display: inline-flex; flex: none; max-width: 45%; height: 36px; margin: 0; padding-left: 10px; border-radius: 10px; }
   .pk-bar { flex-wrap: wrap; } .pk-bar .pk-search { flex-basis: calc(100% - 130px); } .pk-bar .pk-tools { order: 1; } .pk-bar .pk-range { order: 2; flex: 1 0 auto; } .pk-bar .pk-filter { order: 3; }
   .pk-date { flex: 1; min-width: 0; padding: 0 8px; }
@@ -287,10 +287,9 @@
   .pk-capsule button { height: 40px; }
   .pk-day { padding: 4px 2px 5px; }
   .pk-num { margin-bottom: 3px; }
-  .pk-addr, .pk-hamp { padding: 0; justify-content: center; gap: 2px; font-size: 10px; line-height: 13px; letter-spacing: -.02em; } .pk-addr i { display: none; } .pk-addr b { font-size: 13px; line-height: 18px; }
-  .pk-prog { margin: auto 4px 2px; height: 5px; } .pk-hamp u { display: none; } .pk-hamp s { display: inline; text-decoration: none; }
-  .pk-split > :first-child .pk-sum span:nth-child(2):not(:last-child) { display: none; }
-  .pk-grid { grid-auto-rows: 92px; } .pk-week, .pk-grid { padding-left: 2px; padding-right: 2px; }
+  .pk-addr i { display: none; }
+  .pk-prog { margin: 0 4px 2px; height: 5px; }
+  .pk-grid { grid-auto-rows: 74px; } .pk-week, .pk-grid { padding-left: 2px; padding-right: 2px; }
   .pk-split > :first-child h3 { flex: 1 0 calc(100% - 90px); }
   .pk-split > :last-child .pk-sum { flex: none; }
   .pk-head [data-do=prev], .pk-head [data-do=next] { order: 1; }
