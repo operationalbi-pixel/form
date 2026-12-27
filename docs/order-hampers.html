@@ -2211,7 +2211,7 @@
       </header>
       <div id="up-tools" class="up-tools" hidden>
         <div class="up-chips" id="up-chips" role="group" aria-label="Filter status"></div>
-        <label class="up-search"><span class="material-icons" aria-hidden="true">search</span><input id="up-search" type="search" placeholder="Cari nama atau alamat" aria-label="Cari nama atau alamat" oninput="upApplyFilter()"></label>
+        <label class="up-search"><span class="material-icons" aria-hidden="true">search</span><input id="up-search" type="search" placeholder="Cari nama, alamat atau AWB" aria-label="Cari nama, alamat atau AWB" oninput="upApplyFilter()"></label>
         <div id="up-print-all" class="up-print-all"></div>
       </div>
       <div id="up-content" class="up-body"></div>
@@ -2222,7 +2222,7 @@ function closeUserDeliveryProgress(){upRequestId++;const modal=document.getEleme
 function openUserDeliveryProgress(orderId){
  const request=++upRequestId;upActiveOrder={id:String(orderId)};window.upRows=[];
  const modal=document.getElementById("user-delivery-progress-modal");modal.classList.remove("hidden");modal.classList.add("flex");document.getElementById("up-order-id").textContent=orderId;upSetTypeColor(orderId);document.getElementById("up-summary").innerHTML="";document.getElementById("up-tools").hidden=true;document.getElementById("up-content").innerHTML='<p class="up-none">Memuat rincian pengiriman...</p>';
- google.script.run.withSuccessHandler(data=>{if(request!==upRequestId)return;window.upRows=(data||[]).map(r=>({indukOrderId:String(r["No Order"]||""),idOrder:String(r["ID Order"]||""),senderName:r["Nama Pengirim"],senderComp:r["Company Pengirim"],senderPhone:r["Telp Pengirim"],item:r["Item"],qty:r["QTY"],penerima:r["Nama Penerima"],recvComp:r["Company Penerima"],telp:r["Telp Penerima"],addrType:r["Jenis Alamat"],alamat:r["Alamat Penerima"],cardType:r["Jenis Kartu Ucapan"],cardText:r["Tulisan Pada Kartu Ucapan"],delivDate:r["Tanggal Kirim"],status:r["Status"],tglDiantar:r["Tanggal Terkirim"],jamDiantar:r["Jam Terkirim"],diterimaOleh:r["Diterima Oleh"],bukti:r["Foto Validasi"]}));renderUserDeliveryProgress(request);
+ google.script.run.withSuccessHandler(data=>{if(request!==upRequestId)return;window.upRows=(data||[]).map(r=>({indukOrderId:String(r["No Order"]||""),idOrder:String(r["ID Order"]||""),senderName:r["Nama Pengirim"],senderComp:r["Company Pengirim"],senderPhone:r["Telp Pengirim"],item:r["Item"],qty:r["QTY"],penerima:r["Nama Penerima"],recvComp:r["Company Penerima"],telp:r["Telp Penerima"],addrType:r["Jenis Alamat"],alamat:r["Alamat Penerima"],cardType:r["Jenis Kartu Ucapan"],cardText:r["Tulisan Pada Kartu Ucapan"],delivDate:r["Tanggal Kirim"],status:r["Status"],tglDiantar:r["Tanggal Terkirim"],jamDiantar:r["Jam Terkirim"],diterimaOleh:r["Diterima Oleh"],bukti:r["Foto Validasi"],awb:r["No AWB"]||"",statusKurir:r["Status Kurir"]||"",ketKurir:r["Keterangan Kurir"]||""}));renderUserDeliveryProgress(request);
  }).withFailureHandler(e=>{if(request===upRequestId)document.getElementById("up-content").textContent="Gagal memuat progres: "+e.message;}).getDeliveryReport(orderId);
 }
 let upFilter='';
@@ -2256,10 +2256,12 @@ function renderUserDeliveryProgress(request){
   html+='<article class="up-card'+(isDone?' is-done':'')+'" data-status="'+(isDone?'Selesai':'Pending')+'">'
    +'<span class="up-no">'+(i+1)+'</span>'
    +'<div class="up-main">'
-   +'<div class="up-name-row"><h3>'+e(r.penerima||"Penerima belum diisi")+'</h3><span class="up-status"><i></i>'+e(isDone?'Selesai':(r.status||'Pending'))+'</span></div>'
+   +'<div class="up-name-row"><h3>'+e(r.penerima||"Penerima belum diisi")+'</h3><span class="up-status"><i></i>'+e(isDone?'Selesai':(r.statusKurir||r.status||'Pending'))+'</span></div>'
    +(r.recvComp?'<p class="up-comp">'+e(r.recvComp)+'</p>':'')
    +'<p class="up-line"><span class="material-icons" aria-hidden="true">place</span><span>'+e(r.alamat||"Alamat belum diisi")+'</span></p>'
    +(r.telp?'<p class="up-line"><span class="material-icons" aria-hidden="true">call</span><span>'+e(r.telp)+'</span></p>':'')
+   +(r.awb?'<p class="up-line"><span class="material-icons" aria-hidden="true">local_shipping</span><span>No AWB <b>'+e(r.awb)+'</b></span></p>':'')
+   +(r.ketKurir&&!isDone?'<p class="up-line"><span class="material-icons" aria-hidden="true">info</span><span>'+e(r.ketKurir)+'</span></p>':'')
    +(tags.length?'<div class="up-tags">'+tags.map(t=>'<span>'+t+'</span>').join('')+'</div>':'')
    +(r.cardText?'<p class="up-quote">'+e(r.cardText)+'</p>':'')
    +received

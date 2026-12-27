@@ -44,6 +44,8 @@ const ctx = vm.createContext({
   Utilities: { getUuid: () => 'u' + ++ids, base64Encode: () => 'AQ==' },
   LockService: { getScriptLock: () => ({ waitLock: () => { assert.ok(!locked,'no nested lock'); locked = true; }, releaseLock: () => { locked = false; } }) }
 });
+// Jam server ikut tanggal tetap di tes ini, supaya task selesai tidak hilang sendiri seminggu kemudian.
+vm.runInContext('Date.now = () => new Date(chatNow_()).getTime();', ctx);
 vm.runInContext(source, ctx);
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12,'0');
 const fails = result => { assert.equal(result.ok,false); return result.error; };
