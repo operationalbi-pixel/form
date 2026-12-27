@@ -7,7 +7,7 @@
  */
 (function (global) {
   'use strict';
-  var WAIT = 'Menunggu Pickup', OTHER = 'Other Status', LATE = 'Terlambat', DAY = 86400000;
+  var WAIT = 'Menunggu Pickup', OTHER = 'Other Status', DAY = 86400000;
   var STATUS = [['Delivered', 's-del'], ['Arrived At Sort Facility', 's-arr'], ['Departed From Sort Facility', 's-dep'], ['With Delivery Courier', 's-cou'], ['Return', 's-ret']];
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -20,7 +20,7 @@
   function today() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
   function short(key) { if (!key) return '-'; var p = key.split('-'); return Number(p[2]) + ' ' + BULAN[p[1] - 1].slice(0, 3) + ' ' + p[0]; }
   function long(key) { return HARI[new Date(key + 'T00:00:00Z').getUTCDay()] + ', ' + Number(key.slice(8)) + ' ' + BULAN[key.slice(5, 7) - 1] + ' ' + key.slice(0, 4); }
-  function cls(status) { if (!status || status === WAIT) return 's-wait'; if (status === LATE) return 's-ret'; var f = STATUS.find(function (s) { return s[0] === status; }); return f ? f[1] : 's-oth'; }
+  function cls(status) { if (!status || status === WAIT) return 's-wait'; var f = STATUS.find(function (s) { return s[0] === status; }); return f ? f[1] : 's-oth'; }
   function statusOf(row) { return t(row[15]).toLowerCase() === 'selesai' ? 'Delivered' : t(row[23]) || WAIT; }
   function link(url) { return /^(https?:|data:image\/)/i.test(url) ? url : ''; }
   function token() { return typeof adminSessionToken === 'undefined' ? '' : adminSessionToken; }
@@ -93,29 +93,25 @@
   function search(ph) { return '<label class="pk-search">' + icon('search') + '<input type="search" id="pk-q" value="' + esc(S.q) + '" placeholder="Cari" aria-label="' + ph + '"></label>'; }
 
   function ic(n, label, text) { return '<span class="pk-ic" title="' + label + '">' + icon(n) + '<span class="sr-only">' + label + ' </span>' + text + '</span>'; }
-  function totals(a, h, l) { return '<div class="pk-sum">' + '<span><b>' + a + '</b> alamat</span><span><b>' + h + '</b> item</span>' + (l ? '<button type="button" data-do="late" title="Lihat alamat yang terlambat"><b>' + l + '</b> terlambat</button>' : '') + '</div>'; }
+  function totals(a, h) { return '<div class="pk-sum">' + '<span><b>' + a + '</b> alamat</span><span><b>' + h + '</b> item</span>' + '</div>'; }
   function tools() {
     return '<button type="button" id="pickup-rule-btn" data-do="rule" title="Aturan Pickup" aria-label="Aturan Pickup, sekarang H-' + S.data.defaultH + '">' + icon('event_repeat') + '<b id="pickup-rule-h">H-' + S.data.defaultH + '</b></button>'
       + '<button type="button" class="pk-ib' + (S.spin ? ' is-spin' : '') + '" data-do="reload" title="Muat ulang" aria-label="Muat ulang">' + icon('refresh') + '</button>';
   }
 
-  // Terlambat: tanggal kirim sudah lewat tetapi belum Delivered. Return tidak dihitung, karena paketnya memang kembali.
-  function late(i) { return !!i.kirim && i.kirim < today() && i.st !== 'Delivered' && i.st !== 'Return'; }
-  function trouble(i) { return bucket(i) === 'Return' || bucket(i) === OTHER; }
   function calendar() {
     var y = Number(S.month.slice(0, 4)), m = Number(S.month.slice(5)) - 1, first = S.month + '-01';
     var lead = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-    var by = {}, sumA = 0, sumH = 0, sumD = 0, sumL = 0;
-    S.items.forEach(function (i) { if (!i.pickup) return; var d = by[i.pickup] || (by[i.pickup] = { a: 0, h: 0, done: 0, late: 0, bad: 0 }); var ok = i.st === 'Delivered', l = late(i); d.a++; d.h += i.qty; if (ok) d.done++; if (l) d.late++; else if (trouble(i)) d.bad++; if (i.pickup.slice(0, 7) === S.month) { sumA++; sumH += i.qty; if (ok) sumD++; if (l) sumL++; } });
+    var by = {};
+    S.items.forEach(function (i) { if (!i.pickup) return; var d = by[i.pickup] || (by[i.pickup] = { a: 0, done: 0 }); d.a++; if (i.st === 'Delivered') d.done++; });
     var cells = '', start = shift(first, -lead), n = Math.ceil((lead + days) / 7) * 7, now = today();
     for (var k = 0; k < n; k++) {
       var key = shift(start, k), d = by[key], out = key.slice(0, 7) !== S.month, done = d && d.done === d.a;
-      cells += '<button type="button" class="pk-day' + (out ? ' is-out' : '') + (d ? ' has' : '') + (done ? ' is-done' : '') + (key === now ? ' is-today' : key > now ? ' is-next' : '') + (key === S.day ? ' is-on' : '') + '" data-do="day" data-day="' + key + '" aria-pressed="' + (key === S.day) + '" aria-label="' + long(key) + (d ? ', ' + d.done + ' dari ' + d.a + ' alamat delivered, ' + d.h + ' item' + (d.late ? ', ' + d.late + ' terlambat' : '') + (d.bad ? ', ' + d.bad + ' bermasalah' : '') : ', tidak ada pickup') + '"' + (d ? ' data-a="' + d.a + '" data-h="' + d.h + '" title="' + d.done + ' dari ' + d.a + ' alamat delivered, ' + d.h + ' item"' : '') + '><span class="pk-num">' + Number(key.slice(8)) + (key.slice(8) === '01' ? ' ' + BULAN[key.slice(5, 7) - 1].slice(0, 3) : '') + '</span>'
+      cells += '<button type="button" class="pk-day' + (out ? ' is-out' : '') + (d ? ' has' : '') + (done ? ' is-done' : '') + (key === now ? ' is-today' : key > now ? ' is-next' : '') + (key === S.day ? ' is-on' : '') + '" data-do="day" data-day="' + key + '" aria-pressed="' + (key === S.day) + '" aria-label="' + long(key) + (d ? ', ' + d.done + ' dari ' + d.a + ' alamat delivered' : ', tidak ada pickup') + '"><span class="pk-num">' + Number(key.slice(8)) + (key.slice(8) === '01' ? ' ' + BULAN[key.slice(5, 7) - 1].slice(0, 3) : '') + '</span>'
         + (d ? '<span class="pk-addr"><b>' + d.done + '/' + d.a + '</b> <i>alamat</i></span>'
-          + (d.late ? '<span class="pk-hamp is-bad"><b>' + d.late + '</b> <i><u>terlambat</u><s>telat</s></i></span>' : d.bad ? '<span class="pk-hamp is-bad"><b>' + d.bad + '</b> <i><u>bermasalah</u><s>masalah</s></i></span>' : '<span class="pk-hamp"><b>' + d.h + '</b> <i>item</i></span>')
           + '<span class="pk-prog" aria-hidden="true"><span style="width:' + d.done / d.a * 100 + '%"></span></span>' : '') + '</button>';
     }
-    return '<section class="pk-card" aria-label="Kalender pickup"><div class="pk-head"><h3>' + BULAN[m] + ' <span>' + y + '</span></h3>' + totals(sumD + '/' + sumA, sumH, sumL) + '<div class="pk-tools">' + tools() + '</div><button type="button" class="pk-ib" data-do="today" title="Hari ini" aria-label="Hari ini">' + icon('today') + '</button><button type="button" class="pk-ib" data-do="prev" aria-label="Bulan sebelumnya">' + icon('chevron_left') + '</button><button type="button" class="pk-ib" data-do="next" aria-label="Bulan berikutnya">' + icon('chevron_right') + '</button></div>'
+    return '<section class="pk-card" aria-label="Kalender pickup"><div class="pk-head"><h3>' + BULAN[m] + ' <span>' + y + '</span></h3><div class="pk-tools">' + tools() + '</div><button type="button" class="pk-ib" data-do="today" title="Hari ini" aria-label="Hari ini">' + icon('today') + '</button><button type="button" class="pk-ib" data-do="prev" aria-label="Bulan sebelumnya">' + icon('chevron_left') + '</button><button type="button" class="pk-ib" data-do="next" aria-label="Bulan berikutnya">' + icon('chevron_right') + '</button></div>'
       + '<div class="pk-scroll"><div class="pk-week">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</div><div class="pk-grid" style="--r:' + n / 7 + '">' + cells + '</div></div></section>';
   }
   function shipHtml(it) {
@@ -158,7 +154,7 @@
     return '<div class="pk-range" role="group" aria-label="Filter tanggal pickup">' + f('from', 'Dari') + '<i aria-hidden="true"></i>' + f('to', 'Ke') + (S.from || S.to ? '<button type="button" class="pk-ib" data-do="undate" title="Hapus filter tanggal" aria-label="Hapus filter tanggal">' + icon('close') + '</button>' : '') + '</div>';
   }
   function allRows() {
-    var rows = S.items.filter(function (i) { return (!S.filter || (S.filter === LATE ? late(i) : bucket(i) === S.filter)) && inRange(i) && matches(i); }).sort(function (a, b) { return (b.pickup || '').localeCompare(a.pickup || '') || a.nama.localeCompare(b.nama); }), td = function (l, h) { return '<td data-l="' + l + '">' + h + '</td>'; }, dash = '<span class="pk-dash">-</span>';
+    var rows = S.items.filter(function (i) { return (!S.filter || bucket(i) === S.filter) && inRange(i) && matches(i); }).sort(function (a, b) { return (b.pickup || '').localeCompare(a.pickup || '') || a.nama.localeCompare(b.nama); }), td = function (l, h) { return '<td data-l="' + l + '">' + h + '</td>'; }, dash = '<span class="pk-dash">-</span>';
     return '<table class="pk-table"><colgroup><col style="width:15%"><col style="width:14%"><col style="width:12.5%"><col style="width:21%"><col style="width:16%"><col style="width:12%"><col style="width:7.5%"><col style="width:44px"></colgroup><thead><tr>' + ['No AWB', 'Nama', 'No Telp', 'Alamat', 'Status', 'Received By', 'Bukti Foto'].map(function (h) { return '<th scope="col">' + (h === 'Status' ? filterBtn('') : h) + '</th>'; }).join('') + '<th><span class="sr-only">Detail</span></th></tr></thead><tbody>'
       + rows.map(function (it) {
         return '<tr data-open="' + esc(it.key) + '">' + td('No AWB', '<span>' + awbHtml(it) + '</span>') + td('Nama', '<span><b>' + esc(it.nama || 'Belum diisi') + '</b><span class="pk-sub">' + ic('event', 'Pickup', short(it.pickup)) + '</span></span>') + td('No Telp', '<span>' + (esc(it.telp) || dash) + '</span>') + td('Alamat', '<span>' + (esc(it.alamat) || 'Alamat belum diisi') + '</span>')
@@ -168,6 +164,16 @@
   function allList() {
     return '<section class="pk-card" style="flex:1" aria-label="Semua alamat"><div class="pk-bar">' + search('Cari AWB, nama, telp, alamat atau penerima') + rangeHtml() + filterBtn(' is-hp') + '<div class="pk-tools">' + tools() + '</div></div><div class="pk-list" id="pk-body">' + allRows() + '</div></section>';
   }
+  // Ganti bulan: bulan lama keluar ke satu sisi, bulan baru masuk dari sisi lain.
+  function slide(sc, old, oldTop, dir) {
+    var neu = sc.querySelector('.pk-grid');
+    if (!old || !neu || !neu.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    old.classList.add('is-old'); old.inert = true; old.setAttribute('aria-hidden', 'true');
+    old.style.top = neu.offsetTop + sc.scrollTop - oldTop + 'px'; sc.appendChild(old);
+    var o = { duration: 380, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'forwards' };
+    old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + -100 * dir + '%)', opacity: 0 }], o).onfinish = function () { old.remove(); };
+    o.fill = 'none'; neu.animate([{ transform: 'translateX(' + 100 * dir + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o);
+  }
   function render() {
     var root = $('pickup-set'); if (!root) return;
     // Selama layar ditekan jangan digambar ulang: elemen yang ditekan akan hilang dan kliknya tidak terbaca.
@@ -176,7 +182,7 @@
     S.late = false;
     if (!S.data) { root.innerHTML = '<div class="pk-card" style="flex:1"><p class="pk-none" role="status">' + (S.error ? 'Data pickup gagal dimuat. ' + esc(S.error) + '<br><br><button type="button" class="pk-today" data-do="reload">Coba lagi</button>' : 'Memuat data pickup…') + '</p></div>'; return; }
     var body = $('pk-body'), keep = body ? body.scrollTop : 0, tag = S.view + S.day + S.filter + S.from + S.to, q = document.activeElement && document.activeElement.id === 'pk-q' ? document.activeElement.selectionStart : null;
-    var sc = root.querySelector('.pk-scroll'), scTop = sc ? sc.scrollTop : 0;
+    var sc = root.querySelector('.pk-scroll'), scTop = sc ? sc.scrollTop : 0, lama = root.querySelector('.pk-grid:not(.is-old)');
     var ketik = root.querySelector('.pk-awb-in'), isi = null;
     if (ketik && !ketik.selesai && ketik.dataset.awb === S.editing) { isi = ketik.value; ketik.selesai = true; }
     root.innerHTML = '<div class="pk-capsule" role="group" aria-label="Tampilan"><button type="button" data-do="view" data-v="kalender" aria-pressed="' + (S.view === 'kalender') + '" title="Kalender" aria-label="Kalender">' + icon('calendar_month') + '</button><button type="button" data-do="view" data-v="semua" aria-pressed="' + (S.view === 'semua') + '" title="Semua alamat" aria-label="Semua alamat">' + icon('format_list_bulleted') + '</button></div><div class="pk-stage">'
@@ -188,6 +194,7 @@
     if (sc) {
       var on = sc.querySelector('.pk-day.is-on');
       sc.scrollTop = S.shown === S.month ? scTop : on ? Math.max(0, on.offsetTop + on.offsetHeight + 68 - sc.clientHeight) : 0;
+      if (S.shown && S.shown !== S.month) slide(sc, lama, scTop, S.month > S.shown ? 1 : -1);
     }
     S.shown = S.view === 'kalender' ? S.month : '';
     if (q !== null && $('pk-q')) { $('pk-q').focus(); try { $('pk-q').setSelectionRange(q, q); } catch (e) { /* tipe search lama */ } }
@@ -216,8 +223,8 @@
     place(btn);
   }
   function openFilter(btn) {
-    var m = menu(), count = {}, list = S.items.filter(inRange); S.anchor = btn; list.forEach(function (i) { count[bucket(i)] = (count[bucket(i)] || 0) + 1; }); count[LATE] = list.filter(late).length;
-    m.innerHTML = [''].concat(LATE, WAIT, STATUS.map(function (s) { return s[0]; }), OTHER).map(function (s) { return '<button type="button" role="menuitemradio" aria-checked="' + (S.filter === s) + '" class="' + (s ? cls(s) : 's-all') + (S.filter === s ? ' is-cur' : '') + '" data-f="' + s + '"><i></i>' + (s || 'Semua') + '<b>' + (s ? count[s] || 0 : list.length) + '</b></button>'; }).join('');
+    var m = menu(), count = {}, list = S.items.filter(inRange); S.anchor = btn; list.forEach(function (i) { count[bucket(i)] = (count[bucket(i)] || 0) + 1; });
+    m.innerHTML = [''].concat(WAIT, STATUS.map(function (s) { return s[0]; }), OTHER).map(function (s) { return '<button type="button" role="menuitemradio" aria-checked="' + (S.filter === s) + '" class="' + (s ? cls(s) : 's-all') + (S.filter === s ? ' is-cur' : '') + '" data-f="' + s + '"><i></i>' + (s || 'Semua') + '<b>' + (s ? count[s] || 0 : list.length) + '</b></button>'; }).join('');
     place(btn);
   }
   // Pemilih tanggal dari / ke.
@@ -349,7 +356,6 @@
       else if (a === 'today') { S.day = today(); S.month = S.day.slice(0, 7); render(); }
       else if (a === 'prev') move(-1); else if (a === 'next') move(1);
       else if (a === 'view') { S.view = b.dataset.v; S.q = ''; render(); }
-      else if (a === 'late') { S.view = 'semua'; S.q = ''; S.filter = LATE; S.from = S.month + '-01'; S.to = shift(new Date(Date.UTC(S.month.slice(0, 4), S.month.slice(5), 1)).toISOString().slice(0, 10), -1); render(); }
       else if (a === 'filter') openFilter(b);
       else if (a === 'date') openDate(b);
       else if (a === 'undate') { S.from = S.to = ''; render(); }
