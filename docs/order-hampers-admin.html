@@ -157,7 +157,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 </style>
 <style>
 #manifest-list .mf-head{z-index:1;background:#f5f5f4}
-.mf-head label{display:block;min-width:0;padding:8px 5px;color:#57534e}
+.mf-head .oh-h{display:block;min-width:0;padding:8px 5px;color:#57534e}
 .mf-head input,#mf-export input{width:100%;min-width:0;border:1px solid #d6d3d1;border-radius:8px;background:white;font:inherit;color:#44403c}
 .mf-head input{display:block;height:29px;margin-top:5px;padding:0 6px;font-size:11px;font-weight:400}
 .mf-head input:focus,#mf-export input:focus{outline:2px solid #5db992;outline-offset:1px}
@@ -179,7 +179,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #mf-export form[aria-busy=true] [role=status]{display:flex;align-items:center;gap:12px;padding:12px;background:#f5f5f4;border-radius:8px;color:#246e4e}
 #mf-export [type=submit]{background:#197e52;border-radius:8px;font-weight:600}
 #mf-export [type=submit]:disabled{opacity:.64}
-@media(max-width:940px){.mf-search-toggle{display:flex;align-items:center;gap:8px;border:1px solid #d6d3d1;border-radius:8px;background:white;padding:6px 10px;margin:0 0 8px;font-size:12px}.mf-head.mf-filters-open{display:grid;position:static}.mf-head input{font-size:16px;height:36px}.mf-head label{padding:3px}}
+@media(max-width:940px){.mf-search-toggle{display:flex;align-items:center;gap:8px;border:1px solid #d6d3d1;border-radius:8px;background:white;padding:6px 10px;margin:0 0 8px;font-size:12px}.mf-head.mf-filters-open{display:grid;position:static}.mf-head input{font-size:16px;height:36px}.mf-head .oh-h{padding:3px}}
 @media(prefers-reduced-motion:reduce){.mf-spin,.mf-skeleton i{animation:none}}
 </style>
 <style id="orders-type-and-filters">
@@ -190,7 +190,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #sec-orders #orders-table tbody td,#sec-orders #orders-tbody td:first-child .font-mono,#sec-orders #orders-tbody td:nth-child(2)>div:first-child,#sec-orders #orders-tbody td:nth-child(3)>div:last-child,#sec-orders #orders-tbody td:nth-child(4)>div,#sec-orders #mf-results .mf-line{font-family:var(--order-font)!important;font-size:var(--order-body)!important;line-height:1.5}
 #sec-orders #order-submenu .sub-item{font-family:var(--order-font)!important}
 #mf-filters{align-items:stretch}
-#mf-filters label{display:flex;flex-direction:column;gap:8px}
+#mf-filters .oh-h{display:flex;flex-direction:column;gap:8px}
 #mf-filters .mf-caption{flex:1;overflow-wrap:anywhere}
 #sec-orders #mf-filters :is(input,select),#sec-orders #orders-table thead :is(input,select){font:500 var(--order-label)/1.25 var(--order-font)!important;box-sizing:border-box}
 #mf-filters :is(input,select){display:block;margin:0;width:100%;min-width:0;height:30px;padding:0 5px;border:1px solid #d6d3d1;border-radius:8px;background:white;color:#44403c}
@@ -208,7 +208,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #sec-orders .oh-order-no{display:inline-block;border:1px solid #e7e5e4;background:#f5f5f4;color:#44403c;padding:3px 6px;border-radius:5px;font:700 12px/1.5 var(--order-font);max-width:100%;box-sizing:border-box;white-space:nowrap;overflow-wrap:normal}
 </style><style>
 #mf-pending-count{background:var(--delivery-active-green);color:white;border-radius:999px;padding:1px 5px;font:700 9px/1.35 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=9"><link rel="stylesheet" href="orderhub-pickup.css?v=5"><style id="od-search-style">
+</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=9"><link rel="stylesheet" href="orderhub-pickup.css?v=6"><link rel="stylesheet" href="orderhub-cari.css?v=1"><style id="od-search-style">
   #order-delivery-modal .od-head{position:sticky;top:-20px;z-index:5;background:#fff;margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:1px solid #f1f5f9}
   @media(min-width:768px){#order-delivery-modal .od-head{top:-28px;margin:-28px -28px 16px;padding:28px 28px 14px}}
   #order-delivery-modal .od-search{display:flex;align-items:center;gap:8px;width:260px;height:38px;padding:0 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#94a3b8;transition:border-color .15s,background .15s}
@@ -498,31 +498,31 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
                   <tr>
                     <th class="px-2 py-2 align-top bg-slate-100 w-20">
                         <div class="mb-1">ID</div>
-                        <input type="text" id="filter-col-id" onkeyup="renderOrders()" placeholder="Cari ID..." class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white">
+                        <span class="oh-f"><input type="text" id="filter-col-id" aria-label="Cari ID" oninput="renderOrders()" placeholder="Cari ID" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white"><button type="button" class="oh-f-btn" title="Cari ID" aria-label="Cari ID" aria-expanded="false"><span class="material-icons" aria-hidden="true">search</span></button></span>
                     </th>
                     <th class="px-2 py-2 align-top bg-slate-100 max-w-[130px]">
                         <div class="mb-1">Pemesan</div>
-                        <input type="text" id="filter-col-name" onkeyup="renderOrders()" placeholder="Cari..." class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white">
+                        <span class="oh-f"><input type="text" id="filter-col-name" aria-label="Cari pemesan" oninput="renderOrders()" placeholder="Cari pemesan" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white"><button type="button" class="oh-f-btn" title="Cari pemesan" aria-label="Cari pemesan" aria-expanded="false"><span class="material-icons" aria-hidden="true">search</span></button></span>
                     </th>
                     <th class="px-2 py-2 align-top bg-slate-100 min-w-[140px]">
                         <div class="mb-1">Tipe & Outlet</div>
-                        <select id="filter-col-outlet" onchange="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer appearance-none box-border">
+                        <span class="oh-f"><select id="filter-col-outlet" aria-label="Cari outlet" oninput="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer appearance-none box-border">
                             <option value="">Semua Outlet</option>
-                        </select>
+                        </select><span class="oh-f-text" data-ph="Cari outlet" aria-hidden="true">Cari outlet</span><button type="button" class="oh-f-btn" title="Cari outlet" aria-label="Cari outlet" aria-expanded="false"><span class="material-icons" aria-hidden="true">search</span></button></span>
                     </th>
                     <th class="px-2 py-2 align-top bg-slate-100 w-28">
                         <div class="mb-1">Tgl Kirim</div>
-                        <input type="date" id="filter-col-date" onchange="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer">
+                        <span class="oh-f"><input type="date" id="filter-col-date" aria-label="Cari tgl kirim" oninput="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer"><span class="oh-f-text" data-ph="Cari tgl kirim" aria-hidden="true">Cari tgl kirim</span><button type="button" class="oh-f-btn" title="Cari tgl kirim" aria-label="Cari tgl kirim" aria-expanded="false"><span class="material-icons" aria-hidden="true">search</span></button></span>
                     </th>
                     <th class="px-2 py-2 align-top text-center bg-slate-100 w-28">
                         <div class="mb-1 text-left md:text-center">Status</div>
-                        <select id="filter-col-status" onchange="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer appearance-none box-border">
+                        <span class="oh-f"><select id="filter-col-status" aria-label="Cari status" oninput="renderOrders()" class="w-full font-sans font-medium border border-slate-200 rounded p-1 text-[10px] focus:outline-none focus:border-blue-500 bg-white cursor-pointer appearance-none box-border">
                             <option value="">Semua</option>
                             <option value="New Order">Baru</option>
                             <option value="Terkirim">Sudah Disiapkan</option>
                             <option value="Selesai">Selesai</option>
                             <option value="Rejected">Ditolak</option>
-                        </select>
+                        </select><span class="oh-f-text" data-ph="Cari status" aria-hidden="true">Cari status</span><button type="button" class="oh-f-btn" title="Cari status" aria-label="Cari status" aria-expanded="false"><span class="material-icons" aria-hidden="true">search</span></button></span>
                     </th>
                     <th class="px-2 py-2 text-center align-top bg-slate-100 w-32">
                         <div class="mt-1">Dokumen</div>
@@ -1099,6 +1099,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           
           const colStatus = document.getElementById('filter-col-status');
           if (colStatus) colStatus.value = '';
+          OH_CARI.sync(document.getElementById('orders-table'));
 
           const titles = { 
               'New Order': 'Pesanan Baru', 
@@ -4086,15 +4087,17 @@ function prepareManifestPanel() {
   if (panel.querySelector('#mf-results')) return;
   const labels = mfSummary.map(i => {
     const caption = mfLabels[i];
-    const attrs = ' data-column="'+i+'" aria-label="Filter '+caption+'"';
+    const find = 'Cari '+(i === 0 ? 'no order' : i === 14 ? 'tgl kirim' : caption.toLowerCase());
+    const attrs = ' data-column="'+i+'" aria-label="'+find+'"';
     let control;
     if (i === 14) control = '<input type="date"'+attrs+'>';
     else if (i === 15) control = '<select'+attrs+'><option value="">Semua</option><option value="pending" selected>Pending</option><option value="selesai">Selesai</option></select>';
-    else control = '<input type="search" placeholder="Cari..."'+attrs+'>';
-    return '<label><span class="mf-caption">'+caption+'</span>'+control+'</label>';
+    else control = '<input type="search" placeholder="'+find+'"'+attrs+'>';
+    return '<div class="oh-h"><span class="oh-h-t mf-caption">'+caption+'</span>'+OH_CARI.html(find,control)+'</div>';
   }).join('');
   panel.innerHTML = '<button type="button" class="mf-search-toggle" aria-expanded="false" aria-controls="mf-filters"><span class="material-icons" aria-hidden="true">search</span>Cari pengiriman</button><div id="mf-filters" class="mf-line mf-head">'+labels+'</div><div id="mf-results"></div>';
   const filters = panel.querySelector('#mf-filters');
+  OH_CARI.sync(filters);
   panel.querySelector('button').onclick = event => {
     const open = filters.classList.toggle('mf-filters-open');
     event.currentTarget.setAttribute('aria-expanded',String(open));
@@ -4273,6 +4276,6 @@ async function saveManifestRow(event) {
   } catch(error) {fail(error);}
 }
 </script>
-<script src="orderhub-pickup.js?v=6"></script>
+<script src="orderhub-cari.js?v=1"></script><script src="orderhub-pickup.js?v=7"></script>
 </body>
   </html>

@@ -1,0 +1,70 @@
+/* OrderHub Admin · header tabel dan cari per kolom, dipakai Pesanan, Delivery Set dan Pickup Set For Kurir.
+   --fr: jarak kapsul ke kolom berikutnya. HP memakai panel filternya sendiri. */
+.oh-f { display: block; }
+.oh-f-text, .oh-f-btn { display: none; }
+@media screen and (min-width: 768px) {
+  #orders-table { --fr: 22px; }
+  #mf-filters { --fr: 4px; }
+  .pk-table { --fr: 10px; }
+  #sec-orders #orders-table thead th, #sec-orders #mf-filters .oh-h, #sec-orders .pk-table thead th {
+    height: 48px; box-sizing: border-box; background: #fff; color: #57534e; font: 700 11px/1.3 'Inter', system-ui, sans-serif; letter-spacing: .015em; text-transform: none; vertical-align: middle !important; overflow-wrap: normal;
+  }
+  #orders-table thead th, #mf-filters .oh-h { position: relative; }
+  #sec-orders #mf-filters .oh-h { justify-content: center; gap: 0; padding: 0 6px; }
+  #sec-orders #mf-filters .oh-h-t { flex: none; font: inherit !important; }
+  #sec-orders #orders-table thead th > div:first-child { height: auto !important; min-height: 0 !important; margin: 0 !important; }
+  #sec-orders #orders-table thead th:has(.oh-f) > div:first-child { padding-right: 48px; text-align: left; }
+  .oh-h-t { display: block; }
+  .oh-h:has(.oh-f) .oh-h-t { padding-right: calc(var(--fr) + 24px); }
+  #orders-table th > div:first-child, .oh-h-t { transition: opacity .16s ease, transform .26s cubic-bezier(.2,.7,.2,1); }
+  #orders-table th:has(.is-open) > div:first-child, .oh-h:has(.is-open) .oh-h-t { opacity: 0; transform: translateX(-10px); }
+
+  .oh-f {
+    position: absolute; top: 50%; right: var(--fr); width: 32px; height: 34px; margin-top: -17px; overflow: hidden; border-radius: 999px;
+    background: transparent; box-shadow: inset 0 0 0 1px transparent; font-weight: 500; transition: width .26s cubic-bezier(.2,.7,.2,1), background-color .16s ease, box-shadow .16s ease;
+  }
+  .oh-f.is-open { width: calc(100% - var(--fr)); background: #fff; box-shadow: inset 0 0 0 1px #d6d3d1; }
+  .oh-f.is-open.is-active { z-index: 2; box-shadow: inset 0 0 0 1px #d6d3d1, 0 1px 6px rgba(28,25,23,.2); }
+  :not(:first-child) > .oh-f.is-open.is-active { width: max(100% - var(--fr), var(--fw, 156px)); }
+  #sec-orders .oh-h:first-child > .oh-f.is-open.is-active { width: calc(100% - var(--fr)); }
+  #mf-filters { --fw: 178px; }
+  #sec-orders .oh-f:is(.oh-f) :is(input, select):is(input, select) {
+    display: block; position: absolute; inset: 0; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0; padding: 0 32px 0 14px !important; appearance: none; -webkit-appearance: none;
+    border: 0 !important; border-radius: 999px !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; color: #1c1917; font: 500 11px/1.25 'Inter', system-ui, sans-serif !important; letter-spacing: 0; text-transform: none; text-overflow: ellipsis;
+    opacity: 0; visibility: hidden; transition: opacity .18s ease .06s;
+  }
+  #sec-orders .oh-f.is-open :is(input, select):is(input, select) { opacity: 1; visibility: visible; }
+  .oh-f input::placeholder { color: #78716c; opacity: 1; }
+  .oh-f input::-webkit-search-cancel-button, .oh-f input::-webkit-calendar-picker-indicator { display: none; }
+  /* Tanggal dan daftar pilihan memakai teks sendiri supaya keterangannya sama dengan kolom lain. */
+  .oh-f-text { display: block; position: absolute; inset: 0 30px 0 14px; font: 500 11px/34px 'Inter', system-ui, sans-serif; letter-spacing: 0; text-align: left; text-transform: none; color: #78716c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: 0; transition: opacity .18s ease .06s; }
+  .oh-f.is-open .oh-f-text { opacity: 1; }
+  .oh-f.has-value .oh-f-text { color: #1c1917; }
+  .oh-f.is-typing .oh-f-text { display: none; }
+  #sec-orders .oh-f:not(.is-typing):has(.oh-f-text) :is(input, select):is(input, select) { color: transparent; }
+  .oh-f:not(.is-typing) input::-webkit-datetime-edit { opacity: 0; }
+  .oh-f option { color: #1c1917; background: #fff; }
+  /* Ikon cari dan silang tanpa latar atau bingkai saat ditunjuk; hanya warnanya yang menebal. */
+  .oh-f-btn { display: grid; place-items: center; position: absolute; top: 0; right: 0; z-index: 1; width: 32px; height: 34px; padding: 0; border: 0; border-radius: 999px; background: transparent !important; color: #8a837d; cursor: pointer; transition: color .15s ease; }
+  .oh-f-btn:hover { color: #1c1917; }
+  #sec-orders .oh-f-btn:focus-visible { outline: 2px solid #1f5bff !important; outline-offset: -4px !important; box-shadow: none !important; }
+  .oh-f-btn .material-icons { font-size: 17px; }
+}
+@media screen and (min-width: 768px) and (max-width: 1100px) {
+  #orders-table { --fr: 4px; } .pk-table { --fr: 2px; }
+  #sec-orders #orders-table thead th:has(.oh-f) > div:first-child { padding: 0 26px 0 0 !important; }
+  .oh-h:has(.oh-f) .oh-h-t { padding-right: 24px; }
+  .oh-f:not(.is-open), .oh-f:not(.is-open) .oh-f-btn { width: 28px; }
+  .oh-f-text { left: 9px; right: 22px; }
+  .oh-f.is-open .oh-f-btn { width: 24px; }
+}
+/* Delivery Set di tablet tegak: panel filter terbuka semua, jadi kapsulnya langsung tampil di bawah judul. */
+@media screen and (min-width: 768px) and (max-width: 940px) {
+  #sec-orders #mf-filters .oh-h { height: auto; padding: 4px 6px; }
+  #sec-orders #mf-filters .oh-h-t { padding: 0 0 5px 4px; opacity: 1; transform: none; }
+  #sec-orders #mf-filters .oh-h > .oh-f { position: relative; inset: auto; width: 100% !important; margin: 0; background: #fff; box-shadow: inset 0 0 0 1px #d6d3d1; }
+  #sec-orders #mf-filters .oh-f :is(input, select):is(input, select), #sec-orders #mf-filters .oh-f .oh-f-text { opacity: 1; visibility: visible; font-size: 16px !important; }
+  #sec-orders #mf-filters .oh-f .oh-f-text { left: 14px; right: 32px; }
+  #mf-filters .oh-f:not(.is-open) .oh-f-btn { width: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .oh-f, .oh-f *, .oh-h-t, #orders-table th > div:first-child { transition: none !important; } }
