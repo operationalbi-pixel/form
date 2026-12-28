@@ -93,7 +93,6 @@
   function search(ph) { return '<label class="pk-search">' + icon('search') + '<input type="search" id="pk-q" value="' + esc(S.q) + '" placeholder="Cari" aria-label="' + ph + '"></label>'; }
 
   function ic(n, label, text) { return '<span class="pk-ic" title="' + label + '">' + icon(n) + '<span class="sr-only">' + label + ' </span>' + text + '</span>'; }
-  function totals(a, h) { return '<div class="pk-sum">' + '<span><b>' + a + '</b> alamat</span><span><b>' + h + '</b> item</span>' + '</div>'; }
   function tools() {
     return '<button type="button" id="pickup-rule-btn" data-do="rule" title="Aturan Pickup" aria-label="Aturan Pickup, sekarang H-' + S.data.defaultH + '">' + icon('event_repeat') + '<b id="pickup-rule-h">H-' + S.data.defaultH + '</b></button>'
       + '<button type="button" class="pk-ib' + (S.spin ? ' is-spin' : '') + '" data-do="reload" title="Muat ulang" aria-label="Muat ulang">' + icon('refresh') + '</button>';
@@ -122,8 +121,8 @@
   function groupHtml(list, all) {
     var a = list[0], one = list.every(function (i) { return i.order === a.order; }), open = list.find(function (i) { return i.st !== 'Delivered'; }) || a;
     // Saat mencari, hasil selalu terbuka supaya tidak ada yang tersembunyi.
-    var k = senderKey(a), shut = !!S.hide[k] && !S.q, n = all.filter(function (i) { return senderKey(i) === k; }), q = n.reduce(function (x, i) { return x + i.qty; }, 0);
-    return '<section class="pk-group' + (shut ? ' is-shut' : '') + '"><div class="pk-from"><h4><button type="button" data-do="fold" data-k="' + esc(k) + '" aria-expanded="' + !shut + '">' + icon('expand_more') + '<span class="pk-sender"><span class="pk-sname">' + esc(a.pengirim || 'Pengirim belum diisi') + '</span><span class="pk-count"><b>' + n.length + '</b> alamat <b>' + q + '</b> item</span>' + (a.dari ? '<small>' + esc(a.dari) + '</small>' : '') + '</span></button></h4>' + (one ? shipHtml(open) : '') + '</div>'
+    var k = senderKey(a), shut = !!S.hide[k] && !S.q, n = all.filter(function (i) { return senderKey(i) === k; });
+    return '<section class="pk-group' + (shut ? ' is-shut' : '') + '"><div class="pk-from"><h4><button type="button" data-do="fold" data-k="' + esc(k) + '" aria-expanded="' + !shut + '">' + icon('expand_more') + '<span class="pk-sender"><span class="pk-sname">' + esc(a.pengirim || 'Pengirim belum diisi') + '</span><span class="pk-count"><b>' + n.length + '</b> alamat</span>' + (a.dari ? '<small>' + esc(a.dari) + '</small>' : '') + '</span></button></h4>' + (one ? shipHtml(open) : '') + '</div>'
       + (shut ? '' : '<div class="pk-kids">' + list.map(function (i) { return rowHtml(i, !one); }).join('') + '</div>') + '</section>';
   }
   function rowHtml(it, ship) {
@@ -140,8 +139,8 @@
     return Array.from(map.values()).sort(function (a, b) { return a[0].pengirim.localeCompare(b[0].pengirim); }).map(function (g) { return groupHtml(g, all); }).join('') || '<div class="pk-none">' + icon(all.length ? 'search_off' : 'event_available') + (all.length ? 'Tidak ditemukan' : 'Tidak ada pickup') + '</div>';
   }
   function dayList() {
-    var all = S.items.filter(function (i) { return i.pickup === S.day; }), h = all.reduce(function (n, i) { return n + i.qty; }, 0);
-    return '<section class="pk-card" aria-label="Alamat tanggal terpilih"><div class="pk-head"><h3>' + longHead(S.day) + '</h3>' + (all.length ? totals(all.length, h) : '') + '</div>' + (all.length > 4 || S.q ? search('Cari AWB, nama atau alamat') : '') + '<div class="pk-list" id="pk-body">' + dayRows() + '</div></section>';
+    var all = S.items.filter(function (i) { return i.pickup === S.day; });
+    return '<section class="pk-card" aria-label="Alamat tanggal terpilih"><div class="pk-head"><h3>' + longHead(S.day) + '</h3>' + (all.length ? '<div class="pk-sum"><span><b>' + all.length + '</b> alamat</span></div>' : '') + '</div>' + (all.length > 4 || S.q ? search('Cari AWB, nama atau alamat') : '') + '<div class="pk-list" id="pk-body">' + dayRows() + '</div></section>';
   }
   var bucket = function (it) { return it.st === WAIT || STATUS.some(function (s) { return s[0] === it.st; }) ? it.st : OTHER; };
   // Tombol filter status: di header kolom Status; di HP (tanpa header tabel) tampil di samping kolom cari.
