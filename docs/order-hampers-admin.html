@@ -221,13 +221,13 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   @media(max-width:640px){#order-delivery-modal .od-head{flex-wrap:wrap}#order-delivery-modal .od-head>div:first-child{flex:1 1 calc(100% - 48px)}#order-delivery-modal .od-head-actions{display:contents}#order-delivery-modal .od-head-actions>button{order:2}#order-delivery-modal .od-search{order:3;width:100%}}
 </style>
 <style id="mf-detail-style">
-  /* Pop up detail pengiriman (Jadwal Kirim): header merah tema, status di label, isi per bagian. */
-  #manifest-detail .mf-dhead{position:sticky;top:0;z-index:2;background:#8e0c22;color:#fff;padding:16px 20px 14px}
+  /* Pop up detail pengiriman (Jadwal Kirim): warna mengikuti jenis pesanan, status di label, isi per bagian. */
+  #manifest-detail .mf-dhead{position:sticky;top:0;z-index:2;background:var(--oh-type,#57534e);color:#fff;padding:16px 20px 14px}
   #manifest-detail .mf-dhead-top{display:flex;gap:12px;align-items:flex-start}
   #manifest-detail .mf-sender{flex:1;min-width:0}
-  #manifest-detail .mf-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f7c1c1}
+  #manifest-detail .mf-eyebrow{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.92)}
   #manifest-detail #mf-title{margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere}
-  #manifest-detail #mf-sender-sub{margin:2px 0 0;font-size:13px;color:#f7c1c1;overflow-wrap:anywhere}
+  #manifest-detail #mf-sender-sub{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.92);overflow-wrap:anywhere}
   #manifest-detail #mf-sender-sub:empty{display:none}
   #manifest-detail .mf-dhead-tools{display:flex;gap:6px;flex-shrink:0}
   #manifest-detail .mf-hb{width:34px;height:34px;padding:0!important;display:grid;place-items:center;border-radius:10px!important;background:transparent!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff!important;box-shadow:none!important;cursor:pointer}
@@ -237,14 +237,14 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #manifest-detail .mf-hb:disabled{opacity:.55;cursor:wait}
   #manifest-detail .mf-hb[hidden]{display:none}
   #manifest-detail .mf-hb-close{border-color:transparent!important}
-  #manifest-detail .mf-dhead-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:12px;color:#f7c1c1}
+  #manifest-detail .mf-dhead-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:12px;color:rgba(255,255,255,.92)}
   #manifest-detail .mf-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:999px;font-size:12px;font-weight:700}
   #manifest-detail .mf-pill .material-icons{font-size:15px}
   #manifest-detail .mf-pill.is-pending{background:#fac775;color:#412402}
   #manifest-detail .mf-pill.is-done{background:#9fe1cb;color:#04342c}
   #manifest-detail .mf-pill.is-rejected{background:#e7e5e4;color:#292524}
   #manifest-detail #mf-content{padding:4px 20px 20px}
-  /* Desktop: header diam, hanya isi yang di-scroll, supaya scrollbar tidak menimpa header merah. */
+  /* Desktop: header diam, hanya isi yang di-scroll, supaya scrollbar tidak menimpa header. */
   @media (min-width:521px){
     #manifest-detail[open]{display:flex;flex-direction:column;overflow:hidden}
     #manifest-detail .mf-dhead{position:static;flex-shrink:0}
@@ -269,7 +269,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #manifest-detail .mf-handover .mf-sec-title{font-size:14px;color:#1c1917}
   #manifest-detail .mf-label{display:block;font-size:12px;font-weight:600}
   #manifest-detail .mf-drop{display:flex;align-items:center;gap:8px;margin-top:4px;padding:12px;border:1px dashed #a8a29e;border-radius:10px;background:#fff;font-size:13px;color:#57534e;cursor:pointer;position:relative}
-  #manifest-detail .mf-drop:hover,#manifest-detail .mf-drop:focus-within{border-color:#8e0c22;color:#8e0c22}
+  #manifest-detail .mf-drop:hover,#manifest-detail .mf-drop:focus-within{border-color:var(--oh-type,#57534e);color:var(--oh-type,#57534e)}
   #manifest-detail .mf-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
   #manifest-detail .mf-submit{display:flex;justify-content:flex-end;margin-top:14px}
   #manifest-detail .mf-submit button{background:#0f6e56!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:10px 20px!important;font-weight:700}
@@ -296,7 +296,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   .pe-open{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;height:34px;padding:0 12px!important;border:1px solid #d6d3d1!important;border-radius:10px!important;background:#fff!important;color:#44403c!important;font-size:12px;font-weight:600;cursor:pointer}
   .pe-open .material-icons{font-size:16px;color:inherit!important}
   .pe-open:hover{background:#f5f5f4!important}
-  .pe-open:focus-visible{outline:2px solid #8e0c22!important;outline-offset:2px}
+  .pe-open:focus-visible{outline:2px solid var(--oh-type,#57534e)!important;outline-offset:2px}
   #manifest-detail .mf-handover-row .pe-open{margin-left:auto}
   #proof-edit{margin:auto;padding:22px;border:0;border-radius:20px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;color:#1c1917;box-shadow:0 24px 60px rgba(28,25,23,.28)}
   #proof-edit::backdrop{background:rgba(28,25,23,.5)}
@@ -304,7 +304,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #proof-edit .pe-sub{margin:2px 0 18px;font-size:13px;color:#57534e;overflow-wrap:anywhere}
   #proof-edit .pe-label{display:block;margin:0 0 6px;font-size:13px;font-weight:600}
   #proof-edit #pe-name{display:block;width:100%;height:44px;margin:0 0 16px;padding:0 12px;border:1px solid #a8a29e;border-radius:10px;background:#fff;font-size:15px;color:#1c1917}
-  #proof-edit #pe-name:focus{outline:2px solid #8e0c22;outline-offset:1px;border-color:transparent}
+  #proof-edit #pe-name:focus{outline:2px solid var(--oh-type,#57534e);outline-offset:1px;border-color:transparent}
   #proof-edit .pe-photo{display:flex;gap:14px;align-items:center}
   #proof-edit .pe-thumb{flex-shrink:0;width:112px;height:112px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#f5f5f4;color:#57534e;font-size:12px;text-align:center}
   #proof-edit .pe-thumb img{width:100%;height:100%;object-fit:contain;display:block}
@@ -312,10 +312,10 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #proof-edit .pe-pick{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid #a8a29e;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
   #proof-edit .pe-pick .material-icons{font-size:18px}
   #proof-edit .pe-pick:hover{background:#f5f5f4}
-  #proof-edit .pe-pick:focus-within{outline:2px solid #8e0c22;outline-offset:2px}
+  #proof-edit .pe-pick:focus-within{outline:2px solid var(--oh-type,#57534e);outline-offset:2px}
   #proof-edit .pe-pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
   #proof-edit #pe-file-note{margin:8px 0 0;font-size:12px;color:#57534e;overflow-wrap:anywhere}
-  #proof-edit #pe-undo{margin-top:4px;padding:4px 0!important;border:0;background:none!important;color:#8e0c22!important;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer}
+  #proof-edit #pe-undo{margin-top:4px;padding:4px 0!important;border:0;background:none!important;color:var(--oh-type,#57534e)!important;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer}
   #proof-edit [hidden]{display:none!important}
   #proof-edit #pe-error{margin:14px 0 0;font-size:13px;color:#b91c1c}
   #proof-edit #pe-error:empty{display:none}
@@ -323,7 +323,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
   #proof-edit .pe-actions button{height:42px;padding:0 18px!important;border:0!important;border-radius:10px!important;font-size:14px;font-weight:600;cursor:pointer}
   #proof-edit #pe-cancel{background:transparent!important;color:#57534e!important}
   #proof-edit #pe-cancel:hover{background:#f5f5f4!important}
-  #proof-edit #pe-save{background:#8e0c22!important;color:#fff!important}
+  #proof-edit #pe-save{background:var(--oh-type,#57534e)!important;color:#fff!important}
   #proof-edit #pe-save:disabled{background:#e7e5e4!important;color:#78716c!important;cursor:default}
 </style>
 <style id="summary-modal-style">
@@ -1086,7 +1086,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
         confirmCallback = null;
       }
 
-      function toggleOrderMenu(){showSection("orders");} function ohTypePill(type, label){ const t = String(type || 'other').replace(/[^a-z_]/gi, ''); const icons = { delivery_customer: 'local_shipping', delivery_many: 'alt_route', pickup_outlet: 'storefront', pickup_store: 'warehouse', stock_outlet: 'inventory_2' }; const names = { pickup_store: 'AMBIL GUDANG', stock_outlet: 'STOK OUTLET' }; return '<span class="oh-type-pill oh-type-' + t + '">' + (icons[t] ? '<span class="material-icons" aria-hidden="true">' + icons[t] + '</span>' : '') + (names[t] || label) + '</span>'; } function ohOpenSection(id, el){ showSection(id); if(el) el.classList.add('active'); }
+      function toggleOrderMenu(){showSection("orders");} function ohTypeClass(type){ return 'oh-type-' + String(type || 'other').replace(/[^a-z_]/gi, ''); } function ohTypePill(type, label){ const t = String(type || 'other').replace(/[^a-z_]/gi, ''); const icons = { delivery_customer: 'local_shipping', delivery_many: 'alt_route', pickup_outlet: 'storefront', pickup_store: 'warehouse', stock_outlet: 'inventory_2' }; const names = { pickup_store: 'AMBIL GUDANG', stock_outlet: 'STOK OUTLET' }; return '<span class="oh-type-pill oh-type-' + t + '">' + (icons[t] ? '<span class="material-icons" aria-hidden="true">' + icons[t] + '</span>' : '') + (names[t] || label) + '</span>'; } function ohOpenSection(id, el){ showSection(id); if(el) el.classList.add('active'); }
 
       function filterOrders(tab, el) {
           if(activeTab!==tab&&ohUsesOrderMonth(tab))ohOrderMonth=ohCurrentOrderMonth();
@@ -2160,7 +2160,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           if(o.type === 'delivery_customer') typeDisplaySum = 'Delivery ke satu alamat';
           if(o.type === 'delivery_many') typeDisplaySum = 'Delivery ke banyak alamat';
           document.getElementById('sum-type').innerText = typeDisplaySum;
-          document.getElementById('invoice-content').className = 'sm-panel modal-content oh-type-' + String(o.type || 'other').replace(/[^a-z_]/gi, '');
+          document.getElementById('invoice-content').className = 'sm-panel modal-content ' + ohTypeClass(o.type);
           
           const sumDoc = (docId, value) => { const el = document.getElementById(docId), v = String(value || '').trim(); el.textContent = v && v !== '-' ? v : 'Belum ada'; el.classList.toggle('is-empty', !v || v === '-'); };
           sumDoc('sum-po', o.po); sumDoc('sum-gr', o.grNumber); sumDoc('sum-bill', o.billNumber);
@@ -4133,7 +4133,10 @@ function openManifestDetail(index, group) {
   const done = key === 'selesai', rejected = ['ditolak','rejected'].includes(key);
   const editable = row[0] && row[1] && !done && !rejected;
   const dialog = document.getElementById('manifest-detail');
-  // Header merah: pengirim, alat cetak/ubah, label status dan info kirim.
+  // Warna pop up ini dan Ubah bukti mengikuti jenis pesanan, sama dengan Rincian Pesanan.
+  const typeOrder = orders.find(o => String(o.id) === String(row[0]));
+  dialog.className = document.getElementById('proof-edit').className = ohTypeClass(typeOrder && typeOrder.type);
+  // Header: pengirim, alat cetak/ubah, label status dan info kirim.
   document.getElementById('mf-title').textContent = v(2) || v(3) || 'Pengirim tidak diisi';
   document.getElementById('mf-sender-sub').textContent = [v(2) ? v(3) : '', v(4)].filter(Boolean).join(' · ');
   document.getElementById('mf-dialog-label').textContent = 'Detail pengiriman untuk ' + (v(7) || v(1) || 'penerima');
