@@ -45,20 +45,13 @@
 
   /* Jadwal Kirim: satu bulan penuh muat satu layar; baris minggu membagi tinggi yang tersedia. */
   #sec-calendar:not(.hidden) { flex: 1 1 0; min-height: 0; overflow: hidden; }
-  #sec-calendar > div:first-child { margin-bottom: 12px !important; }
-  #sec-calendar > div:last-child { flex: 1; min-height: 0; margin-bottom: 0 !important; display: flex; flex-direction: column; }
-  #sec-calendar .calendar-header-cell { padding-top: 8px; padding-bottom: 8px; }
-  #calendar-body { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
-  #calendar-body .calendar-day { min-height: 0; padding: 6px 8px; overflow: hidden; }
-  #calendar-body .calendar-day .mt-2 { margin-top: 2px; }
 }
 @media screen and (max-width: 767px) {
   #sec-orders.oh-show-other { display: none !important; }
 }
 
-/* Angka data memakai biru elektrik: jumlah pesanan baru di tab Baru dan jumlah item di Jadwal Kirim. */
+/* Angka data memakai biru elektrik: jumlah pesanan baru di tab Baru. */
 #badge-sidebar-new { background: #1f5bff !important; color: #fff !important; }
-#calendar-body .calendar-day span.inline-block { background: #eef3ff !important; color: #1647d6 !important; border-color: #c3d3ff !important; }
 #orders-table .status-badge.status-new { background: #eef3ff !important; color: #1647d6 !important; border-color: #c3d3ff !important; }
 
 /* Tipe pesanan: kotak gelap bertulisan putih dengan ikon, tiap tipe warna berbeda dan saling kontras. Dipakai juga oleh pop up Rincian Pesanan.

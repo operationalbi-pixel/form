@@ -21,9 +21,9 @@
 #pickup-rule-btn .material-icons { font-size: 18px; }
 
 /* Jenjang huruf: 20 judul, 22 angka alamat, 15 nama, 13 isi, 12 keterangan. */
-#pickup-set, #pk-dialog, #pk-menu { font-family: 'Inter', system-ui, sans-serif; color: #292524; font-size: 13px; }
-#pickup-set button, #pk-dialog button, #pk-menu button { cursor: pointer; }
-#pickup-set :focus-visible, #pk-dialog :focus-visible, #pk-menu :focus-visible { outline: 2px solid #1f5bff !important; outline-offset: 1px; }
+#pickup-set, #sec-calendar, #pk-dialog, #pk-menu { font-family: 'Inter', system-ui, sans-serif; color: #292524; font-size: 13px; }
+#pickup-set button, #sec-calendar button:not(:disabled), #pk-dialog button, #pk-menu button { cursor: pointer; }
+#pickup-set :focus-visible, #sec-calendar :focus-visible, #pk-dialog :focus-visible, #pk-menu :focus-visible { outline: 2px solid #1f5bff !important; outline-offset: 1px; }
 
 /* Kapsul kalender / semua alamat: melayang di bawah tengah */
 .pk-capsule { position: fixed; left: 50%; bottom: 38px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; border: 1px solid var(--pk-line); box-shadow: 0 10px 30px rgba(41,37,36,.3); z-index: 40; }
@@ -83,6 +83,12 @@
 .pk-day i { font-style: normal; font-weight: 500; }
 .pk-day.is-done .pk-addr b { color: #17653f; }
 .pk-day.is-out .pk-addr, .pk-day.is-out .pk-prog { opacity: .55; }
+
+/* Jadwal Kirim memakai kartu bulan yang sama, selebar layar dan tanpa kapsul di bawahnya. */
+#sec-calendar > .pk-card { flex: 1; }
+#sec-calendar .pk-head h3 { flex: 1; }
+#sec-calendar .pk-grid { grid-auto-rows: 86px; grid-auto-rows: max(86px, calc((100cqh - 32px) / var(--r))); padding-bottom: 6px; }
+.pk-item { display: block; }
 
 /* Pra-loading: kerangka yang sama dengan tampilan jadi, supaya tidak ada yang bergeser saat data datang. */
 .pk-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -272,7 +278,9 @@
   .pk-scroll { flex: none; overflow: hidden; container-type: normal; }
   .pk-week { position: static; }
   .pk-list::after { display: none; }
-  .pk-grid { grid-auto-rows: 80px; padding-bottom: 6px; }
+  .pk-grid, #sec-calendar .pk-grid { grid-auto-rows: 80px; padding-bottom: 6px; }
+  #sec-calendar .pk-grid { grid-auto-rows: 88px; }
+  #sec-calendar > .pk-card { flex: none; }
   .pk-filter.is-hp { display: inline-flex; flex: none; max-width: 45%; height: 36px; margin: 0; padding-left: 10px; border-radius: 10px; }
   .pk-bar { flex-wrap: wrap; } .pk-bar .pk-search { flex-basis: calc(100% - 130px); } .pk-bar .pk-tools { order: 1; } .pk-bar .pk-range { order: 2; flex: 1 0 auto; } .pk-bar .pk-filter { order: 3; }
   .pk-date { flex: 1; min-width: 0; padding: 0 8px; }

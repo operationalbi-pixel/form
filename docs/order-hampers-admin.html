@@ -37,10 +37,6 @@
       .sub-item.active { @apply text-blue-600 bg-blue-50 font-bold; }
       .sub-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 16px; background-color: #78716c; border-radius: 0 4px 4px 0; }
 
-      .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background-color: #e7e5e4; border: 1px solid #e7e5e4; border-radius: 0 0 12px 12px; overflow: hidden; }
-      .calendar-day { background-color: white; min-height: 100px; padding: 8px; transition: background-color 0.2s; cursor: pointer; }
-      .calendar-day:hover { background-color: #fafaf9; }
-      .calendar-header-cell { background-color: #f5f5f4; padding: 12px; text-align: center; font-size: 0.75rem; font-weight: 700; color: #78716c; text-transform: uppercase; letter-spacing: 0.05em; }
 
       .login-bg { background-color: #1c1917; background-image: radial-gradient(circle at 50% 50%, #292524 0%, #1c1917 100%); }
 
@@ -99,7 +95,7 @@ html,body{width:100%;max-width:100%;height:100%;overflow-x:hidden}body{height:10
 #orders-tbody td:nth-child(8)>div{width:100%;gap:8px!important;flex-wrap:nowrap!important}#orders-table #orders-tbody td:nth-child(8)>div>button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-height:36px;padding:7px 12px!important;font-size:11px!important;font-weight:600;border-radius:8px;background:#f5f5f4!important;border:1px solid #e7e5e4!important;color:#78716c!important;box-shadow:none}#orders-tbody td:nth-child(8)>div>button::after{content:"chevron_right";font-family:"Material Icons";font-size:17px;color:#a8a29e}#orders-tbody .btn-more{width:36px!important;height:36px!important;border-radius:8px!important;background:#ffffff;border:1px solid #f5f5f4;color:#a8a29e}#orders-tbody td:nth-child(8)>div.absolute{position:static!important;width:max-content;float:right;font-size:8px;transform:none!important;margin:0 0 6px auto;box-shadow:none!important;border-width:1px!important}#orders-tbody .action-menu{min-width:180px;max-width:calc(100vw - 64px);border-radius:12px}#orders-tbody td[colspan]{grid-column:1/-1;grid-row:auto;padding:30px 12px!important;text-align:center}
 body>div[id$="-modal"]{padding:0!important;align-items:flex-end!important;box-sizing:border-box}body>div[id$="-modal"]>div{width:100%!important;max-width:100%!important;max-height:92dvh!important;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 22px 0 0;box-shadow:0 -8px 40px #15283e15;padding-bottom:max(16px,env(safe-area-inset-bottom))}#login-modal{padding:18px!important;align-items:center!important}#login-modal>div{max-width:360px!important;max-height:calc(100dvh - 36px)!important;border-radius:20px;padding:26px!important}#order-delivery-modal>div{padding:18px!important}#order-delivery-modal>div::before{content:"";display:block;width:32px;height:4px;border-radius:3px;background:#e7e5e4;margin:0 auto 16px}#od-title{font-size:17px}#od-subtitle{font-size:10px;overflow-wrap:anywhere;line-height:1.65;color:#a8a29e}#od-content>[id^="od-address-"]{padding:14px!important;border-color:#e7e5e4!important;border-radius:12px!important;margin-bottom:14px!important}#od-content>[id^="od-address-"]>div:first-child{flex-wrap:wrap;gap:8px}#od-content>[id^="od-address-"]>div:first-child>b{flex-basis:100%;font-size:13px;line-height:1.5;color:#44403c}#od-content>[id^="od-address-"]>div:first-child>div{width:100%;justify-content:space-between}#od-content>[id^="od-address-"]>p{font-size:11px;line-height:1.75;color:#a8a29e}#od-content .od-print-icon{width:32px!important;height:32px!important}.od-confirm{padding:14px!important;background:#fafaf9!important;border-color:#e7e5e4!important;border-radius:12px}.od-confirm .grid{grid-template-columns:1fr!important;gap:12px}.od-confirm input:not([type="file"]),.od-confirm select{font-size:16px!important;min-height:44px;border-radius:8px;min-width:0;max-width:100%;background:white}.od-confirm label{font-size:10px;color:#78716c}.od-confirm input[type="file"]{width:100%;max-width:100%;font-size:11px}.od-confirm button{min-height:40px;border-radius:8px}#od-content>.od-toolbar-compact{flex-wrap:wrap;gap:8px!important}#od-content a[style*="width:3cm"]{max-width:3cm;max-height:3cm}
 #summary-modal .grid-cols-2,#process-modal .grid-cols-2,#product-modal-panel .grid-cols-2{grid-template-columns:1fr!important}#summary-modal .p-6,#edit-order-modal .p-6,#upload-modal .p-6{padding:18px!important}#summary-modal>div>div:first-child,#edit-order-modal>div>div:first-child,#calendar-detail-modal>div>div:first-child,#upload-modal>div>div:first-child{flex-wrap:wrap;gap:8px}#summary-modal .whitespace-nowrap,#calendar-detail-modal .whitespace-nowrap{white-space:normal}#change-reason-input,#edit-add-product,#edit-add-qty,#input-edit-date,#input-edit-outlet{font-size:16px!important;min-height:44px}#edit-add-qty{flex-basis:calc(5ch + 2rem)!important;width:calc(5ch + 2rem)!important}#edit-order-modal button[onclick="addEditItem()"]{flex-shrink:0;width:40px;min-height:44px}#edit-order-modal>div>div:last-child{gap:8px;padding:14px 18px!important;flex-wrap:wrap}#btn-save-edit{min-height:42px}#admin-main button,#admin-mobile-nav button{-webkit-tap-highlight-color:transparent}
-#sec-products,#sec-calendar{min-width:0;overflow-y:auto;max-height:100%}#sec-products .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.calendar-header-cell{font-size:9px;padding:8px 2px}.calendar-day{min-height:76px;padding:4px;font-size:9px}
+#sec-products,#sec-calendar{min-width:0;overflow-y:auto;max-height:100%}#sec-products .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media screen and (max-width:359px){#admin-content{padding-left:12px!important;padding-right:12px!important}#page-title{font-size:19px!important}#admin-order-actions>button{width:32px!important;min-width:32px;height:34px!important}#sec-orders>.order-tabs .sub-item{font-size:9px!important}#orders-table thead tr{grid-template-columns:1fr}#orders-tbody>tr{padding:14px!important}#sec-products .grid{grid-template-columns:1fr!important}#order-month-nav{margin-left:0}}
 </style>
@@ -208,7 +204,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #sec-orders .oh-order-no{display:inline-block;border:1px solid #e7e5e4;background:#f5f5f4;color:#44403c;padding:3px 6px;border-radius:5px;font:700 12px/1.5 var(--order-font);max-width:100%;box-sizing:border-box;white-space:nowrap;overflow-wrap:normal}
 </style><style>
 #mf-pending-count{background:var(--delivery-active-green);color:white;border-radius:999px;padding:1px 5px;font:700 9px/1.35 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=9"><link rel="stylesheet" href="orderhub-pickup.css?v=5"><style id="od-search-style">
+</style><link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen"><link rel="stylesheet" href="orderhub-admin.css?v=10"><link rel="stylesheet" href="orderhub-pickup.css?v=6"><style id="od-search-style">
   #order-delivery-modal .od-head{position:sticky;top:-20px;z-index:5;background:#fff;margin:-20px -20px 16px;padding:20px 20px 12px;border-bottom:1px solid #f1f5f9}
   @media(min-width:768px){#order-delivery-modal .od-head{top:-28px;margin:-28px -28px 16px;padding:28px 28px 14px}}
   #order-delivery-modal .od-search{display:flex;align-items:center;gap:8px;width:260px;height:38px;padding:0 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#94a3b8;transition:border-color .15s,background .15s}
@@ -575,33 +571,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
         
         <!-- SECTION: CALENDAR -->
         <div id="sec-calendar" class="hidden animate-fade-in flex flex-col">
-          <div class="flex items-center justify-between mb-6 shrink-0">
-              <div class="flex items-center gap-3">
-                  <button onclick="toggleDesktopSidebar()" class="hidden md:flex w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-blue-600 shadow-sm flex items-center justify-center transition-all">
-                      <span class="material-icons text-lg">menu</span>
-                  </button>
-                  <h2 class="text-xl font-bold text-slate-800 tracking-tight">Jadwal Kirim</h2>
-              </div>
-              <div class="flex items-center gap-2 bg-white rounded-lg shadow-sm border border-slate-200 p-1">
-                  <button onclick="changeMonth(-1)" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-500"><span class="material-icons text-sm">chevron_left</span></button>
-                  <span id="calendar-month-year" class="px-2 text-xs font-bold text-slate-700 w-28 text-center select-none">...</span>
-                  <button onclick="changeMonth(1)" class="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-100 text-slate-500"><span class="material-icons text-sm">chevron_right</span></button>
-              </div>
-          </div>
-          
-          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden shrink-0 mb-10">
-              <div class="grid grid-cols-7 border-b border-slate-200">
-                  <div class="calendar-header-cell">Sen</div>
-                  <div class="calendar-header-cell">Sel</div>
-                  <div class="calendar-header-cell">Rab</div>
-                  <div class="calendar-header-cell">Kam</div>
-                  <div class="calendar-header-cell">Jum</div>
-                  <div class="calendar-header-cell">Sab</div>
-                  <div class="calendar-header-cell">Min</div>
-              </div>
-              <div id="calendar-body" class="calendar-grid">
-              </div>
-          </div>
+        </div>
         </div>
 
       </div>
@@ -1000,7 +970,7 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
       let currentFilteredOrders = [];
       let productsData = {};
       let activeTab = 'New Order';
-      let currentCalendarDate = new Date();
+      let calendarMonth = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7);
       let editingOrderItems = {}; 
       let editingOrderId = null;
       let currentViewedOrderId = null; 
@@ -2565,51 +2535,33 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
           return null;
       }
 
-      function changeMonth(step) {
-          currentCalendarDate.setMonth(currentCalendarDate.getMonth() + step);
-          renderCalendar();
+      // Kartu bulannya sama dengan Pickup Set For Kurir (OH_PICKUP.schedule); batang hijau = pesanan Selesai.
+      const calendarDays = {};
+      function renderCalendar() {
+          Object.keys(calendarDays).forEach(key => delete calendarDays[key]);
+          orders.forEach(o => {
+              const d = o.status === 'Rejected' ? null : parseDeliveryDate(o.deliveryDate), qty = parseInt(o.totalQty) || 0;
+              if (!d || isNaN(d)) return;
+              const key = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+              const day = calendarDays[key] || (calendarDays[key] = { orders: [], item: 0, done: 0 });
+              day.orders.push(o); day.item += qty; if (o.status === 'Selesai') day.done++;
+          });
+          OH_PICKUP.schedule(document.getElementById('sec-calendar'), calendarMonth, calendarDays);
       }
 
-      function renderCalendar() {
-          const container = document.getElementById('calendar-body');
-          const monthYearLabel = document.getElementById('calendar-month-year');
-          container.innerHTML = '';
-          
-          const year = currentCalendarDate.getFullYear();
-          const month = currentCalendarDate.getMonth();
-          const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-          monthYearLabel.innerText = `${monthNames[month]} ${year}`;
-          
-          let firstDay = new Date(year, month, 1).getDay();
-          firstDay = (firstDay === 0) ? 6 : firstDay - 1; 
-          
-          const daysInMonth = new Date(year, month + 1, 0).getDate();
-          
-          for (let i = 0; i < firstDay; i++) {
-              container.innerHTML += `<div class="calendar-day bg-slate-50/50 cursor-default"></div>`;
+      document.getElementById('sec-calendar').addEventListener('click', event => {
+          const button = event.target.closest('[data-do]');
+          if (!button) return;
+          const action = button.dataset.do;
+          if (action === 'day') {
+              const [y, m, d] = button.dataset.day.split('-').map(Number);
+              openCalendarDetail(new Date(y, m - 1, d), calendarDays[button.dataset.day].orders);
+              return;
           }
-          
-          for (let day = 1; day <= daysInMonth; day++) {
-              const targetDate = new Date(year, month, day);
-              const dayOrders = orders.filter(o => {
-                  const d = parseDeliveryDate(o.deliveryDate);
-                  return d && d.getDate() === day && d.getMonth() === month && d.getFullYear() === year && o.status !== 'Rejected';
-              });
-              const count = dayOrders.reduce((sum, o) => sum + (parseInt(o.totalQty)||0), 0);
-              const orderCount = dayOrders.length;
-              
-              let contentHtml = `<span class="text-sm font-bold text-slate-400">${day}</span>`;
-              if (count > 0) {
-                  contentHtml += `<div class="mt-2 text-center"><span class="inline-block bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded-lg border border-blue-200 shadow-sm">${count} Item</span><p class="text-[10px] text-slate-400 mt-1">${orderCount} Pesanan</p></div>`;
-              }
-              
-              const cell = document.createElement('div');
-              cell.className = 'calendar-day border-t border-l border-slate-100 hover:bg-blue-50 transition relative';
-              cell.innerHTML = contentHtml;
-              if (count > 0) cell.onclick = () => openCalendarDetail(targetDate, dayOrders);
-              container.appendChild(cell);
-          }
-      }
+          const [y, m] = calendarMonth.split('-').map(Number);
+          calendarMonth = action === 'today' ? OH_PICKUP.today().slice(0, 7) : new Date(Date.UTC(y, m - 1 + (action === 'next' ? 1 : -1), 1)).toISOString().slice(0, 7);
+          renderCalendar();
+      });
 
       function openCalendarDetail(date, dayOrders) {
           const dateStr = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -4273,6 +4225,6 @@ async function saveManifestRow(event) {
   } catch(error) {fail(error);}
 }
 </script>
-<script src="orderhub-pickup.js?v=6"></script>
+<script src="orderhub-pickup.js?v=7"></script>
 </body>
   </html>

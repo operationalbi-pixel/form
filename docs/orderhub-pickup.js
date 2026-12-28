@@ -98,20 +98,38 @@
       + '<button type="button" class="pk-ib' + (S.spin ? ' is-spin' : '') + '" data-do="reload" title="Muat ulang" aria-label="Muat ulang">' + icon('refresh') + '</button>';
   }
 
-  function calendar() {
-    var y = Number(S.month.slice(0, 4)), m = Number(S.month.slice(5)) - 1, first = S.month + '-01';
+  // Kartu satu bulan, dipakai Pickup Set For Kurir dan Jadwal Kirim. info(key) memberi isi tiap tanggal.
+  function monthCard(month, label, tools, info) {
+    var y = Number(month.slice(0, 4)), m = Number(month.slice(5)) - 1, first = month + '-01', now = today(), cells = '';
     var lead = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    var start = shift(first, -lead), n = Math.ceil((lead + days) / 7) * 7;
+    for (var k = 0; k < n; k++) {
+      var key = shift(start, k), d = info(key), has = d.total > 0;
+      cells += '<button type="button" class="pk-day' + (key.slice(0, 7) !== month ? ' is-out' : '') + (has ? ' has' : '') + (has && d.done === d.total ? ' is-done' : '') + (key === now ? ' is-today' : key > now ? ' is-next' : '') + (d.on ? ' is-on' : '') + '" data-do="day" data-day="' + key + '"' + (d.attr || '') + ' aria-label="' + long(key) + ', ' + d.say + '"><span class="pk-num">' + Number(key.slice(8)) + (key.slice(8) === '01' ? ' ' + BULAN[key.slice(5, 7) - 1].slice(0, 3) : '') + '</span>'
+        + (has ? '<span class="pk-addr">' + (d.top || '') + '<b>' + d.done + '/' + d.total + '</b> <i>' + d.unit + '</i></span><span class="pk-prog" aria-hidden="true"><span style="width:' + d.done / d.total * 100 + '%"></span></span>' : '') + '</button>';
+    }
+    return '<section class="pk-card" aria-label="' + label + '"><div class="pk-head"><h3>' + BULAN[m] + ' <span>' + y + '</span></h3>' + (tools ? '<div class="pk-tools">' + tools + '</div>' : '') + '<button type="button" class="pk-ib" data-do="today" title="Hari ini" aria-label="Hari ini">' + icon('today') + '</button><button type="button" class="pk-ib" data-do="prev" aria-label="Bulan sebelumnya">' + icon('chevron_left') + '</button><button type="button" class="pk-ib" data-do="next" aria-label="Bulan berikutnya">' + icon('chevron_right') + '</button></div>'
+      + '<div class="pk-scroll"><div class="pk-week">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</div><div class="pk-grid" style="--r:' + n / 7 + '">' + cells + '</div></div></section>';
+  }
+  function calendar() {
     var by = {};
     S.items.forEach(function (i) { if (!i.pickup) return; var d = by[i.pickup] || (by[i.pickup] = { a: 0, done: 0 }); d.a++; if (i.st === 'Delivered') d.done++; });
-    var cells = '', start = shift(first, -lead), n = Math.ceil((lead + days) / 7) * 7, now = today();
-    for (var k = 0; k < n; k++) {
-      var key = shift(start, k), d = by[key], out = key.slice(0, 7) !== S.month, done = d && d.done === d.a;
-      cells += '<button type="button" class="pk-day' + (out ? ' is-out' : '') + (d ? ' has' : '') + (done ? ' is-done' : '') + (key === now ? ' is-today' : key > now ? ' is-next' : '') + (key === S.day ? ' is-on' : '') + '" data-do="day" data-day="' + key + '" aria-pressed="' + (key === S.day) + '" aria-label="' + long(key) + (d ? ', ' + d.done + ' dari ' + d.a + ' alamat delivered' : ', tidak ada pickup') + '"><span class="pk-num">' + Number(key.slice(8)) + (key.slice(8) === '01' ? ' ' + BULAN[key.slice(5, 7) - 1].slice(0, 3) : '') + '</span>'
-        + (d ? '<span class="pk-addr"><b>' + d.done + '/' + d.a + '</b> <i>alamat</i></span>'
-          + '<span class="pk-prog" aria-hidden="true"><span style="width:' + d.done / d.a * 100 + '%"></span></span>' : '') + '</button>';
-    }
-    return '<section class="pk-card" aria-label="Kalender pickup"><div class="pk-head"><h3>' + BULAN[m] + ' <span>' + y + '</span></h3><div class="pk-tools">' + tools() + '</div><button type="button" class="pk-ib" data-do="today" title="Hari ini" aria-label="Hari ini">' + icon('today') + '</button><button type="button" class="pk-ib" data-do="prev" aria-label="Bulan sebelumnya">' + icon('chevron_left') + '</button><button type="button" class="pk-ib" data-do="next" aria-label="Bulan berikutnya">' + icon('chevron_right') + '</button></div>'
-      + '<div class="pk-scroll"><div class="pk-week">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</div><div class="pk-grid" style="--r:' + n / 7 + '">' + cells + '</div></div></section>';
+    return monthCard(S.month, 'Kalender pickup', tools(), function (key) {
+      var d = by[key] || { a: 0, done: 0 };
+      return { total: d.a, done: d.done, unit: 'alamat', on: key === S.day, attr: ' aria-pressed="' + (key === S.day) + '"', say: d.a ? d.done + ' dari ' + d.a + ' alamat delivered' : 'tidak ada pickup' };
+    });
+  }
+  // Jadwal Kirim: by[tanggal] = { orders, item, done }.
+  function schedule(root, month, by) {
+    var sc = root.querySelector('.pk-scroll'), old = root.querySelector('.pk-grid:not(.is-old)'), top = sc ? sc.scrollTop : 0, was = root.dataset.month, act = root.contains(document.activeElement) ? document.activeElement.dataset : {};
+    root.innerHTML = monthCard(month, 'Kalender jadwal kirim', '', function (key) {
+      var d = by[key];
+      return d ? { total: d.orders.length, done: d.done, unit: 'pesanan', top: '<span class="pk-item">' + d.item + ' item</span>', say: d.item + ' item, ' + d.done + ' dari ' + d.orders.length + ' pesanan selesai' }
+        : { total: 0, attr: ' disabled', say: 'tidak ada pengiriman' };
+    });
+    root.dataset.month = month; sc = root.querySelector('.pk-scroll');
+    if (was === month) sc.scrollTop = top; else { reveal(sc, '.is-today'); if (was) slide(sc, old, top, month > was ? 1 : -1); }
+    if (act.do) { var again = root.querySelector('[data-do="' + act.do + '"]' + (act.day ? '[data-day="' + act.day + '"]' : '')); if (again) again.focus({ preventScroll: true }); }
   }
   function shipHtml(it) {
     return '<span class="pk-ship">' + ic('local_shipping', 'Tanggal kirim', short(it.kirim).replace(/ \d{4}$/, '')) + (it.st === 'Delivered' ? '' : '<button type="button" class="pk-h' + (it.own ? ' is-own' : '') + '" data-do="own" data-key="' + esc(it.key) + '" title="Atur pickup pesanan ' + esc(it.order) + '" aria-label="Pickup H-' + it.h + ', atur pesanan ' + esc(it.order) + '">' + icon('event_repeat') + (it.own ? 'H-' + it.h : '') + '</button>') + '</span>';
@@ -406,6 +424,6 @@
   }
   // Ringkasan kurir untuk tab Delivery Set dan detail pesanan.
   function inline(awb, status) { awb = t(awb); status = t(status); return awb || status ? '<div class="pk-inline">' + (awb ? '<span>AWB <b>' + esc(awb) + '</b></span>' : '') + (status ? '<span class="pk-st ' + cls(status) + '">' + esc(status) + '</span>' : '') + '</div>' : ''; }
-  global.OH_PICKUP = { load: load, rule: rule, deliver: deliver, sync: sync, inline: inline, cls: cls };
+  global.OH_PICKUP = { load: load, rule: rule, deliver: deliver, sync: sync, inline: inline, cls: cls, schedule: schedule, today: today };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(window);
