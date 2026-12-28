@@ -84,6 +84,17 @@
 .pk-day.is-done .pk-addr b { color: #17653f; }
 .pk-day.is-out .pk-addr, .pk-day.is-out .pk-prog { opacity: .55; }
 
+/* Pra-loading: kerangka yang sama dengan tampilan jadi, supaya tidak ada yang bergeser saat data datang. */
+.pk-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pk-wait { pointer-events: none; }
+.pk-wait .pk-w { display: block; flex: none; max-width: 100%; border-radius: 6px; background: linear-gradient(95deg, #eceae8 30%, #f9f8f7 50%, #eceae8 70%) 100% 0 / 260% 100%; }
+.pk-wait .pk-head > .pk-w:last-child:not(:first-child) { margin-left: auto; }
+.pk-wait .pk-w-n { align-self: center; margin: auto 0 3px; }
+.pk-wait .pk-w-b { margin: 0 6px 3px; border-radius: 3px; }
+.pk-wait .pk-row .pk-w + .pk-w { margin-top: 9px; }
+@keyframes pk-wave { to { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) { .pk-wait .pk-w { animation: pk-wave 1.5s ease-in-out infinite; } }
+
 /* Daftar alamat tanggal terpilih */
 .pk-search { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 12px 6px; padding: 0 12px; height: 36px; border: 1px solid transparent; border-radius: 10px; color: #8a837d; background: #f5f5f4; }
 .pk-search .material-icons { font-size: 18px; }
@@ -295,6 +306,7 @@
   .pk-head [data-do=prev], .pk-head [data-do=next] { order: 1; }
   .pk-head .pk-sum { order: 2; flex: 1; } .pk-head .pk-tools { order: 3; } .pk-head [data-do=today] { order: 4; }
   .pk-head { padding: 12px 8px 10px 16px; } .pk-group { padding: 14px 8px 6px 16px; } .pk-side .pk-st { max-width: 118px; }
+  .pk-wait > :first-child h3 { flex-basis: 100%; line-height: 36px; } .pk-wait > :first-child .pk-head > .pk-w { margin: 11px 0 !important; }
   .pk-side .pk-st.s-wait { max-width: none; white-space: nowrap; padding-right: 0; gap: 2px; }
 }
 @media (prefers-reduced-motion: no-preference) { .pk-day, .pk-capsule button { transition: background-color .15s; } }
