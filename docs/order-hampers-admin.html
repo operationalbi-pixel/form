@@ -143,7 +143,7 @@ body>div[id$="-modal"]{padding:0!important;align-items:flex-end!important;box-si
 #manifest-list{display:none;min-width:0;overflow:auto;flex:1}
 #sec-orders.manifest-open #manifest-list{display:block}
 #sec-orders.manifest-open #manifest-orders-scroll,#sec-orders.manifest-open #admin-order-actions>button:not([title="Refresh Data"]):not([onclick="openExportModal()"]){display:none!important}
-.mf-line{display:grid;grid-template-columns:minmax(128px,1fr) minmax(0,.9fr) repeat(2,minmax(0,1fr)) minmax(0,1.2fr) minmax(0,1.8fr) minmax(0,.85fr);width:100%;text-align:left;border-bottom:1px solid #e7e5e4;font-size:12px;background:white;align-items:start}
+.mf-line{display:grid;grid-template-columns:minmax(128px,1fr) minmax(0,.8fr) repeat(2,minmax(0,1.45fr)) minmax(0,1.8fr) minmax(0,.85fr);width:100%;text-align:left;border-bottom:1px solid #e7e5e4;font-size:12px;background:white;align-items:start}
 .mf-line>span{min-width:0;padding:11px 6px;overflow-wrap:anywhere;white-space:pre-line}
 button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 .mf-head{position:sticky;top:0;background:#f5f5f4;color:#315244;font-size:11px;font-weight:700}
@@ -151,9 +151,9 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 #manifest-detail{width:min(640px,94vw);max-height:88dvh;overflow:auto;padding:0;border:1px solid #e7e5e4;border-radius:20px;margin:auto;color:#44403c;background:#fff}
 #manifest-detail::backdrop{background:#12251f66}
 .mf-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.mf-fields dt,.mf-line small{font-size:10px;color:#78716c;font-weight:600}.mf-fields dd{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}.mf-line small{display:none}.mf-company{display:block;color:#78716c}
+.mf-fields dt,.mf-line small{font-size:10px;color:#78716c;font-weight:600}.mf-fields dd{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}.mf-line small{display:none}.mf-name,.mf-company{display:block;--mf-unit:10px}.mf-name{font-size:calc(var(--mf-unit)*1.618);line-height:1.25;font-weight:700;letter-spacing:-.01em;color:#1c1917}.mf-company{margin-top:2px;font-size:var(--mf-unit);line-height:1.4;font-weight:500;color:#57534e}
 @media(max-width:767px){#sec-orders>#order-submenu{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:940px){.mf-line{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;border:1px solid #e7e5e4;border-radius:12px;margin-bottom:8px}.mf-line>span{padding:4px 6px}.mf-line small{display:block}.mf-line>span:is(:nth-child(5),:nth-child(6)){grid-column:1/-1}.mf-head{display:none}}
+@media(max-width:940px){.mf-line{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;border:1px solid #e7e5e4;border-radius:12px;margin-bottom:8px}.mf-line>span{padding:4px 6px}.mf-line small{display:block}.mf-line>span:nth-child(5){grid-column:1/-1}.mf-head{display:none}}
 </style>
 <style>
 #manifest-list .mf-head{z-index:1;background:#f5f5f4}
@@ -3994,7 +3994,8 @@ function applyProofEdit(result, photo) {
 <script>
 const mfLabels = ['No Order','ID Order','Nama Pengirim','Company Pengirim','Telp Pengirim','Item','QTY','Nama Penerima','Company Penerima','Telp Penerima','Jenis Alamat','Alamat Penerima','Jenis Kartu Ucapan','Tulisan Pada Kartu Ucapan','Tanggal Kirim','Status','Tanggal Terkirim','Jam Terkirim','Diterima Oleh','Foto Validasi','Assign To'];
 const mfKeys = ['indukOrderId','idOrder','senderName','senderComp','senderPhone','item','qty','penerima','recvComp','telp','addrType','alamat','cardType','cardText','delivDate','status','tglDiantar','jamDiantar','diterimaOleh','bukti','assignTo'];
-const mfSummary = [0,14,2,3,7,11,15];
+const mfSummary = [0,14,2,7,11,15];
+const mfCompany = {2:3, 7:8}; // kolom nama → kolom company yang tampil di bawahnya
 let mfRows = [], mfRequest = 0, mfSelected = null;
 // Dari Pickup Set For Kurir satu detail mewakili satu alamat, jadi bisa berisi beberapa barang (baris).
 let mfGroup = null;
@@ -4084,7 +4085,7 @@ function prepareManifestPanel() {
   if (panel.querySelector('#mf-results')) return;
   const labels = mfSummary.map(i => {
     const caption = mfLabels[i];
-    const find = 'Cari '+(i === 0 ? 'no order' : i === 14 ? 'tgl kirim' : i === 7 ? 'nama / company' : caption.toLowerCase());
+    const find = 'Cari '+(i === 0 ? 'no order' : i === 14 ? 'tgl kirim' : mfCompany[i] ? 'nama / company' : caption.toLowerCase());
     const attrs = ' data-column="'+i+'" aria-label="'+find+'"';
     let control;
     if (i === 14) control = '<input type="date"'+attrs+'>';
@@ -4117,10 +4118,10 @@ function renderManifest() {
   const items = mfRows.map((row,index) => {
     if (!filters.every(([column,term]) => {
       if (column === 14) return row[21] === term;
-      const value = (String(row[column] || '').trim() + (column === 7 ? ' ' + String(row[8] || '').trim() : '')).toLocaleLowerCase();
+      const value = (String(row[column] || '').trim() + (mfCompany[column] ? ' ' + String(row[mfCompany[column]] || '').trim() : '')).toLocaleLowerCase();
       return column === 15 ? value === term : value.includes(term);
     })) return '';
-    const cells = mfSummary.map(i => '<span><small>'+mfLabels[i]+'</small>'+(i===0 ? '<b class="oh-order-no">'+ odEsc(row[i] || '—') +'</b>' : odEsc(row[i] || '—'))+(i===7 && row[8] ? '<span class="mf-company">'+odEsc(row[8])+'</span>' : '')+(i===15 && row[23] && row[23] !== 'Delivered' ? '<br><i class="pk-st '+OH_PICKUP.cls(row[23])+'" style="font-style:normal">'+odEsc(row[23])+'</i>' : '')+'</span>').join('');
+    const cells = mfSummary.map(i => '<span><small>'+mfLabels[i]+'</small>'+(i===0 ? '<b class="oh-order-no">'+ odEsc(row[i] || '—') +'</b>' : mfCompany[i] ? '<b class="mf-name">'+odEsc(row[i] || '—')+'</b>'+(row[mfCompany[i]] ? '<span class="mf-company">'+odEsc(row[mfCompany[i]])+'</span>' : '') : odEsc(row[i] || '—'))+(i===15 && row[23] && row[23] !== 'Delivered' ? '<br><i class="pk-st '+OH_PICKUP.cls(row[23])+'" style="font-style:normal">'+odEsc(row[23])+'</i>' : '')+'</span>').join('');
     return '<button type="button" class="mf-line" onclick="openManifestDetail('+index+')">'+cells+'</button>';
   }).join('');
   document.getElementById('mf-results').innerHTML = items || '<p class="mf-note">'+(mfRows.length?'Tidak ada pengiriman yang cocok dengan pencarian.':'Belum ada alamat di Delivery Set.')+'</p>';
