@@ -56,7 +56,7 @@
   function load(force) {
     if (!token()) return;
     if (S.session !== token()) S = Object.assign(S, { session: token(), data: null, items: [], loadedAt: 0, pending: false, editing: '', error: '' });
-    if (!S.data) render();
+    if (!S.data) { S.error = ''; render(); }
     if (S.pending || (!force && S.loadedAt && Date.now() - S.loadedAt < 15000)) { if (S.data) render(); return; }
     S.pending = true; var req = ++S.req;
     call('getPickupSet').then(function (data) {
@@ -163,6 +163,20 @@
   function allList() {
     return '<section class="pk-card" style="flex:1" aria-label="Semua alamat"><div class="pk-bar">' + search('Cari AWB, nama, telp, alamat atau penerima') + rangeHtml() + filterBtn(' is-hp') + '<div class="pk-tools">' + tools() + '</div></div><div class="pk-list" id="pk-body">' + allRows() + '</div></section>';
   }
+  // Pra-loading: bulan dan tanggal sudah pasti, jadi langsung tampil; yang berkilau hanya yang menunggu data.
+  function skeleton() {
+    var month = S.month || today().slice(0, 7), y = Number(month.slice(0, 4)), m = Number(month.slice(5)) - 1, first = month + '-01';
+    var lead = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7, n = Math.ceil((lead + new Date(Date.UTC(y, m + 1, 0)).getUTCDate()) / 7) * 7, start = shift(first, -lead), cells = '';
+    var w = function (width, height, more) { return '<i class="pk-w' + (more ? ' ' + more : '') + '" style="width:' + width + ';height:' + height + 'px"></i>'; };
+    for (var k = 0; k < n; k++) {
+      var key = shift(start, k), out = key.slice(0, 7) !== month;
+      cells += '<div class="pk-day' + (out ? ' is-out' : '') + (key === today() ? ' is-today' : '') + '"><span class="pk-num">' + Number(key.slice(8)) + (key.slice(8) === '01' ? ' ' + BULAN[key.slice(5, 7) - 1].slice(0, 3) : '') + '</span>' + (out ? '' : w('44%', 8, 'pk-w-n') + w('auto', 6, 'pk-w-b')) + '</div>';
+    }
+    var row = function (a, b) { return '<div class="pk-row"><div>' + w(a, 12) + w(b, 9) + w('46%', 9) + '</div>' + w('92px', 12) + '</div>'; };
+    var group = function (name, rows) { return '<div class="pk-group">' + w(name, 14) + '<div class="pk-kids">' + rows + '</div></div>'; };
+    return '<p class="pk-sr" role="status">Memuat data pickup</p><div class="pk-split pk-wait" aria-hidden="true"><div class="pk-card"><div class="pk-head"><h3>' + BULAN[m] + ' <span>' + y + '</span></h3>' + w('150px', 14) + '</div><div class="pk-scroll"><div class="pk-week">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</div><div class="pk-grid" style="--r:' + n / 7 + '">' + cells + '</div></div></div>'
+      + '<div class="pk-card"><div class="pk-head">' + w('190px', 18) + '</div><div class="pk-search"></div><div class="pk-list">' + group('48%', row('34%', '88%') + row('28%', '80%') + row('38%', '84%')) + group('40%', row('30%', '76%') + row('36%', '86%')) + '</div></div></div>';
+  }
   // Ganti bulan: bulan lama keluar ke satu sisi, bulan baru masuk dari sisi lain.
   function slide(sc, old, oldTop, dir) {
     var neu = sc.querySelector('.pk-grid');
@@ -173,13 +187,15 @@
     old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + -100 * dir + '%)', opacity: 0 }], o).onfinish = function () { old.remove(); };
     o.fill = 'none'; neu.animate([{ transform: 'translateX(' + 100 * dir + '%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o);
   }
+  // Tanggal yang dimaksud dibawa naik dari balik kapsul.
+  function reveal(sc, which) { var on = sc && sc.querySelector('.pk-day' + which); if (sc) sc.scrollTop = on ? Math.max(0, on.offsetTop + on.offsetHeight + 68 - sc.clientHeight) : 0; }
   function render() {
     var root = $('pickup-set'); if (!root) return;
     // Selama layar ditekan jangan digambar ulang: elemen yang ditekan akan hilang dan kliknya tidak terbaca.
     // Begitu juga saat menu terbuka: menggambar ulang menggeser gulir dan menutup menunya.
     if ((S.down || menuOpen()) && S.data) { S.late = true; return; }
     S.late = false;
-    if (!S.data) { root.innerHTML = '<div class="pk-card" style="flex:1"><p class="pk-none" role="status">' + (S.error ? 'Data pickup gagal dimuat. ' + esc(S.error) + '<br><br><button type="button" class="pk-today" data-do="reload">Coba lagi</button>' : 'Memuat data pickup…') + '</p></div>'; return; }
+    if (!S.data) { root.innerHTML = !S.error ? skeleton() : '<div class="pk-card" style="flex:1"><p class="pk-none" role="status">Data pickup gagal dimuat. ' + esc(S.error) + '<br><br><button type="button" class="pk-today" data-do="reload">Coba lagi</button></p></div>'; reveal(root.querySelector('.pk-scroll'), '.is-today'); return; }
     var body = $('pk-body'), keep = body ? body.scrollTop : 0, tag = S.view + S.day + S.filter + S.from + S.to, q = document.activeElement && document.activeElement.id === 'pk-q' ? document.activeElement.selectionStart : null;
     var sc = root.querySelector('.pk-scroll'), scTop = sc ? sc.scrollTop : 0, lama = root.querySelector('.pk-grid:not(.is-old)');
     var ketik = root.querySelector('.pk-awb-in'), isi = null;
@@ -191,8 +207,7 @@
     // Posisi gulir kalender dipertahankan; saat bulan berganti, tanggal terpilih dibawa ke area yang terlihat.
     sc = root.querySelector('.pk-scroll');
     if (sc) {
-      var on = sc.querySelector('.pk-day.is-on');
-      sc.scrollTop = S.shown === S.month ? scTop : on ? Math.max(0, on.offsetTop + on.offsetHeight + 68 - sc.clientHeight) : 0;
+      if (S.shown === S.month) sc.scrollTop = scTop; else reveal(sc, '.is-on');
       if (S.shown && S.shown !== S.month) slide(sc, lama, scTop, S.month > S.shown ? 1 : -1);
     }
     S.shown = S.view === 'kalender' ? S.month : '';
