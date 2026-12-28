@@ -11,7 +11,7 @@
   var STATUS = [['Delivered', 's-del'], ['Arrived At Sort Facility', 's-arr'], ['Departed From Sort Facility', 's-dep'], ['With Delivery Courier', 's-cou'], ['Return', 's-ret']];
   var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var S = { session: '', data: null, items: [], loadedAt: 0, pending: false, req: 0, view: 'kalender', month: null, day: '', q: '', filter: '', from: '', to: '', hide: {}, editing: '', error: '' };
+  var S = { session: '', data: null, items: [], loadedAt: 0, pending: false, req: 0, view: 'kalender', month: null, day: '', q: '', cari: {}, filter: '', from: '', to: '', hide: {}, editing: '', error: '' };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var icon = function (n) { return '<span class="material-icons" aria-hidden="true">' + n + '</span>'; };
@@ -90,6 +90,14 @@
   function goHtml(it) { return '<button type="button" class="pk-go" data-do="detail" data-key="' + esc(it.key) + '" aria-label="Buka detail ' + esc(it.nama || it.order) + '" title="Buka detail">' + icon('chevron_right') + '</button>'; }
   function photo(url, label) { url = link(url); return url ? '<a class="pk-photo" href="' + esc(url) + '" target="_blank" rel="noopener">' + (/^data:/.test(url) ? '<img src="' + esc(url) + '" alt="' + label + '">' : icon('photo') + label) + '</a>' : ''; }
   function matches(it) { var q = S.q.toLowerCase().split(/\s+/).filter(Boolean), hay = [it.awb, it.pengirim, it.dari, it.nama, it.company, it.telp, it.alamat, it.order, it.st, it.oleh, it.ket].join(' ').toLowerCase(); return q.every(function (w) { return hay.includes(w); }); }
+  // Cari per kolom di tabel Semua alamat; di HP (tanpa header tabel) dipakai satu kolom cari.
+  var wide = function () { return innerWidth >= 860; };
+  var KOLOM = { awb: function (i) { return i.awb; }, nama: function (i) { return i.nama + ' ' + i.company; }, telp: function (i) { return i.telp; }, alamat: function (i) { return i.alamat; }, oleh: function (i) { return i.oleh; } };
+  function found(it) { return wide() ? Object.keys(KOLOM).every(function (k) { return KOLOM[k](it).toLowerCase().includes((S.cari[k] || '').trim().toLowerCase()); }) : matches(it); }
+  function headCell(h) {
+    if (h[1] === 'status') return '<th scope="col" class="oh-h"><span class="oh-h-t">Status</span><span class="oh-f pk-pick' + (S.filter ? ' is-open has-value ' + cls(S.filter) : '') + '"><button type="button" class="oh-f-text" data-do="filter" tabindex="-1">' + (S.filter || 'Cari status') + '</button><button type="button" class="oh-f-btn" data-do="' + (S.filter ? 'unfilter' : 'filter') + '" aria-haspopup="menu" title="' + (S.filter ? 'Hapus filter status' : 'Cari status') + '" aria-label="' + (S.filter ? 'Hapus filter status, sekarang ' + S.filter : 'Cari status') + '">' + icon(S.filter ? 'close' : 'search') + '</button></span></th>';
+    return '<th scope="col" class="oh-h"><span class="oh-h-t">' + h[0] + '</span>' + (h[1] ? OH_CARI.html('Cari ' + h[2], '<input type="search" data-cari="' + h[1] + '" value="' + esc(S.cari[h[1]] || '') + '" placeholder="Cari ' + h[2] + '" aria-label="Cari ' + h[2] + '">') : '') + '</th>';
+  }
   function search(ph) { return '<label class="pk-search">' + icon('search') + '<input type="search" id="pk-q" value="' + esc(S.q) + '" placeholder="Cari" aria-label="' + ph + '"></label>'; }
 
   function ic(n, label, text) { return '<span class="pk-ic" title="' + label + '">' + icon(n) + '<span class="sr-only">' + label + ' </span>' + text + '</span>'; }
@@ -153,15 +161,18 @@
     return '<div class="pk-range" role="group" aria-label="Filter tanggal pickup">' + f('from', 'Dari') + '<i aria-hidden="true"></i>' + f('to', 'Ke') + (S.from || S.to ? '<button type="button" class="pk-ib" data-do="undate" title="Hapus filter tanggal" aria-label="Hapus filter tanggal">' + icon('close') + '</button>' : '') + '</div>';
   }
   function allRows() {
-    var rows = S.items.filter(function (i) { return (!S.filter || bucket(i) === S.filter) && inRange(i) && matches(i); }).sort(function (a, b) { return (b.pickup || '').localeCompare(a.pickup || '') || a.nama.localeCompare(b.nama); }), td = function (l, h) { return '<td data-l="' + l + '">' + h + '</td>'; }, dash = '<span class="pk-dash">-</span>';
-    return '<table class="pk-table"><colgroup><col style="width:15%"><col style="width:14%"><col style="width:12.5%"><col style="width:21%"><col style="width:16%"><col style="width:12%"><col style="width:7.5%"><col style="width:44px"></colgroup><thead><tr>' + ['No AWB', 'Nama', 'No Telp', 'Alamat', 'Status', 'Received By', 'Bukti Foto'].map(function (h) { return '<th scope="col">' + (h === 'Status' ? filterBtn('') : h) + '</th>'; }).join('') + '<th><span class="sr-only">Detail</span></th></tr></thead><tbody>'
-      + rows.map(function (it) {
+    var rows = S.items.filter(function (i) { return (!S.filter || bucket(i) === S.filter) && inRange(i) && found(i); }).sort(function (a, b) { return (b.pickup || '').localeCompare(a.pickup || '') || a.nama.localeCompare(b.nama); }), td = function (l, h) { return '<td data-l="' + l + '">' + h + '</td>'; }, dash = '<span class="pk-dash">-</span>';
+    return rows.map(function (it) {
         return '<tr data-open="' + esc(it.key) + '">' + td('No AWB', '<span>' + awbHtml(it) + '</span>') + td('Nama', '<span><b>' + esc(it.nama || 'Belum diisi') + '</b><span class="pk-sub">' + ic('event', 'Pickup', short(it.pickup)) + '</span></span>') + td('No Telp', '<span>' + (esc(it.telp) || dash) + '</span>') + td('Alamat', '<span>' + (esc(it.alamat) || 'Alamat belum diisi') + '</span>')
           + td('Status', '<span>' + stHtml(it) + (it.ket && it.st !== 'Delivered' ? '<span class="pk-sub">' + esc(it.ket) + '</span>' : '') + '</span>') + td('Received By', '<span>' + (it.oleh ? esc(it.oleh) + '<span class="pk-sub">' + esc(it.tgl + ' ' + it.jam) + '</span>' : dash) + '</span>') + td('Bukti Foto', '<span>' + (photo(it.st === 'Delivered' ? it.foto : it.fotoKet, 'Lihat') || dash) + '</span>') + '<td class="pk-gocell">' + goHtml(it) + '</td></tr>';
-      }).join('') + '</tbody></table>' + (rows.length ? '' : '<div class="pk-none">' + icon('search_off') + 'Tidak ditemukan</div>');
+      }).join('') || '<tr class="pk-nol"><td colspan="8"><div class="pk-none">' + icon('search_off') + 'Tidak ditemukan</div></td></tr>';
   }
+  function allTable() {
+    return '<table class="pk-table"><colgroup><col style="width:15%"><col style="width:14%"><col style="width:12.5%"><col style="width:21%"><col style="width:16%"><col style="width:12%"><col style="width:7.5%"><col style="width:44px"></colgroup><thead><tr>' + [['No AWB', 'awb', 'no AWB'], ['Nama', 'nama', 'nama'], ['No Telp', 'telp', 'no telp'], ['Alamat', 'alamat', 'alamat'], ['Status', 'status'], ['Received By', 'oleh', 'penerima'], ['Bukti Foto']].map(headCell).join('') + '<th><span class="sr-only">Detail</span></th></tr></thead><tbody>' + allRows() + '</tbody></table>';
+  }
+  function fill() { $('pk-body').querySelector('tbody').innerHTML = allRows(); $('pk-body').scrollTop = 0; }
   function allList() {
-    return '<section class="pk-card" style="flex:1" aria-label="Semua alamat"><div class="pk-bar">' + search('Cari AWB, nama, telp, alamat atau penerima') + rangeHtml() + filterBtn(' is-hp') + '<div class="pk-tools">' + tools() + '</div></div><div class="pk-list" id="pk-body">' + allRows() + '</div></section>';
+    return '<section class="pk-card" style="flex:1" aria-label="Semua alamat"><div class="pk-bar"><h3>Semua alamat</h3>' + search('Cari AWB, nama, telp, alamat atau penerima') + rangeHtml() + filterBtn(' is-hp') + '<div class="pk-tools">' + tools() + '</div></div><div class="pk-list" id="pk-body">' + allTable() + '</div></section>';
   }
   // Pra-loading: bulan dan tanggal sudah pasti, jadi langsung tampil; yang berkilau hanya yang menunggu data.
   function skeleton() {
@@ -196,7 +207,7 @@
     if ((S.down || menuOpen()) && S.data) { S.late = true; return; }
     S.late = false;
     if (!S.data) { root.innerHTML = !S.error ? skeleton() : '<div class="pk-card" style="flex:1"><p class="pk-none" role="status">Data pickup gagal dimuat. ' + esc(S.error) + '<br><br><button type="button" class="pk-today" data-do="reload">Coba lagi</button></p></div>'; reveal(root.querySelector('.pk-scroll'), '.is-today'); return; }
-    var body = $('pk-body'), keep = body ? body.scrollTop : 0, tag = S.view + S.day + S.filter + S.from + S.to, q = document.activeElement && document.activeElement.id === 'pk-q' ? document.activeElement.selectionStart : null;
+    var body = $('pk-body'), keep = body ? body.scrollTop : 0, tag = S.view + S.day + S.filter + S.from + S.to, act = document.activeElement, col = act && act.dataset.cari, q = act && (act.id === 'pk-q' || col) ? act.selectionStart : null;
     var sc = root.querySelector('.pk-scroll'), scTop = sc ? sc.scrollTop : 0, lama = root.querySelector('.pk-grid:not(.is-old)');
     var ketik = root.querySelector('.pk-awb-in'), isi = null;
     if (ketik && !ketik.selesai && ketik.dataset.awb === S.editing) { isi = ketik.value; ketik.selesai = true; }
@@ -211,7 +222,9 @@
       if (S.shown && S.shown !== S.month) slide(sc, lama, scTop, S.month > S.shown ? 1 : -1);
     }
     S.shown = S.view === 'kalender' ? S.month : '';
-    if (q !== null && $('pk-q')) { $('pk-q').focus(); try { $('pk-q').setSelectionRange(q, q); } catch (e) { /* tipe search lama */ } }
+    OH_CARI.sync(root);
+    act = q === null ? null : col ? root.querySelector('[data-cari="' + col + '"]') : $('pk-q');
+    if (act) { act.focus(); try { act.setSelectionRange(q, q); } catch (e) { /* tipe search lama */ } }
     if (S.editing) { var inp = root.querySelector('.pk-awb-in'); if (inp) { inp.focus(); if (isi !== null) inp.value = isi; else inp.select(); } }
   }
 
@@ -229,7 +242,9 @@
 
   function menuOpen() { var m = $('pk-menu'); return !!m && !m.hidden; }
   function flush() { if (S.late) setTimeout(function () { if (S.late) render(); }, 0); }
-  function closeMenu() { if (menuOpen()) { $('pk-menu').hidden = true; if (S.anchor && S.anchor.isConnected) S.anchor.focus(); flush(); } }
+  // Kapsul Status melebar selama daftarnya terbuka, sama seperti kolom lain.
+  function pickBox(open) { var x = $('pickup-set').querySelector('.pk-pick'); if (x && !S.filter) ['is-open', 'is-active'].forEach(function (c) { x.classList.toggle(c, open); }); }
+  function closeMenu() { pickBox(false); if (menuOpen()) { $('pk-menu').hidden = true; if (S.anchor && S.anchor.isConnected) S.anchor.focus(); flush(); } }
   function openMenu(btn, it) {
     if (it.st === 'Delivered') { showNotification('Sudah Delivered', 'Status Delivered sudah final. Nama penerima atau foto bisa diperbaiki lewat tab Delivery Set.', 'info'); return; }
     var m = menu(), known = STATUS.some(function (s) { return s[0] === it.st; }); S.anchor = btn; S.menuKey = it.key;
@@ -239,6 +254,7 @@
   function openFilter(btn) {
     var m = menu(), count = {}, list = S.items.filter(inRange); S.anchor = btn; list.forEach(function (i) { count[bucket(i)] = (count[bucket(i)] || 0) + 1; });
     m.innerHTML = [''].concat(WAIT, STATUS.map(function (s) { return s[0]; }), OTHER).map(function (s) { return '<button type="button" role="menuitemradio" aria-checked="' + (S.filter === s) + '" class="' + (s ? cls(s) : 's-all') + (S.filter === s ? ' is-cur' : '') + '" data-f="' + s + '"><i></i>' + (s || 'Semua') + '<b>' + (s ? count[s] || 0 : list.length) + '</b></button>'; }).join('');
+    if (btn.closest('.pk-pick')) { S.anchor = btn = btn.closest('.pk-pick').querySelector('.oh-f-btn'); pickBox(true); }
     place(btn);
   }
   // Pemilih tanggal dari / ke.
@@ -369,8 +385,9 @@
       if (a === 'day') { S.day = b.dataset.day; S.month = S.day.slice(0, 7); S.q = ''; render(); var c = root.querySelector('.pk-day.is-on'); if (c) c.focus({ preventScroll: true }); if (innerWidth < 860) { var l = root.querySelectorAll('.pk-card')[1]; if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
       else if (a === 'today') { S.day = today(); S.month = S.day.slice(0, 7); render(); }
       else if (a === 'prev') move(-1); else if (a === 'next') move(1);
-      else if (a === 'view') { S.view = b.dataset.v; S.q = ''; render(); }
+      else if (a === 'view') { S.view = b.dataset.v; S.q = ''; S.cari = {}; render(); }
       else if (a === 'filter') openFilter(b);
+      else if (a === 'unfilter') { S.filter = ''; render(); }
       else if (a === 'date') openDate(b);
       else if (a === 'undate') { S.from = S.to = ''; render(); }
       else if (a === 'fold') { var fk = b.dataset.k; S.hide[fk] = !S.hide[fk]; render(); root.querySelectorAll('[data-do=fold]').forEach(function (x) { if (x.dataset.k === fk) x.focus({ preventScroll: true }); }); }
@@ -381,7 +398,8 @@
       else if (a === 'status' && it) openMenu(b, it);
       else if (a === 'own' && it) ruleOwn(it);
     });
-    root.addEventListener('input', function (e) { if (e.target.id === 'pk-q') { S.q = e.target.value; $('pk-body').innerHTML = S.view === 'semua' ? allRows() : dayRows(); } });
+    root.addEventListener('input', function (e) { if (e.target.id === 'pk-q') { S.q = e.target.value; if (S.view === 'semua') fill(); else $('pk-body').innerHTML = dayRows(); } else if (e.target.dataset.cari) { S.cari[e.target.dataset.cari] = e.target.value; fill(); } });
+    matchMedia('(min-width: 860px)').addEventListener('change', function () { if (S.data) render(); });
     root.addEventListener('keydown', function (e) { if (!e.target.classList.contains('pk-awb-in')) return; if (e.key === 'Enter') { e.preventDefault(); saveAwb(e.target); } else if (e.key === 'Escape') { e.target.selesai = true; S.editing = ''; render(); } });
     root.addEventListener('focusout', function (e) { var x = e.target; if (!x.classList.contains('pk-awb-in') || x.selesai) return;
       // Bila pindah karena klik, tunggu kliknya selesai dulu supaya tombol yang diklik tidak keburu digambar ulang.
@@ -398,8 +416,8 @@
       if (this.className === 'is-cal' && e.key === 'Tab') return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMenu(); }
     });
-    document.addEventListener('pointerdown', function (e) { var m = $('pk-menu'); if (!m.hidden && !m.contains(e.target)) m.hidden = true; });
-    document.addEventListener('scroll', function (e) { if (menuOpen() && !$('pk-menu').contains(e.target)) { $('pk-menu').hidden = true; flush(); } }, true);
+    document.addEventListener('pointerdown', function (e) { var m = $('pk-menu'); if (!m.hidden && !m.contains(e.target)) { m.hidden = true; pickBox(false); } });
+    document.addEventListener('scroll', function (e) { if (menuOpen() && !$('pk-menu').contains(e.target)) { $('pk-menu').hidden = true; pickBox(false); flush(); } }, true);
     var again = function () { if (document.visibilityState === 'visible' && $('sec-orders').classList.contains('pickup-open') && !$('sec-orders').classList.contains('oh-show-other') && !$('pk-dialog').open && !$('manifest-detail').open && !S.editing && $('pk-menu').hidden && !S.items.some(function (i) { return i.busy; })) load(); };
     $('manifest-detail').addEventListener('close', sync);
     setInterval(again, 30000); document.addEventListener('visibilitychange', again);
