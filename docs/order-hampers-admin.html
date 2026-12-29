@@ -1290,7 +1290,8 @@ button.mf-line:hover,button.mf-line:focus-visible{background:#f5f5f4}
 
       function renderMonthlyProgress() {
         if (!ordersLoaded) return;
-        const month = ohFilterOrderMonth(orders,'all',ohCurrentOrderMonth());
+        // Pesanan yang ditolak tidak akan pernah selesai, jadi tidak ikut dihitung.
+        const month = ohFilterOrderMonth(orders,'all',ohCurrentOrderMonth()).filter(o => o.status !== 'Rejected');
         const delivery = month.filter(o => ['delivery_customer','delivery_many'].includes(o.type));
         document.querySelectorAll('.progress-rings button').forEach(button => {
           const list = button.dataset.group === 'Delivery' ? delivery : month;
