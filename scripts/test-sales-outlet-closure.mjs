@@ -29,6 +29,9 @@ const nov=ctx.getMonthDashboard('token',2026,11,'ALL');
 assert.equal(nov.month.total,300);assert.equal(nov.monthTarget,2000);assert.equal(nov.perOutlet.length,1);
 assert.equal(nov.targets.BILW,undefined);assert.ok(nov.days.every(d=>d.contributors.every(c=>c.outlet!=='BILW')));
 assert.equal(nov.ytdTotal,600,'YTD retains pre-closure BILW sales and excludes post-closure records');
+assert.equal(oct.yearTotal,600,'year total covers all months, not only up to the viewed month');assert.equal(nov.yearTotal,600);
+assert.equal(oct.yearTarget,34000,'closed outlet counts for January-October only');assert.equal(nov.yearTarget,34000);assert.equal(nov.yearTargetMonths,12);
+assert.equal(ctx.getMonthDashboard('token',2026,10,'BISS').yearTarget,24000);assert.equal(ctx.getMonthDashboard('token',2026,10,'BISS').yearTotal,500);
 assert.equal(ctx.getMonthDashboard('token',2026,11,'BILW').perOutlet.length,0,'stale direct filters cannot include the closed outlet');
 assert.equal(ctx.getMonthDashboard('token',2026,10,'ALL').month.total,300,'returning to October retains history');
 // Daily Report excludes a closed outlet even when its old target/sales still exist.
