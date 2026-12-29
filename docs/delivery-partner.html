@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Delivery Partner Portal · Bakerzin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link rel="stylesheet" href="workspace.css?v=20261206-4" media="screen">
+<link rel="stylesheet" href="delivery-partner.css?v=1">
+<script src="config.js"></script>
+</head>
+<body class="dp-body">
+<!--
+  Halaman khusus mitra ekspedisi, terpisah dari halaman Order Hampers.
+  Dibuka lewat link dengan kode rahasia: delivery-partner.html#k=KODE.
+  Server (Apps Script OrderHub) mengecek kode itu di setiap muat dan simpan.
+-->
+<header class="dp-top">
+  <div class="dp-top-in">
+    <div>
+      <div class="dp-brand">BAKERZIN</div>
+      <h1 class="dp-title">Delivery Partner Portal</h1>
+      <p class="dp-sub">Pilih tanggal pickup, lalu isi No AWB dan status pengantaran tiap alamat.</p>
+    </div>
+    <div class="dp-stat" id="dp-stat" aria-live="polite"></div>
+  </div>
+</header>
+<main id="dp-app" class="dp-main" aria-busy="true"></main>
+<dialog id="dp-dialog" class="dp-dialog" aria-label="Isi status"></dialog>
+<div id="dp-toast" class="dp-toast" role="status" aria-live="polite"></div>
+<script src="delivery-partner.js?v=1"></script>
+</body>
+</html>
