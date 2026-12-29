@@ -18527,7 +18527,7 @@ function getMonthDashboardBigQuery_(token, year, month, outletFilter) {
   outletFilter = (outletFilter || sess.outlet_code).toUpperCase();
   if (sess.role !== 'admin') outletFilter = sess.outlet_code;
 
-  var cacheKey = cacheKeyDashboard_(sess, year, month, outletFilter) + '_SHEETS_V13_CLOSURES_' + salesSpreadsheetId_();
+  var cacheKey = cacheKeyDashboard_(sess, year, month, outletFilter) + '_SHEETS_V14_CLOSURES_' + salesSpreadsheetId_();
   var cached = getCacheJson_(cacheKey);
   if (cached) {
     cached.fromCache = true;
@@ -18563,6 +18563,7 @@ function getMonthDashboardBigQuery_(token, year, month, outletFilter) {
   var dailyTargetsByDate = bqGetDailyTargetsByDate_(outletList, year, month);
   var comparisonOutlets = outletFilter === 'ALL' ? OUTLETS.filter(function(o){ return o.role !== 'admin'; }).map(function(o){ return o.code; }) : [outletFilter];
   var comparison = bqFetchComparisonSums_(comparisonOutlets, year, month);
+  var yearTarget = salesAnalysisYearTarget_(comparisonOutlets, year);
   var globalRows = bqFetchGlobalDailyRows_(firstRowStart, lastRowEnd);
 
   var globalByDate = {};
@@ -18765,6 +18766,9 @@ function getMonthDashboardBigQuery_(token, year, month, outletFilter) {
     crossDays: { prev: crossPrev, next: crossNext },
     globalAnalysisByDate: globalByDate,
     ytdTotal: comparison.ytdTotal || 0,
+    yearTotal: comparison.yearTotal || 0,
+    yearTarget: yearTarget.total,
+    yearTargetMonths: yearTarget.months,
     prevYtdTotal: comparison.prevYtdTotal || 0,
     prevMonthTotal: comparison.prevMonthTotal || 0,
     month: {
@@ -18782,6 +18786,21 @@ function getMonthDashboardBigQuery_(token, year, month, outletFilter) {
   };
   putCacheJson_(cacheKey, result, 600);
   return result;
+}
+
+/**
+ * Target setahun = jumlah target bulanan Januari-Desember. Outlet yang sudah tutup
+ * tidak dihitung lagi sejak bulan tutupnya. months = banyaknya bulan yang targetnya terisi.
+ */
+function salesAnalysisYearTarget_(codes, year) {
+  var total = 0, months = 0;
+  for (var m = 1; m <= 12; m++) {
+    var targets = salesAnalysisPeriodTargets_(bqGetTargetsMap_(year, m), year, m);
+    var sum = codes.reduce(function(acc, code){ return acc + (Number(targets[code]) || 0); }, 0);
+    if (sum > 0) months++;
+    total += sum;
+  }
+  return { total: total, months: months };
 }
 
 /**
@@ -19593,10 +19612,11 @@ function bqFetchComparisonSums_(outletList, year, month) {
     var key = salesSheetDateKey_(row.date), sales = Number(row.sales)||0;
     if (!salesAnalysisOutletActive_(row.outlet_code, Number(key.slice(0,4)), Number(key.slice(5,7)))) return out;
     if (key >= ytdStart && key <= currentEnd) out.ytdTotal += sales;
+    if (key >= ytdStart && key <= year + '-12-31') out.yearTotal += sales;
     if (key >= prevYtdStart && key <= prevEnd) out.prevYtdTotal += sales;
     if (key >= prevMonthStart && key <= prevEnd) out.prevMonthTotal += sales;
     return out;
-  }, { ytdTotal:0, prevYtdTotal:0, prevMonthTotal:0 });
+  }, { ytdTotal:0, yearTotal:0, prevYtdTotal:0, prevMonthTotal:0 });
 }
 
 function bqFetchGlobalDailyRows_(startDate, endDate) {

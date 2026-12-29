@@ -589,6 +589,13 @@
   body.sales-analysis-page .kpi-achieve .val {font-size:24px}
   body.sales-analysis-page .kpi-progress {grid-row:3;grid-column:1/-1;margin:6px 0 2px}
 
+  /* Kartu tahunan: abu hangat lembut supaya beda dari kartu bulanan yang putih */
+  body.sales-analysis-page .kpi-year {background:#e9e5e0!important}
+  body.sales-analysis-page .kpi-year[hidden] {display:none}
+  body.sales-analysis-page .kpi-year :is(.kpi-target,.kpi-left) {color:#57534e}
+  body.sales-analysis-page .kpi-year .kpi-progress {background:#fff}
+  body.sales-analysis-page .kpi-year .kpi-pct:not(.behind) {color:#166534}
+
   /* Sel kalender */
   body.sales-analysis-page .cell .date .dow {font-size:0;display:inline-flex;align-items:center}
   body.sales-analysis-page .status-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
@@ -863,6 +870,12 @@
 
     <aside class="pane-right">
       <!-- Satu kartu bulanan: target, achievement, persentase, progress dan penanda laju hari ini. -->
+      <div class="kpis kpi-month kpi-year" id="yearCard" hidden aria-label="Pencapaian tahun ini">
+        <div class="kpi-target" title="Target tahun"><span class="lbl">Tahun ini</span><svg class="target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><span class="val" id="yTargetVal">—</span></div>
+        <div class="kpi-achieve"><span class="val" id="yVal">—</span><span class="kpi-pct" id="yPct">—</span></div>
+        <div class="kpi-progress" title="Garis hitam = posisi hari ini dalam tahun"><span class="fillbar" id="yBar"></span><i class="pace" id="yPace"></i></div>
+        <div class="kpi-left" id="yLeft">—</div>
+      </div>
       <div class="kpis kpi-month" aria-label="Pencapaian bulan ini">
         <div class="kpi-target" id="kpiTarget" title="Target bulan"><span class="lbl">Bulan ini</span><svg class="target-icon" viewBox="0 0 16 16" aria-label="Target"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="3.4"/><circle cx="8" cy="8" r="1" class="fill"/></svg><span class="val" id="targetVal">—</span></div>
         <div class="kpi-achieve"><span class="val" id="mtdVal">—</span><span class="kpi-pct" id="mtdPct">—</span></div>
@@ -1139,6 +1152,7 @@ function applySavedDaily(snapshot, result){
     state.dash.month.pct=state.dash.month.target ? state.dash.month.total/state.dash.month.target*100 : 0;
   }
   state.dash.ytdTotal=Number(state.dash.ytdTotal||0)+delta;
+  if(state.dash.yearTotal!=null)state.dash.yearTotal=Number(state.dash.yearTotal)+delta;
 }
 
 const fmtIDR = n => Math.round(n||0).toLocaleString('id-ID');
@@ -1532,6 +1546,7 @@ function render(){
   const pace = Math.min(1, refDay/dim), onPace = m.target ? m.total/m.target >= pace : true;
   document.getElementById('mtdPace').style.left = (pace*100)+'%';
   document.getElementById('mtdPct').classList.toggle('behind', !onPace);
+  renderYearCard();
   document.getElementById('mtdSub').textContent    = 'MTD · Rp '+fmtShort(m.total);
   document.getElementById('wtdSub').textContent    = wk?'WTD · Rp '+fmtShort(wk.total):'WTD · —';
   document.getElementById('ytdSub').textContent    = 'YTD · Rp '+fmtShort(ytdTotal);
@@ -1615,6 +1630,26 @@ function render(){
 
   renderCalendar();
   refreshSalesInlineStatus();
+}
+
+/* Kartu tahunan: rumus sama dengan kartu bulanan dan mengacu ke hari ini. Disembunyikan bila server belum mengirim target tahun. */
+function renderYearCard(){
+  const $ = id => document.getElementById(id), {year, dash} = state;
+  $('yearCard').hidden = dash.yearTarget == null;
+  if(dash.yearTarget == null) return;
+  const total = Number(dash.yearTotal)||0, target = Number(dash.yearTarget)||0;
+  const start = Date.UTC(year,0,1), length = (Date.UTC(year+1,0,1)-start)/864e5;
+  const passed = year===today.getFullYear() ? (Date.UTC(year,today.getMonth(),today.getDate())-start)/864e5+1 : year<today.getFullYear() ? length : 0;
+  const reached = target ? total/target : 0, pace = passed/length;
+  $('yTargetVal').textContent = 'Rp'+fmtShort(target);
+  $('yTargetVal').title = 'Target tahun: Rp '+fmtIDR(target)+' (terisi '+(Number(dash.yearTargetMonths)||0)+' dari 12 bulan)';
+  $('yVal').textContent = 'Rp'+fmtShort(total);
+  $('yVal').title = 'Achievement: Rp '+fmtIDR(total);
+  $('yPct').textContent = (reached*100).toFixed(1).replace('.',',')+'%';
+  $('yPct').classList.toggle('behind', target>0 && reached<pace);
+  $('yBar').style.transform = `scaleX(${Math.min(1, reached)})`;
+  $('yPace').style.left = (pace*100)+'%';
+  $('yLeft').textContent = passed>=length ? 'Tahun selesai' : 'Sisa '+(length-passed)+' hari';
 }
 
 function setDelta(id, cur, prev, suffix){
