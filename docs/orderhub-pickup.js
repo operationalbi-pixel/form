@@ -136,7 +136,7 @@
   function rowHtml(it, ship) {
     var note = it.st === 'Delivered' ? ic('how_to_reg', 'Diterima oleh', '<span><b>' + esc(it.oleh || '-') + '</b>' + (it.tgl ? '<small>' + esc(it.tgl + ' ' + it.jam) + '</small>' : '') + '</span>') + photo(it.foto, 'Foto')
       : it.ket ? ic('notes', 'Keterangan', '<span>' + esc(it.ket) + '</span>') + photo(it.fotoKet, 'Foto') : '';
-    return '<article class="pk-row"><div class="pk-who" data-open="' + esc(it.key) + '"><div class="pk-grow"><h5 class="pk-name">' + esc(it.nama || 'Penerima belum diisi') + '</h5><p class="pk-ad">' + esc(it.alamat || 'Alamat belum diisi') + '</p></div></div><div class="pk-side">' + stHtml(it) + goHtml(it) + '</div>'
+    return '<article class="pk-row"><div class="pk-who" data-open="' + esc(it.key) + '"><div class="pk-grow"><h5 class="pk-name">' + esc(it.nama || 'Penerima belum diisi') + (it.telp ? '<span class="pk-tel"> | ' + esc(it.telp) + '</span>' : '') + '</h5><p class="pk-ad">' + esc(it.alamat || 'Alamat belum diisi') + '</p></div></div><div class="pk-side">' + stHtml(it) + goHtml(it) + '</div>'
       + '<div class="pk-meta">' + awbHtml(it) + '<span>' + esc(it.barang.join(', ')) + '</span>' + (ship ? shipHtml(it) : '') + '</div>'
       + (note ? '<div class="pk-note">' + note + '</div>' : '') + '</article>';
   }
