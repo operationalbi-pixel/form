@@ -206,9 +206,9 @@ assert.match(carousel, /matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.match
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
 assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
-// Tujuh ikon acara di formulir sama persis dengan yang diterima server; ikon lama jatuh ke Launching.
+// Delapan ikon acara di formulir sama persis dengan yang diterima server; ikon lama jatuh ke Launching.
 const ikonForm = [...front.match(/const IKON = \[(.*)\];/)[1].matchAll(/\['(.+?)', '(.+?)'\]/g)];
-assert.deepEqual(ikonForm.map(m => m[2]), ['Ulang Tahun', 'Meeting', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'Star']);
+assert.deepEqual(ikonForm.map(m => m[2]), ['Ulang Tahun', 'Meeting', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'General Cleaning', 'Star']);
 assert.deepEqual(ikonForm.map(m => m[1]).sort(), [...vm.runInContext('CALENDAR_ICONS', ctx)].sort());
 assert.match(front, /let ikon = IKON_AWAL,/);
 ok(ctx.saveCalendarItem('A1', { id: uuid(41), kind: 'EVENT', title: 'Ikon lama', date: '2026-12-22', icon: '🎁' }));
