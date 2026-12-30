@@ -184,8 +184,9 @@
   .kal #ev-name::placeholder{color:#6b645f;opacity:1}
   .ev-more{display:grid;gap:12px;padding:2px 12px 12px}
   .ev-lbl{margin:0 0 6px;color:#57534e;font:600 12px Inter,sans-serif}
-  .ev-icons{display:flex;flex-wrap:wrap;gap:6px}
-  .kal .ev-icons button{display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:12px;background:#fff;font-size:21px;line-height:1;cursor:pointer}
+  /* Delapan ikon tetap satu baris; mengecil sedikit di kolom sempit. */
+  .ev-icons{display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:5px}
+  .kal .ev-icons button{display:grid;place-items:center;width:100%;height:40px;margin:0;padding:0;border:0;border-radius:12px;background:#fff;font-size:21px;line-height:1;cursor:pointer}
   .kal .ev-icons button:hover{background:#ebe8e5}.kal .ev-icons button[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px #1c1917}
   .ev-seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#dfdcd9}
   .ev-more [hidden]{display:none}

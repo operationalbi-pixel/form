@@ -26,7 +26,7 @@
   const hp = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
 
   /* ---------- Data ---------- */
-  const IKON = [['🎂', 'Ulang Tahun'], ['🤝', 'Meeting'], ['🎓', 'Training'], ['📹', 'Zoom'], ['🚀', 'Launching'], ['📣', 'Pengumuman'], ['⭐', 'Star']];
+  const IKON = [['🎂', 'Ulang Tahun'], ['🤝', 'Meeting'], ['🎓', 'Training'], ['📹', 'Zoom'], ['🚀', 'Launching'], ['📣', 'Pengumuman'], ['🧹', 'General Cleaning'], ['⭐', 'Star']];
   /* Pilihan awal di formulir tetap Launching, walau urutannya kelima. */
   const IKON_AWAL = '🚀';
   const WARNA = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
