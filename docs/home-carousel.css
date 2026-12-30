@@ -82,6 +82,8 @@
   .hc-slot .kal .kal-board{grid-template-columns:minmax(0,1fr) minmax(0,42%)}
   /* Isi kartu sedikit diperkecil secara merata, jadi urutan ukuran huruf tetap sama dan tidak ada yang terlipat. */
   .hc-slot :is(.kal,.bento-task)>*{zoom:.88}
+  /* Menu melayang kembali ke ukuran asli, supaya posisinya tepat di bawah tombolnya. */
+  .hc-slot :is(.ev-kal,.hc-lihat-menu){zoom:calc(1/.88)}
 
   @media(prefers-reduced-motion:reduce){.hc-slot{transition:none}}
 }
