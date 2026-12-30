@@ -233,14 +233,14 @@
     return ya + (yb - ya) * f - 24;
   }
   function pilihTgl(x, fokus, dariDaftar) {
-    blnTuju = null; pilih = x; const ulang = rentangSiap(); gambar(fokus); if (!dariDaftar) keTgl(x, true);
+    blnTuju = null; pilih = x; tulisTgl(); const ulang = rentangSiap(); gambar(fokus); if (!dariDaftar) keTgl(x, true);
     const g = G(), y = yMinggu(x);
     if (y != null && (ulang || y < g.scrollTop || y + 56 > g.scrollTop + g.clientHeight)) kalKe(y - 24, ulang);
   }
   /* blnTuju: bulan tujuan tombol panah, supaya klik beruntun tetap maju walau kalender masih bergerak. */
   let blnTuju = null;
   const geser = k => {
-    const d = blnTambah(blnTuju || bln, k); blnTuju = d; pilih = d === TODAY.slice(0, 7) ? TODAY : d + '-01';
+    const d = blnTambah(blnTuju || bln, k); blnTuju = d; pilih = d === TODAY.slice(0, 7) ? TODAY : d + '-01'; tulisTgl();
     const ulang = rentangSiap(); gambar(); keTgl(pilih, true);
     const m = G().querySelector('.kal-m[data-m="' + d + '"]'); if (m) kalKe(m.offsetTop, ulang);
   };
@@ -253,7 +253,31 @@
     $('ev-name').placeholder = isMemo ? 'Tulis memo' : 'Nama acara';
     $('ev-icons').parentNode.hidden = isMemo;
     if (!isMemo) $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
-    $('ev-ok').disabled = !clean($('ev-name').value);
+    $('ev-ok').disabled = !clean($('ev-name').value); tulisTgl();
+  }
+  /* Tanggal acara di formulir selalu sama dengan tanggal terpilih di kalender: mengubah salah satunya mengubah keduanya. */
+  let blnPilih = '';
+  function tulisTgl() {
+    const b = $('ev-tgl'); if (!b) return;
+    b.querySelector('span').textContent = tglPanjang(pilih, { day: 'numeric', month: 'short' });
+    b.setAttribute('aria-label', 'Tanggal: ' + tglPanjang(pilih, { dateStyle: 'full' }) + '. Klik untuk mengubah');
+  }
+  function gambarTgl(fokus) {
+    const m = blnPilih, mulai = day(m + '-01'), kosong = new Date(mulai * DAY).getUTCDay(), n = day(blnTambah(m, 1) + '-01') - mulai;
+    $('ev-kal-bln').textContent = tglPanjang(m + '-01', { month: 'long', year: 'numeric' });
+    $('ev-kal-isi').replaceChildren(...['M', 'S', 'S', 'R', 'K', 'J', 'S'].map(h => { const s = el('span', 'h', h); s.setAttribute('aria-hidden', 'true'); return s; }), ...Array.from({ length: n }, (_, i) => {
+      const x = iso(mulai + i), b = btn((x === TODAY ? 'kini' : '') + (x === pilih ? ' on' : ''), tglPanjang(x, { dateStyle: 'full' }), () => { tutupTgl(); pilihTgl(x); $('ev-tgl').focus(); }, String(i + 1));
+      if (!i) b.style.gridColumnStart = kosong + 1;
+      b.dataset.t = x; b.tabIndex = x === (fokus || pilih) ? 0 : -1; if (x === pilih) b.setAttribute('aria-current', 'date'); return b;
+    }));
+    const f = fokus && $('ev-kal').querySelector('[data-t="' + fokus + '"]'); if (f) f.focus();
+  }
+  function tutupTgl() { const k = $('ev-kal'); if (k.matches(':popover-open')) k.hidePopover(); }
+  function bukaTgl() {
+    const k = $('ev-kal'); blnPilih = pilih.slice(0, 7); k.showPopover(); gambarTgl(pilih);
+    const r = $('ev-tgl').getBoundingClientRect(), t = k.getBoundingClientRect(), atas = r.top - t.height - 6;
+    k.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - 8 - t.width))) + 'px';
+    k.style.top = Math.round(r.bottom + 6 + t.height > innerHeight - 8 && atas >= 8 ? atas : Math.max(8, Math.min(r.bottom + 6, innerHeight - 8 - t.height))) + 'px';
   }
   function bukaForm(k) {
     jenis = k; tutupMenu(); const form = $('ev-add'); form.hidden = false; form.classList.add('on'); formAcara(); $('ev-name').focus();
@@ -360,7 +384,9 @@
       '<div id="ev-menu" class="ev-menu" role="menu" hidden><button type="button" role="menuitem" data-j="acara">' + garis('M4 7h16v13H4zM4 11h16M8 3v4M16 3v4') + 'Acara</button><button type="button" role="menuitem" data-j="memo">' + garis('M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5') + 'Memo</button></div></div>' +
       '<form id="ev-add" class="ev-add" autocomplete="off" hidden><label class="kal-sr" for="ev-name">Nama acara atau memo</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Nama acara">' +
       '<div class="ev-more"><div><p class="ev-lbl" id="ev-ic-l">Ikon</p><div id="ev-icons" class="ev-icons" role="radiogroup" aria-labelledby="ev-ic-l"></div></div>' +
-      '<div class="ev-act"><button type="button" id="ev-no">Batal</button><button type="submit" id="ev-ok">Simpan</button></div></div></form><div id="ks-list"></div></aside>';
+      '<div class="ev-bar"><button type="button" id="ev-tgl" class="ev-tgl" title="Ubah tanggal" aria-haspopup="dialog">' + garis('M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4') + '<span></span></button>' +
+      '<div id="ev-kal" class="ev-kal" popover="auto" role="dialog" aria-label="Pilih tanggal"><div class="ev-kal-top"><b id="ev-kal-bln" aria-live="polite"></b><button type="button" data-g="-1" aria-label="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" data-g="1" aria-label="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div><div id="ev-kal-isi" class="ev-kal-isi"></div></div>' +
+      '<div class="ev-act"><button type="button" id="ev-no" aria-label="Batal" title="Batal">' + garis('M6 6l12 12M18 6 6 18') + '</button><button type="submit" id="ev-ok" aria-label="Simpan" title="Simpan">' + garis('M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M7.5 20v-6h9v6') + '</button></div></div></div></form><div id="ks-list"></div></aside>';
   }
   function wire() {
     const form = $('ev-add'), L = $('ks-list'), g = G();
@@ -376,6 +402,17 @@
     $('ev-no').onclick = () => { tutupForm(); $('ev-plus').focus(); };
     form.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); tutupForm(); if (document.activeElement) document.activeElement.blur(); } };
     form.onsubmit = simpan;
+    /* Klik tombol saat kalender kecil terbuka: popover sudah tertutup sendiri di pointerdown, jadi jangan dibuka lagi. */
+    let tadiBuka = false;
+    $('ev-tgl').addEventListener('pointerdown', () => { tadiBuka = $('ev-kal').matches(':popover-open'); });
+    $('ev-tgl').onclick = () => { const b = tadiBuka; tadiBuka = false; if (b) tutupTgl(); else bukaTgl(); };
+    $('ev-kal').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { blnPilih = blnTambah(blnPilih, +b.dataset.g); gambarTgl(); if (!$('ev-kal-isi').querySelector('[tabindex="0"]')) $('ev-kal-isi').querySelector('button').tabIndex = 0; } });
+    $('ev-kal').addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); tutupTgl(); $('ev-tgl').focus(); return; }
+      const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], t = e.target.dataset.t; if (!k || !t) return;
+      e.preventDefault(); const x = iso(day(t) + k); blnPilih = x.slice(0, 7); gambarTgl(x);
+    });
     $('ev-icons').addEventListener('keydown', e => {
       const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!k) return; e.preventDefault();
       const i = IKON.findIndex(([x]) => x === ikon); ikon = IKON[(i + k + IKON.length) % IKON.length][0]; formAcara(); $('ev-icons').querySelector('[aria-checked=true]').focus();

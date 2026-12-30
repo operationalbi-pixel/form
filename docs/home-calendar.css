@@ -196,8 +196,19 @@
   .kal .ev-outs button{height:30px;margin:0;padding:0 11px;border:1px solid #d6d3d1;border-radius:15px;background:#fff;color:#44403c;font:500 12.5px Inter,sans-serif;cursor:pointer}
   .kal .ev-outs button:hover{border-color:#78716c}.kal .ev-outs button[aria-pressed=true]{border-color:#1c1917;background:#1c1917;color:#fff}
   .ev-note{margin:0;color:#57534e;font-size:12.5px}
-  .ev-act{display:flex;justify-content:flex-end;gap:4px}
+  .ev-bar{display:flex;align-items:center;gap:2px;min-width:0}
+  .ev-act{display:flex;flex:1;min-width:0;justify-content:flex-end;gap:2px}
+  .kal .ev-act>.hc-lihat>.hc-lihat-btn{padding:0 8px}
+  .kal .ev-tgl{display:inline-flex;flex:none;align-items:center;gap:5px;height:36px;margin:0;padding:0 8px 0 6px;border:0;border-radius:18px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+  .kal .ev-tgl svg{width:17px;height:17px;color:#c8102e}.kal .ev-tgl:hover{background:#dfdcd9}
+  .ev-kal{position:fixed;inset:auto;margin:0;padding:10px;border:1px solid #e7e5e4;border-radius:14px;background:#fff;color:#1c1917;box-shadow:0 12px 32px rgba(28,25,23,.18)}
+  .ev-kal-top{display:flex;align-items:center;padding:0 0 6px 8px}.ev-kal-top b{flex:1;font:600 14px Inter,sans-serif}
+  .kal .ev-kal button{display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#1c1917;font:500 13px Inter,sans-serif;cursor:pointer}
+  .kal .ev-kal button:hover{background:#f0efee}.kal .ev-kal button.kini{color:#c8102e;font-weight:700}.kal .ev-kal button.on{background:#c8102e;color:#fff;font-weight:600}
+  .kal :is(.ev-tgl,.ev-kal button):focus-visible{outline:2px solid #1c1917;outline-offset:1px}
+  .ev-kal-isi{display:grid;grid-template-columns:repeat(7,34px);gap:1px}.ev-kal-isi .h{display:grid;place-items:center;height:26px;color:#57534e;font:600 11.5px Inter,sans-serif}
   .kal .ev-act button{height:36px;margin:0;padding:0 16px;border:0;border-radius:18px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}
+  .kal .ev-act :is(#ev-no,#ev-ok){display:grid;place-items:center;width:36px;padding:0}.kal .ev-act #ev-no:hover{background:#dfdcd9}
   /* Simpan selalu merah sesuai tema; sebelum nama diisi warnanya lebih pudar. */
   .kal .ev-act #ev-ok{background:#c8102e;color:#fff}.kal .ev-act #ev-ok:hover:not(:disabled){background:#a50d26}.kal .ev-act #ev-ok:disabled{background:#c8102e;color:#fff;opacity:.45;cursor:default}
   .kal :is(.ev-icons,.ev-seg,.ev-outs,.ev-act) button:focus-visible,.kal .ks-emo:focus-visible,.kal .ks-x:focus-visible,.kal-top button:focus-visible{outline:2px solid #1c1917;outline-offset:1px}

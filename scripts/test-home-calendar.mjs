@@ -211,6 +211,10 @@ const ikonForm = [...front.match(/const IKON = \[(.*)\];/)[1].matchAll(/\['(.+?)
 assert.deepEqual(ikonForm.map(m => m[2]), ['Ulang Tahun', 'Meeting', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'General Cleaning', 'Star']);
 assert.deepEqual(ikonForm.map(m => m[1]).sort(), [...vm.runInContext('CALENDAR_ICONS', ctx)].sort());
 assert.match(front, /let ikon = IKON_AWAL,/);
+// Tanggal di formulir selalu sama dengan tanggal terpilih, dan tombol ikon tetap punya nama.
+assert.match(front, /blnTuju = null; pilih = x; tulisTgl\(\);/);
+assert.match(front, /id="ev-no" aria-label="Batal"/);
+assert.match(front, /id="ev-ok" aria-label="Simpan"/);
 ok(ctx.saveCalendarItem('A1', { id: uuid(41), kind: 'EVENT', title: 'Ikon lama', date: '2026-12-22', icon: '🎁' }));
 assert.equal(view('A1').find(item => item.title === 'Ikon lama').icon, '🚀');
 for (const [i, [, e]] of ikonForm.entries()) {
