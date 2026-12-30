@@ -70,7 +70,9 @@
     if (diam()) selesai(); else balon.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.5)', opacity: 0 }], { duration: 200, easing: 'ease-in' }).onfinish = () => { if (!sibuk) selesai(); };
   }
   /* Daftar perlu waktu baca lebih lama; kabar yang masih ada lanjutannya lebih singkat. */
-  const hitung = () => { clearTimeout(jam); jam = setTimeout(berikut, antrean.length ? 6000 : (SEMPIT.matches ? 7000 : 10000) + balon.querySelectorAll('li,.sb-judul').length * 1200); };
+  /* Memo bisa sampai 200 huruf: tambah waktu baca untuk isi yang panjang. */
+  const baca = () => balon.classList.contains('panjang') ? 0 : Math.max(0, balon.textContent.length - 80) * 45;
+  const hitung = () => { clearTimeout(jam); jam = setTimeout(berikut, baca() + (antrean.length ? 6000 : (SEMPIT.matches ? 7000 : 10000) + balon.querySelectorAll('li,.sb-judul').length * 1200)); };
   function bicara(m, judul) {
     clearTimeout(antre); clearTimeout(jam); sibuk = true; sisi(); kecil.hidden = true; balon.hidden = false;
     balon.classList.remove('panjang'); balon.classList.add('ketik'); balon.replaceChildren(el('i'), el('i'), el('i'));
@@ -107,6 +109,7 @@
   function acara() {
     const a = window.BI_HOME_CALENDAR && BI_HOME_CALENDAR.hariIni ? BI_HOME_CALENDAR.hariIni() : [];
     return a.map(e => {
+      if (e.memo) return { kunci: 'memo:' + e.id, mendesak: false, m: { teks: 'Hari ini kamu ada memo: ' + e.judul } };
       const kue = e.ikon === '🎂', ultah = /^ulang tahun\b/i.test(e.judul);
       return { kunci: 'acara:' + e.id, mendesak: kue, m: { teks: 'Hari ini ' + (ultah ? 'ulang tahun' + e.judul.slice(11) : 'ada ' + e.judul) + '. ' + (kue ? 'Jangan lupa ucapkan selamat, ya!' : 'Semoga lancar, ya!'), ikon: e.ikon } };
     }).sort((x, y) => y.mendesak - x.mendesak);
@@ -116,13 +119,15 @@
     const sudah = catatan().sudah, a = acara();
     return (window.BI_HOME_PEDULI ? BI_HOME_PEDULI.cari(String(user().outlet || '').trim().toUpperCase()) : Promise.resolve([])).then(p => {
       const x = p.map(y => ({ kunci: y.kunci, m: { teks: y.isi[0], ikon: y.isi[1], sumber: y.isi[2] } }));
-      /* Peringatan cuaca, ulang tahun, hari raya, cuaca biasa, lalu acara lain. */
+      /* Peringatan cuaca, ulang tahun, hari raya, cuaca biasa, lalu acara lain dan memo. */
       const dini = x.filter(y => y.kunci.startsWith('dini:')), sisa = x.filter(y => !y.kunci.startsWith('dini:'));
       return dini.concat(a.filter(y => y.mendesak), sisa, a.filter(y => !y.mendesak)).find(y => !sudah.includes(y.kunci)) || null;
     });
   }
   const batas = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, null))]);
-  const sampaikan = (k, lanjut, judul) => { tandai(k.kunci); antrean = lanjut ? [lanjut] : []; bicara(k.m, judul); };
+  /* Memo hari ini yang belum disampaikan langsung menyusul, tidak menunggu pemeriksaan berikutnya. */
+  const memoLain = () => { const sudah = catatan().sudah; return acara().filter(x => x.kunci.startsWith('memo:') && !sudah.includes(x.kunci)).map(x => () => { tandai(x.kunci); bicara(x.m, ''); }); };
+  const sampaikan = (k, lanjut, judul) => { tandai(k.kunci); antrean = memoLain().concat(lanjut || []); bicara(k.m, judul); };
   const catat = t => { t.hariIni.forEach(x => dikenal.add(x.id)); adaTask = t.jumlah > 0; jejak(cap(t)); };
 
   function buka() {

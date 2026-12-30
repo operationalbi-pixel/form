@@ -563,7 +563,7 @@
   }
   /* Jendela dilebarkan atau tablet diputar: pasang kalender begitu tampilannya kembali melebar. */
   hp.addEventListener('change', () => { if (hp.matches) return; awal = true; mount(); });
-  window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser, tampil: () => { if (awal && board && board.isConnected && !hp.matches) tampilPilih(); }, hariIni: () => acara().filter(e => e.date === today()).map(e => ({ id: e.id, judul: e.title, ikon: e.icon })) };
+  window.BI_HOME_CALENDAR = { mount: mount, posisiGeser: posisiGeser, tampil: () => { if (awal && board && board.isConnected && !hp.matches) tampilPilih(); }, hariIni: () => acara().concat(memo()).filter(e => e.date === today()).map(e => ({ id: e.id, judul: e.title, ikon: e.icon, memo: e.kind === 'MEMO' })) };
   /* Outlet aktif yang boleh dipilih akun ini (BIHQ: semua outlet). */
   window.BI_HOME_CALENDAR.outlets = () => OUT.slice();
   mount();
