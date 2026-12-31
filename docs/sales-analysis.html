@@ -372,9 +372,6 @@
   .stmt-text .down{background:var(--bad)} .stmt-text .up{background:var(--ok)}
   .stmt-text em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:var(--mute);font-size:13px}
 
-  .cta-row{display:flex;gap:7px;align-items:center;padding:6px 9px;background:var(--accent-soft);border:1px dashed var(--accent);color:#b45309;font-size:11px;line-height:1.3;flex-shrink:0}
-  .cta-row .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;flex-shrink:0}
-  .cta-row b{font-weight:800}
 
   .analisa-wrap{display:flex;flex-direction:column;gap:4px;min-height:0;flex:1;overflow:hidden}
   .ana-head{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
@@ -479,7 +476,7 @@
      Latar #F5F5F4, kartu putih tanpa garis, merah Boga hanya untuk aksen.
      Sudut: kartu 20px, elemen di dalam kartu 12px, tag 8px, kapsul 999px (squircle bila didukung). */
   body.sales-analysis-page {--radius-tile:20px;--radius-inner:12px;--radius-tag:8px;--radius-pill:999px;--tile:#fff;--cell:#fafaf9}
-  body.sales-analysis-page :is(.calwrap,.kpi-month,.totals,.card,.spin,.cell,.wkcell,.hq-row .code,.hq-row .st,textarea.analisa,.cta-row) {corner-shape:squircle}
+  body.sales-analysis-page :is(.calwrap,.kpi-month,.totals,.card,.spin,.cell,.wkcell,.hq-row .code,.hq-row .st,textarea.analisa) {corner-shape:squircle}
   body.sales-analysis-page .target-icon {width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
   body.sales-analysis-page .target-icon .fill {fill:currentColor;stroke:none}
 
@@ -547,7 +544,6 @@
   body.sales-analysis-page .hq-row :is(.code,.st) {border-radius:var(--radius-tag)}
   body.sales-analysis-page textarea.analisa {border:0;border-radius:var(--radius-inner);background:var(--paper)}
   body.sales-analysis-page textarea.analisa:focus {background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)}
-  body.sales-analysis-page .cta-row {border:0;border-radius:var(--radius-inner)}
   body.sales-analysis-page :is(.actions button,.ana-head .tpl-btn,.dayinput-body .save) {border-radius:var(--radius-pill)}
 
   /* ===== Tahap 2: kalender heatmap + panel detail tanggal ===== */
@@ -792,6 +788,69 @@
     body.sales-analysis-page .dm-summary {margin:0 12px}
     body.sales-analysis-page .dm-body {padding:0 12px 12px}
   }
+
+  /* Panel informasi akun outlet */
+  [hidden] {display:none!important}
+  .si {display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .si-graf,.si-graf * {transition:none!important}
+  .si-chat .si-bars {margin:0 56px;gap:5px}
+  .si-card {background:#fff;border-radius:var(--radius-tile);corner-shape:squircle;padding:12px 14px;flex:none}
+  .si-card h4 {margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .si-dl {margin:0;display:grid;gap:9px}
+  .si-dl div {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .si-dl dt {font-size:12.5px;color:var(--mute)}
+  .si-dl dd {margin:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .si-dl em {font-style:normal} .si-dl .up {color:var(--ok)} .si-dl .dn {color:var(--accent)}
+  .si-card.si-graf {flex:0 1 250px;min-height:130px;display:flex;flex-direction:column}
+  .si-card h4 small {margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}
+  .si-bars {flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;font-size:11.5px;color:var(--mute)}
+  .si-bars div {display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0}
+  .si-bars p {flex:1;min-height:0;width:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+  .si-bars p span {flex:none;height:14px;line-height:14px}
+  .si-bars i {flex:0 1 auto;min-height:0;width:100%;max-width:28px;border-radius:4px 4px 0 0;background:#d6d3d1}
+  .si-bars b {font-weight:400}
+  .si-bars .hi i {background:var(--accent)}
+  .si-bars .hi :is(span,b) {color:var(--ink);font-weight:600}
+
+  /* Popup isian outlet */
+  .dm-nav {display:flex;align-items:center;gap:8px}
+  .arr2 {display:none;width:32px;height:32px;border:0;border-radius:999px;background:#fff;color:var(--ink);font-size:17px;cursor:pointer}
+  .arr2:disabled {opacity:.35;cursor:default}
+  .dm-entry {display:none}
+  .entry .arr2 {display:inline-flex;align-items:center;justify-content:center}
+  .entry :is(#dmSummary,#dmDivider,#dmBody) {display:none!important}
+  body.sales-analysis-page .modal.entry .mh h3 {min-width:178px;text-align:center}
+  .entry .dm-entry {display:flex;flex-direction:column;gap:10px;padding:4px 16px 16px;overflow-y:auto;min-height:0}
+  .de-tabs {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--paper-2);border-radius:999px;padding:3px;flex:none}
+  .de-tabs button {border:0;background:transparent;border-radius:999px;height:32px;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .de-tabs button.on {background:#fff;color:var(--accent);font-weight:600}
+  .de-tabs i {width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .de-facts {display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:2px 14px;flex:none}
+  .de-facts dt {font-size:12px;color:var(--mute)}
+  .de-facts dd {margin:2px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+  .de-facts .up {color:var(--ok)} .de-facts .dn {color:var(--accent)} .de-facts .flat {color:var(--mute);font-weight:400;font-size:13px}
+  body.sales-analysis-page .dm-entry :is(textarea.analisa,input.num):is(:focus,:focus-visible) {outline:none!important;border-color:transparent!important;background:#fff;box-shadow:inset 0 0 0 1.5px var(--rule)!important}
+  .dm-entry #deGlobal:empty {display:none}
+  body.sales-analysis-page .dm-entry .global-panel {margin:0}
+  .dm-entry #dayInputPanel {background:#fff;border:0;border-radius:var(--radius-tile);corner-shape:squircle;flex:none}
+  .entry:not([data-scope=day]) #dayInputPanel {display:none}
+  .entry:not(.admin) :is(#saveDay,#salesAmountStatus) {display:none!important}
+  .entry.admin .actions {display:none}
+  body.sales-analysis-page .dm-entry .dayinput-body {padding-bottom:14px}
+  body.sales-analysis-page .dm-entry .dp-stmt {display:flex!important;background:#fff;border-radius:var(--radius-tile);corner-shape:squircle;padding:12px 14px;flex:none}
+  .dm-entry .dp-stmt > .h,.dm-entry #stmtText {display:none!important}
+  body.sales-analysis-page .dm-entry .ana-head {justify-content:space-between!important}
+  body.sales-analysis-page .dm-entry .ana-head #anaLab {display:inline!important;font-size:13px}
+  body.sales-analysis-page .dm-entry textarea.analisa {min-height:132px;font-size:14px}
+  html.workspace-embedded body.sales-analysis-page .dm-entry .actions {padding-right:0}
+  @media(max-width:768px){
+    .si {overflow:visible;padding-bottom:88px}
+    .si-card.si-graf {flex:none;height:220px}
+    body.sales-analysis-page .modal-bg:has(.entry) {padding:0;align-items:flex-end}
+    body.sales-analysis-page .modal.entry {max-width:none;width:100%;max-height:92dvh;border-radius:20px 20px 0 0}
+    body.sales-analysis-page .dm-entry .actions {padding-right:64px!important}
+    body.sales-analysis-page .dm-entry :is(textarea.analisa,input.num) {font-size:16px}
+  }
 </style>
 </head>
 <body class="sales-analysis-page">
@@ -929,15 +988,8 @@
         <div class="tot"><div class="lbl">Tahun</div><div class="v"><span class="rp">Rp</span><span id="totYear">—</span></div><div class="d flat" id="totYearD">—</div></div>
       </div>
 
-      <div id="dayInputPanel" class="card">
-        <div class="h"><span>Input Sales Harian</span><span class="meta" id="inpMeta">—</span></div>
-        <div class="dayinput-body">
-          <span class="rp">Rp</span>
-          <input class="num mono" type="text" id="dayAmount" inputmode="numeric" autocomplete="off" placeholder="0" />
-          <button class="save" id="saveDay">Simpan</button>
-        </div>
-        <small id="salesAmountStatus" role="status" aria-live="polite" style="display:block;padding:0 12px 8px;color:var(--mute)"></small>
-      </div>
+      <!-- Akun outlet: informasi saja, isian ada di popup tanggal. -->
+      <div class="si" id="salesInfo" hidden></div>
 
       <!-- Detail tanggal terpilih: ringkasan, lalu tab Outlet (BIHQ) | Statement. -->
       <div class="card grow day-panel tab-outlet" id="dayPanel">
@@ -969,7 +1021,6 @@
         </div>
         <div class="stmt-body">
           <div class="stmt-text" id="stmtText">—</div>
-          <div class="cta-row" id="ctaRow" style="display:none"><div class="dot"></div><div class="t" id="ctaText"></div></div>
           <div class="analisa-wrap">
             <div class="ana-head" id="anaHead">
               <span id="anaLab">Analisa Harian</span>
@@ -996,7 +1047,7 @@
 <div class="modal-bg" id="dayModal">
   <div class="modal day-modal" id="dayModalInner">
     <div class="mh">
-      <h3 id="dmTitle">Detail Hari</h3>
+      <div class="dm-nav"><button type="button" class="arr2" id="dePrev" aria-label="Hari sebelumnya">‹</button><h3 id="dmTitle">Detail Hari</h3><button type="button" class="arr2" id="deNext" aria-label="Hari berikutnya">›</button></div>
       <div class="mh-actions">
         <button class="copy-daily-report" id="btnCopyDailyReport" type="button" style="display:none">Salin Daily Report</button>
         <button class="close" id="dmClose">×</button>
@@ -1005,6 +1056,20 @@
     <div class="dm-summary" id="dmSummary"></div>
     <div class="dm-divider" id="dmDivider"></div>
     <div class="dm-body" id="dmBody"></div>
+    <div class="dm-entry" id="dmEntry">
+      <div class="de-tabs" id="deTabs"></div>
+      <div id="deGlobal"></div>
+      <dl class="de-facts" id="deFacts"></dl>
+      <div id="dayInputPanel" class="card">
+        <div class="h"><span>Input Sales Harian</span><span class="meta" id="inpMeta">—</span></div>
+        <div class="dayinput-body">
+          <span class="rp">Rp</span>
+          <input class="num mono" type="text" id="dayAmount" inputmode="numeric" autocomplete="off" placeholder="0" />
+          <button class="save" id="saveDay">Simpan</button>
+        </div>
+        <small id="salesAmountStatus" role="status" aria-live="polite" style="display:block;padding:0 12px 8px;color:var(--mute)"></small>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1562,7 +1627,7 @@ function render(){
   setDelta('totYearD', ytdTotal, prevYtdTotal, 'vs YTD '+(year-1));
 
   // panel swap
-  document.getElementById('dayInputPanel').style.display = isHQ?'none':'';
+  placeEditor(isHQ);
   document.getElementById('hqDetailPanel').style.display = isHQ?'':'none';
   renderDayPanel(selDay, dt, isHQ);
 
@@ -1615,18 +1680,8 @@ function render(){
   // Statement harian sama dengan ringkasan di bawah judul tanggal; tampilkan hanya untuk Mingguan/Bulanan.
   document.getElementById('stmtText').style.display = scope==='day' ? 'none' : '';
   renderHQDetail();
-
-  // CTA
-  const cta = document.getElementById('ctaRow');
-  if (session.role!=='admin'){
-    if(dt.getDay()===0 && wk && wk.status!=='done'){
-      cta.style.display='flex';
-      document.getElementById('ctaText').innerHTML = `<b>Hari ini Minggu.</b> Lengkapi <b>Analisa Mingguan (W-${weekOfYear(year,month,day)})</b>.`;
-    } else if(day===dim && m.status!=='done'){
-      cta.style.display='flex';
-      document.getElementById('ctaText').innerHTML = `<b>Akhir bulan.</b> Lengkapi <b>Analisa Bulanan (${ID_MONTHS_LONG[month-1]})</b>.`;
-    } else cta.style.display='none';
-  } else cta.style.display='none';
+  renderInfoPanel();
+  renderEntry();
 
   renderCalendar();
   refreshSalesInlineStatus();
@@ -1961,15 +2016,15 @@ function renderCalendar(){
           if (dow===6){
             const wk = dash.weeks.find(w=>w.w===dInfo.week);
             bd.append(makeBadge('W', wk?wk.status:'na'));
-          } else bd.append(makeBadge('W','na'));
-          bd.append(makeBadge('M', dayNum===dim?dash.month.status:'na'));
+          }
+          if(dayNum===dim) bd.append(makeBadge('M', dash.month.status));
           const foot=document.createElement('div'); foot.className='cell-foot';
           foot.append(bd,makeCalendarTarget(dInfo,dayNum));
           cell.append(foot);
         }
-        cell.title = dayNum===day ? 'Klik lagi untuk membuka detail hari' : '';
+        cell.title = !isHQ ? 'Klik untuk isi sales dan analisa' : dayNum===day ? 'Klik lagi untuk membuka detail hari' : '';
         cell.addEventListener('click', ()=>{
-          if(state.day===dayNum){ openDayModal(dayNum); return; }
+          if(!isHQ || state.day===dayNum){ openDayModal(dayNum); return; }
           state.day = dayNum; render();
         });
       }
@@ -2377,8 +2432,96 @@ for(const id of ['dayAmount','anaBox']){
 }
 
 /* ============= DAY DETAIL MODAL ============= */
-function openDayModal(day){
+/* Isian outlet (popup) dan panel informasi */
+const fmtJt = n => 'Rp'+fmtShort(Math.round(n));
+const dayLabel = d => ID_DOW_LONG[new Date(state.year,state.month-1,d).getDay()]+', '+d+' '+ID_MONTHS_SHORT[state.month-1];
+// Tanggal terakhir yang sudah berjalan di bulan yang dibuka (0 = bulan depan).
+function lastPassedDay(){
+  const v=state.year*100+state.month, t=today.getFullYear()*100+today.getMonth()+1;
+  return v===t ? today.getDate() : v<t ? state.dash.daysInMonth : 0;
+}
+const weekNo = d => weekOfYear(state.year,state.month,d);
+// Minggu dan bulan baru ditagih setelah selesai.
+function weekDue(w){ const wk=state.dash.weeks.find(x=>x.w===w), sun=state.dash.days.findIndex((d,i)=>d.week===w&&new Date(state.year,state.month-1,i+1).getDay()===0)+1; return !!wk && wk.status!=='done' && sun>0 && sun<=lastPassedDay(); }
+function monthDue(){ return state.dash.month.status!=='done' && lastPassedDay()>=state.dash.daysInMonth; }
+
+// Isian yang sama dipakai BIHQ (tab Statement) dan outlet (popup): pindahkan, jangan digandakan.
+function placeEditor(isHQ){
+  const stmt=document.querySelector('.dp-stmt'), home=document.getElementById(isHQ?'dayPanel':'dmEntry');
+  if(stmt.parentNode!==home) home.append(stmt);
+  document.getElementById('dayPanel').hidden=!isHQ;
+  document.getElementById('salesInfo').hidden=isHQ;
+}
+// Mingguan hanya di hari Minggu, bulanan hanya di tanggal terakhir bulan.
+const scopesOf = d => ['day',...(new Date(state.year,state.month-1,d).getDay()===0?['week']:[]),...(d===state.dash.daysInMonth?['month']:[])];
+function openEntry(day, scope){
+  state.day=day; state.scope=scopesOf(day).includes(scope)?scope:'day';
+  document.getElementById('dayModalInner').classList.add('store','entry');
+  document.getElementById('btnCopyDailyReport').style.display='none';
+  document.getElementById('dayModal').classList.add('show');
+  render();
+  const f=document.getElementById(state.scope==='day'&&!document.getElementById('dayAmount').value?'dayAmount':'anaBox');
+  if(matchMedia('(hover:hover)').matches) f.focus();
+}
+function renderEntry(){
+  const inner=document.getElementById('dayModalInner');
+  if(state.dash.isAggregate || !inner.classList.contains('entry')) return;
+  const $=id=>document.getElementById(id), {day,scope,month,year,dash}=state, d=dash.days[day-1], wk=dash.weeks.find(w=>w.w===d.week)||{}, m=dash.month;
+  const admin=session.role==='admin';
+  inner.dataset.scope=scope; inner.classList.toggle('admin',admin);
+  $('dmTitle').textContent=dayLabel(day)+' '+year;
+  $('deTabs').hidden=scopesOf(day).length<2;
+  $('dePrev').disabled=day<=1; $('deNext').disabled=day>=dash.daysInMonth;
+  $('deTabs').replaceChildren(...[['day','Harian',d.daily.status!=='done'&&day<=lastPassedDay()],['week','Mingguan',weekDue(d.week)],['month','Bulanan',monthDue()]].filter(x=>scopesOf(day).includes(x[0])).map(([k,t,due])=>{
+    const b=document.createElement('button'); b.type='button'; b.className=k===scope?'on':''; b.textContent=t; b.setAttribute('aria-pressed',k===scope);
+    if(due){ const i=document.createElement('i'); i.title='Belum diisi'; b.append(i); }
+    b.onclick=()=>{ state.scope=k; render(); }; return b; }));
+  const info=scope==='day'&&renderGlobalReadonlyPanel(d); $('deGlobal').replaceChildren(...(info?[info]:[]));
+  const beda=(a,b)=>{ if(!a||!b) return '<span class="flat">Belum ada</span>'; const p=(a-b)/b*100; return `<span class="${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1).replace('.',',')}%</span>`; };
+  const uang=n=>n>0?fmtJt(n):'<span class="flat">Belum ada</span>';
+  const pd=d.prevDate?parseDateKey(d.prevDate):new Date(year,month-1,day-7), dow=ID_DOW_SHORT[pd.getDay()]+' '+pd.getDate()+' '+ID_MONTHS_SHORT[pd.getMonth()], prev=Number(d.prevSales)||0;
+  const facts=scope==='day' ? [['Target',uang(d.dailyTarget)],[dow,uang(prev)],['Perubahan',beda(d.sales,prev)]]
+    : scope==='week' ? [['Total W-'+weekNo(day),uang(wk.total)],['Minggu sebelumnya',uang(wk.prevTotal)],['Perubahan',beda(wk.total,Number(wk.prevTotal))]]
+    : [['Total '+ID_MONTHS_LONG[month-1],uang(m.total)],['Target',uang(m.target)],['vs '+ID_MONTHS_SHORT[month-1]+' '+(year-1),beda(m.total,Number(dash.prevMonthTotal))]];
+  $('deFacts').innerHTML=facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('submitBtn').textContent='Simpan';
+  if(!admin) $('inpMeta').textContent=d.sales>0||d.daily.status==='done'?'Tersimpan':'Belum diisi';
+}
+document.getElementById('dePrev').addEventListener('click',()=>openEntry(state.day-1,'day'));
+document.getElementById('deNext').addEventListener('click',()=>openEntry(state.day+1,'day'));
+
+function renderInfoPanel(){
+  const box=document.getElementById('salesInfo'), {dash,year,month}=state;
+  if(dash.isAggregate) return;
+  const last=lastPassedDay(), dim=dash.daysInMonth, dow=d=>new Date(year,month-1,d).getDay();
+  const m=dash.month, total=Number(m.total)||0, target=Number(m.target)||0, isi=dash.days.map((d,i)=>[i+1,Number(d.sales)||0]).filter(x=>x[1]>0), avg=isi.length?total/isi.length:0;
+  const perDow=[1,2,3,4,5,6,0].map(w=>{ const v=isi.filter(x=>dow(x[0])===w); return {w,n:v.length,avg:v.length?v.reduce((a,x)=>a+x[1],0)/v.length:0}; });
+  // Hari yang masih bisa menghasilkan sales: hari ini (bila belum diisi) sampai akhir bulan.
+  const kiniBulan=year===today.getFullYear()&&month===today.getMonth()+1, sisa=[];
+  if(kiniBulan) for(let d=last;d<=dim;d++) if(!(dash.days[d-1].sales>0)) sisa.push(d);
+  const kurang=target-total, tutup=total+sisa.reduce((a,d)=>a+(perDow.find(x=>x.w===dow(d)).avg||avg),0);
+  const persen=target>0?` <em class="${tutup>=target?'up':'dn'}">(${Math.round(tutup/target*100)}%)</em>`:'';
+  const baris=[['Actual Average Daily Sales',isi.length?fmtJt(avg):'Belum ada']];
+  if(target>0) baris.push(kurang<=0?['To Achieve 100%','Tercapai']:sisa.length?['To Achieve 100%, Need',fmtJt(kurang/sisa.length)+' / Day']:['To Achieve 100%',last?'Kurang '+fmtJt(kurang):fmtJt(target/dim)+' / Day']);
+  if(isi.length) baris.push([sisa.length?'Estimasi Close Akhir Bulan':'Close Akhir Bulan',fmtJt(tutup)+persen]);
+  const max=Math.max(...perDow.map(x=>x.avg));
+  box.innerHTML=`<section class="si-card"><dl class="si-dl">${baris.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`+
+    (isi.length?`<section class="si-card si-graf"><h4>Average Daily Sales by Day<small>juta rupiah</small></h4><div class="si-bars" role="img" aria-label="${perDow.filter(x=>x.n).map(x=>ID_DOW_LONG[x.w]+' '+fmtJt(x.avg)).join(', ')}">${perDow.map(x=>`<div class="${x.n&&x.avg===max?'hi':''}" title="${ID_DOW_LONG[x.w]}: ${x.n?'rata-rata Rp '+fmtIDR(x.avg)+' dari '+x.n+' hari':'belum ada sales'}"><p><span>${x.n?(x.avg/1e6).toFixed(1).replace('.',','):''}</span><i style="flex-basis:calc((100% - 18px)*${x.n?(x.avg/max).toFixed(3):0})"></i></p><b>${ID_DOW_SHORT[x.w]}</b></div>`).join('')}</div></section>`:'');
+  // Jangan sampai tertutup tombol chat: pendekkan kartu grafik; kalau terlalu pendek, sisihkan ruang kiri dan kanan sama besar.
+  const graf=box.querySelector('.si-graf');
+  if(graf&&matchMedia('(min-width:769px)').matches){
+    const r=graf.getBoundingClientRect(), batas=innerHeight-76;
+    if(r.bottom>batas){ if(batas-r.top>=165) graf.style.maxHeight=(batas-r.top)+'px'; else graf.classList.add('si-chat'); }
+  }
+}
+
+document.fonts&&document.fonts.ready.then(()=>{ if(state.dash) renderInfoPanel(); });
+window.addEventListener('resize',()=>{ if(state.dash) renderInfoPanel(); });
+
+function openDayModal(day, scope){
   if (!state.dash) return;
+  if (!state.dash.isAggregate){ openEntry(day, scope||'day'); return; }
+  document.getElementById('dayModalInner').classList.remove('entry');
   const {year, month} = state;
   const dash = state.dash;
   const isHQ = dash.isAggregate;
