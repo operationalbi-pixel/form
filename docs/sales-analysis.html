@@ -2431,7 +2431,8 @@ for(const id of ['dayAmount','anaBox']){
   document.getElementById(id).addEventListener('blur',()=>{const field=id==='dayAmount'?'sales':'analysis';if(salesEditorDrafts.has(salesEditorKey(field)))saveSalesEditor(field,true);});
 }
 
-/* ============= ISIAN OUTLET (popup) DAN PANEL INFORMASI ============= */
+/* ============= DAY DETAIL MODAL ============= */
+/* Isian outlet (popup) dan panel informasi */
 const fmtJt = n => 'Rp'+fmtShort(Math.round(n));
 const dayLabel = d => ID_DOW_LONG[new Date(state.year,state.month-1,d).getDay()]+', '+d+' '+ID_MONTHS_SHORT[state.month-1];
 // Tanggal terakhir yang sudah berjalan di bulan yang dibuka (0 = bulan depan).
@@ -2517,7 +2518,6 @@ function renderInfoPanel(){
 document.fonts&&document.fonts.ready.then(()=>{ if(state.dash) renderInfoPanel(); });
 window.addEventListener('resize',()=>{ if(state.dash) renderInfoPanel(); });
 
-/* ============= DAY DETAIL MODAL ============= */
 function openDayModal(day, scope){
   if (!state.dash) return;
   if (!state.dash.isAggregate){ openEntry(day, scope||'day'); return; }
