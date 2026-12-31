@@ -19,10 +19,27 @@
     const list = slot(), n = list.length; if (!n) return;
     let a = list.findIndex(s => kunci(s) === aktif);
     if (a < 0) { a = Math.max(0, list.findIndex(s => jenis(s) === 'bento-task')); aktif = kunci(list[a]); }
-    /* Jarak melingkar dari kartu tengah. Hanya kartu -1, 0 dan 1 yang terlihat; sisanya (-2 dan 2) bersembunyi di belakang. */
-    list.forEach((s, i) => { let d = (i - a + n) % n; if (d > n / 2) d -= n; s.dataset.pos = Math.max(-2, Math.min(2, d)); });
+    /* Jarak melingkar dari kartu tengah. Paling banyak lima kartu terlihat (-2 sampai 2); sisanya (-3 dan 3) bersembunyi di belakang. */
+    list.forEach((s, i) => { let d = (i - a + n) % n; if (d > n / 2) d -= n; s.dataset.pos = Math.max(-3, Math.min(3, d)); });
+    jarak();
     /* Kartu utama menentukan seberapa jauh kartu samping digeser (kartu lebar butuh jarak lebih besar). */
     if (list[a].parentElement) list[a].parentElement.dataset.utama = jenis(list[a]);
+  }
+  /* Sampai tiga kartu, jaraknya dari CSS. Lebih dari itu dirapatkan (semakin banyak semakin rapat): tepi luar kartu 1 dan 2
+     diletakkan berurutan di ruang di samping kartu tengah, jadi kartu sempit seperti Tasks tidak tertutup kartu lebar di depannya.
+     Rumusnya kebalikan proyeksi perspektif 1400px untuk kartu yang miring 48 derajat (setengah cos = .3346, setengah sin = .3716). */
+  function jarak() {
+    const list = slot(), n = list.length, t = list.find(s => s.dataset.pos === '0'), info = list.find(s => jenis(s) === 'bento-news');
+    if (!t) return;
+    if (n <= 3 || !info) { list.forEach(s => s.style.removeProperty('--x')); return; }
+    const tengah = t.offsetWidth / 2, rapat = Math.max(.8, Math.min(1, 1 - (n - 5) * .05));
+    /* Berhenti sebelum menu cepat di tepi kanan layar. */
+    const ruang = Math.min((info.offsetWidth * .64 - tengah * .6) * rapat, innerWidth / 2 - 75 - tengah);
+    list.forEach(s => {
+      const p = Math.abs(+s.dataset.pos), w = s.offsetWidth; if (!p) return;
+      const tepi = tengah + ruang * (p === 1 ? .56 : 1), z = p === 1 ? -300 : -460;
+      pasangGaya(s, '--x', Math.round(tepi * (1400 - z - .3716 * w) / 1400 - .3346 * w) + 'px');
+    });
   }
   function langkah(arah) {
     const list = slot(), n = list.length; if (!n) return;
@@ -73,6 +90,7 @@
     pasangGaya(ws, 'margin-top', Math.round(atas - (p.top - mt)) + 'px');
     /* Menu cepat ada di tepi kanan, jadi di bawah kartu hanya disisakan 74 px untuk pantulan. */
     pasangGaya(ws, '--hc-h', Math.max(360, Math.round(innerHeight - atas - 74)) + 'px');
+    jarak();
   }
   /* Ukur ulang di frame berikutnya, bukan di dalam callback ResizeObserver, supaya tidak memicu
      galat "ResizeObserver loop completed with undelivered notifications". */
