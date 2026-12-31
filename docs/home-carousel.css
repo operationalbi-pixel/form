@@ -60,20 +60,26 @@
     -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%)}
   .hc-pantul>*{width:100%!important;height:100%!important;zoom:1;min-height:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
   .hc-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
-  .hc-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.93)}
-  .hc-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.93)}
-  /* Kartu lain menunggu di belakang kartu samping, tidak terlihat dan tidak bisa difokus. */
-  .hc-slot:is([data-pos="-2"],[data-pos="2"]){z-index:1;opacity:0;visibility:hidden;pointer-events:none}
-  .hc-slot[data-pos="-2"]{transform:translateX(calc(var(--wu) * -.6)) translateZ(-620px) rotateY(48deg)}
-  .hc-slot[data-pos="2"]{transform:translateX(calc(var(--wu) * .6)) translateZ(-620px) rotateY(-48deg)}
+  /* --x: jarak kartu samping dari tengah. Untuk lebih dari tiga kartu dihitung jarak() di home-carousel.js. */
+  .hc-slot{--x:calc(var(--wu) * .52)}
+  .hc-slot:is([data-pos="-1"],[data-pos="1"]){z-index:2;filter:brightness(.93)}
+  .hc-slot:is([data-pos="-2"],[data-pos="2"],[data-pos="-3"],[data-pos="3"]){z-index:1;filter:brightness(.87)}
+  .hc-slot[data-pos="-1"]{transform:translateX(calc(var(--x) * -1)) translateZ(-300px) rotateY(48deg)}
+  .hc-slot[data-pos="1"]{transform:translateX(var(--x)) translateZ(-300px) rotateY(-48deg)}
+  .hc-slot[data-pos="-2"]{transform:translateX(calc(var(--x) * -1)) translateZ(-460px) rotateY(48deg)}
+  .hc-slot[data-pos="2"]{transform:translateX(var(--x)) translateZ(-460px) rotateY(-48deg)}
+  /* Kartu keenam dan seterusnya menunggu di belakang, tidak terlihat dan tidak bisa difokus. */
+  .hc-slot:is([data-pos="-3"],[data-pos="3"]){opacity:0;visibility:hidden;pointer-events:none}
+  .hc-slot[data-pos="-3"]{transform:translateX(calc(var(--x) * -.9)) translateZ(-620px) rotateY(48deg)}
+  .hc-slot[data-pos="3"]{transform:translateX(calc(var(--x) * .9)) translateZ(-620px) rotateY(-48deg)}
   .hc-slot:not([data-pos="0"]):hover{filter:brightness(.98)}
   /* Disorot mouse: kartu samping sedikit menoleh ke depan. */
   /* Bidang .hc-rel berada di depan kartu samping (yang mundur 300px), jadi tidak boleh menangkap mouse. */
   .hc-rel{pointer-events:none}.hc-slot{pointer-events:auto}
   @media(hover:hover){
     .hc-slot:not([data-pos="0"]):hover{transition-duration:.35s}
-    .hc-slot[data-pos="-1"]:hover{transform:translateX(calc(var(--wu) * -.5)) translateZ(-300px) rotateY(43deg)}
-    .hc-slot[data-pos="1"]:hover{transform:translateX(calc(var(--wu) * .5)) translateZ(-300px) rotateY(-43deg)}
+    .hc-slot[data-pos="-1"]:hover{transform:translateX(calc(var(--x) * -.96)) translateZ(-300px) rotateY(43deg)}
+    .hc-slot[data-pos="1"]:hover{transform:translateX(calc(var(--x) * .96)) translateZ(-300px) rotateY(-43deg)}
   }
   /* Kartu samping hanya bisa diklik untuk dibawa ke tengah. */
   .hc-slot:not([data-pos="0"]) .hc-kartu *{pointer-events:none}
