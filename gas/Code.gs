@@ -169,6 +169,7 @@ function apiActions_() {
     adminAddNews: adminAddNews,
     adminUpdateNews: adminUpdateNews,
     adminDeleteNews: adminDeleteNews,
+    adminOrderNews: adminOrderNews,
     adminAddItem: adminAddItem,
     adminAddPage: adminAddPage,
     adminPageVisibility: getAdminPageVisibility,
@@ -918,7 +919,8 @@ function adminAddNews(token, payload) {
     try {
       const sheet = ensureNewsSheet_();
       const imageUrl = resolveNewsImage_(payload, '', newsId);
-      sheet.appendRow([newsId, title, content, imageUrl, linkUrl, new Date(), true, employee.nik, buttonLabel]);
+      // Urutan dikosongkan: kartu baru tampil paling depan sampai Admin mengaturnya.
+      sheet.appendRow([newsId, title, content, imageUrl, linkUrl, new Date(), true, employee.nik, buttonLabel, payload.homeCard === undefined || truthy_(payload.homeCard), '']);
       clearSharedAppCache_();
       sendRealtimeMobilePush_({}, {
         id: 'NEWS:' + newsId,
@@ -1242,8 +1244,35 @@ function adminUpdateNews(token, payload) {
       const imageUrl = resolveNewsImage_(payload, String(current[3] || ''), id);
       sheet.getRange(row, 2, 1, 4).setValues([[title, content, imageUrl, linkUrl]]);
       sheet.getRange(row, 9).setValue(buttonLabel);
+      // Halaman versi lama tidak mengirim homeCard: pilihan yang tersimpan dibiarkan.
+      if (payload.homeCard !== undefined) {
+        const homeCard = truthy_(payload.homeCard);
+        sheet.getRange(row, 10).setValue(homeCard);
+        if (!homeCard) sheet.getRange(row, 11).setValue('');
+      }
       clearSharedAppCache_();
       return { news: readNews_(false), newsId: id };
+    } finally { lock.releaseLock(); }
+  });
+}
+
+/** Admin: simpan urutan kartu Informasi di Home. ids berurutan dari kartu paling depan. */
+function adminOrderNews(token, ids) {
+  return safe_(function () {
+    requireAdmin_(token);
+    const order = {};
+    (Array.isArray(ids) ? ids : []).slice(0, 100).forEach(function (id, index) { order['id:' + String(id).trim()] = index + 1; });
+    if (!Object.keys(order).length) throw new Error('Urutan kartu tidak valid.');
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      const sheet = ensureNewsSheet_();
+      const count = sheet.getLastRow() - 1;
+      if (count < 1) throw new Error('Belum ada berita.');
+      const rows = sheet.getRange(2, 1, count, 11).getValues();
+      sheet.getRange(2, 11, count, 1).setValues(rows.map(function (row) { return [order['id:' + String(row[0]).trim()] || row[10]]; }));
+      clearSharedAppCache_();
+      return { news: readNews_(false) };
     } finally { lock.releaseLock(); }
   });
 }
@@ -15314,11 +15343,11 @@ function clearLoginFailures_(nik) { CacheService.getScriptCache().remove('loginf
 
 function ensureNewsSheet_() {
   const sheet = ensureSheet_(CONFIG.NEWS_SHEET,
-    ['ID', 'TITLE', 'CONTENT', 'IMAGE_URL', 'LINK_URL', 'PUBLISHED_AT', 'ACTIVE', 'CREATED_BY', 'BUTTON_LABEL']);
-  // Sheet lama dibuat dengan 8 kolom: tambahkan kolom teks tombol berita sekali saja.
-  if (sheet.getLastColumn() < 9) {
-    if (sheet.getMaxColumns() < 9) sheet.insertColumnsAfter(sheet.getMaxColumns(), 9 - sheet.getMaxColumns());
-    sheet.getRange(1, 9).setValue('BUTTON_LABEL').setFontWeight('bold').setBackground('#9f172b').setFontColor('#ffffff');
+    ['ID', 'TITLE', 'CONTENT', 'IMAGE_URL', 'LINK_URL', 'PUBLISHED_AT', 'ACTIVE', 'CREATED_BY', 'BUTTON_LABEL', 'HOME_CARD', 'CARD_ORDER']);
+  // Sheet lama dibuat dengan 8 atau 9 kolom: tambahkan kolom teks tombol, kartu Home dan urutannya sekali saja.
+  if (sheet.getLastColumn() < 11) {
+    if (sheet.getMaxColumns() < 11) sheet.insertColumnsAfter(sheet.getMaxColumns(), 11 - sheet.getMaxColumns());
+    sheet.getRange(1, 9, 1, 3).setValues([['BUTTON_LABEL', 'HOME_CARD', 'CARD_ORDER']]).setFontWeight('bold').setBackground('#9f172b').setFontColor('#ffffff');
   }
   return sheet;
 }
@@ -15422,14 +15451,15 @@ function resolveNewsImage_(payload, existingUrl, newsId) {
   return suppliedUrl ? normalizeNewsImageUrl_(suppliedUrl) : String(existingUrl || '');
 }
 
+// Berita lama belum punya nilai HOME_CARD: tetap tampil sebagai kartu di Home. cardOrder 0 = belum diatur.
 function readNews_(publicOnly) {
   let news = readScriptJsonCache_(SHARED_APP_CACHE_.news);
   if (!Array.isArray(news)) {
     const sheet = ensureNewsSheet_();
-    news = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).getValues()
+    news = sheet.getLastRow() < 2 ? [] : sheet.getRange(2, 1, sheet.getLastRow() - 1, 11).getValues()
       .filter(function (r) { return truthy_(r[6]); })
       .map(function (r) {
-        return { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), buttonLabel: String(r[8] || ''), publishedAt: dateIso_(r[5]), createdBy: String(r[7] || '') };
+        return { id: String(r[0]), title: String(r[1]), content: String(r[2]), imageUrl: String(r[3] || ''), linkUrl: String(r[4] || ''), buttonLabel: String(r[8] || ''), homeCard: String(r[9]) === '' || truthy_(r[9]), cardOrder: Number(r[10]) || 0, publishedAt: dateIso_(r[5]), createdBy: String(r[7] || '') };
       }).sort(function (a, b) { return b.publishedAt.localeCompare(a.publishedAt); }).slice(0, 100);
     writeScriptJsonCache_(SHARED_APP_CACHE_.news, news, SHARED_APP_CACHE_TTL_);
   }
@@ -15533,7 +15563,7 @@ function readPagesForEmployee_(employee) { return readNavigationPages_(); }
 // setiap kali aplikasi dibuka. Simpan 5 menit di CacheService; fungsi admin yang mengubahnya
 // menghapus cache ini, jadi perubahan lewat aplikasi langsung terlihat. Edit langsung di Sheet
 // terlihat paling lama 5 menit kemudian.
-const SHARED_APP_CACHE_ = { tasks: 'app-shared-tasks-v1', pages: 'app-shared-pages-v1', news: 'app-shared-news-v1', visibility: 'app-shared-visibility-v1' };
+const SHARED_APP_CACHE_ = { tasks: 'app-shared-tasks-v1', pages: 'app-shared-pages-v1', news: 'app-shared-news-v2', visibility: 'app-shared-visibility-v1' };
 const SHARED_APP_CACHE_TTL_ = 300;
 
 function clearSharedAppCache_() {

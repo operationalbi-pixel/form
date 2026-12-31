@@ -9,21 +9,25 @@
   'use strict';
   const SEMPIT = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
   const JENIS = ['bento-news', 'bento-task', 'kal'];
-  let aktif = 'bento-task', panggung = null, pengamat = [];
+  /* aktif = kunci kartu tengah. Kartu Informasi bisa lebih dari satu, jadi kuncinya memakai id berita. */
+  let aktif = 'bento-task', panggung = null, pengamat = [], geserInfo = 0;
 
   const slot = () => panggung ? [...panggung.querySelectorAll('.hc-slot')] : [];
   const jenis = s => JENIS.find(c => s.firstElementChild.classList.contains(c));
+  const kunci = s => { const k = s.firstElementChild; return jenis(s) + (k.dataset.news ? ':' + k.dataset.news : ''); };
   function susun() {
     const list = slot(), n = list.length; if (!n) return;
-    let a = list.findIndex(s => jenis(s) === aktif); if (a < 0) { a = 0; aktif = jenis(list[0]); }
-    list.forEach((s, i) => { s.dataset.pos = n === 2 ? (i === a ? 0 : 1) : ((i - a + n + 1) % n) - 1; });
+    let a = list.findIndex(s => kunci(s) === aktif);
+    if (a < 0) { a = Math.max(0, list.findIndex(s => jenis(s) === 'bento-task')); aktif = kunci(list[a]); }
+    /* Jarak melingkar dari kartu tengah. Hanya kartu -1, 0 dan 1 yang terlihat; sisanya (-2 dan 2) bersembunyi di belakang. */
+    list.forEach((s, i) => { let d = (i - a + n) % n; if (d > n / 2) d -= n; s.dataset.pos = Math.max(-2, Math.min(2, d)); });
     /* Kartu utama menentukan seberapa jauh kartu samping digeser (kartu lebar butuh jarak lebih besar). */
-    if (list[a].parentElement) list[a].parentElement.dataset.utama = aktif;
+    if (list[a].parentElement) list[a].parentElement.dataset.utama = jenis(list[a]);
   }
   function langkah(arah) {
     const list = slot(), n = list.length; if (!n) return;
-    const a = Math.max(0, list.findIndex(s => jenis(s) === aktif));
-    aktif = jenis(list[(a + arah + n) % n]); susun();
+    const a = Math.max(0, list.findIndex(s => kunci(s) === aktif));
+    aktif = kunci(list[(a + arah + n) % n]); susun();
   }
 
   /* Pantulan: salinan kartu yang diperbarui setiap kali isi kartunya berubah. Kartu asli ada lebih dulu di halaman,
@@ -120,12 +124,21 @@
       s.animate([{ transform: 'translateX(0) translateZ(-300px) rotateY(0deg) scale(.6)', offset: 0 }], { duration: LAMA_BUKA, easing: 'cubic-bezier(.22,.61,.36,1)' }).currentTime = lewat;
     });
   }
+  /* HP dan tablet: beberapa kartu Informasi berjajar dan digeser ke samping, supaya Tasks tidak terdorong jauh ke bawah. */
+  function jajarkanInfo() {
+    const k = [...document.querySelectorAll('#workspace .dash-bento.rail>.bento-news')]; if (k.length < 2) return;
+    const g = document.createElement('div'); g.className = 'bento-info'; g.tabIndex = 0;
+    g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Informasi, geser ke samping');
+    k[0].before(g); g.append(...k); g.scrollLeft = geserInfo;
+    g.addEventListener('scroll', () => { if (g.isConnected) geserInfo = g.scrollLeft; }, { passive: true });
+  }
   function pasang() {
     lepas();
-    if (SEMPIT.matches) { jagaLihat(); return; }
+    if (SEMPIT.matches) { jajarkanInfo(); jagaLihat(); return; }
     const ws = document.getElementById('workspace'), rail = ws && ws.querySelector('.dash-bento.rail');
     if (!rail) return;
-    const list = JENIS.map(c => rail.querySelector(':scope > .' + c)).filter(Boolean);
+    /* Kartu Informasi dibalik: yang paling depan menurut Admin berada tepat di samping Tasks. */
+    const list = JENIS.flatMap(c => { const k = [...rail.querySelectorAll(':scope > .' + c)]; return c === 'bento-news' ? k.reverse() : k; });
     if (!list.length) return;
     /* Memindahkan kartu melepas fokus. Tanpa ini, ketikan task yang belum selesai dianggap ditinggalkan dan langsung tersimpan. */
     const fokus = document.activeElement;
@@ -153,7 +166,7 @@
     if (fokus && fokus !== document.activeElement && panggung.contains(fokus)) fokus.focus({ preventScroll: true });
     slot().forEach(pantulkan);
     jagaLihat();
-    /* Kartu yang diganti utuh (misalnya berita lain dipilih lewat outerHTML) diberi lagi gaya kartu carousel
+    /* Kartu yang diganti utuh diberi lagi gaya kartu carousel
        dan pantulannya diikat ulang, supaya sudutnya tidak kembali membulat. */
     slot().forEach(s => {
       const o = new MutationObserver(() => {
@@ -172,12 +185,11 @@
       const r = tengah.firstElementChild.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || s) { e.preventDefault(); e.stopPropagation(); langkah(s ? +s.dataset.pos : e.clientX < r.left ? -1 : 1); }
     }, true);
-    /* Swipe sentuh. Di kartu Informasi dengan beberapa berita, swipe tetap untuk berganti berita. */
+    /* Swipe sentuh. */
     let x0 = null, y0 = 0;
     panggung.addEventListener('pointerdown', e => {
       x0 = null;
       if (e.pointerType === 'mouse') return;
-      if (e.target.closest('.bento-news') && panggung.querySelector('.bento-news .bento-dots') && e.target.closest('.hc-slot[data-pos="0"]')) return;
       x0 = e.clientX; y0 = e.clientY;
     });
     panggung.addEventListener('pointerup', e => {
