@@ -193,7 +193,7 @@ assert.ok(home.indexOf('BI_HOME_CALENDAR.mount(geserBeranda)') < home.indexOf('B
 const carouselCss = await readFile('docs/home-carousel.css','utf8');
 assert.ok(carousel.includes("matchMedia('" + sempit + "')"));
 assert.ok(carouselCss.includes('@media ' + sempit.split(',').map(q => 'screen and ' + q).join(',') + '{'));
-assert.match(carousel, /if \(SEMPIT\.matches\) \{ jagaLihat\(\); return; \}/);
+assert.match(carousel, /if \(SEMPIT\.matches\) \{ jajarkanInfo\(\); jagaLihat\(\); return; \}/);
 // Menu Beranda bernama Home; kartu samping membuka sekali setiap login dan bisa disorot mouse.
 assert.match(home, /page:'dashboard',icon:'home',label:'Home'/); assert.match(home, /dashboard:\['Overview','Home'\]/);
 assert.match(home, /function clearSession\(\)\{[^\n]*sessionStorage\.removeItem\('bi_home_buka'\)/);

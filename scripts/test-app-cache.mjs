@@ -60,6 +60,8 @@ assert.deepEqual(run('readNews_(false)').map(n => n.id), ['n2', 'n1']);
 assert.equal(run('readNews_(false)')[0].createdBy, 'HQ1');
 assert.equal('createdBy' in run('readNews_(true)')[0], false);
 assert.equal(reads.news, 1);
+// Kartu Home: berita lama tanpa nilai HOME_CARD tetap menjadi kartu dan urutannya belum diatur.
+assert.deepEqual(run('readNews_(false)').map(n => [n.homeCard, n.cardOrder]), [[true, 0], [true, 0]]);
 // Profil karyawan dari cache tidak pernah menyimpan password.
 assert.equal(run("findEmployeeProfile_('A1')").outlet, 'BILK'); run("findEmployeeProfile_('A1')");
 assert.equal(reads.employee, 1);
@@ -74,7 +76,7 @@ assert.equal(reads.tasks, 2);
 // getAppData memakai profil cache; login tetap membaca EMP_LIST langsung.
 assert.match(pick('getAppData'), /findEmployeeProfile_\(session\.nik\)/);
 assert.match(backend.slice(backend.indexOf('function login(nik, password)')), /^function login\(nik, password\) \{[\s\S]*?findEmployee_\(nik\)/);
-for (const name of ['adminAddItem', 'adminAddPage', 'adminAddNews', 'adminUpdateNews', 'adminDeleteNews', 'saveAdminPageVisibility', 'copyTaskVisibility_']) {
+for (const name of ['adminAddItem', 'adminAddPage', 'adminAddNews', 'adminUpdateNews', 'adminDeleteNews', 'adminOrderNews', 'saveAdminPageVisibility', 'copyTaskVisibility_']) {
   assert.match(pick(name), /clearSharedAppCache_\(\)/, name + ' harus menghapus cache bersama');
 }
 console.log('App data: shared lists and employee profile come from cache, admin changes clear it.');

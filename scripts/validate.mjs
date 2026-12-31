@@ -1166,7 +1166,7 @@ if (/BIHQ CONTROL TOWER/i.test(dashboardHtml) || dashboardHtml.includes('renderO
   failures.push('Bagian BIHQ Control Tower masih ada di dashboard');
 }
 if (/Daftar pekerjaan aktif/i.test(dashboardHtml)) failures.push('Label Daftar pekerjaan aktif masih ada di dashboard');
-if (!dashboardHtml.includes('renderDashboardNews()')) failures.push('Dashboard tidak lagi menampilkan Informasi terbaru');
+if (!dashboardHtml.includes('renderDashboardNews()')) failures.push('Dashboard tidak lagi menampilkan kartu Informasi');
 if (!/BAKERZIN_STATE\.page==='dashboard'\?dashboard:taskCard/.test(dashboardHtml)) {
   failures.push('Dashboard belum fokus hanya pada Informasi terbaru');
 }

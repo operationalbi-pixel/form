@@ -54,7 +54,7 @@
 
   /* Kartu: kotak persegi tanpa sudut membulat. Kartu dan pantulannya bergerak bersama dalam satu wadah. */
   .hc-slot{--sw:var(--w);--sh:var(--h);position:absolute;left:50%;top:calc((var(--tinggi) - var(--sh)) / 2);width:var(--sw);height:var(--sh);margin-left:calc(var(--sw) / -2);transform-style:preserve-3d;
-    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1)}
+    transition:transform .75s cubic-bezier(.22,.61,.36,1),filter .75s cubic-bezier(.22,.61,.36,1),opacity .45s ease-out,visibility .75s}
   .hc-slot>.hc-kartu{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border-radius:0!important;corner-shape:initial;overflow:hidden;box-shadow:0 0 0 1px rgba(28,25,23,.06),0 24px 48px -22px rgba(28,25,23,.32)!important}
   .hc-pantul{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:8px;transform:scaleY(-1);pointer-events:none;overflow:hidden;
     -webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%);mask-image:linear-gradient(to top,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 42%)}
@@ -62,6 +62,10 @@
   .hc-slot[data-pos="0"]{transform:translateX(0) translateZ(0) rotateY(0);z-index:3;cursor:auto}
   .hc-slot[data-pos="-1"]{transform:translateX(calc(var(--wu) * -.52)) translateZ(-300px) rotateY(48deg);z-index:2;filter:brightness(.93)}
   .hc-slot[data-pos="1"]{transform:translateX(calc(var(--wu) * .52)) translateZ(-300px) rotateY(-48deg);z-index:2;filter:brightness(.93)}
+  /* Kartu lain menunggu di belakang kartu samping, tidak terlihat dan tidak bisa difokus. */
+  .hc-slot:is([data-pos="-2"],[data-pos="2"]){z-index:1;opacity:0;visibility:hidden;pointer-events:none}
+  .hc-slot[data-pos="-2"]{transform:translateX(calc(var(--wu) * -.6)) translateZ(-620px) rotateY(48deg)}
+  .hc-slot[data-pos="2"]{transform:translateX(calc(var(--wu) * .6)) translateZ(-620px) rotateY(-48deg)}
   .hc-slot:not([data-pos="0"]):hover{filter:brightness(.98)}
   /* Disorot mouse: kartu samping sedikit menoleh ke depan. */
   /* Bidang .hc-rel berada di depan kartu samping (yang mundur 300px), jadi tidak boleh menangkap mouse. */
@@ -138,10 +142,16 @@
   #app .dash-bento.rail>.bento-side::before{display:none}
   #app .dash-bento.rail>.bento-side{order:1}
   #app .dash-bento.rail>.bento-news{order:2}
+  /* Lebih dari satu Informasi: digeser ke samping, kartu berikutnya terlihat sedikit di tepi. */
+  #app .dash-bento.rail>.bento-info{order:2;display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+  #app .dash-bento.rail>.bento-info::-webkit-scrollbar{display:none}
+  #app .dash-bento.rail>.bento-info:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
+  #app .dash-bento.rail>.bento-info>.bento-news{flex:0 0 min(calc(100% - 34px),560px);scroll-snap-align:start}
+  @media(hover:hover) and (pointer:fine){#app .dash-bento.rail>.bento-info{scrollbar-width:thin}#app .dash-bento.rail>.bento-info::-webkit-scrollbar{display:block;height:8px}}
   /* Bawah gambar Informasi memudar ke putih seperti di carousel laptop; sedikit lebih pendek karena gambarnya lebih kecil. */
-  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-media{position:relative;background:transparent}
-  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-media::after{content:"";position:absolute;inset:auto 0 -1px 0;height:30%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surface,#fff));pointer-events:none}
-  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-body{position:relative;z-index:1;margin-top:-16px;background:transparent}
+  #app .dash-bento.rail .bento-news:not(.no-image) .bento-news-media{position:relative;background:transparent}
+  #app .dash-bento.rail .bento-news:not(.no-image) .bento-news-media::after{content:"";position:absolute;inset:auto 0 -1px 0;height:30%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surface,#fff));pointer-events:none}
+  #app .dash-bento.rail .bento-news:not(.no-image) .bento-news-body{position:relative;z-index:1;margin-top:-16px;background:transparent}
   #app .dash-bento.rail>.bento-task{order:3}
   #app .dash-bento.rail>.kal{display:none}
   #app .dash-bento.rail>.bento-side .bento-quick{padding:16px 20px}
