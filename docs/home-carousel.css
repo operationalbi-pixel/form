@@ -138,6 +138,10 @@
   #app .dash-bento.rail>.bento-side::before{display:none}
   #app .dash-bento.rail>.bento-side{order:1}
   #app .dash-bento.rail>.bento-news{order:2}
+  /* Bawah gambar Informasi memudar ke putih seperti di carousel laptop; sedikit lebih pendek karena gambarnya lebih kecil. */
+  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-media{position:relative;background:transparent}
+  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-media::after{content:"";position:absolute;inset:auto 0 -1px 0;height:30%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surface,#fff));pointer-events:none}
+  #app .dash-bento.rail>.bento-news:not(.no-image) .bento-news-body{position:relative;z-index:1;margin-top:-16px;background:transparent}
   #app .dash-bento.rail>.bento-task{order:3}
   #app .dash-bento.rail>.kal{display:none}
   #app .dash-bento.rail>.bento-side .bento-quick{padding:16px 20px}
