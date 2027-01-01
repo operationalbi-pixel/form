@@ -101,7 +101,7 @@
   .kc .kico {display:none}
   .kc .klbl {color:var(--secondary-text);font-weight:500}
   .chart-card,.cc,.table-box,.tc,.ph {background:var(--surface);border:0;border-radius:var(--card-radius);box-shadow:none}
-  #cnt .cg2 {column-gap:var(--u8);row-gap:var(--u6)}
+  #cnt .cg2 {column-gap:var(--u4);row-gap:var(--u4)} /* sama dengan jarak kartu angka (.cr, 16px) */
   .sidebar :is(.sidebar-header,.menu-item,.user-profile),.stock-summary :is(span,strong),.hero-copy :is(h1,h2,p,small),
   .viewer-head,.stock-history-head,.stock-history-summary,.bi-topbar .text-white {color:var(--fg)!important}
   #navHeader,body.bi-socialization .bi-topbar,#login-page,.bi-page-shell,.form-page,.ba-dashboard {background:white!important;color:var(--fg)!important}
