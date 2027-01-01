@@ -183,6 +183,7 @@ function apiActions_() {
     lostFoundProcess: processLostFoundItem,
     salesAnalysisBootstrap: getSalesAnalysisBootstrap,
     salesAnalysisDashboard: getSalesAnalysisDashboard,
+    salesAnalysisComparison: getSalesAnalysisComparison,
     salesAnalysisTargets: getSalesAnalysisTargets,
     salesAnalysisSaveTargets: saveSalesAnalysisTargets,
     salesAnalysisUploadDailyTargets: uploadSalesAnalysisDailyTargets,
@@ -18834,6 +18835,76 @@ function salesAnalysisYearTarget_(codes, year) {
 }
 
 /**
+ * Actual, target dan sales tahun lalu per outlet, hanya membaca data.
+ * month kosong/0: 12 bulan dalam setahun. month 1-12: per tanggal dalam bulan itu.
+ * lySame = sales tahun lalu sampai tanggal yang sama; hari ini baru ikut dihitung bila outlet sudah input.
+ * Akun outlet hanya menerima data outletnya sendiri.
+ */
+function getSalesComparison(token, year, month) {
+  var sess = validateSession_(token);
+  year = Number(year); month = Number(month) || 0;
+  if (!(year >= 2000 && year <= 2100) || month < 0 || month > 12 || month % 1 || year % 1) throw new Error('Periode tidak valid.');
+  var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var cacheKey = cacheKeyDashboard_(sess, year, month, 'ALL') + '_COMPARE_V1_' + today + '_' + salesSpreadsheetId_();
+  var cached = getCacheJson_(cacheKey);
+  if (cached) return cached;
+
+  var outlets = OUTLETS.filter(function(o){
+    return o.role !== 'admin' && (sess.role === 'admin' || o.code === sess.outlet_code) && salesAnalysisOutletActive_(o.code, year, month || 1);
+  });
+  var size = month ? new Date(year, month, 0).getDate() : 12;
+  var zeros = function(){ var out = []; for (var i = 0; i < size; i++) out.push(0); return out; };
+  var byCode = {};
+  var rows = outlets.map(function(o){
+    return (byCode[String(o.code).toUpperCase()] = { code:o.code, name:outletName_(o.code), actual:zeros(), target:zeros(), ly:zeros(), lySame:0, targetTotal:0 });
+  });
+  var codes = Object.keys(byCode);
+
+  var prefix = month ? '-' + pad2_(month) : '';
+  var from = prefix + (month ? '-01' : '-01-01'), to = prefix + (month ? '-31' : '-12-31');
+  var sales = salesSheetLatest_(salesSheetTable_('daily_sales').rows.filter(function(row){
+    if (!byCode[String(row.outlet_code || '').toUpperCase()]) return false;
+    var key = salesSheetDateKey_(row.date);
+    return (key >= year + from && key <= year + to) || (key >= (year - 1) + from && key <= (year - 1) + to);
+  }), function(row){ return String(row.outlet_code || '').toUpperCase() + '|' + salesSheetDateKey_(row.date); });
+
+  var reportedToday = {};
+  sales.forEach(function(row){ if (salesSheetDateKey_(row.date) === today) reportedToday[String(row.outlet_code).toUpperCase()] = true; });
+  sales.forEach(function(row){
+    var code = String(row.outlet_code).toUpperCase(), key = salesSheetDateKey_(row.date), amount = Number(row.sales) || 0;
+    var rowYear = Number(key.slice(0,4)), rowMonth = Number(key.slice(5,7));
+    if (!salesAnalysisOutletActive_(code, rowYear, rowMonth)) return;
+    var index = (month ? Number(key.slice(8,10)) : rowMonth) - 1, out = byCode[code];
+    if (index >= size) return;
+    if (rowYear === year) { out.actual[index] += amount; return; }
+    out.ly[index] += amount;
+    var sameDay = year + key.slice(4);
+    if (sameDay < today || (sameDay === today && reportedToday[code])) out.lySame += amount;
+  });
+
+  for (var m = month || 1; m <= (month || 12); m++) {
+    var targets = salesAnalysisPeriodTargets_(bqGetTargetsMap_(year, m), year, m);
+    codes.forEach(function(code){
+      var value = Number(targets[code]) || 0;
+      byCode[code].targetTotal += value;
+      if (!month) byCode[code].target[m - 1] = value;
+    });
+  }
+  if (month) {
+    var daily = bqGetDailyTargetsByDate_(codes, year, month);
+    Object.keys(daily).forEach(function(key){
+      var index = Number(String(key).slice(8,10)) - 1;
+      if (index < 0 || index >= size) return;
+      Object.keys(daily[key]).forEach(function(code){ if (byCode[code]) byCode[code].target[index] = Number(daily[key][code]) || 0; });
+    });
+  }
+
+  var result = { year:year, month:month, today:today, outlets:rows };
+  putCacheJson_(cacheKey, result, 600);
+  return result;
+}
+
+/**
  * Legacy stub: fallback Spreadsheet dinonaktifkan di V8.
  */
 function getMonthDashboardSheet_(token, year, month, outletFilter) {
@@ -20439,6 +20510,7 @@ return Object.freeze({
   issueSession: issueBiSpaceSession_,
   getBootstrap: getBootstrap,
   getMonthDashboard: getMonthDashboard,
+  getSalesComparison: getSalesComparison,
   getTargets: getTargets,
   saveTargets: saveTargets,
   uploadDailyTargets: uploadDailyTargets,
@@ -20553,6 +20625,13 @@ function getSalesAnalysisBootstrap(token, year, month) {
       result.dashboard = SALES_ANALYSIS.getMonthDashboard(result.token, y, m, result.role === 'admin' ? 'ALL' : result.outlet_code);
     }
     return result;
+  });
+}
+
+function getSalesAnalysisComparison(token, year, month) {
+  return safe_(function () {
+    var context = salesAnalysisContext_(token);
+    return SALES_ANALYSIS.getSalesComparison(context.session.token, year, month);
   });
 }
 
