@@ -206,10 +206,10 @@ assert.match(carousel, /matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.match
 // Pantulan mengikuti posisi gulir kartu asli, juga setelah salinannya diperbarui.
 assert.match(carousel, /addEventListener\('scroll', e => \{ if \(e\.target instanceof Element\) samakanGulir\(e\.target\); \}, \{ capture: true/);
 assert.match(carousel, /if \(x\.scrollTop \|\| x\.scrollLeft\) samakanGulir\(x\)/);
-// Delapan ikon acara di formulir sama persis dengan yang diterima server; ikon lama jatuh ke Launching.
+// Delapan ikon acara di formulir diterima server, ditambah ikon Meeting lama; ikon lain jatuh ke Launching.
 const ikonForm = [...front.match(/const IKON = \[(.*)\];/)[1].matchAll(/\['(.+?)', '(.+?)'\]/g)];
-assert.deepEqual(ikonForm.map(m => m[2]), ['Ulang Tahun', 'Meeting', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'General Cleaning', 'Star']);
-assert.deepEqual(ikonForm.map(m => m[1]).sort(), [...vm.runInContext('CALENDAR_ICONS', ctx)].sort());
+assert.deepEqual(ikonForm.map(m => m[2]), ['Meeting', 'Ulang Tahun', 'Training', 'Zoom', 'Launching', 'Pengumuman', 'General Cleaning', 'Star']);
+assert.deepEqual([...ikonForm.map(m => m[1]), '🤝'].sort(), [...vm.runInContext('CALENDAR_ICONS', ctx)].sort());
 assert.match(front, /let ikon = IKON_AWAL,/);
 // Tanggal di formulir selalu sama dengan tanggal terpilih, dan tombol ikon tetap punya nama.
 assert.match(front, /blnTuju = null; pilih = x; tulisTgl\(\);/);

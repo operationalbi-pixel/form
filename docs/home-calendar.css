@@ -177,16 +177,20 @@
   /* Tambah acara langsung di tanggal yang dipilih. */
   .ev-add{flex:none;margin:0 0 4px;border-radius:12px;background:#f0efee;box-shadow:none}
   .ev-add[hidden]{display:none}
-  .ev-add.on{background:#ebe9e7}
+  /* Nama acara paling menonjol: kotak putih bergaris, merah saat diketik. Ikon hanya pendukung. */
+  .ev-isi{display:flex;align-items:center;gap:10px;height:50px;margin:12px 12px 0;padding:0 14px 0 12px;border:1.5px solid #d6d3d1;border-radius:12px;background:#fff;cursor:text}
+  .ev-isi:focus-within{border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+  .ev-isi span{flex:none;font-size:21px;line-height:1}.ev-isi span[hidden]{display:none}
   .kal #ev-name,.kal #ev-name:focus,.kal #ev-name:focus-visible{border:0!important;outline:0!important;box-shadow:none!important}
   .ev-line{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px}.ev-line .material-symbols-rounded{font-size:20px;color:#c8102e}
-  .kal #ev-name{display:block;width:100%;box-sizing:border-box;min-width:0;height:44px;margin:0;padding:0 12px;border:0;outline:0;background:transparent;box-shadow:none;color:#1c1917;font:500 14px Inter,sans-serif}
-  .kal #ev-name::placeholder{color:#6b645f;opacity:1}
-  .ev-more{display:grid;gap:12px;padding:2px 12px 12px}
+  .kal #ev-name{display:block;width:100%;box-sizing:border-box;min-width:0;height:100%;margin:0;padding:0;border:0;outline:0;background:transparent;box-shadow:none;color:#1c1917;font:600 16px Inter,sans-serif;caret-color:#c8102e}
+  .kal #ev-name::placeholder{color:#6b645f;font-weight:500;opacity:1}
+  .ev-more{display:grid;gap:8px;padding:12px}
+  .kal .ev-jenis{margin:0 2px 4px;color:#57534e;font:500 13px Inter,sans-serif}.ev-jenis b{color:#1c1917;font-weight:600}
   /* Delapan ikon tetap satu baris; mengecil sedikit di kolom sempit. */
-  .ev-icons{display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:5px}
-  .kal .ev-icons button{display:grid;place-items:center;width:100%;height:40px;margin:0;padding:0;border:0;border-radius:12px;background:#fff;font-size:21px;line-height:1;cursor:pointer}
-  .kal .ev-icons button:hover{background:#ebe8e5}.kal .ev-icons button[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px #1c1917}
+  .ev-icons{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+  .kal .ev-icons button{display:grid;place-items:center;width:100%;height:36px;margin:0;padding:0;border:0;border-radius:10px;background:transparent;font-size:18px;line-height:1;cursor:pointer}
+  .kal .ev-icons button:hover{background:#e4e1de}.kal .ev-icons button[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 1.5px #c8102e}
   .ev-seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#dfdcd9}
   .ev-more [hidden]{display:none}
   .kal .ev-seg button{flex:1;min-width:0;height:34px;margin:0;padding:0 6px;border:0;border-radius:8px;background:transparent;color:#57534e;font:600 13px Inter,sans-serif;cursor:pointer}

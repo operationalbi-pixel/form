@@ -26,9 +26,8 @@
   const hp = matchMedia('(max-width:1024px),(max-width:1400px) and (hover:none) and (pointer:coarse)');
 
   /* ---------- Data ---------- */
-  const IKON = [['🎂', 'Ulang Tahun'], ['🤝', 'Meeting'], ['🎓', 'Training'], ['📹', 'Zoom'], ['🚀', 'Launching'], ['📣', 'Pengumuman'], ['🧹', 'General Cleaning'], ['⭐', 'Star']];
-  /* Pilihan awal di formulir tetap Launching, walau urutannya kelima. */
-  const IKON_AWAL = '🚀';
+  const IKON = [['👥', 'Meeting'], ['🎂', 'Ulang Tahun'], ['🎓', 'Training'], ['📹', 'Zoom'], ['🚀', 'Launching'], ['📣', 'Pengumuman'], ['🧹', 'General Cleaning'], ['⭐', 'Star']];
+  const IKON_AWAL = '👥';
   const WARNA = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
   let nik = '', me = '', OUT = [], items = [], status = 'loading', loading = false, lastLoad = 0;
   /* Perubahan yang belum dikonfirmasi server: tetap tampil walau data server datang lebih dulu. */
@@ -250,9 +249,10 @@
   function formAcara() {
     const isMemo = jenis === 'memo';
     $('ev-name').maxLength = isMemo ? 200 : 50;
-    $('ev-name').placeholder = isMemo ? 'Tulis memo' : 'Nama acara';
-    $('ev-icons').parentNode.hidden = isMemo;
-    if (!isMemo) $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
+    $('ev-name').placeholder = isMemo ? 'Tulis memo' : 'Tulis nama acara';
+    $('ev-icons').parentNode.hidden = $('ev-ikon').hidden = isMemo;
+    $('ev-ikon').textContent = ikon; $('ev-jenis').textContent = IKON.find(([e]) => e === ikon)[1];
+    if (!isMemo) $('ev-icons').replaceChildren(...IKON.map(([e, n]) => { const b = btn('', n, () => { ikon = e; formAcara(); $('ev-name').focus(); }, e); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', e === ikon); b.title = n; b.tabIndex = e === ikon ? 0 : -1; return b; }));
     $('ev-ok').disabled = !clean($('ev-name').value); tulisTgl();
   }
   /* Tanggal acara di formulir selalu sama dengan tanggal terpilih di kalender: mengubah salah satunya mengubah keduanya. */
@@ -382,8 +382,8 @@
       '<aside class="kal-side" aria-labelledby="ks-date"><div class="ks-head"><div class="ks-when"><p id="ks-day" class="ks-day"></p><h3 id="ks-date"></h3><button type="button" id="ks-maju" class="ks-maju" hidden></button></div>' +
       '<button type="button" id="ev-plus" class="ev-plus" aria-label="Tambah acara atau memo di tanggal ini" title="Tambah acara atau memo" aria-haspopup="menu" aria-expanded="false">' + garis('M12 5v14M5 12h14') + '</button>' +
       '<div id="ev-menu" class="ev-menu" role="menu" hidden><button type="button" role="menuitem" data-j="acara">' + garis('M4 7h16v13H4zM4 11h16M8 3v4M16 3v4') + 'Acara</button><button type="button" role="menuitem" data-j="memo">' + garis('M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5') + 'Memo</button></div></div>' +
-      '<form id="ev-add" class="ev-add" autocomplete="off" hidden><label class="kal-sr" for="ev-name">Nama acara atau memo</label><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Nama acara">' +
-      '<div class="ev-more"><div><div id="ev-icons" class="ev-icons" role="radiogroup" aria-label="Ikon"></div></div>' +
+      '<form id="ev-add" class="ev-add" autocomplete="off" hidden><label class="kal-sr" for="ev-name">Nama acara atau memo</label><label class="ev-isi"><span id="ev-ikon" aria-hidden="true"></span><input id="ev-name" maxlength="50" enterkeyhint="done" placeholder="Tulis nama acara"></label>' +
+      '<div class="ev-more"><div><p class="ev-jenis" aria-live="polite">Jenis: <b id="ev-jenis"></b></p><div id="ev-icons" class="ev-icons" role="radiogroup" aria-label="Jenis acara"></div></div>' +
       '<div class="ev-bar"><button type="button" id="ev-tgl" class="ev-tgl" title="Ubah tanggal" aria-haspopup="dialog">' + garis('M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4') + '<span></span></button>' +
       '<div id="ev-kal" class="ev-kal" popover="auto" role="dialog" aria-label="Pilih tanggal"><div class="ev-kal-top"><b id="ev-kal-bln" aria-live="polite"></b><button type="button" data-g="-1" aria-label="Bulan sebelumnya">' + panah('M14.5 6 8.5 12l6 6') + '</button><button type="button" data-g="1" aria-label="Bulan berikutnya">' + panah('m9.5 6 6 6-6 6') + '</button></div><div id="ev-kal-isi" class="ev-kal-isi"></div></div>' +
       '<div class="ev-act"><button type="button" id="ev-no" aria-label="Batal" title="Batal">' + garis('M6 6l12 12M18 6 6 18') + '</button><button type="submit" id="ev-ok" aria-label="Simpan" title="Simpan">' + garis('M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M7.5 20v-6h9v6') + '</button></div></div></div></form><div id="ks-list"></div></aside>';
