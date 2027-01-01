@@ -53,6 +53,21 @@ const parsed=ctx.parseDailyTargetWorkbook_('','',2026,11,outlets);
 assert.deepEqual(Array.from(parsed.uploadedOutlets),['BISS']);assert.equal(parsed.rows.length,30);assert.equal(parsed.missingOutlets.length,0);
 cells.C2=310;
 assert.equal(ctx.parseDailyTargetWorkbook_('','',2026,10,outlets).uploadedOutlets.length,2);
+// BIQCS left STORE CODE, yet its 2025 history stays readable and disappears from January 2026.
+for(const [y,m,expected] of [[2025,10,true],[2025,12,true],[2026,1,false],[2027,1,false]])assert.equal(ctx.salesAnalysisOutletActive_('BIQCS',y,m),expected);
+let directoryFails=false;
+Object.assign(ctx,{readStoreCodeDirectory_:()=>{if(directoryFails)throw new Error('offline');return {byCode:{BIPM:{name:'PIM'},BILW:{name:'Living World'},BISS:{name:'Senayan Park'}}};},readActiveOutlets_:()=>['BISS'],console:{warn(){}}});
+vm.runInContext(section(backend,'function salesAnalysisOutletDirectory_(','function salesAnalysisContext_('),ctx);
+ctx.salesAnalysisCanonicalOutletCode_=code=>code==='BIPM'?'BIPIM':code;
+const directoryRows=ctx.salesAnalysisOutletDirectory_();
+assert.deepEqual(Array.from(directoryRows,r=>r.code),['BIHQ','BILW','BIPIM','BIQCS','BISS']);
+assert.equal(directoryRows.find(r=>r.code==='BIQCS').closedFrom,'2026-01-01');assert.equal(directoryRows.find(r=>r.code==='BILW').name,'Living World','the master name wins');
+directoryFails=true;assert.ok(ctx.salesAnalysisOutletDirectory_().some(r=>r.code==='BIQCS'));
+outlets.push({code:'BIQCS',name:'BIQCS',role:'store'});records.push({outlet_code:'BIQCS',date:'2025-12-05',sales:70});
+assert.equal(ctx.getMonthDashboard('token',2025,12,'ALL').yearTotal,70);
+assert.equal(ctx.getMonthDashboard('token',2026,10,'ALL').prevYtdTotal,0,'an outlet closed before the year is not compared');
+assert.equal(ctx.getMonthDashboard('token',2026,10,'ALL').perOutlet.length,2);
+outlets.pop();
 // Real frontend picker logic preserves history and resets a stale BILW selection.
 const nodes={outletFilter:{options:[],replaceChildren(){this.options=[];},append(o){this.options.push(o);}}};
 const ui={BOOT:{outlets:outlets.map(o=>({...o,closedFrom:o.code==='BILW'?'2026-11-01':''}))},state:{year:2026,month:10,outletFilter:'BILW'},session:{role:'admin'},document:{getElementById:id=>nodes[id],createElement:()=>({})}};

@@ -18185,7 +18185,7 @@ function getSocializationUserReport(token) {
 // database-nya tidak bertabrakan dengan backend utama BI-Space.
 // Exclusive closing date; keep outlet masters and historical records intact.
 function salesAnalysisOutletClosures_() {
-  return { BILW: '2026-11-01' };
+  return { BIQCS: '2026-01-01', BILW: '2026-11-01' };
 }
 
 function salesAnalysisOutletActive_(code, year, month) {
@@ -18592,7 +18592,8 @@ function getMonthDashboardBigQuery_(token, year, month, outletFilter) {
   var monthlyRows = bqFetchMonthlyRows_(outletList, year, month);
   var targetsMap = salesAnalysisPeriodTargets_(bqGetTargetsMap_(year, month), year, month);
   var dailyTargetsByDate = bqGetDailyTargetsByDate_(outletList, year, month);
-  var comparisonOutlets = outletFilter === 'ALL' ? OUTLETS.filter(function(o){ return o.role !== 'admin'; }).map(function(o){ return o.code; }) : [outletFilter];
+  // Outlet yang sudah tutup sebelum tahun ini tidak ikut pembanding, sama seperti rincian per outlet.
+  var comparisonOutlets = outletFilter === 'ALL' ? OUTLETS.filter(function(o){ return o.role !== 'admin' && salesAnalysisOutletActive_(o.code, year, 1); }).map(function(o){ return o.code; }) : [outletFilter];
   var comparison = bqFetchComparisonSums_(comparisonOutlets, year, month);
   var yearTarget = salesAnalysisYearTarget_(comparisonOutlets, year);
   var globalRows = bqFetchGlobalDailyRows_(firstRowStart, lastRowEnd);
@@ -20554,6 +20555,10 @@ function salesAnalysisOutletDirectory_() {
       if (canonicalCode) entries[canonicalCode] = { name: canonicalCode };
     });
   }
+  // Closed outlets may be gone from STORE CODE; keep their sales history readable here only.
+  Object.keys(salesAnalysisOutletClosures_()).forEach(function (code) {
+    if (!entries[code]) entries[code] = { name: code };
+  });
   var rows = [{ code: 'BIHQ', name: 'Head Office (Summary)', role: 'admin' }];
   Object.keys(entries).sort().forEach(function (code) {
     if (!code || code === 'BIHQ') return;

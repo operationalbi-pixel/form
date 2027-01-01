@@ -1447,7 +1447,7 @@ function refreshSalesOutletPickers(year=state.year,month=state.month){
   const sel=document.getElementById('outletFilter');
   sel.replaceChildren();
   const all=document.createElement('option');all.value='ALL';all.textContent='Semua outlet';sel.append(all);
-  outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.code;opt.textContent=o.code+' · '+o.name.replace(/^Bakerzin\s+/i,'');sel.append(opt);});
+  outlets.forEach(o=>{const opt=document.createElement('option');opt.value=o.code;const nama=o.name.replace(/^Bakerzin\s+/i,'');opt.textContent=nama===o.code?o.code:o.code+' · '+nama;sel.append(opt);});
   sel.value=state.outletFilter;
 }
 
