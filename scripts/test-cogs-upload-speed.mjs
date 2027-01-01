@@ -66,6 +66,8 @@ const state=g.preloadSalesFifoLots_(rows,{byCode:{},byName:{}},{},{});
 assert.equal(preloads,Math.ceil(Object.keys(master).length/30));
 const before=preloads;for(const row of rows){const lots=g.salesConsumeInventoryLots_(state,row.outlet,row.item.code,row.transactionDate,row.qty);assert.ok(Math.abs(lots.reduce((s,l)=>s+l.qty,0)-row.qty)<1e-7)}
 assert.equal(preloads,before,'FIFO allocation itself never calls the network');
+// Fixed clock: the number of months to invalidate must not grow with the calendar.
+clock=Date.parse('2026-10-12T00:00:00Z');g.Date=ClockDate;
 let formats=0,invalidated=[];
 g.Utilities={formatDate:date=>{formats++;return new Date(date).toISOString().slice(0,7)}};
 g.digest_=v=>v;g.removeScriptCacheKeys_=keys=>invalidated=keys;
