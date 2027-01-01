@@ -18846,18 +18846,19 @@ function getSalesComparison(token, year, month) {
   year = Number(year); month = Number(month) || 0;
   if (!(year >= 2000 && year <= 2100) || month < 0 || month > 12 || month % 1 || year % 1) throw new Error('Periode tidak valid.');
   var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
-  var cacheKey = cacheKeyDashboard_(sess, year, month, 'ALL') + '_COMPARE_V1_' + today + '_' + salesSpreadsheetId_();
+  var cacheKey = cacheKeyDashboard_(sess, year, month, 'ALL') + '_COMPARE_V2_' + today + '_' + salesSpreadsheetId_();
   var cached = getCacheJson_(cacheKey);
   if (cached) return cached;
 
   var outlets = OUTLETS.filter(function(o){
-    return o.role !== 'admin' && (sess.role === 'admin' || o.code === sess.outlet_code) && salesAnalysisOutletActive_(o.code, year, month || 1);
+    return o.role !== 'admin' && (sess.role === 'admin' || o.code === sess.outlet_code) &&
+      (salesAnalysisOutletActive_(o.code, year, month || 1) || salesAnalysisOutletActive_(o.code, year - 1, month || 1));
   });
   var size = month ? new Date(year, month, 0).getDate() : 12;
   var zeros = function(){ var out = []; for (var i = 0; i < size; i++) out.push(0); return out; };
   var byCode = {};
   var rows = outlets.map(function(o){
-    return (byCode[String(o.code).toUpperCase()] = { code:o.code, name:outletName_(o.code), actual:zeros(), target:zeros(), ly:zeros(), lySame:0, targetTotal:0 });
+    return (byCode[String(o.code).toUpperCase()] = { code:o.code, name:outletName_(o.code), actual:zeros(), target:zeros(), ly:zeros(), lySame:0, targetTotal:0, closed:!salesAnalysisOutletActive_(o.code, Number(today.slice(0,4)), Number(today.slice(5,7))) });
   });
   var codes = Object.keys(byCode);
 
@@ -18900,6 +18901,10 @@ function getSalesComparison(token, year, month) {
     });
   }
 
+  // Outlet yang sudah tutup hanya ikut bila masih punya angka di periode ini atau periode yang sama tahun lalu.
+  rows = rows.filter(function(row){
+    return !row.closed || row.targetTotal || row.actual.some(Boolean) || row.ly.some(Boolean);
+  });
   var result = { year:year, month:month, today:today, outlets:rows };
   putCacheJson_(cacheKey, result, 600);
   return result;
