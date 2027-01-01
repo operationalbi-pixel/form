@@ -848,6 +848,14 @@
   .rb-alih {border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:13px;font-weight:600;height:32px;padding:0 16px;cursor:pointer;white-space:nowrap}
   body.sales-analysis-page .rb .rb-pilih {border:0;border-radius:999px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px;height:32px;min-height:0;padding:0 12px;cursor:pointer;max-width:170px}
   .rb-pilih[hidden] {display:none!important}
+  .rb-saring {display:inline-flex;align-items:center;gap:8px;height:32px;margin-right:6px;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+  .rb-saring[hidden] {display:none}
+  body.sales-analysis-page .rb .rb-saring input {appearance:none;width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;border:1.5px solid #a8a29e;border-radius:5px;background:#fff center/12px no-repeat;cursor:pointer;box-shadow:none}
+  body.sales-analysis-page .rb .rb-saring input:checked {border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.2 6.4l2.6 2.5 5-5.6'/%3E%3C/svg%3E")}
+  body.sales-analysis-page .rb .rb-saring input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  .rb-saring button[aria-pressed=true] {background:#fff;color:var(--ink);font-weight:600}
+  .rb-tabel tr.tutup td:is(:first-child,:nth-child(2)) {color:var(--mute)}
+  .rb-tabel td small {margin-left:7px;font-size:11px;font-weight:400;color:#78716c}
   .rb button:focus:not(:focus-visible) {outline:none!important;box-shadow:none!important}
   body.sales-analysis-page .modal.rb:focus {outline:none!important}
   .rb-isi {margin:0 16px 16px;background:#fff;border-radius:var(--radius-tile);corner-shape:squircle;padding:6px 18px 12px;overflow:auto;min-height:0}
@@ -859,7 +867,9 @@
   .rb-total .sedang small {font-size:13px;font-weight:400;color:var(--mute)}
   .rb-tabel {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
   .rb-tabel th {position:sticky;top:-6px;z-index:1;background:#fff;font-size:12px;font-weight:400;color:var(--mute);text-align:right;padding:8px 0 8px 18px;white-space:nowrap}
-  .rb-tabel td {text-align:right;padding:0 0 0 18px;height:37px;white-space:nowrap;font-size:13px;color:var(--mute)}
+  .rb-tabel td {text-align:right;padding:0 0 0 18px;height:34px;white-space:nowrap;font-size:13px;color:var(--mute)}
+  .rb-tabel tr.tutup td:is(:first-child,:nth-child(2)) {color:var(--mute)}
+  .rb-tabel td small {margin-left:7px;font-size:11px;font-weight:400;color:#78716c}
   .rb-tabel :is(th,td):first-child {text-align:left;padding-left:10px}
   .rb-tabel :is(th,td):last-child {padding-right:10px}
   .rb-tabel td:first-child {font-weight:600;color:var(--ink);border-radius:10px 0 0 10px}
@@ -908,6 +918,7 @@
     body.sales-analysis-page .rb .mh {flex-wrap:wrap;padding:14px 14px 10px}
     body.sales-analysis-page .rb .mh h3 {flex:1;font-size:15px}
     body.sales-analysis-page .rb .rb-pilih {max-width:none;flex:0 0 100%;order:5;height:36px}
+    .rb-saring {order:4;flex:0 0 100%;margin:0} .rb-tabel td small {display:block;margin:1px 0 0}
     .rb-isi {margin:0 10px 10px;padding:4px 12px 12px}
     .rb-total {grid-template-columns:1fr auto;gap:12px 10px;padding:10px 6px 14px} .rb-total .capai {grid-column:1/-1;grid-row:2}
     .rb-total .besar {font-size:27px} .rb-total .sedang {font-size:15px}
@@ -1122,6 +1133,7 @@
   <div class="modal rb" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="rbJudul">
     <div class="mh">
       <h3 id="rbJudul">—</h3>
+      <label class="rb-saring" id="rbSaring" hidden><input type="checkbox" id="rbAktif">Hanya Outlet Aktif</label>
       <select class="rb-pilih" id="rbOutlet" aria-label="Pilih outlet" hidden></select>
       <button class="rb-alih" id="rbAlih" type="button">Lihat Grafik</button>
       <button class="close" id="rbTutup" type="button" aria-label="Tutup">×</button>
@@ -2686,7 +2698,7 @@ function escapeHtml(s){
 }
 
 /* ============= RINCIAN TAHUN INI / BULAN INI ============= */
-const RB = {mode:'tahun',grafik:false,outlet:'ALL',data:null,pilih:-1,minta:0,asal:null};
+const RB = {mode:'tahun',aktif:false,grafik:false,outlet:'ALL',data:null,pilih:-1,minta:0,asal:null};
 const rbJml = (arr, n) => arr.slice(0,n).reduce((a,v)=>a+(Number(v)||0),0);
 const rbPersen = n => n.toFixed(1).replace('.',',')+'%';
 function rbBeda(kini, lalu){
@@ -2703,7 +2715,7 @@ async function ambilRincian(mode, year, month){
   return {...d,year,month,pace,berjalan:pace>0&&pace<1,sampaiLY:today.getDate()+' '+ID_MONTHS_SHORT[today.getMonth()]+' '+(year-1)};
 }
 async function bukaRincian(mode, asal){
-  Object.assign(RB,{mode,grafik:false,outlet:'ALL',data:null,pilih:-1,asal});
+  Object.assign(RB,{mode,aktif:false,grafik:false,outlet:'ALL',data:null,pilih:-1,asal});
   document.getElementById('rbJudul').textContent = mode==='tahun' ? 'Tahun '+state.year : ID_MONTHS_LONG[state.month-1]+' '+state.year;
   document.getElementById('rincianModal').classList.add('show');
   document.querySelector('#rincianModal .rb').focus({preventScroll:true});
@@ -2717,7 +2729,13 @@ async function bukaRincian(mode, asal){
 }
 function tutupRincian(){ RB.minta++; document.getElementById('rincianModal').classList.remove('show'); if(RB.asal) RB.asal.focus({preventScroll:true}); }
 function gambarRincian(){
-  const isi=document.getElementById('rbIsi'), alih=document.getElementById('rbAlih'), pilih=document.getElementById('rbOutlet'), d=RB.data;
+  const isi=document.getElementById('rbIsi'), alih=document.getElementById('rbAlih'), pilih=document.getElementById('rbOutlet'), semua=RB.data;
+  // Centang "Hanya Outlet Aktif" hanya ada bila periode ini memuat outlet yang sudah tutup.
+  const adaTutup=!!semua && !semua.gagal && semua.outlets.some(o=>o.closed) && semua.outlets.some(o=>!o.closed);
+  const d=adaTutup&&RB.aktif ? {...semua,outlets:semua.outlets.filter(o=>!o.closed)} : semua;
+  document.getElementById('rbSaring').hidden=!adaTutup;
+  document.getElementById('rbAktif').checked=RB.aktif;
+  if(d && !d.gagal && !d.outlets.some(o=>o.code===RB.outlet)) RB.outlet='ALL';
   alih.textContent = RB.grafik ? 'Lihat Tabel' : 'Lihat Grafik';
   alih.disabled = !d || !!d.gagal;
   pilih.hidden = !RB.grafik || !d || d.outlets.length<2;
@@ -2727,7 +2745,7 @@ function gambarRincian(){
   RB.grafik ? gambarRincianGrafik(isi,d,pilih) : gambarRincianTabel(isi,d);
 }
 function gambarRincianTabel(isi, d){
-  const baris=d.outlets.map(o=>({kode:o.code,nama:o.name,a:rbJml(o.actual),t:Number(o.targetTotal)||0,l:Number(o.lySame)||0})).sort((x,y)=>y.a-x.a);
+  const baris=d.outlets.map(o=>({tutup:!!o.closed,kode:o.code,nama:o.name,a:rbJml(o.actual),t:Number(o.targetTotal)||0,l:Number(o.lySame)||0})).sort((x,y)=>y.a-x.a);
   const total=baris.reduce((s,b)=>({a:s.a+b.a,t:s.t+b.t,l:s.l+b.l}),{a:0,t:0,l:0});
   const uang=n=>n?`<span title="Rp ${fmtIDR(n)}">Rp${fmtShort(n)}</span>`:'—';
   // Warna angka sama dengan kartu di halaman utama: merah bila tertinggal dari laju waktu.
@@ -2735,10 +2753,10 @@ function gambarRincianTabel(isi, d){
   const batang=p=>`<span class="rb-batang"><i style="width:${Math.min(100,p*100).toFixed(1)}%"></i>${d.berjalan?`<u style="left:${(d.pace*100).toFixed(1)}%"></u>`:''}</span>`;
   const capai=b=>{ if(!b.t) return '—'; const p=b.a/b.t; return `<span class="rb-capai ${warna(p)}">${batang(p)}<b>${rbPersen(p*100)}</b></span>`; };
   const P=total.t?total.a/total.t:0;
-  isi.innerHTML=(baris.length>1?`<dl class="rb-total"><div><dt>Semua outlet</dt><dd class="besar">${uang(total.a)}</dd></div>
+  isi.innerHTML=(baris.length>1?`<dl class="rb-total"><div><dt>${RB.aktif?'Outlet aktif':'Semua outlet'}</dt><dd class="besar">${uang(total.a)}</dd></div>
     <div class="capai"><dd class="sedang"><span class="${warna(P)}">${rbPersen(P*100)}</span><small>dari target ${uang(total.t)}</small></dd><dd class="${warna(P)}">${batang(P)}</dd></div>
     <div><dt>Sales LY</dt><dd class="sedang">${uang(total.l)}${rbBeda(total.a,total.l)}</dd></div></dl>`:'')+
-    `<table class="rb-tabel"><thead><tr><th>Outlet</th><th>Sales Actual</th><th>Target</th><th>%</th><th>Sales LY</th></tr></thead><tbody>${baris.map(b=>`<tr><td title="${escapeHtml(b.nama||'')}">${escapeHtml(b.kode)}</td><td>${uang(b.a)}</td><td>${uang(b.t)}</td><td>${capai(b)}</td><td><span class="rb-ly">${uang(b.l)}${rbBeda(b.a,b.l)}</span></td></tr>`).join('')}</tbody></table>`+
+    `<table class="rb-tabel"><thead><tr><th>Outlet</th><th>Sales Actual</th><th>Target</th><th>%</th><th>Sales LY</th></tr></thead><tbody>${baris.map(b=>`<tr${b.tutup?' class="tutup"':''}><td title="${escapeHtml(b.nama||'')}">${escapeHtml(b.kode)}${b.tutup?'<small>Tutup</small>':''}</td><td>${uang(b.a)}</td><td>${uang(b.t)}</td><td>${capai(b)}</td><td><span class="rb-ly">${uang(b.l)}${rbBeda(b.a,b.tutup&&!b.a?0:b.l)}</span></td></tr>`).join('')}</tbody></table>`+
     rbCatatan(d,'Sales LY');
 }
 // Garis melengkung lembut yang melewati setiap titik datanya; datar=true: tidak pernah melebihi titiknya (untuk target).
@@ -2750,8 +2768,8 @@ function rbKurva(p, datar){
   return `M${p[0].join(' ')}`+p.slice(1).map((q,i)=>{ const h=(q[0]-p[i][0])*.38; return `C${(p[i][0]+h).toFixed(2)} ${y(p[i][1]+m[i]*h)} ${(q[0]-h).toFixed(2)} ${y(q[1]-m[i+1]*h)} ${q[0]} ${y(q[1])}`; }).join('');
 }
 function gambarRincianGrafik(isi, d, pilih){
-  if(pilih.options.length!==d.outlets.length+1 || pilih.dataset.k!==RB.mode+d.year){
-    pilih.replaceChildren(new Option('Semua outlet','ALL'),...d.outlets.map(o=>new Option(o.code,o.code))); pilih.dataset.k=RB.mode+d.year;
+  if(pilih.options.length!==d.outlets.length+1 || pilih.dataset.k!==RB.mode+d.year+RB.aktif){
+    pilih.replaceChildren(new Option(RB.aktif?'Outlet aktif':'Semua outlet','ALL'),...d.outlets.map(o=>new Option(o.code,o.code))); pilih.dataset.k=RB.mode+d.year+RB.aktif;
   }
   pilih.value=RB.outlet;
   const ikut=d.outlets.filter(o=>RB.outlet==='ALL'||o.code===RB.outlet), n=d.outlets[0].target.length;
@@ -2788,6 +2806,7 @@ function gambarRincianGrafik(isi, d, pilih){
 const dayLabelRb = (d,i) => ID_DOW_LONG[new Date(d.year,d.month-1,i+1).getDay()]+', '+(i+1)+' '+ID_MONTHS_SHORT[d.month-1];
 document.querySelectorAll('.kpi-cari').forEach(b=>b.addEventListener('click',()=>bukaRincian(b.dataset.mode,b)));
 document.getElementById('rbTutup').addEventListener('click',tutupRincian);
+document.getElementById('rbAktif').addEventListener('change',e=>{ RB.aktif=e.target.checked; gambarRincian(); });
 document.getElementById('rincianModal').addEventListener('click',e=>{ if(e.target.id==='rincianModal') tutupRincian(); });
 document.getElementById('rbAlih').addEventListener('click',()=>{ RB.grafik=!RB.grafik; gambarRincian(); });
 document.getElementById('rbOutlet').addEventListener('change',e=>{ RB.outlet=e.target.value; gambarRincian(); });

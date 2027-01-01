@@ -48,7 +48,10 @@ assert.equal(of(year, 'BILW').targetTotal, 500, 'a closed outlet has targets unt
 assert.equal(sum(of(year, 'BILW').actual), 30, 'sales after closing are ignored');
 
 const december = ctx.getSalesComparison('t', 2026, 12);
-assert.equal(december.outlets.map(row => row.code).join(), 'BISS,BIPS', 'closed outlets leave later months');
+assert.equal(december.outlets.map(row => row.code).join(), 'BISS,BIPS,BILW', 'a closed outlet stays while last year has sales');
+assert.deepEqual([of(december, 'BILW').closed, of(december, 'BISS').closed], [true, false]);
+assert.deepEqual([sum(of(december, 'BILW').actual), of(december, 'BILW').targetTotal, of(december, 'BILW').lySame], [0, 0, 50]);
+assert.equal(ctx.getSalesComparison('t', 2026, 11).outlets.map(row => row.code).join(), 'BISS,BIPS', 'a closed outlet without figures is left out');
 assert.equal(of(december, 'BISS').actual.length, 31);
 assert.equal(of(december, 'BISS').actual[4], 40);
 assert.equal(of(december, 'BISS').ly[22], 60);
@@ -56,11 +59,12 @@ assert.equal(of(december, 'BISS').lySame, 5);
 assert.equal(of(december, 'BISS').target[4], 6);
 assert.equal(of(december, 'BISS').targetTotal, 200, 'the month total follows the monthly target shown on the card');
 assert.equal(ctx.getSalesComparison('t', 2026, 2).outlets[0].actual.length, 28);
-assert.equal(cacheWrites, 3);
+assert.equal(cacheWrites, 4);
 
 now = '2027-01-01';
 assert.equal(of(ctx.getSalesComparison('t', 2026, 0), 'BISS').lySame, 145, 'a finished year is compared in full');
-assert.equal(ctx.getSalesComparison('t', 2027, 0).outlets.map(row => row.code).join(), 'BISS,BIPS');
+assert.equal(ctx.getSalesComparison('t', 2027, 0).outlets.map(row => row.code).join(), 'BISS,BIPS,BILW', 'last year still counts the closed outlet');
+assert.equal(ctx.getSalesComparison('t', 2028, 0).outlets.map(row => row.code).join(), 'BISS,BIPS');
 
 session = { outlet_code: 'BIPS', role: 'store' };
 assert.equal(ctx.getSalesComparison('t', 2026, 0).outlets.map(row => row.code).join(), 'BIPS', 'an outlet account only receives its own data');
