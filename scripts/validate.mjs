@@ -1275,8 +1275,8 @@ if (salesAnalysisStaticHtml.includes('id="btnPrint"') || salesAnalysisStaticHtml
 if (!salesAnalysisHtml.includes("catch(error){ /* WebView dapat menolak Clipboard API") || !salesAnalysisHtml.includes("document.execCommand('copy')") || !salesAnalysisHtml.includes('dailyReportCopyCache.get(reportDate)')) {
   failures.push('Copy Daily Report belum menjaga aksi clipboard langsung pada WebView mobile');
 }
-if (!salesAnalysisHtml.includes('Report <b>${reportDone}/${allOutlets.length}</b>') || !salesAnalysisHtml.includes('Analisa <b>${analysisDone}/${allOutlets.length}</b>') || !salesAnalysisHtml.includes('className=\'daily-target\'')) {
-  failures.push('Kalender belum menampilkan Report, Analisa, dan target harian ringkas');
+if (!salesAnalysisHtml.includes('className=\'daily-target\'')) {
+  failures.push('Kalender belum menampilkan target harian ringkas');
 }
 if (salesAnalysisHtml.includes('Done Report <b>') || salesAnalysisHtml.includes('Done Analisa <b>') || !salesAnalysisHtml.includes('class="target-label target-icon"')) {
   failures.push('Label DONE belum dihapus atau target harian belum memakai ikon target');

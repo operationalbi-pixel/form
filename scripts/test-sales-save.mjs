@@ -173,7 +173,7 @@ const client = {
   ID_MONTHS_LONG:Array(12).fill('Month'), ID_MONTHS_SHORT:Array(12).fill('M'),
   ID_DOW_LONG:Array(7).fill('Day'), ID_DOW_SHORT:Array(7).fill('D'),
   weekOfYear: () => 41, parseDateKey: value => new Date(value),
-  setDelta(){},renderStatement(){},renderHQDetail(){},renderCalendar(){},renderDayPanel(){},placeEditor(){},renderInfoPanel(){},renderEntry(){},today:new Date(2026,9,6),
+  setDelta(){},renderHQDetail(){},renderCalendar(){},renderDayPanel(){},renderInfoPanel(){},renderEntry(){},today:new Date(2026,9,6),
   showLoader(){}, toast: (message, error) => messages.push({message,error}),
   formatIDRInputElement(){}, TEMPLATE_TEXT:'Template analysis',
   call: (fn, ...args) => { const pending=deferred(); calls.push({fn,args,...pending}); return pending.promise; }
@@ -185,7 +185,7 @@ vm.runInContext(
   between(html, 'function salesOutlets(', '/* ENTER APP */') +
   between(html, 'async function loadMonth(', '/* target cache helpers */') +
   between(html, 'function render(){', 'function setDelta(') +
-  between(html, 'function getAnalisaTextForCurrent(){', 'function renderStatement(') +
+  between(html, 'function getAnalisaTextForCurrent(){', '// Ringkasan tanggal terpilih') +
   between(html, "document.getElementById('anaBox').addEventListener('input'", '/* ============= DAY DETAIL MODAL') +
   between(html,'function updateModalSalesConfirmation(', 'function escapeHtml('), client
 );
