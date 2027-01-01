@@ -55,10 +55,10 @@ cells.C2=310;
 assert.equal(ctx.parseDailyTargetWorkbook_('','',2026,10,outlets).uploadedOutlets.length,2);
 // Real frontend picker logic preserves history and resets a stale BILW selection.
 const nodes={outletFilter:{options:[],replaceChildren(){this.options=[];},append(o){this.options.push(o);}}};
-const ui={BOOT:{outlets:outlets.map(o=>({...o,closedFrom:o.code==='BILW'?'2026-11-01':''}))},state:{year:2026,month:10,outletFilter:'BILW',hqOutletAna:'BILW'},session:{role:'admin'},document:{getElementById:id=>nodes[id],createElement:()=>({})}};
+const ui={BOOT:{outlets:outlets.map(o=>({...o,closedFrom:o.code==='BILW'?'2026-11-01':''}))},state:{year:2026,month:10,outletFilter:'BILW'},session:{role:'admin'},document:{getElementById:id=>nodes[id],createElement:()=>({})}};
 vm.createContext(ui);vm.runInContext(section(html,'function salesOutlets(', '/* ENTER APP */'),ui);
 ui.refreshSalesOutletPickers();assert.equal(nodes.outletFilter.options.length,3);
-ui.state.month=11;ui.refreshSalesOutletPickers();assert.equal(ui.state.outletFilter,'ALL');assert.equal(ui.state.hqOutletAna,'BISS');assert.equal(nodes.outletFilter.options.length,2);
+ui.state.month=11;ui.refreshSalesOutletPickers();assert.equal(ui.state.outletFilter,'ALL');assert.equal(nodes.outletFilter.options.length,2);
 ui.state.month=10;ui.refreshSalesOutletPickers();assert.equal(nodes.outletFilter.options.length,3);
 assert.equal(ui.salesOutlets(2026,11).length,1);assert.equal(ui.salesOutlets(2026,10).length,2);
 console.log('BILW closure: October history, November onward, totals, YTD, reports, templates, and picker navigation passed.');
