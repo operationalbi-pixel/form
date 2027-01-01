@@ -573,11 +573,8 @@
   body.sales-analysis-page .kpi-achieve .val {font-size:24px}
   body.sales-analysis-page .kpi-progress {grid-row:3;grid-column:1/-1;margin:6px 0 2px}
 
-  /* Kartu tahunan: abu hangat lembut supaya beda dari kartu bulanan yang putih */
-  body.sales-analysis-page .kpi-year {background:#e9e5e0!important}
   body.sales-analysis-page .kpi-year[hidden] {display:none}
   body.sales-analysis-page .kpi-year :is(.kpi-target,.kpi-left) {color:#57534e}
-  body.sales-analysis-page .kpi-year .kpi-progress {background:#fff}
   body.sales-analysis-page .kpi-year .kpi-pct:not(.behind) {color:#166534}
 
   /* Sel kalender */
@@ -654,7 +651,7 @@
   .sj-wait .pane-right > * {position:relative}
   .sj-wait .pane-right > * > * {visibility:hidden}
   .sj-wait #dpTitle {visibility:visible}
-  .sj-wait .pane-right > *::after {content:"";position:absolute;left:18px;right:40%;top:48px;height:10px;border-radius:5px;background:#e3e1df;box-shadow:0 22px 0 #eeecea;animation:sjPulse 1.2s ease-in-out infinite}
+  .sj-wait .pane-right > *::after {content:"";position:absolute;left:0;right:40%;top:48px;height:10px;border-radius:5px;background:#e3e1df;box-shadow:0 22px 0 #eeecea;animation:sjPulse 1.2s ease-in-out infinite}
   .sj-wait .pane-right > .kpi-month::after {top:18px}
   .sj-error {grid-column:1/-1;align-self:center;justify-self:center;text-align:center;padding:40px 16px}
   .sj-error p {margin:0 0 12px;font-size:14px;color:var(--ink)}
@@ -818,6 +815,25 @@
     body.sales-analysis-page .dm-entry .actions {padding-right:64px!important}
     body.sales-analysis-page .dm-entry :is(textarea.analisa,input.num) {font-size:16px}
   }
+
+  /* Panel kanan tanpa bingkai: menyatu dengan latar halaman, dipisah oleh jarak. */
+  body.sales-analysis-page .main .pane-right {gap:22px;padding:8px 4px 0 12px;border:0}
+  body.sales-analysis-page .main .pane-right :is(.kpi-month,.card.day-panel,.si-card) {background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;corner-shape:round;padding:0}
+  body.sales-analysis-page .main .pane-right .kpi-month {gap:5px 12px}
+  body.sales-analysis-page .main .pane-right :is(.kpi-progress,.hq-bar) {background:#e3e0dc}
+  body.sales-analysis-page .main .pane-right .si {gap:22px}
+  body.sales-analysis-page .main .pane-right .hq-row {grid-template-columns:48px 62px minmax(0,1fr) 18px;gap:10px;padding:4px 0;border-radius:0}
+  body.sales-analysis-page .main .pane-right .hq-row:hover {background:transparent}
+  body.sales-analysis-page .main .pane-right .hq-row:hover .code {color:var(--accent)}
+  body.sales-analysis-page .main .pane-right .hq-row .code {background:transparent;color:var(--ink);text-align:left;font-size:12.5px;font-weight:500;padding:0}
+  body.sales-analysis-page .main .pane-right .hq-tick {width:18px;height:18px;background:transparent;color:#cdc8c3}
+  body.sales-analysis-page .main .pane-right .hq-tick svg {width:16px;height:16px}
+  body.sales-analysis-page .main .pane-right .hq-tick.ok {background:transparent;color:#0a9f3c}
+  body.sales-analysis-page .main .pane-right .hq-tick.ok svg, body.sales-analysis-page .main .pane-right .hq-tick.ok svg * {stroke-width:3.2}
+  body.sales-analysis-page .main .pane-right .hq-detail .body {background:transparent;scrollbar-color:#cfcac5 transparent;margin-right:-4px;padding-right:4px}
+  body.sales-analysis-page .dp-target {vertical-align:bottom}
+  body.sales-analysis-page .main .pane-left {border:0}
+  @media(max-width:768px){body.sales-analysis-page .main .pane-right {padding:14px 16px 0}}
 </style>
 </head>
 <body class="sales-analysis-page">
