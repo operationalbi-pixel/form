@@ -18185,7 +18185,7 @@ function getSocializationUserReport(token) {
 // database-nya tidak bertabrakan dengan backend utama BI-Space.
 // Exclusive closing date; keep outlet masters and historical records intact.
 function salesAnalysisOutletClosures_() {
-  return { BIQCS: '2026-01-01', BILW: '2026-11-01' };
+  return { BIQCS: '2026-01-01', BILW: '2026-11-01', BIPWB: '2027-01-01' };
 }
 
 function salesAnalysisOutletActive_(code, year, month) {

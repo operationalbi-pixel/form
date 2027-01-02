@@ -55,12 +55,14 @@ cells.C2=310;
 assert.equal(ctx.parseDailyTargetWorkbook_('','',2026,10,outlets).uploadedOutlets.length,2);
 // BIQCS left STORE CODE, yet its 2025 history stays readable and disappears from January 2026.
 for(const [y,m,expected] of [[2025,10,true],[2025,12,true],[2026,1,false],[2027,1,false]])assert.equal(ctx.salesAnalysisOutletActive_('BIQCS',y,m),expected);
+// BIPWB's last operating day is 31 December 2026.
+for(const [y,m,expected] of [[2026,1,true],[2026,12,true],[2027,1,false],[2027,12,false]])assert.equal(ctx.salesAnalysisOutletActive_('BIPWB',y,m),expected);
 let directoryFails=false;
 Object.assign(ctx,{readStoreCodeDirectory_:()=>{if(directoryFails)throw new Error('offline');return {byCode:{BIPM:{name:'PIM'},BILW:{name:'Living World'},BISS:{name:'Senayan Park'}}};},readActiveOutlets_:()=>['BISS'],console:{warn(){}}});
 vm.runInContext(section(backend,'function salesAnalysisOutletDirectory_(','function salesAnalysisContext_('),ctx);
 ctx.salesAnalysisCanonicalOutletCode_=code=>code==='BIPM'?'BIPIM':code;
 const directoryRows=ctx.salesAnalysisOutletDirectory_();
-assert.deepEqual(Array.from(directoryRows,r=>r.code),['BIHQ','BILW','BIPIM','BIQCS','BISS']);
+assert.deepEqual(Array.from(directoryRows,r=>r.code),['BIHQ','BILW','BIPIM','BIPWB','BIQCS','BISS']);
 assert.equal(directoryRows.find(r=>r.code==='BIQCS').closedFrom,'2026-01-01');assert.equal(directoryRows.find(r=>r.code==='BILW').name,'Living World','the master name wins');
 directoryFails=true;assert.ok(ctx.salesAnalysisOutletDirectory_().some(r=>r.code==='BIQCS'));
 outlets.push({code:'BIQCS',name:'BIQCS',role:'store'});records.push({outlet_code:'BIQCS',date:'2025-12-05',sales:70});
