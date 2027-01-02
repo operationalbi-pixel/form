@@ -142,6 +142,8 @@ Script Property `GENERAL_PASSWORD_HASH` dapat mengganti default dengan hasil `ha
 
 BILW tidak ditampilkan mulai periode November 2026 (tutup efektif 1 November 2026). Periode Oktober 2026 dan sebelumnya tetap menampilkan BILW. Aturan periode diterapkan pada filter outlet, analisa harian/mingguan/bulanan, jumlah kelengkapan, ranking, target, total bulanan, dan Daily Report. Kolom BILW pada template target bulan setelah tutup diabaikan; tidak dianggap sebagai target yang belum lengkap.
 
+BIPWB mengikuti aturan yang sama mulai periode Januari 2027 (hari operasional terakhir 31 Desember 2026).
+
 Tanggal tutup diatur pada `salesAnalysisOutletClosures_` di `docs/Code.gs`. Master outlet dan histori transaksi tidak dihapus. Total YTD mempertahankan penjualan BILW sebelum tutup, sedangkan transaksi bertanggal setelah tutup tidak masuk perbandingan. Deploy GAS dan Pages dari perubahan yang sama agar metadata tanggal tutup tersedia di tampilan.
 
 ## Palet warna
